@@ -191,7 +191,7 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 					return \\(): \\() => str => middle.();
 				}
 				outer.();
-			}`, {build: false}).builder.print(), xjs.String.dedent`
+			}`, {codegen: false}).builder.print(), xjs.String.dedent`
 				"block-0":
 					(DECL <Function> outer)
 					(DECL <str> x)
@@ -214,7 +214,6 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 									`}}) nil)
 									(ENDPROGRAM)
 							`}}))
-							(DECL <Function> $0)
 							(RETURN (FUNC.NEW {${xjs.String.dedent`
 								"block-0":
 									(RETURN (CALL (GET middle)) nil)
@@ -224,6 +223,33 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 					`}}))
 					(DROP (CALL (GET outer)))
 					(ENDPROGRAM)
+			`.trim());
+		});
+		test.test('forward references within function bodies.', {expectFailure: true}, () => {
+			assert.strictEqual(setupScript(`{
+				func z(): void {
+					x.();
+					return;
+				}
+				val y: int = 42;
+				func x() with (y): int => y + 1;
+				z.();
+			}`, {codegen: false}).builder.print(), xjs.String.dedent`
+				"block-0":
+					(DECL <Function> z)
+					(DECL <Function> x)
+					(SET z (FUNC.NEW {${xjs.String.dedent`
+						"block-0":
+							(DROP (CALL (GET x)))
+							(RETURN void nil)
+					`}}))
+					(DECL <int> y)
+					(SET y (INT.CONST 42))
+					(SET x (FUNC.NEW {${xjs.String.dedent`
+						"block-0":
+							(RETURN (INT.ADD (GET y) (INT.CONST 1)))
+					`}}))
+					(DROP (CALL (GET z)))
 			`.trim());
 		});
 		test.test('parameters and return statement.', () => {
