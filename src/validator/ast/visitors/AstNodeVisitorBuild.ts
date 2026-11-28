@@ -55,7 +55,8 @@ export class AstNodeVisitorBuild extends AstNodeVisitor<void> {
 		if (node.identifier) {
 			const symbol = (node.parent as Functionlike).block.validator.getSymbol(node.id!) as SymbolSchemaVar;
 			symbol.irType = symbol.isUninitialized ? new TYPE.Maybe(symbol.type) : symbol.type;
-			return this.builder.pushInstruction(new OP.Decl(symbol, symbol.irType));
+			this.builder.pushInstruction(new OP.Decl(symbol));
+			return this.builder.setSymbolStatus(symbol, BuilderSymbolStatus.SET);
 		}
 	}
 
@@ -92,7 +93,8 @@ export class AstNodeVisitorBuild extends AstNodeVisitor<void> {
 		const value:  OP.Value                    = stmt.assigned ? this.#exprVisitorBuild.visit(stmt.assigned) : new OP.MaybeNew(symbol!.type);
 		if (stmt.assignee) {
 			symbol!.irType = value.type;
-			return this.builder.pushInstruction(new OP.Decl(symbol!, symbol!.irType, value));
+			this.builder.pushInstruction(new OP.Decl(symbol!));
+			return this.builder.pushInstruction(new OP.Set(symbol!, value));
 		} else {
 			return this.builder.pushInstruction(new OP.Drop(value));
 		}
@@ -109,7 +111,7 @@ export class AstNodeVisitorBuild extends AstNodeVisitor<void> {
 			func_builder.terminateBlock(new OP.EndProgram());
 			func_builder.validate();
 
-			return this.builder.pushInstruction(new OP.Decl(temp));
+			return this.builder.pushInstruction(new OP.Set(temp, temp.value!));
 		}
 	}
 
@@ -139,7 +141,7 @@ export class AstNodeVisitorBuild extends AstNodeVisitor<void> {
 				value = new OP.MaybeNew(symbol.type);
 			}
 			symbol.irType = value.type;
-			return this.builder.pushInstruction(new OP.Set(symbol, symbol.irType, value));
+			return this.builder.pushInstruction(new OP.Set(symbol, value));
 		} else if (stmt.assigned) {
 			assert_instanceof(stmt.assignee.accessor, EXPR.Expression);
 			const base_value:    OP.ValueTac = this.#exprVisitorBuild.visit(stmt.assignee.base).asTac(this.builder);
@@ -215,7 +217,7 @@ export class AstNodeVisitorBuild extends AstNodeVisitor<void> {
 	@runOncePerNode
 	public override visitStmtIteration(stmt: STMT.StatementIteration): void {
 		const iterable: OP.ValueTac = this.#exprVisitorBuild.visit(stmt.iterable).asTac(this.builder);
-		const index:    Temp        = this.builder.newTemp(new OP.Const(VALUE.NAT_0));
+		const index:    Temp        = this.builder.newTemp(TYPE.NAT);
 		const get_index             = new OP.Get(index);
 		assert_instanceof(iterable.type, TYPE.List);
 
@@ -224,6 +226,7 @@ export class AstNodeVisitorBuild extends AstNodeVisitor<void> {
 		stmt.labelEndwhile = this.builder.newLabel();
 
 		this.builder.pushInstruction(new OP.Decl(index));
+		this.builder.pushInstruction(new OP.Set(index, new OP.Const(VALUE.NAT_0)));
 		this.builder.terminateBlock(new OP.Goto(stmt.labels.while!));
 
 		this.builder.initiateBlock(stmt.labels.while!);
@@ -238,11 +241,13 @@ export class AstNodeVisitorBuild extends AstNodeVisitor<void> {
 		if (stmt.assignee) {
 			const symbol = stmt.block.validator.getSymbol(stmt.id!) as SymbolSchemaVar;
 			symbol.irType = iterable.type.typearg;
-			this.builder.pushInstruction(new OP.Decl(
-				symbol,
-				symbol.irType,
-				new OP.CollectionDynamicGet(OP.TypeName.LIST, iterable, get_index, iterable.type.typearg),
-			));
+			this.builder.pushInstruction(new OP.Decl(symbol));
+			this.builder.pushInstruction(new OP.Set(symbol, new OP.CollectionDynamicGet(
+				OP.TypeName.LIST,
+				iterable,
+				get_index,
+				iterable.type.typearg,
+			)));
 		}
 		this.visit(stmt.block);
 		this.builder.pushInstruction(new OP.Set(index, new OP.Binop(OP.OpCode.NAT_ADD, get_index, new OP.Const(VALUE.NAT_1), index.type)));
@@ -272,7 +277,7 @@ export class AstNodeVisitorBuild extends AstNodeVisitor<void> {
 	public override visitStmtReturn(stmt: STMT.StatementReturn): void {
 		return this.builder.pushInstruction(new OP.Return(
 			!stmt.panic,
-			stmt.expression ? this.#exprVisitorBuild.visit(stmt.expression).asTac(this.builder) : undefined,
+			stmt.expression ? this.#exprVisitorBuild.visit(stmt.expression) : undefined,
 		));
 	}
 
@@ -286,16 +291,14 @@ export class AstNodeVisitorBuild extends AstNodeVisitor<void> {
 		const ovl_type: TYPE.Function = symbol.types.get(decl)!;
 
 		const func_builder = new Builder(this.builder);
-		const temp: Temp = this.builder.newTemp(new OP.Function(
+		const temp: Temp = this.builder.newTemp(new OP.FuncNew(
 			ovl_type,
 			symbol.source,
 			decl.source.replaceAll(/\s+/g, ' '),
 			func_builder,
 		));
-		if (!this.builder.funcs.has(symbol.id)) {
-			this.builder.funcs.set(symbol.id, new WeakMap());
-		}
-		this.builder.funcs.get(symbol.id)!.set(ovl_type, temp);
+		this.builder.setFunc(symbol.id, ovl_type, temp);
+		this.builder.pushInstruction(new OP.Decl(temp));
 		this.builder.setSymbolStatus(temp, BuilderSymbolStatus.SET);
 		return [temp, func_builder];
 	}

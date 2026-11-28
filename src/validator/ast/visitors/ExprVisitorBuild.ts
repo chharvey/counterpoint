@@ -218,7 +218,7 @@ export class ExprVisitorBuild extends EXPR.ExprVisitor<OP.Value> {
 		const symbol: SymbolSchema | undefined = expr.base instanceof EXPR.Variable ? expr.validator.getSymbol(expr.base.id) : undefined;
 		return new OP.Call(
 			symbol instanceof SymbolSchemaFunc
-				? new OP.Get(this.builder.funcs.get(symbol.id)!.get(expr.overloadMatch!)!)
+				? new OP.Get(this.builder.getFunc(symbol.id, expr.overloadMatch!)!)
 				: this.visit(expr.base).asTac(this.builder),
 			expr.exprargsPosit.map((arg) => this.visit(arg).asTac(this.builder)),
 			new Map(expr.exprargsNamed.map(({key, val}) => [key.id, this.visit(val).asTac(this.builder)])),
@@ -394,7 +394,7 @@ export class ExprVisitorBuild extends EXPR.ExprVisitor<OP.Value> {
 		func_builder.terminateBlock(new OP.EndProgram());
 		func_builder.validate();
 
-		return new OP.Function(expr.type as TYPE.Function, '', expr.source.replaceAll(/\s+/g, ' '), func_builder);
+		return new OP.FuncNew(expr.type as TYPE.Function, '', expr.source.replaceAll(/\s+/g, ' '), func_builder);
 	}
 
 	public override defaultVisit(_expr: EXPR.Expression): OP.Value {
