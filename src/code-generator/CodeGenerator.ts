@@ -91,6 +91,20 @@ export class CodeGenerator {
 	}
 
 	/**
+	 * Get the local with the given schema/temp in this CodeGenerator’s list, if it’s been added; else, return `undefined`.
+	 * @param  schema the compiler’s internal data for a declared variable or a Builder temporary
+	 * @return        the local or `undefined`
+	 */
+	public getLocal(schema: BuilderSymbol): Local | undefined {
+		return [...this.#locals].find((local) => local.schema === schema);
+	}
+
+	/** Utility function that returns {@link CodeGenerator#getLocal} if it exists, otherwise throws a native ReferenceError. */
+	public getLocalOrThrow(schema: BuilderSymbol): Local {
+		return this.getLocal(schema) ?? assert.fail(new ReferenceError(`Expected WASM local \`${schema instanceof SymbolSchema ? schema.source : schema.name}\` to be registered in code-generator.`));
+	}
+
+	/**
 	 * Set a local variable, given a variable id.
 	 * If a variable with that id has already been added, do nothing.
 	 * @param schema the compiler’s internal data for a declared variable or a Builder temporary
@@ -105,20 +119,6 @@ export class CodeGenerator {
 			did = true;
 		}
 		return did;
-	}
-
-	/**
-	 * Get the local with the given schema/temp in this CodeGenerator’s list, if it’s been added; else, return `undefined`.
-	 * @param  schema the compiler’s internal data for a declared variable or a Builder temporary
-	 * @return        the local or `undefined`
-	 */
-	public getLocal(schema: BuilderSymbol): Local | undefined {
-		return [...this.#locals].find((local) => local.schema === schema);
-	}
-
-	/** Utility function that returns {@link CodeGenerator#getLocal} if it exists, otherwise throws a native ReferenceError. */
-	public getLocalOrThrow(schema: BuilderSymbol): Local {
-		return this.getLocal(schema) ?? assert.fail(new ReferenceError(`Expected WASM local \`${schema instanceof SymbolSchema ? schema.source : schema.name}\` to be registered in code-generator.`));
 	}
 
 	/**
@@ -143,6 +143,20 @@ export class CodeGenerator {
 	}
 
 	/**
+	 * Get the global with the given name in this CodeGenerator’s list, if it’s been added; else, return `undefined`.
+	 * @param  name the name of the global to get
+	 * @return      the global or `undefined`
+	 */
+	private getGlobal(name: string): Global | undefined {
+		return [...this.#globals].find((global) => global.name === name);
+	}
+
+	/** Utility function that returns {@link CodeGenerator#getGlobal} if it exists, otherwise throws a native ReferenceError. */
+	private getGlobalOrThrow(name: string): Global {
+		return this.getGlobal(name) ?? assert.fail(new ReferenceError(`Expected WASM global \`${name}\` to be registered in code-generator.`));
+	}
+
+	/**
 	 * Set a global variable, given a name.
 	 * If a variable with that name has already been added, do nothing.
 	 * @param name  the declared name of the global
@@ -157,20 +171,6 @@ export class CodeGenerator {
 			did = true;
 		}
 		return did;
-	}
-
-	/**
-	 * Get the global with the given name in this CodeGenerator’s list, if it’s been added; else, return `undefined`.
-	 * @param  name the name of the global to get
-	 * @return      the global or `undefined`
-	 */
-	private getGlobal(name: string): Global | undefined {
-		return [...this.#globals].find((global) => global.name === name);
-	}
-
-	/** Utility function that returns {@link CodeGenerator#getGlobal} if it exists, otherwise throws a native ReferenceError. */
-	private getGlobalOrThrow(name: string): Global {
-		return this.getGlobal(name) ?? assert.fail(new ReferenceError(`Expected WASM global \`${name}\` to be registered in code-generator.`));
 	}
 
 	/**
