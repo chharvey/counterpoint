@@ -120,7 +120,11 @@
 
 
 
-(func $Map.adjust-capacity (export "Map#adjustCapacity") (param $map (ref $Map)) (param $capacity i32)
+;; Reallocate a Map’s internal array as needed, adjusting for size.
+;; Only the Map’s “live” (non-tombstone) cases are copied over to the new array,
+;; according to the usual key hashing and linear probing technique, and its size and count are updated.
+;; There is no guarantee the entries’ positioning and/or order will be preserved.
+(func $!Map.adjust-capacity (param $map (ref $Map)) (param $capacity i32)
 	;; the given Map’s original internal array.
 	(local $orig (ref $MapArray))
 	;; copy of the Map’s entries, to be used as the Map’s new internal array.
@@ -217,7 +221,7 @@
 			(if
 				(i32.lt_u (array.len (struct.get $Map $array (local.get $map))) (local.get $new-capacity))
 				(then
-					(call $Map.adjust-capacity (local.get $map) (local.get $new-capacity))
+					(call $!Map.adjust-capacity (local.get $map) (local.get $new-capacity))
 					;; if adjusting the array, local index pointer needs to be reset
 					(local.set $index (drop (call $Map.find (local.get $map) (local.get $ant))))
 				)
@@ -274,7 +278,7 @@
 	(local.set $dest-internal (struct.get $Map $array (local.get $dest)))
 	(local.set $src-internal  (struct.get $Map $array (local.get $src)))
 
-	(call $Map.adjust-capacity (local.get $dest) (array.len (local.get $src-internal)))
+	(call $!Map.adjust-capacity (local.get $dest) (array.len (local.get $src-internal)))
 	(array.copy $MapArray $MapArray
 		(local.get $dest-internal)
 		(i32.const 0)

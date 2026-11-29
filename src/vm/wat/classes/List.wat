@@ -4,7 +4,9 @@
 
 
 
-(func $List.adjust-capacity (export "List#adjustCapacity") (param $list (ref $List)) (param $capacity i32)
+;; Reallocates a List’s internal array as needed, adjusting for size.
+;; The List’s items are copied over to the new array, preserving the order from the original array.
+(func $!List.adjust-capacity (param $list (ref $List)) (param $capacity i32)
 	;; the given List’s original internal array.
 	(local $orig (ref $ListArray))
 	;; copy of the List’s entries, to be used as the List’s new internal array.
@@ -69,7 +71,7 @@
 			(local.set $new-capacity (call $util:capacity-needed (local.get $new-size)))
 			(if
 				(i32.lt_u (array.len (struct.get $List $array (local.get $list))) (local.get $new-capacity))
-				(then (call $List.adjust-capacity (local.get $list) (local.get $new-capacity)))
+				(then (call $!List.adjust-capacity (local.get $list) (local.get $new-capacity)))
 			)
 			;; set this after adjusting, to mirror `$Dict.set`
 			(struct.set $List $size (local.get $list) (local.get $new-size))
@@ -124,7 +126,7 @@
 
 	(local.set $dest-internal (struct.get $List $array (local.get $dest)))
 
-	(call $List.adjust-capacity (local.get $dest) (call $util:capacity-needed (array.len (local.get $src))))
+	(call $!List.adjust-capacity (local.get $dest) (call $util:capacity-needed (array.len (local.get $src))))
 	(array.copy $ListArray $Tuple
 		(local.get $dest-internal)
 		(i32.const 0)
@@ -140,7 +142,7 @@
 	(local.set $dest-internal (struct.get $List $array (local.get $dest)))
 	(local.set $src-internal  (struct.get $List $array (local.get $src)))
 
-	(call $List.adjust-capacity (local.get $dest) (array.len (local.get $src-internal)))
+	(call $!List.adjust-capacity (local.get $dest) (array.len (local.get $src-internal)))
 	(array.copy $ListArray $ListArray
 		(local.get $dest-internal)
 		(i32.const 0)
