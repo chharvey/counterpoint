@@ -2,7 +2,6 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import * as binaryen from 'binaryen.ts';
 import {utils} from './ad-hoc/utils.ts';
-import {ops} from './ad-hoc/ops.ts';
 import {Vect} from './classes/Vect.ts';
 import {Property} from './classes/Property.ts';
 import {Case} from './classes/Case.ts';
@@ -14,6 +13,7 @@ import {Closure} from './classes/Closure.ts';
 import {Value} from './classes/Value.ts';
 import {Object as VmObject} from './classes/Object.ts';
 import {Class as VmClass} from './classes/Class.ts';
+import {ops} from './ad-hoc/ops.ts';
 
 
 
@@ -443,9 +443,7 @@ export class VirtualMachine {
 
 	public readonly globalImportDataMap: ReadonlyMap<string, {readonly name: string, readonly type: binaryen.Type}>;
 
-	public readonly util = utils(this);
-	public readonly op   = ops(this);
-
+	public readonly util     = utils(this);
 	public readonly Vect     = new Vect(this);
 	public readonly Property = new Property(this);
 	public readonly Case     = new Case(this);
@@ -457,6 +455,7 @@ export class VirtualMachine {
 	public readonly Value    = new Value(this);
 	public readonly Object   = new VmObject(this);
 	public readonly Class    = new VmClass(this);
+	public readonly op       = ops(this);
 
 
 	public constructor() {

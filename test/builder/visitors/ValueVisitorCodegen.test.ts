@@ -419,7 +419,7 @@ test.suite('ValueVisitorCodegen#visit', () => {
 		assert_instanceof(op_fn, OP.FuncNew);
 		return assertEqualBins(
 			VISITOR.visit(op_fn),
-			cg.vm.Value.fromClosure(new CodeGenerator().codegenClosure('', 3n, op_fn.builder)), // new CodeGenerator resets the count
+			cg.vm.Value.fromClosure(new CodeGenerator().codegenClosure(3n, op_fn.builder)), // new CodeGenerator resets the count
 		);
 	});
 

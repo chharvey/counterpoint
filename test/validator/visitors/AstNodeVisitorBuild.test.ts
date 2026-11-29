@@ -193,35 +193,35 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 				outer.();
 			}`, {codegen: false}).builder.print(), xjs.String.dedent`
 				"block-0":
-					(DECL <Function> outer)
+					(DECL <Function> $0)
 					(DECL <str> x)
 					(SET x (STR.CONST "hello"))
-					(SET outer (FUNC.NEW {${xjs.String.dedent`
+					(SET $0 (FUNC.NEW outer {${xjs.String.dedent`
 						"block-0":
-							(DECL <Function> middle)
-							(SET middle (FUNC.NEW {${xjs.String.dedent`
+							(DECL <Function> $0)
+							(SET $0 (FUNC.NEW middle {${xjs.String.dedent`
 								"block-0":
-									(DECL <Function> inner)
-									(SET inner (FUNC.NEW {${xjs.String.dedent`
+									(DECL <Function> $0)
+									(SET $0 (FUNC.NEW inner {${xjs.String.dedent`
 										"block-0":
 											(RETURN (GET x) nil)
 											(ENDPROGRAM)
 									`}}))
 									(RETURN (FUNC.NEW {${xjs.String.dedent`
 										"block-0":
-											(RETURN (CALL (GET inner)) nil)
+											(RETURN (CALL (GET $0)) nil)
 											(ENDPROGRAM)
 									`}}) nil)
 									(ENDPROGRAM)
 							`}}))
 							(RETURN (FUNC.NEW {${xjs.String.dedent`
 								"block-0":
-									(RETURN (CALL (GET middle)) nil)
+									(RETURN (CALL (GET $0)) nil)
 									(ENDPROGRAM)
 							`}}) nil)
 							(ENDPROGRAM)
 					`}}))
-					(DROP (CALL (GET outer)))
+					(DROP (CALL (GET $0)))
 					(ENDPROGRAM)
 			`.trim());
 		});

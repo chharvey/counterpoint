@@ -156,7 +156,7 @@ export abstract class Value extends Opcode {
 	 * @see https://en.wikipedia.org/wiki/Three-address_code
 	 */
 	public asTac(builder: Builder): ValueTac {
-		const temp: Temp = builder.newTemp(this);
+		const temp: Temp = builder.newTemp(this.type);
 		builder.pushInstruction(new Decl(temp));
 		builder.pushInstruction(new OpSet(temp, this));
 		return new Get(temp);
