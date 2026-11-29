@@ -417,14 +417,13 @@ export class CodeGenerator {
 
 	/**
 	 * Return a new `$Closure`.
-	 * @param name    the name of the function (use '' for lambdas)
 	 * @param arity   the number of functional parameters
 	 * @param builder the function’s executable code stored in a Builder
 	 * @return        `(struct.new $Closure ...)`
 	 */
-	public codegenClosure(name: string, arity: bigint, builder: Builder): binaryen.ExpressionRef /* (ref $Closure) */ {
+	public codegenClosure(arity: bigint, builder: Builder): binaryen.ExpressionRef /* (ref $Closure) */ {
 		const {vm: {heaptype, reftype, reftypeNull}, mod: {wasm}} = this;
-		const fn_name: string = `func-${name || this.#funcCounter++}`;
+		const fn_name: string = `func-${this.#funcCounter++}`;
 		const cg = new CodeGenerator(this.vm);
 		const body: binaryen.ExpressionRef /* void */ = builder.codegen(cg); // need to code-gen first before getting all locals below
 		this.mod.functions.add(

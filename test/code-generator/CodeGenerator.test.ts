@@ -251,12 +251,12 @@ test.suite('CodeGenerator', () => {
 			const builder = new Builder();
 			builder.terminateBlock(new OP.EndProgram());
 			return assertEqualBins(
-				cg.codegenClosure('hello', 3n, builder),
+				cg.codegenClosure(3n, builder),
 				wasm.struct.new([
 					wasm.i32.const(3),
 					cg.codegenTuple(),
 					// @ts-expect-error --- `binaren.Module.Function#type` needs updating
-					wasm.ref.func('func-hello', new binaryen.Module.Function(cg.mod.functions.get('func-hello')).type),
+					wasm.ref.func('func-0', new binaryen.Module.Function(cg.mod.functions.get('func-0')).type),
 				], cg.vm.heaptype.Closure),
 			);
 		});
