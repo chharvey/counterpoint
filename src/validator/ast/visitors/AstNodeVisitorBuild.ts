@@ -104,12 +104,7 @@ export class AstNodeVisitorBuild extends AstNodeVisitor<void> {
 	public override visitDeclFunction(stmt: STMT.DeclarationFunction): void {
 		if (stmt.identifier) {
 			const [temp, func_builder] = this.#hoistFuncDecl(stmt);
-			const func_visitor = new AstNodeVisitorBuild(func_builder);
-			stmt.captures   .forEach((capt)  => func_visitor.visit(capt));
-			stmt.parameters .forEach((param) => func_visitor.visit(param));
-			func_visitor.visit(stmt.block);
-			func_builder.terminateBlock(new OP.EndProgram());
-			func_builder.validate();
+			new AstNodeVisitorBuild(func_builder).visitFunctionlike(stmt);
 
 			return this.builder.pushInstruction(new OP.Set(temp, temp.value!));
 		}
@@ -283,6 +278,14 @@ export class AstNodeVisitorBuild extends AstNodeVisitor<void> {
 
 	public override defaultVisit(_node: AstNode): void {
 		return;
+	}
+
+	public visitFunctionlike(fn: Functionlike): void {
+		fn.captures   .forEach((capt)  => this.visit(capt));
+		fn.parameters .forEach((param) => this.visit(param));
+		this.visit(fn.block);
+		this.builder.terminateBlock(new OP.EndProgram());
+		return this.builder.validate();
 	}
 
 	@memoizePerNode
