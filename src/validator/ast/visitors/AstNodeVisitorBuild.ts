@@ -103,10 +103,10 @@ export class AstNodeVisitorBuild extends AstNodeVisitor<void> {
 	@runOncePerNode
 	public override visitDeclFunction(stmt: STMT.DeclarationFunction): void {
 		if (stmt.identifier) {
-			const [temp, func_builder] = this.#hoistFuncDecl(stmt);
+			const [op_set, func_builder] = this.#hoistFuncDecl(stmt);
 			new AstNodeVisitorBuild(func_builder).visitFunctionlike(stmt);
 
-			return this.builder.pushInstruction(new OP.Set(temp, temp.value!));
+			return this.builder.pushInstruction(op_set);
 		}
 	}
 
@@ -289,20 +289,21 @@ export class AstNodeVisitorBuild extends AstNodeVisitor<void> {
 	}
 
 	@memoizePerNode
-	#hoistFuncDecl(decl: STMT.DeclarationFunction): [Temp, Builder] {
-		const symbol = decl.validator.getSymbol(decl.id!) as SymbolSchemaFunc;
+	#hoistFuncDecl(decl: STMT.DeclarationFunction): [OP.Set, Builder] {
+		const symbol                  = decl.validator.getSymbol(decl.id!) as SymbolSchemaFunc;
 		const ovl_type: TYPE.Function = symbol.types.get(decl)!;
+		const temp:     Temp          = this.builder.newTemp(ovl_type);
+
+		this.builder.setFunc(symbol.id, ovl_type, temp);
+		this.builder.pushInstruction(new OP.Decl(temp));
+		this.builder.setSymbolStatus(temp, BuilderSymbolStatus.SET);
 
 		const func_builder = new Builder(this.builder);
-		const temp: Temp = this.builder.newTemp(new OP.FuncNew(
+		return [new OP.Set(temp, new OP.FuncNew(
 			ovl_type,
 			symbol.source,
 			decl.source.replaceAll(/\s+/g, ' '),
 			func_builder,
-		));
-		this.builder.setFunc(symbol.id, ovl_type, temp);
-		this.builder.pushInstruction(new OP.Decl(temp));
-		this.builder.setSymbolStatus(temp, BuilderSymbolStatus.SET);
-		return [temp, func_builder];
+		)), func_builder];
 	}
 }
