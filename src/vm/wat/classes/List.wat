@@ -13,8 +13,6 @@
 	(local.set $orig (struct.get $List $array (local.get $list)))
 	(local.set $copy (array.new_default $ListArray (local.get $capacity)))
 
-	(struct.set $List $array (local.get $list) (local.get $copy))
-
 	;; we can use `(array.copy)` because all items are front-packed contiguously and we must preserve order
 	(array.copy $ListArray $ListArray
 		(local.get $copy)
@@ -23,6 +21,8 @@
 		(i32.const 0)
 		(array.len (local.get $orig))
 	)
+
+	(struct.set $List $array (local.get $list) (local.get $copy))
 )
 
 
@@ -50,6 +50,8 @@
 (func $List.set (export "List#set") (param $list (ref $List)) (param $index i32) (param $value (ref $Value))
 	;; item at the specified index.
 	(local $item (ref null $Value))
+	;; new size of the List.
+	(local $new-size i32)
 	;; capacity needed for adjustment.
 	(local $new-capacity i32)
 
@@ -59,17 +61,18 @@
 	)
 
 	(local.set $item (array.get $ListArray (struct.get $List $array (local.get $list)) (local.get $index)))
+	(local.set $new-size (i32.add (struct.get $List $size (local.get $list)) (i32.const 1)))
 
 	(if
 		(ref.is_null (local.get $item))
 		(then
-			(local.set $new-capacity (call $util:capacity-needed (i32.add (struct.get $List $size (local.get $list)) (i32.const 1))))
+			(local.set $new-capacity (call $util:capacity-needed (local.get $new-size)))
 			(if
 				(i32.lt_u (array.len (struct.get $List $array (local.get $list))) (local.get $new-capacity))
 				(then (call $List.adjust-capacity (local.get $list) (local.get $new-capacity)))
 			)
 			;; set this after adjusting, to mirror `$Dict.set`
-			(struct.set $List $size (local.get $list) (i32.add (struct.get $List $size (local.get $list)) (i32.const 1)))
+			(struct.set $List $size (local.get $list) (local.get $new-size))
 		)
 	)
 	(array.set $ListArray

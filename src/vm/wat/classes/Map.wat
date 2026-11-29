@@ -133,8 +133,6 @@
 	(local.set $orig (struct.get $Map $array (local.get $map)))
 	(local.set $copy (array.new_default $MapArray (local.get $capacity)))
 
-	(struct.set $Map $array (local.get $map) (local.get $copy))
-
 	;; we can’t perform a simple `(array.copy)` because hashing could be different
 	;; reset the size, incrementing on iteration
 	(struct.set $Map $size (local.get $map) (i32.const 0))
@@ -162,6 +160,8 @@
 			(br $repeat)
 		)
 	)
+
+	(struct.set $Map $array (local.get $map) (local.get $copy))
 )
 
 
@@ -200,17 +200,20 @@
 	(local $index i32)
 	;; case at the specified antecedent.
 	(local $case (ref null $Case))
+	;; new size of the Map.
+	(local $new-size i32)
 	;; capacity needed for adjustment.
 	(local $new-capacity i32)
 
 	(local.set $index (local.set $case (call $Map.find (local.get $map) (local.get $ant))))
+	(local.set $new-size (i32.add (struct.get $Map $size (local.get $map)) (i32.const 1)))
 
 	;; if prop is null, we’re adding a new entry. update the capacity, reallocate if necessary, then increment the size.
 	;; else if prop is a tombstone or alive, just replace it without incrementing the size.
 	(if
 		(ref.is_null (local.get $case))
 		(then
-			(local.set $new-capacity (call $util:capacity-needed (i32.add (struct.get $Map $size (local.get $map)) (i32.const 1))))
+			(local.set $new-capacity (call $util:capacity-needed (local.get $new-size)))
 			(if
 				(i32.lt_u (array.len (struct.get $Map $array (local.get $map))) (local.get $new-capacity))
 				(then
@@ -220,7 +223,7 @@
 				)
 			)
 			;; set this after adjusting, as it was reset in the adjustment
-			(struct.set $Map $size (local.get $map) (i32.add (struct.get $Map $size (local.get $map)) (i32.const 1)))
+			(struct.set $Map $size (local.get $map) (local.get $new-size))
 		)
 	)
 	(array.set $MapArray
