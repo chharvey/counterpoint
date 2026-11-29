@@ -377,14 +377,9 @@ export class ExprVisitorBuild extends EXPR.ExprVisitor<OP.Value> {
 	@memoizePerNode
 	public override visitFunction(expr: EXPR.Function): OP.Value {
 		const func_builder = new Builder(this.builder);
-		const func_visitor = new AstNodeVisitorBuild(func_builder);
-		expr.captures   .forEach((capt)  => func_visitor.visit(capt));
-		expr.parameters .forEach((param) => func_visitor.visit(param));
-		func_visitor.visit(expr.block);
-		func_builder.terminateBlock(new OP.EndProgram());
-		func_builder.validate();
+		new AstNodeVisitorBuild(func_builder).visitFunctionlike(expr);
 
-		return new OP.Function(expr.type as TYPE.Function, '', expr.source.replaceAll(/\s+/g, ' '), func_builder);
+		return new OP.FuncNew(expr.type as TYPE.Function, '', expr.source.replaceAll(/\s+/g, ' '), func_builder);
 	}
 
 	public override defaultVisit(_expr: EXPR.Expression): OP.Value {
