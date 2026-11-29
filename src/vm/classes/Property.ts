@@ -28,9 +28,7 @@ export class Property implements HasFuncData {
 	 * Application code should treat tombstones as non-entries —
 	 * they should be treated the same as null when getting, and should be replaced when setting.
 	 *
-	 * A Property tombstone is implemented as a Property with a key of `\x7f`.
-	 * This will not conflict with real Properties, whose keys are all at least `\x80`
-	 * per the Counterpoint spec (see **TokenWorth** algorithm).
+	 * To test whether a property is a tombstone, use `(ref.eq)` with the global `$Property.TOMBSTONE` value.
 	 *
 	 * Property tombstones contribute to the load factor of a Dict:
 	 * they are counted when determining when a Dict’s array should be grown or shrunk.
