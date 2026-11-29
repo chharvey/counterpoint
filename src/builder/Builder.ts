@@ -21,10 +21,9 @@ import {CfgNode} from './CfgNode.ts';
 
 /** A variable internal to the Builder (not present in the AST). */
 export type Temp = {
-	readonly id:     bigint,
-	readonly name:   string,
-	readonly type:   TYPE.Type,
-	readonly value?: OP.Value,
+	readonly id:   bigint,
+	readonly name: string,
+	readonly type: TYPE.Type,
 };
 
 
@@ -78,22 +77,17 @@ export class Builder {
 	}
 
 	/**
-	 * Create a new IR temporary given a value; or a type, if uninitialized with a value.
-	 * If a value is given, the type is read from that value.
-	 * @return a new Temp with newly-generated id & name, the given value (or `undefined`), and the type
+	 * Create a new IR temporary given a type.
+	 * @return a new Temp with newly-generated id, name, and type
 	 */
-	public newTemp(value_or_type: OP.Value | TYPE.Type): Temp {
+	public newTemp(typ: TYPE.Type): Temp {
 		const id:   bigint = this.#tempCounter--; // temp ids are negative so as not to conflict with actual variable ids
 		const name: string = `$${-id}`; // appears positive
-		const temp: Temp   = {
+		return {
 			id,
 			name,
-			...(value_or_type instanceof OP.Value
-				? {value: value_or_type, type: value_or_type.type}
-				: {type: value_or_type}
-			),
+			type: typ,
 		};
-		return temp;
 	}
 
 	public getSymbolStatus(schema: BuilderSymbol): BuilderSymbolStatus | undefined {
