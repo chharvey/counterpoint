@@ -525,6 +525,7 @@ export class CodeGenerator {
 			this.vm.Value    .funcImportDataMap,
 			this.vm.Object   .funcImportDataMap,
 			this.vm.op       .funcImportDataMap,
+			this.vm.ENV      .funcImportDataMap,
 		].forEach((datamap) => datamap.forEach((data, export_name) => (
 			this.mod.imports.addFunction(data.name, extern_mod_name, export_name, data.param, data.result)
 		)));

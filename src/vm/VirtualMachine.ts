@@ -13,6 +13,7 @@ import {Value} from './classes/Value.ts';
 import {Object as VmObject} from './classes/Object.ts';
 import {Class as VmClass} from './classes/Class.ts';
 import {ops} from './ad-hoc/ops.ts';
+import {env} from './ad-hoc/env.ts';
 
 
 
@@ -454,6 +455,7 @@ export class VirtualMachine {
 	public readonly Object   = new VmObject(this);
 	public readonly Class    = new VmClass(this);
 	public readonly op       = ops(this);
+	public readonly ENV      = env(this);
 
 
 	public constructor() {
