@@ -233,7 +233,7 @@
 		(local.get $index)
 		(global.get $Property.TOMBSTONE)
 	)
-	;; capacity adjustment does not occur here. only on insertion.
+	;; resize and capacity adjustment do not occur here. only on insertion.
 
 	(struct.get $Property $val (local.get $prop))
 )

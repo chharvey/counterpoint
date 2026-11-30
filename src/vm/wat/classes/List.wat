@@ -91,6 +91,8 @@
 	(local $internal (ref $ListArray))
 	;; item at the specified index.
 	(local $item (ref $Value))
+	;; new size of the List.
+	(local $new-size i32)
 
 	(if
 		(i32.ge_u (local.get $index) (struct.get $List $size (local.get $list)))
@@ -99,6 +101,7 @@
 
 	(local.set $internal (struct.get $List $array (local.get $list)))
 	(local.set $item     (ref.as_non_null (array.get $ListArray (local.get $internal) (local.get $index))))
+	(local.set $new-size (i32.sub (struct.get $List $size (local.get $list)) (i32.const 1)))
 
 	;; leftward shift (destination index <= source index) is safe
 	(array.copy $ListArray $ListArray
@@ -111,9 +114,11 @@
 	;; the last item is a left-over duplicate; nullify it
 	(array.set $ListArray
 		(local.get $internal)
-		(i32.sub (struct.get $List $size (local.get $list)) (i32.const 1))
+		(local.get $new-size)
 		(ref.null $Value)
 	)
+	;; decrement the List size because it doesn’t happen in `$!List.adjust-capacity`
+	(struct.set $List $size (local.get $list) (local.get $new-size))
 	;; capacity adjustment does not occur here. only on insertion.
 
 	(local.get $item)

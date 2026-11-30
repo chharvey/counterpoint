@@ -264,7 +264,7 @@
 		(local.get $index)
 		(global.get $Case.TOMBSTONE)
 	)
-	;; capacity adjustment does not occur here. only on insertion.
+	;; resize and capacity adjustment do not occur here. only on insertion.
 
 	(struct.get $Case $con (local.get $case))
 )
