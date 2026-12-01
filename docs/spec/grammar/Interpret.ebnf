@@ -35,6 +35,20 @@ Value! Interpret((GET `id`)) :=
 		1. *Throw:* a new ReferenceError.
 ;
 
+Value! Interpret((ENV.POP)) :=
+	1. *If* the environment stack is empty:
+		1. *Throw:* a new RangeError.
+	2. *Else:*
+		1. *Return:* the value at top of the environment stack.
+;
+
+Value! Interpret((ENV.GET `index`)) :=
+	1. *If* `index` is less than 0 or greater than or equal to the environment stack size:
+		1. *Throw:* a new RangeError.
+	2. *Else:*
+		1. *Return:* the value at index `index` (in FIFO order) from the environment stack.
+;
+
 String! Interpret((STR.TEMPLATE `values`)) :=
 	1. *Let* `values` be a mapping for each `value` in `values` to *Unwrap:* `Interpret(value)`.
 	2. *Let* `strings` be a mapping for each `value` in `values` to `String(value)`.
@@ -507,6 +521,17 @@ Nil! Interpret((DECL `id` `type`)) :=
 
 Nil! Interpret((SET `id` `v`)) :=
 	1. Set the key `id` to the value `Interpret(v)` in the interpreter’s symbol table.
+;
+
+Nil! Interpret((ENV.PUSH `value`)) :=
+	1. Put `value` at the top of the environment stack.
+;
+
+Nil! Interpret((ENV.SET `index` `value`)) :=
+	1. *If* `index` is less than 0 or greater than or equal to the environment stack size:
+		1. *Throw:* a new RangeError.
+	2. *Else:*
+		1. Replace the value at index `index` (in FIFO order) in the environment stack with `value`.
 ;
 
 Nil! Interpret((LIST.SET `obj` `accessor` `v`)) :=

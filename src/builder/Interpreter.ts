@@ -1,4 +1,5 @@
 import * as assert from 'node:assert';
+import {Stack} from '../lib/index.ts';
 import type {VALUE} from '../typer/index.ts';
 import {SymbolSchema} from '../validator/index.ts';
 import type {BuilderSymbol} from './Builder.ts';
@@ -12,6 +13,9 @@ export class Interpreter {
 	 * If the variable is declared but uninitialized/deleted, its value is an empty `Maybe` object (a `None`).
 	 */
 	readonly #symbolTable = new Map<BuilderSymbol, VALUE.Value>();
+
+	/** A stack of local variable/temp values. */
+	public readonly valueStack = new Stack<VALUE.Value>();
 
 	readonly #blocks = new Map<string, CfgNode>();
 

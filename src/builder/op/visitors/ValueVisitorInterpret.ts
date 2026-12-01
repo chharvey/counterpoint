@@ -93,14 +93,12 @@ export class ValueVisitorInterpret extends ValueVisitor<VALUE.Value> {
 		}
 	}
 
-	public override visitEnvPop(val: EnvPop): VALUE.Value {
-		val;
-		throw new Error('not yet supported.');
+	public override visitEnvPop(_val: EnvPop): VALUE.Value {
+		return this.interp.valueStack.pop();
 	}
 
 	public override visitEnvGet(val: EnvGet): VALUE.Value {
-		val;
-		throw new Error('not yet supported.');
+		return this.interp.valueStack.getFifo(Number(val.index));
 	}
 
 	public override visitTemplate(val: Template): VALUE.Value {

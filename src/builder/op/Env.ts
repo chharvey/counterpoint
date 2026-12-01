@@ -18,7 +18,7 @@ export class EnvPop extends ValueTac {
 /** Read a value from an index in the environment stack. */
 export class EnvGet extends ValueTac {
 	public constructor(
-		private readonly index: bigint,
+		public readonly index: bigint,
 		typ: TYPE.Type,
 	) {
 		super(OpCode.ENV_GET, typ);
@@ -34,7 +34,7 @@ export class EnvGet extends ValueTac {
 
 /** Push a value to the top of the environment stack. */
 export class EnvPush extends Instruction {
-	public constructor(private readonly value: Value) {
+	public constructor(public readonly value: Value) {
 		super(OpCode.ENV_PUSH);
 	}
 
@@ -49,8 +49,8 @@ export class EnvPush extends Instruction {
 /** Write a value to an index in the environment stack. */
 export class EnvSet extends Instruction {
 	public constructor(
-		private readonly index: bigint,
-		private readonly value: Value,
+		public readonly index: bigint,
+		public readonly value: Value,
 	) {
 		super(OpCode.ENV_SET);
 	}

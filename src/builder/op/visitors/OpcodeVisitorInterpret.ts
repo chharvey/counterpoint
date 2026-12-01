@@ -39,13 +39,11 @@ export class OpcodeVisitorInterpret extends OpcodeVisitor<void> {
 	}
 
 	public override visitEnvPush(instr: EnvPush): void {
-		instr;
-		throw new Error('not yet supported.');
+		this.interp.valueStack.push(this.#valueVisitorInterpret.visit(instr.value));
 	}
 
 	public override visitEnvSet(instr: EnvSet): void {
-		instr;
-		throw new Error('not yet supported.');
+		this.interp.valueStack.setFifo(Number(instr.index), this.#valueVisitorInterpret.visit(instr.value));
 	}
 
 	public override visitCollectionDynamicSet(instr: CollectionDynamicSet): void {
