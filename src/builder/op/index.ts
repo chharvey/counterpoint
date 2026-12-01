@@ -36,6 +36,8 @@ export * from './CollectionDynamicSet.ts';
 export * from './CollectionDynamicCopy.ts';
 export * from './Return.ts';
 
+export * from './Env.ts';
+
 export * from './Terminator.ts';
 export * from './Goto.ts';
 export * from './GotoConditional.ts';

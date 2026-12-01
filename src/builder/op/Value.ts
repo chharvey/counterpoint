@@ -8,6 +8,8 @@ import {
 	Trap,
 	Const,
 	Get,
+	EnvPop,
+	EnvGet,
 	Template,
 	CollectionLinearNew,
 	RecordNew,
@@ -41,6 +43,8 @@ export abstract class ValueVisitor<T> {
 	public visitTrap                 (val: Trap):                 T { return this.defaultVisit(val); }
 	public visitConst                (val: Const):                T { return this.defaultVisit(val); }
 	public visitGet                  (val: Get):                  T { return this.defaultVisit(val); }
+	public visitEnvPop               (val: EnvPop):               T { return this.defaultVisit(val); }
+	public visitEnvGet               (val: EnvGet):               T { return this.defaultVisit(val); }
 	public visitTemplate             (val: Template):             T { return this.defaultVisit(val); }
 	public visitCollectionLinearNew  (val: CollectionLinearNew):  T { return this.defaultVisit(val); }
 	public visitRecordNew            (val: RecordNew):            T { return this.defaultVisit(val); }
@@ -69,6 +73,8 @@ export abstract class ValueVisitor<T> {
 			case Trap:                 { return this.visitTrap                 (val as Trap); }
 			case Const:                { return this.visitConst                (val as Const); }
 			case Get:                  { return this.visitGet                  (val as Get); }
+			case EnvPop:               { return this.visitEnvPop               (val as EnvPop); } // eslint-disable-line @typescript-eslint/no-unnecessary-type-assertion
+			case EnvGet:               { return this.visitEnvGet               (val as EnvGet); }
 			case Template:             { return this.visitTemplate             (val as Template); }
 			case CollectionLinearNew:  { return this.visitCollectionLinearNew  (val as CollectionLinearNew); }
 			case RecordNew:            { return this.visitRecordNew            (val as RecordNew); }

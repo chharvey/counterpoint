@@ -37,6 +37,7 @@ import type {CollectionDynamicGet} from '../CollectionDynamicGet.ts';
 import type {Call} from '../Call.ts';
 import type {Unop} from '../Unop.ts';
 import type {Binop} from '../Binop.ts';
+import type {EnvPop, EnvGet} from '../Env.ts';
 import {memoizePerCode} from './decorators.ts';
 
 
@@ -102,6 +103,19 @@ export class ValueVisitorCodegen extends ValueVisitor<binaryen.ExpressionRef /* 
 		}
 		return this.cg.getLocalOrThrow(val.target).get();
 	}
+
+	@memoizePerCode
+	public override visitEnvPop(val: EnvPop): binaryen.ExpressionRef /* (ref $Value) */ {
+		val;
+		throw new Error('not yet supported.');
+	}
+
+	@memoizePerCode
+	public override visitEnvGet(val: EnvGet): binaryen.ExpressionRef /* (ref $Value) */ {
+		val;
+		throw new Error('not yet supported.');
+	}
+
 
 	@memoizePerCode
 	public override visitTemplate(val: Template): binaryen.ExpressionRef /* (ref $Value) */ {

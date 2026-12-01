@@ -3,6 +3,8 @@ import {
 	Trap,
 	Const,
 	Get,
+	EnvPop,
+	EnvGet,
 	Template,
 	CollectionLinearNew,
 	RecordNew,
@@ -25,6 +27,8 @@ import {
 	Drop,
 	Decl,
 	Set as OpSet,
+	EnvPush,
+	EnvSet,
 	CollectionDynamicSet,
 	CollectionDynamicCopy,
 	Return,
@@ -54,6 +58,8 @@ export enum OpCode {
 	STR_TEMPLATE,
 
 	GET,
+	ENV_POP,
+	ENV_GET,
 
 	TUPLE_NEW,
 	RECORD_NEW,
@@ -133,6 +139,8 @@ export enum OpCode {
 	DROP,
 	DECL,
 	SET,
+	ENV_PUSH,
+	ENV_SET,
 
 	LIST_SET,
 	DICT_SET,
@@ -157,6 +165,8 @@ export abstract class OpcodeVisitor<T> {
 	public visitTrap                 (val: Trap):                 T { return this.defaultVisit(val); }
 	public visitConst                (val: Const):                T { return this.defaultVisit(val); }
 	public visitGet                  (val: Get):                  T { return this.defaultVisit(val); }
+	public visitEnvPop               (val: EnvPop):               T { return this.defaultVisit(val); }
+	public visitEnvGet               (val: EnvGet):               T { return this.defaultVisit(val); }
 	public visitTemplate             (val: Template):             T { return this.defaultVisit(val); }
 	public visitCollectionLinearNew  (val: CollectionLinearNew):  T { return this.defaultVisit(val); }
 	public visitRecordNew            (val: RecordNew):            T { return this.defaultVisit(val); }
@@ -180,6 +190,8 @@ export abstract class OpcodeVisitor<T> {
 	public visitDrop                  (instr: Drop):                  T { return this.defaultVisit(instr); }
 	public visitDecl                  (instr: Decl):                  T { return this.defaultVisit(instr); }
 	public visitSet                   (instr: OpSet):                 T { return this.defaultVisit(instr); }
+	public visitEnvPush               (instr: EnvPush):               T { return this.defaultVisit(instr); }
+	public visitEnvSet                (instr: EnvSet):                T { return this.defaultVisit(instr); }
 	public visitCollectionDynamicSet  (instr: CollectionDynamicSet):  T { return this.defaultVisit(instr); }
 	public visitCollectionDynamicCopy (instr: CollectionDynamicCopy): T { return this.defaultVisit(instr); }
 	public visitReturn                (instr: Return):                T { return this.defaultVisit(instr); }
@@ -199,6 +211,8 @@ export abstract class OpcodeVisitor<T> {
 			case Trap:                 { return this.visitTrap                 (op as Trap); }
 			case Const:                { return this.visitConst                (op as Const); }
 			case Get:                  { return this.visitGet                  (op as Get); }
+			case EnvPop:               { return this.visitEnvPop               (op as EnvPop); }
+			case EnvGet:               { return this.visitEnvGet               (op as EnvGet); }
 			case Template:             { return this.visitTemplate             (op as Template); }
 			case CollectionLinearNew:  { return this.visitCollectionLinearNew  (op as CollectionLinearNew); }
 			case RecordNew:            { return this.visitRecordNew            (op as RecordNew); }
@@ -222,6 +236,8 @@ export abstract class OpcodeVisitor<T> {
 			case Drop:                  { return this.visitDrop                  (op as Drop); }
 			case Decl:                  { return this.visitDecl                  (op as Decl); }
 			case OpSet:                 { return this.visitSet                   (op as OpSet); }
+			case EnvPush:               { return this.visitEnvPush               (op as EnvPush); }
+			case EnvSet:                { return this.visitEnvSet                (op as EnvSet); }
 			case CollectionDynamicSet:  { return this.visitCollectionDynamicSet  (op as CollectionDynamicSet); }
 			case CollectionDynamicCopy: { return this.visitCollectionDynamicCopy (op as CollectionDynamicCopy); }
 			case Return:                { return this.visitReturn                (op as Return); }

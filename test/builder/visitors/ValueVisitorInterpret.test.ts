@@ -132,6 +132,10 @@ test.suite('ValueVisitorInterpret#visit', () => {
 	});
 
 
+	test.test.todo('EnvPop');
+	test.test.todo('EnvGet');
+
+
 	test.test('Template interprets each child, stringifies, and concatenates.', () => {
 		assert_equal_values(interpret_extracted_drops(`{
 			val mut x: int = 85;

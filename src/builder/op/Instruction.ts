@@ -2,6 +2,8 @@ import {
 	Drop,
 	Decl,
 	Set as OpSet,
+	EnvPush,
+	EnvSet,
 	CollectionDynamicSet,
 	CollectionDynamicCopy,
 	Return,
@@ -15,6 +17,8 @@ export abstract class InstrVisitor<T> {
 	public visitDrop                  (instr: Drop):                  T { return this.defaultVisit(instr); }
 	public visitDecl                  (instr: Decl):                  T { return this.defaultVisit(instr); }
 	public visitSet                   (instr: OpSet):                 T { return this.defaultVisit(instr); }
+	public visitEnvPush               (instr: EnvPush):               T { return this.defaultVisit(instr); }
+	public visitEnvSet                (instr: EnvSet):                T { return this.defaultVisit(instr); }
 	public visitCollectionDynamicSet  (instr: CollectionDynamicSet):  T { return this.defaultVisit(instr); }
 	public visitCollectionDynamicCopy (instr: CollectionDynamicCopy): T { return this.defaultVisit(instr); }
 	public visitReturn                (term: Return):                 T { return this.defaultVisit(term); }
@@ -28,6 +32,8 @@ export abstract class InstrVisitor<T> {
 			case Drop:                  { return this.visitDrop                  (instr as Drop); }
 			case Decl:                  { return this.visitDecl                  (instr as Decl); }
 			case OpSet:                 { return this.visitSet                   (instr as OpSet); }
+			case EnvPush:               { return this.visitEnvPush               (instr as EnvPush); }
+			case EnvSet:                { return this.visitEnvSet                (instr as EnvSet); }
 			case CollectionDynamicSet:  { return this.visitCollectionDynamicSet  (instr as CollectionDynamicSet); }
 			case CollectionDynamicCopy: { return this.visitCollectionDynamicCopy (instr as CollectionDynamicCopy); }
 			case Return:                { return this.visitReturn                (instr as Return); }
@@ -46,6 +52,8 @@ export abstract class InstrVisitor<T> {
  * - Drop
  * - Decl
  * - OpSet
+ * - EnvPush
+ * - EnvSet
  * - CollectionDynamicSet
  * - CollectionDynamicCopy
  * - Return

@@ -12,6 +12,8 @@ import type {OpCode} from './Opcode.ts';
  * - Trap
  * - Const
  * - Get
+ * - EnvPop
+ * - EnvGet
  */
 export abstract class ValueTac extends Value {
 	public constructor(op_code: OpCode, type: TYPE.Type) {

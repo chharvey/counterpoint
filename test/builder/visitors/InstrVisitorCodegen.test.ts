@@ -81,6 +81,10 @@ test.suite('InstrVisitorCodegen#visit', () => {
 	});
 
 
+	test.test.todo('EnvPush');
+	test.test.todo('EnvSet');
+
+
 	test.suite('CollectionDynamicSet', () => {
 		test.test('LIST.SET', () => {
 			const {builder, cg, wasm, visitors: {codegen: {instr: VISITOR}}} = setupScript(`{

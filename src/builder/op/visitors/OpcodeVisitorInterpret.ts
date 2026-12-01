@@ -12,6 +12,7 @@ import type {Set as OpSet} from '../Set.ts';
 import type {CollectionDynamicSet} from '../CollectionDynamicSet.ts';
 import type {CollectionDynamicCopy} from '../CollectionDynamicCopy.ts';
 import type {Return} from '../Return.ts';
+import type {EnvPush, EnvSet} from '../Env.ts';
 import type {Goto} from '../Goto.ts';
 import type {GotoConditional} from '../GotoConditional.ts';
 import {ValueVisitorInterpret} from './ValueVisitorInterpret.ts';
@@ -35,6 +36,16 @@ export class OpcodeVisitorInterpret extends OpcodeVisitor<void> {
 
 	public override visitSet(instr: OpSet): void {
 		this.interp.setSymbolValue(instr.target, this.#valueVisitorInterpret.visit(instr.value));
+	}
+
+	public override visitEnvPush(instr: EnvPush): void {
+		instr;
+		throw new Error('not yet supported.');
+	}
+
+	public override visitEnvSet(instr: EnvSet): void {
+		instr;
+		throw new Error('not yet supported.');
 	}
 
 	public override visitCollectionDynamicSet(instr: CollectionDynamicSet): void {

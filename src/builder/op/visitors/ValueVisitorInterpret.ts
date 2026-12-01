@@ -39,6 +39,7 @@ import type {CollectionDynamicGet} from '../CollectionDynamicGet.ts';
 import type {Call} from '../Call.ts';
 import type {Unop} from '../Unop.ts';
 import type {Binop} from '../Binop.ts';
+import type {EnvPop, EnvGet} from '../Env.ts';
 
 
 
@@ -90,6 +91,16 @@ export class ValueVisitorInterpret extends ValueVisitor<VALUE.Value> {
 		} else {
 			return this.interp.getSymbolValueOrThrow(val.target);
 		}
+	}
+
+	public override visitEnvPop(val: EnvPop): VALUE.Value {
+		val;
+		throw new Error('not yet supported.');
+	}
+
+	public override visitEnvGet(val: EnvGet): VALUE.Value {
+		val;
+		throw new Error('not yet supported.');
 	}
 
 	public override visitTemplate(val: Template): VALUE.Value {

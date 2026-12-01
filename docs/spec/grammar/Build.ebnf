@@ -30,6 +30,8 @@ FLOAT.CONST(VALUE.Float)   -> Value;
 STR.CONST  (VALUE.String)  -> Value;
 
 GET(SymbolSchemaVar|native-string) -> Value;
+ENV.POP()              -> Value;
+ENV.GET(native-bigint) -> Value;
 
 STR.TEMPLATE([Value*]) -> String;
 
@@ -113,6 +115,8 @@ DROP([Value]);
 
 DECL(SymbolSchemaVar|native-string Type);
 SET (SymbolSchemaVar|native-string [Value]);
+ENV.PUSH([Value]);
+ENV.SET(native-bigint [Value]);
 
 LIST.SET([Value Value Value]);
 DICT.SET([Value Value Value]);

@@ -17,6 +17,7 @@ import type {Set as OpSet} from '../Set.ts';
 import type {CollectionDynamicSet} from '../CollectionDynamicSet.ts';
 import type {CollectionDynamicCopy} from '../CollectionDynamicCopy.ts';
 import type {Return} from '../Return.ts';
+import type {EnvPush, EnvSet} from '../Env.ts';
 import {memoizePerCode} from './decorators.ts';
 import {ValueVisitorCodegen} from './ValueVisitorCodegen.ts';
 
@@ -57,6 +58,18 @@ export class InstrVisitorCodegen extends InstrVisitor<binaryen.ExpressionRef /* 
 	@memoizePerCode
 	public override visitSet(instr: OpSet): binaryen.ExpressionRef /* void */ {
 		return this.cg.getLocalOrThrow(instr.target).set(this.#valueVisitorCodegen.visit(instr.value));
+	}
+
+	@memoizePerCode
+	public override visitEnvPush(instr: EnvPush): binaryen.ExpressionRef /* void */ {
+		instr;
+		throw new Error('not yet supported.');
+	}
+
+	@memoizePerCode
+	public override visitEnvSet(instr: EnvSet): binaryen.ExpressionRef /* void */ {
+		instr;
+		throw new Error('not yet supported.');
 	}
 
 	@memoizePerCode

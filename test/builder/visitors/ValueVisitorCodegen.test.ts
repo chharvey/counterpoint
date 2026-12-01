@@ -105,6 +105,10 @@ test.suite('ValueVisitorCodegen#visit', () => {
 	});
 
 
+	test.test.todo('EnvPop');
+	test.test.todo('EnvGet');
+
+
 	test.test('Template returns (block) containing static repetition of (array.copy).', () => {
 		const {builder, cg, wasm, visitors} = setupScript(`{
 			val user: (name: str) = (name= "Alan");
