@@ -73,9 +73,18 @@ export class CodeGenerator {
 	public readonly mod: binaryen.Module;
 
 
-	public constructor(public readonly vm: VirtualMachine = new VirtualMachine()) {
-		this.mod = new binaryen.Module();
-		this.mod.features = vm.mod.features;
+	public constructor(
+		/** Virtual Machine for access to heap types and VM functions. */
+		public readonly vm: VirtualMachine = new VirtualMachine(),
+		mod?: binaryen.Module,
+		private readonly paramCount: number = 0,
+	) {
+		if (mod) {
+			this.mod = mod;
+		} else {
+			this.mod = new binaryen.Module();
+			this.mod.features = vm.mod.features;
+		}
 	}
 
 	/**
@@ -85,7 +94,7 @@ export class CodeGenerator {
 	 * @return      the new local variable
 	 */
 	public newLocal(value: binaryen.ExpressionRef, typ?: binaryen.Type): Local {
-		const local = new Local(this.mod.wasm, this.#locals.size, value, typ);
+		const local = new Local(this.mod.wasm, this.paramCount + this.#locals.size, value, typ);
 		this.#locals.add(local);
 		return local;
 	}
@@ -115,7 +124,7 @@ export class CodeGenerator {
 	public setLocal(schema: BuilderSymbol, value: binaryen.ExpressionRef, typ?: binaryen.Type): boolean {
 		let did: boolean = false;
 		if (!this.getLocal(schema)) {
-			this.#locals.add(new Local(this.mod.wasm, this.#locals.size, value, typ, schema));
+			this.#locals.add(new Local(this.mod.wasm, this.paramCount + this.#locals.size, value, typ, schema));
 			did = true;
 		}
 		return did;
@@ -424,7 +433,7 @@ export class CodeGenerator {
 	public codegenClosure(arity: bigint, builder: Builder): binaryen.ExpressionRef /* (ref $Closure) */ {
 		const {vm: {heaptype, reftype, reftypeNull}, mod: {wasm}} = this;
 		const fn_name: string = `func-${this.#funcCounter++}`;
-		const cg = new CodeGenerator(this.vm);
+		const cg = new CodeGenerator(this.vm, this.mod, 2);
 		const body: binaryen.ExpressionRef /* void */ = builder.codegen(cg); // need to code-gen first before getting all locals below
 		this.mod.functions.add(
 			fn_name,
