@@ -322,9 +322,9 @@ export class OpcodeVisitorValidate extends OpcodeVisitor<void> {
 	}
 
 	public override visitReturn(instr: Return): void {
-		instr.value && this.visit(instr.value);
+		this.visit(instr.value);
 		if (!instr.isReturn) {
-			assert.ok(instr.value!.type.isSubtypeOf(TYPE.EXCP));
+			assert.ok(instr.value.type.isSubtypeOf(TYPE.EXCP));
 		}
 	}
 

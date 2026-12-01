@@ -450,7 +450,7 @@ test.suite('InstrVisitorCodegen#visit', () => {
 				wasm.return(wasm.tuple.make([genConst(cg, 4.2),            ref_null_Exception])),
 				wasm.return(wasm.tuple.make([Value.VOID,                   ref_null_Exception])),
 				wasm.return(wasm.tuple.make([ref_null_Value,               wasm.ref.cast(
-					visitors.codegen.value.visit((builder.instructions.at(-1) as OP.Return).value!), // the exact expression is needed from the ‘actual’ side; cannot be mocked with a new `local.get`
+					visitors.codegen.value.visit((builder.instructions.at(-1) as OP.Return).value), // the exact expression is needed from the ‘actual’ side; cannot be mocked with a new `local.get`
 					reftype.Exception,
 				)])),
 			],

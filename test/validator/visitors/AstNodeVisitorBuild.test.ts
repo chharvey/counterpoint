@@ -22,7 +22,7 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 					(DROP (CALL (GET $0)))
 					(SET $0 (FUNC.NEW f {${xjs.String.dedent`
 						"block-0":
-							(RETURN void nil)
+							(RETURN (VOID) nil)
 							(ENDPROGRAM)
 					`}}))
 					(ENDPROGRAM)
@@ -129,7 +129,7 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 							(DECL <int> $0)
 							(SET $0 (INT.ADD (INT.CONST 1) (INT.CONST 2)))
 							(DROP (ID (GET $0) (INT.CONST 3)))
-							(RETURN void nil)
+							(RETURN (VOID) nil)
 							(ENDPROGRAM)
 					`}}))
 					(ENDPROGRAM)
@@ -172,7 +172,7 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 						"block-0":
 							(DROP (INT.ADD (GET x) (INT.CONST 10)))
 							(SET y (FLOAT.CONST 5.2))
-							(RETURN void nil)
+							(RETURN (VOID) nil)
 							(ENDPROGRAM)
 					`}}))
 					(ENDPROGRAM)
@@ -241,7 +241,7 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 					(SET z (FUNC.NEW {${xjs.String.dedent`
 						"block-0":
 							(DROP (CALL (GET x)))
-							(RETURN void nil)
+							(RETURN (VOID) nil)
 					`}}))
 					(DECL <int> y)
 					(SET y (INT.CONST 42))
@@ -272,7 +272,7 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 							(DROP (GET foo))
 							(DROP (GET bar))
 							(DROP (GET qux))
-							(RETURN void nil)
+							(RETURN (VOID) nil)
 							(DROP (INT.CONST 42))
 							(ENDPROGRAM)
 					`}}))

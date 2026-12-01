@@ -275,9 +275,7 @@ export class InstrVisitorCodegen extends InstrVisitor<binaryen.ExpressionRef /* 
 
 	@memoizePerCode
 	public override visitReturn(instr: Return): binaryen.ExpressionRef /* void */ {
-		const value: binaryen.ExpressionRef /* (ref $Value) */ = instr.value
-			? this.#valueVisitorCodegen.visit(instr.value)
-			: this.cg.vm.Value.VOID;
+		const value: binaryen.ExpressionRef /* (ref $Value) */ = this.#valueVisitorCodegen.visit(instr.value);
 
 		return this.wasm.return(this.wasm.tuple.make((instr.isReturn
 			? [value,                                   this.wasm.ref.null(this.heaptype.Exception)]
