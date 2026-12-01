@@ -62,14 +62,15 @@ export class InstrVisitorCodegen extends InstrVisitor<binaryen.ExpressionRef /* 
 
 	@memoizePerCode
 	public override visitEnvPush(instr: EnvPush): binaryen.ExpressionRef /* void */ {
-		instr;
-		throw new Error('not yet supported.');
+		return this.cg.vm.ENV.push(this.#valueVisitorCodegen.visit(instr.value));
 	}
 
 	@memoizePerCode
 	public override visitEnvSet(instr: EnvSet): binaryen.ExpressionRef /* void */ {
-		instr;
-		throw new Error('not yet supported.');
+		return this.cg.vm.ENV.set(
+			this.wasm.i32.const(Number(instr.index)),
+			this.#valueVisitorCodegen.visit(instr.value),
+		);
 	}
 
 	@memoizePerCode

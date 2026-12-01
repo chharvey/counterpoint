@@ -105,15 +105,13 @@ export class ValueVisitorCodegen extends ValueVisitor<binaryen.ExpressionRef /* 
 	}
 
 	@memoizePerCode
-	public override visitEnvPop(val: EnvPop): binaryen.ExpressionRef /* (ref $Value) */ {
-		val;
-		throw new Error('not yet supported.');
+	public override visitEnvPop(_val: EnvPop): binaryen.ExpressionRef /* (ref $Value) */ {
+		return this.cg.vm.ENV.pop();
 	}
 
 	@memoizePerCode
 	public override visitEnvGet(val: EnvGet): binaryen.ExpressionRef /* (ref $Value) */ {
-		val;
-		throw new Error('not yet supported.');
+		return this.cg.vm.ENV.get(this.wasm.i32.const(Number(val.index)));
 	}
 
 
