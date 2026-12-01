@@ -182,7 +182,7 @@
 		;; the stored value
 		(field $map (ref $Map))
 	)))
-	;; ;; precursor to the Counterpoint `Function` class
+	;; precursor to the Counterpoint `Function` class
 	(type $Cpl-Function (sub final $Object (struct
 		;; --- inherited ---
 		(field $class (ref null $Class))
