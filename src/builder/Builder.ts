@@ -52,6 +52,15 @@ export class Builder {
 	/** A map containing local variable/temp statuses. */
 	readonly #symbols = new Map<BuilderSymbol, BuilderSymbolStatus>();
 
+	/** Stack of variable schemata corresponding to copy-captures of the function. */
+	public readonly captures: BuilderSymbol[] = [];
+
+	/** Stack of variable schemata corresponding to the function’s positional & named parameters (all arranged linearly). */
+	public readonly params: BuilderSymbol[] = [];
+
+	/** Stack of variable schemata corresponding to the function’s internal locals. */
+	public readonly locals: BuilderSymbol[] = [];
+
 	/**
 	 * Declared function overloads, stored in Temps.
 	 * Function overload declarations all share the same id, so SymbolSchemaFunc cannot be used.
@@ -151,6 +160,12 @@ export class Builder {
 			throw new Error('Builder does not have an active block to push to. Try calling `Builder#initiateBlock` first.');
 		}
 		this.currentBlock.pushInstruction(instr);
+	}
+
+	/** Utility method for pushing an `OP.Decl` instruction and pushing the target to locals. */
+	public declareLocal(target: OP.Decl['target']): void {
+		this.pushInstruction(new OP.Decl(target)); // first rethrows error
+		this.locals.push(target);
 	}
 
 	@runOnceMethod

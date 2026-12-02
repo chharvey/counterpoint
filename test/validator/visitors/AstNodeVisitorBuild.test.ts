@@ -184,8 +184,8 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 					(LOCAL.SET y (FLOAT.CONST 4.2))
 					(LOCAL.SET $0 (FUNC.NEW f {${xjs.String.dedent`
 						"block-0":
-							(DROP (INT.ADD (LOCAL.GET x) (INT.CONST 10)))
-							(LOCAL.SET y (FLOAT.CONST 5.2))
+							(DROP (INT.ADD (CAPT.GET x) (INT.CONST 10)))
+							(CAPT.SET y (FLOAT.CONST 5.2))
 							(RETURN void nil)
 							(ENDPROGRAM)
 					`}}))
@@ -218,7 +218,7 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 									(LOCAL.DECL <Function> $0)
 									(LOCAL.SET $0 (FUNC.NEW inner {${xjs.String.dedent`
 										"block-0":
-											(RETURN (LOCAL.GET x) nil)
+											(RETURN (CAPT.GET x) nil)
 											(ENDPROGRAM)
 									`}}))
 									(RETURN (FUNC.NEW {${xjs.String.dedent`
@@ -254,14 +254,37 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 					(LOCAL.DECL <Function> $0)
 					(LOCAL.SET $0 (FUNC.NEW f {${xjs.String.dedent`
 						"block-0":
-							(LOCAL.DECL <int> foo)
-							(LOCAL.DECL <int> bar)
-							(LOCAL.DECL <Maybe> qux)
-							(DROP (LOCAL.GET foo))
-							(DROP (LOCAL.GET bar))
-							(DROP (LOCAL.GET qux))
+							(DROP (PARAM.GET foo))
+							(DROP (PARAM.GET bar))
+							(DROP (PARAM.GET qux))
 							(RETURN void nil)
 							(DROP (INT.CONST 42))
+							(ENDPROGRAM)
+					`}}))
+					(ENDPROGRAM)
+			`.trim());
+		});
+		test.test('writable parameters.', () => {
+			assert.strictEqual(setupScript(`{
+				func f(mut foo: int, mut bar?: int = 41, mut qux?: int): void {
+					set foo = foo + 1;
+					set bar = bar + 1;
+					set qux = qux~? + 1;
+					return;
+				}
+			}`, {codegen: false}).builder.print(), xjs.String.dedent`
+				"block-0":
+					(LOCAL.DECL <Function> $0)
+					(LOCAL.SET $0 (FUNC.NEW f {${xjs.String.dedent`
+						"block-0":
+							(PARAM.SET foo (INT.ADD (PARAM.GET foo) (INT.CONST 1)))
+							(PARAM.SET bar (INT.ADD (PARAM.GET bar) (INT.CONST 1)))
+							(LOCAL.DECL <int> $0)
+							(LOCAL.SET $0 (MAYBE.UNWRAP (PARAM.GET qux)))
+							(LOCAL.DECL <int> $1)
+							(LOCAL.SET $1 (INT.ADD (LOCAL.GET $0) (INT.CONST 1)))
+							(PARAM.SET qux (MAYBE.NEW (LOCAL.GET $1)))
+							(RETURN void nil)
 							(ENDPROGRAM)
 					`}}))
 					(ENDPROGRAM)
@@ -345,14 +368,12 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 					(LOCAL.DECL <Function> $1)
 					(LOCAL.SET $0 (FUNC.NEW inc {${xjs.String.dedent`
 						"block-0":
-							(LOCAL.DECL <int> x)
-							(RETURN (INT.ADD (LOCAL.GET x) (INT.CONST 1)) nil)
+							(RETURN (INT.ADD (PARAM.GET x) (INT.CONST 1)) nil)
 							(ENDPROGRAM)
 					`}}))
 					(LOCAL.SET $1 (FUNC.NEW inc {${xjs.String.dedent`
 						"block-0":
-							(LOCAL.DECL <float> x)
-							(RETURN (FLOAT.ADD (LOCAL.GET x) (FLOAT.CONST 1.0)) nil)
+							(RETURN (FLOAT.ADD (PARAM.GET x) (FLOAT.CONST 1.0)) nil)
 							(ENDPROGRAM)
 					`}}))
 					(ENDPROGRAM)
@@ -377,9 +398,9 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 		assert.strictEqual(builder.instructions.length, 2);
 		return assert.strictEqual(builder.print(), xjs.String.dedent`
 			"block-0":
-				(DROP (LOCAL.GET x))
+				(DROP (GLOBAL.GET x)) ;; global because \`stmts[0]\` has not been visited
 				(DROP (INT.CONST 42))
-		`.trim());
+		`.replaceAll(/\x20*;;.*\n/g, '\n').trim());
 	});
 
 
@@ -391,8 +412,8 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 		VISITOR.visit(stmts[1]);
 		return assert.strictEqual(builder.print(), xjs.String.dedent`
 			"block-0":
-				(DROP (LOCAL.GET x))
-		`.trim());
+				(DROP (GLOBAL.GET x)) ;; global because \`stmts[0]\` has not been visited
+		`.replaceAll(/\x20*;;.*\n/g, '\n').trim());
 	});
 
 
@@ -407,10 +428,10 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 			stmts.slice(1).forEach((stmt) => VISITOR.visit(stmt));
 			return assert.strictEqual(builder.print(), xjs.String.dedent`
 				"block-0":
-					(LOCAL.SET x (INT.CONST 43))
-					(LOCAL.SET x (INT.CONST 44))
-					(LOCAL.SET x (INT.CONST -42))
-			`.trim());
+					(GLOBAL.SET x (INT.CONST 43)) ;; global because \`stmts[0]\` has not been visited
+					(GLOBAL.SET x (INT.CONST 44))
+					(GLOBAL.SET x (INT.CONST -42))
+			`.replaceAll(/\x20*;;.*\n/g, '\n').trim());
 		});
 		test.test('for optional variables: wraps value in (MAYBE.NEW).', () => {
 			const {stmts, builder, visitors: {build: {node: VISITOR}}} = setupScript(`{
@@ -420,8 +441,8 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 			stmts.slice(1).forEach((stmt) => VISITOR.visit(stmt));
 			return assert.strictEqual(builder.print(), xjs.String.dedent`
 				"block-0":
-					(LOCAL.SET x (MAYBE.NEW (INT.CONST 42)))
-			`.trim());
+					(GLOBAL.SET x (MAYBE.NEW (INT.CONST 42))) ;; global because \`stmts[0]\` has not been visited
+			`.replaceAll(/\x20*;;.*\n/g, '\n').trim());
 		});
 		test.test('deletion: pushes (LOCAL.SET) with an empty (MAYBE.NEW).', () => {
 			const {stmts, builder, visitors: {build: {node: VISITOR}}} = setupScript(`{
@@ -431,8 +452,8 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 			stmts.slice(1).forEach((stmt) => VISITOR.visit(stmt));
 			return assert.strictEqual(builder.print(), xjs.String.dedent`
 				"block-0":
-					(LOCAL.SET x (MAYBE.NEW))
-			`.trim());
+					(GLOBAL.SET x (MAYBE.NEW)) ;; global because \`stmts[0]\` has not been visited
+			`.replaceAll(/\x20*;;.*\n/g, '\n').trim());
 		});
 		test.test('for collections: pushes OP.CollectionDynamicSet.', () => {
 			assert.strictEqual(setupScript(`{

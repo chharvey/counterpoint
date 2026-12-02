@@ -6,7 +6,10 @@ import type {
 	VirtualMachine,
 } from '../../../index.ts';
 import {TYPE} from '../../../typer/index.ts';
-import {TypeName} from '../utils-public.ts';
+import {
+	TypeName,
+	VarScope,
+} from '../utils-public.ts';
 import {
 	InstrVisitor,
 	type Instruction,
@@ -56,7 +59,16 @@ export class InstrVisitorCodegen extends InstrVisitor<binaryen.ExpressionRef /* 
 
 	@memoizePerCode
 	public override visitSet(instr: OpSet): binaryen.ExpressionRef /* void */ {
-		return this.cg.getLocalOrThrow(instr.target).set(this.#valueVisitorCodegen.visit(instr.value));
+		switch (instr.scope) {
+			case VarScope.LOCAL: {
+				return this.cg.getLocalOrThrow(instr.target).set(this.#valueVisitorCodegen.visit(instr.value));
+			}
+			case VarScope.PARAM:
+			case VarScope.CAPT:
+			case VarScope.GLOBAL: {
+				throw new Error('not yet supported.');
+			}
+		}
 	}
 
 	@memoizePerCode

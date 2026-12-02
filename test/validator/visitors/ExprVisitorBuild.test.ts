@@ -2306,17 +2306,14 @@ test.suite('ExprVisitorBuild#visit', () => {
 					(LOCAL.SET z (INT.CONST 42))
 					(DROP (FUNC.NEW {${xjs.String.dedent`
 						"block-0":
-							(LOCAL.DECL <int> x)
-							(DROP (LOCAL.GET x))
+							(DROP (PARAM.GET x))
 							(RETURN void nil)
 							(ENDPROGRAM)
 					`}}))
 					(DROP (FUNC.NEW {${xjs.String.dedent`
 						"block-0":
-							(LOCAL.DECL <float> x)
-							(LOCAL.DECL <float> y)
-							(DROP (FLOAT.ADD (LOCAL.GET x) (LOCAL.GET y)))
-							(DROP (INT.ADD (LOCAL.GET z) (INT.CONST 10)))
+							(DROP (FLOAT.ADD (PARAM.GET x) (PARAM.GET y)))
+							(DROP (INT.ADD (CAPT.GET z) (INT.CONST 10)))
 							(RETURN void nil)
 							(ENDPROGRAM)
 					`}}))
@@ -2349,7 +2346,7 @@ test.suite('ExprVisitorBuild#visit', () => {
 									(LOCAL.DECL <Function> inner)
 									(LOCAL.SET inner (FUNC.NEW {${xjs.String.dedent`
 										"block-0":
-											(RETURN (LOCAL.GET x) nil)
+											(RETURN (CAPT.GET x) nil)
 											(ENDPROGRAM)
 									`}}))
 									(RETURN (LOCAL.GET inner) nil)

@@ -26,7 +26,6 @@ import {
 	Call,
 	Unop,
 	Binop,
-	Decl,
 	Set as OpSet,
 } from './index.ts';
 import {VarScope} from './utils-public.ts';
@@ -158,7 +157,7 @@ export abstract class Value extends Opcode {
 	 */
 	public asTac(builder: Builder): ValueTac {
 		const temp: Temp = builder.newTemp(this.type);
-		builder.pushInstruction(new Decl(temp));
+		builder.declareLocal(temp);
 		builder.pushInstruction(new OpSet(VarScope.LOCAL, temp, this));
 		return new Get(VarScope.LOCAL, temp);
 	}

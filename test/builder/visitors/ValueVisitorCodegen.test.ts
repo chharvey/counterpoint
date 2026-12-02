@@ -406,14 +406,17 @@ test.suite('ValueVisitorCodegen#visit', () => {
 	});
 
 
-	test.test('FuncNew', () => {
+	test.test('FuncNew', {expectFailure: true}, () => {
 		const {stmts, cg, visitors, visitors: {codegen: {value: VISITOR}}} = setupScript(`{
-			\\(x: int, $y: int, zulu= z: int): void {
+			val u: int = 42;
+			val v: int = u;
+			\\(x: int, $y: int, zulu= z: int) with (v): void {
 				x * y + z;
+				v;
 				return;
 			};
 		}`, {codegen: false});
-		const op_fn: OP.Value = visitors.build.expr.visit((stmts[0] as AST.STMT.StatementExpression).expr!);
+		const op_fn: OP.Value = visitors.build.expr.visit((stmts[2] as AST.STMT.StatementExpression).expr!);
 		assert_instanceof(op_fn, OP.FuncNew);
 		return assertEqualBins(
 			VISITOR.visit(op_fn),

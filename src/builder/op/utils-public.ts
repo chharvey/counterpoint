@@ -6,7 +6,6 @@ import type {
 import {
 	type Value,
 	Get,
-	Decl,
 	Set as OpSet,
 	Goto,
 	GotoConditional,
@@ -140,7 +139,7 @@ export function conditional_expression(
 	const label_endif: string = builder.newLabel();
 
 	const result: Temp = builder.newTemp(return_type);
-	builder.pushInstruction(new Decl(result));
+	builder.declareLocal(result);
 	builder.terminateBlock(new GotoConditional(condition(), label_then, label_else));
 
 	builder.initiateBlock(label_then);

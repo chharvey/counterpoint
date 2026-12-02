@@ -10,7 +10,10 @@ import {
 	CORE_LIB_NAMES,
 } from '../../../parser/index.ts';
 import {SymbolSchemaClass} from '../../../validator/index.ts';
-import {TypeName} from '../utils-public.ts';
+import {
+	TypeName,
+	VarScope,
+} from '../utils-public.ts';
 import {OpCode} from '../Opcode.ts';
 import {
 	ValueVisitor,
@@ -100,7 +103,16 @@ export class ValueVisitorCodegen extends ValueVisitor<binaryen.ExpressionRef /* 
 				case CoreLibName.CLASS:     { return this.cg.vm.Class.CLASS; }
 			}
 		}
-		return this.cg.getLocalOrThrow(val.target).get();
+		switch (val.scope) {
+			case VarScope.LOCAL: {
+				return this.cg.getLocalOrThrow(val.target).get();
+			}
+			case VarScope.PARAM:
+			case VarScope.CAPT:
+			case VarScope.GLOBAL: {
+				throw new Error('not yet supported.');
+			}
+		}
 	}
 
 	@memoizePerCode
