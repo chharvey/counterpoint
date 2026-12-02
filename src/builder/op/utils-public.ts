@@ -144,11 +144,11 @@ export function conditional_expression(
 	builder.terminateBlock(new GotoConditional(condition(), label_then, label_else));
 
 	builder.initiateBlock(label_then);
-	builder.pushInstruction(new OpSet(result, consequent()));
+	builder.pushInstruction(new OpSet(VarScope.LOCAL, result, consequent()));
 	builder.terminateBlock(new Goto(label_endif));
 
 	builder.initiateBlock(label_else);
-	builder.pushInstruction(new OpSet(result, alternative()));
+	builder.pushInstruction(new OpSet(VarScope.LOCAL, result, alternative()));
 	builder.terminateBlock(new Goto(label_endif));
 
 	builder.initiateBlock(label_endif);

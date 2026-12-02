@@ -136,6 +136,9 @@ export enum OpCode {
 	DROP,
 	LOCAL_DECL,
 	LOCAL_SET,
+	PARAM_SET,
+	CAPT_SET,
+	GLOBAL_SET,
 
 	LIST_SET,
 	DICT_SET,
