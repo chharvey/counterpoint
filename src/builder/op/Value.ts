@@ -29,6 +29,7 @@ import {
 	Decl,
 	Set as OpSet,
 } from './index.ts';
+import {GetName} from './utils-public.ts';
 import {
 	type OpCode,
 	Opcode,
@@ -142,9 +143,9 @@ export abstract class Value extends Opcode {
 	 * ```
 	 * (SET $0 (NEG x))          ;; t0 := -x
 	 * (SET $1 (MUL $0 2))       ;; t1 := t0 * 2
-	 * (SET $2 (ADD 5 (GET $1))) ;; t2 := 5 + t1
-	 * (SET $3 (SUB (GET $2) 3)) ;; t3 := t2 - 3
-	 * (GET $3)                  ;; t3
+	 * (SET $2 (ADD 5 (LOCAL.GET $1))) ;; t2 := 5 + t1
+	 * (SET $3 (SUB (LOCAL.GET $2) 3)) ;; t3 := t2 - 3
+	 * (LOCAL.GET $3)                  ;; t3
 	 * ```
 	 * Similarly, any compound objects (tuples, templates, etc.) should only contain TAC-formatted values.
 	 *
@@ -159,6 +160,6 @@ export abstract class Value extends Opcode {
 		const temp: Temp = builder.newTemp(this.type);
 		builder.pushInstruction(new Decl(temp));
 		builder.pushInstruction(new OpSet(temp, this));
-		return new Get(temp);
+		return new Get(GetName.LOCAL, temp);
 	}
 }

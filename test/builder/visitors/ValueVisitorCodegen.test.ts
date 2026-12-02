@@ -247,7 +247,7 @@ test.suite('ValueVisitorCodegen#visit', () => {
 					wasm.local.get(0, cg.vm.reftype.Value),
 					genConst(cg, 4.2),
 					wasm.local.get(1, cg.vm.reftype.Value),
-					wasm.local.get(2, cg.vm.reftype.Value), // from TAC (local.set $2 (INT.DIV (GET x) (INT.CONST 2)))
+					wasm.local.get(2, cg.vm.reftype.Value), // from TAC (local.set $2 (INT.DIV (LOCAL.GET x) (INT.CONST 2)))
 					genConst(cg, 'e', 'sym'),
 				]))).replaceAll('$4', '$3'),
 			);
@@ -280,7 +280,7 @@ test.suite('ValueVisitorCodegen#visit', () => {
 					[id_a, cg.newProperty(id_a, wasm.local.get(0, cg.vm.reftype.Value))],
 					[id_b, cg.newProperty(id_b, genConst(cg, 4.2))],
 					[id_c, cg.newProperty(id_c, wasm.local.get(1, cg.vm.reftype.Value))],
-					[id_d, cg.newProperty(id_d, wasm.local.get(2, cg.vm.reftype.Value))], // from TAC (local.set $2 (INT.DIV (GET x) (INT.CONST 2)))
+					[id_d, cg.newProperty(id_d, wasm.local.get(2, cg.vm.reftype.Value))], // from TAC (local.set $2 (INT.DIV (LOCAL.GET x) (INT.CONST 2)))
 					[id_e, cg.newProperty(id_e, genConst(cg, Symbol(id_e.toString())))],
 				]))),
 			);
@@ -398,7 +398,7 @@ test.suite('ValueVisitorCodegen#visit', () => {
 					[genConst(cg, 1.1), wasm.local.get(0, cg.vm.reftype.Value)],
 					[genConst(cg, 2.2), genConst(cg, 4.2)],
 					[genConst(cg, 3.3), wasm.local.get(1, cg.vm.reftype.Value)],
-					[genConst(cg, 4.4), wasm.local.get(2, cg.vm.reftype.Value)], // from TAC (local.set $2 (INT.DIV (GET x) (INT.CONST 2)))
+					[genConst(cg, 4.4), wasm.local.get(2, cg.vm.reftype.Value)], // from TAC (local.set $2 (INT.DIV (LOCAL.GET x) (INT.CONST 2)))
 					[genConst(cg, 5.5), genConst(cg, 'e', 'sym')],
 				])))).replaceAll('$4', '$3'),
 			);

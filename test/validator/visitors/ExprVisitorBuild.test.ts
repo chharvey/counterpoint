@@ -11,7 +11,6 @@ import {
 	OP,
 } from '../../../src/index.ts';
 import {
-	typeUnit,
 	setupScript,
 } from '../../utils.ts';
 
@@ -33,7 +32,7 @@ test.suite('ExprVisitorBuild#visit', () => {
 			const expr = (stmts[1] as AST.STMT.StatementExpression).expr as AST.EXPR.Variable;
 			const symbol: SymbolSchema | undefined = expr.validator.getSymbol(expr.id);
 			assert_instanceof(symbol, SymbolSchemaVar);
-			return assert.deepStrictEqual(VISITOR.visit(expr), new OP.Get(symbol, typeUnit(42n)));
+			return assert.deepStrictEqual(VISITOR.visit(expr), new OP.Get(OP.GetName.LOCAL, symbol));
 		});
 
 		test.test('gets core lib class references.', () => {
@@ -41,27 +40,27 @@ test.suite('ExprVisitorBuild#visit', () => {
 				${CORE_LIB_NAMES.join(';')};
 			}`, {codegen: false}).builder.print(), xjs.String.dedent`
 				"block-0":
-					(DROP (GET Null))
-					(DROP (GET Boolean))
-					(DROP (GET Symbol))
-					(DROP (GET Integer))
-					(DROP (GET Natural))
-					(DROP (GET Float))
-					(DROP (GET String))
-					(DROP (GET Object))
-					(DROP (GET List))
-					(DROP (GET Dict))
-					(DROP (GET Set))
-					(DROP (GET Map))
-					(DROP (GET Exception))
-					(DROP (GET Maybe))
-					(DROP (GET None))
-					(DROP (GET Some))
-					(DROP (GET Result))
-					(DROP (GET Fail))
-					(DROP (GET Ok))
-					(DROP (GET Function))
-					(DROP (GET Class))
+					(DROP (GLOBAL.GET Null))
+					(DROP (GLOBAL.GET Boolean))
+					(DROP (GLOBAL.GET Symbol))
+					(DROP (GLOBAL.GET Integer))
+					(DROP (GLOBAL.GET Natural))
+					(DROP (GLOBAL.GET Float))
+					(DROP (GLOBAL.GET String))
+					(DROP (GLOBAL.GET Object))
+					(DROP (GLOBAL.GET List))
+					(DROP (GLOBAL.GET Dict))
+					(DROP (GLOBAL.GET Set))
+					(DROP (GLOBAL.GET Map))
+					(DROP (GLOBAL.GET Exception))
+					(DROP (GLOBAL.GET Maybe))
+					(DROP (GLOBAL.GET None))
+					(DROP (GLOBAL.GET Some))
+					(DROP (GLOBAL.GET Result))
+					(DROP (GLOBAL.GET Fail))
+					(DROP (GLOBAL.GET Ok))
+					(DROP (GLOBAL.GET Function))
+					(DROP (GLOBAL.GET Class))
 					(ENDPROGRAM)
 			`.trim());
 		});
@@ -77,12 +76,12 @@ test.suite('ExprVisitorBuild#visit', () => {
 				(DECL <record> user)
 				(SET user (RECORD.NEW @name->(STR.CONST "Alan")))
 				(DECL <str> $0)
-				(SET $0 (RECORD.GET @name (GET user)))
+				(SET $0 (RECORD.GET @name (LOCAL.GET user)))
 				(DECL <int> $1)
 				(SET $1 (INT.MUL (INT.CONST 2) (INT.CONST 3)))
 				(DECL <str> $2)
-				(SET $2 (STR.FROM (GET $1)))
-				(DROP (STR.TEMPLATE (STR.CONST "Hello, ") (GET $0) (STR.CONST ", you have ") (GET $2) (STR.CONST " new ") (STR.CONST "messages") (STR.CONST ".")))
+				(SET $2 (STR.FROM (LOCAL.GET $1)))
+				(DROP (STR.TEMPLATE (STR.CONST "Hello, ") (LOCAL.GET $0) (STR.CONST ", you have ") (LOCAL.GET $2) (STR.CONST " new ") (STR.CONST "messages") (STR.CONST ".")))
 				(ENDPROGRAM)
 		`.trim());
 	});
@@ -96,8 +95,8 @@ test.suite('ExprVisitorBuild#visit', () => {
 				(DECL <str> $0)
 				(SET $0 (STR.FROM (INT.CONST 42)))
 				(DECL <str> $1)
-				(SET $1 (STR.TEMPLATE (STR.CONST "great ") (GET $0) (STR.CONST " big")))
-				(DROP (STR.TEMPLATE (STR.CONST "hello ") (GET $1) (STR.CONST " world")))
+				(SET $1 (STR.TEMPLATE (STR.CONST "great ") (LOCAL.GET $0) (STR.CONST " big")))
+				(DROP (STR.TEMPLATE (STR.CONST "hello ") (LOCAL.GET $1) (STR.CONST " world")))
 				(ENDPROGRAM)
 		`.trim());
 	});
@@ -118,12 +117,12 @@ test.suite('ExprVisitorBuild#visit', () => {
 				(DECL <float> z)
 				(SET z (FLOAT.CONST 0.2))
 				(DECL <int> $0)
-				(SET $0 (INT.ADD (GET y) (INT.CONST 2)))
+				(SET $0 (INT.ADD (LOCAL.GET y) (INT.CONST 2)))
 				(DECL <float> $1)
-				(SET $1 (FLOAT.MUL (FLOAT.CONST 3.0) (GET z)))
+				(SET $1 (FLOAT.MUL (FLOAT.CONST 3.0) (LOCAL.GET z)))
 				(DECL <float> $2)
-				(SET $2 (FLOAT.SUB (GET $1) (FLOAT.CONST 1.0)))
-				(DROP (TUPLE.NEW (GET x) (GET $0) (GET $2)))
+				(SET $2 (FLOAT.SUB (LOCAL.GET $1) (FLOAT.CONST 1.0)))
+				(DROP (TUPLE.NEW (LOCAL.GET x) (LOCAL.GET $0) (LOCAL.GET $2)))
 				(ENDPROGRAM)
 		`.trim());
 	});
@@ -144,12 +143,12 @@ test.suite('ExprVisitorBuild#visit', () => {
 				(DECL <float> z)
 				(SET z (FLOAT.CONST 0.2))
 				(DECL <int> $0)
-				(SET $0 (INT.ADD (GET y) (INT.CONST 2)))
+				(SET $0 (INT.ADD (LOCAL.GET y) (INT.CONST 2)))
 				(DECL <float> $1)
-				(SET $1 (FLOAT.MUL (FLOAT.CONST 3.0) (GET z)))
+				(SET $1 (FLOAT.MUL (FLOAT.CONST 3.0) (LOCAL.GET z)))
 				(DECL <float> $2)
-				(SET $2 (FLOAT.SUB (GET $1) (FLOAT.CONST 1.0)))
-				(DROP (RECORD.NEW @a->(GET x) @b->(GET $0) @c->(GET $2)))
+				(SET $2 (FLOAT.SUB (LOCAL.GET $1) (FLOAT.CONST 1.0)))
+				(DROP (RECORD.NEW @a->(LOCAL.GET x) @b->(LOCAL.GET $0) @c->(LOCAL.GET $2)))
 				(ENDPROGRAM)
 		`.trim());
 	});
@@ -165,8 +164,8 @@ test.suite('ExprVisitorBuild#visit', () => {
 				(DECL <float> $1)
 				(SET $1 (FLOAT.MUL (FLOAT.CONST 3.0) (FLOAT.CONST 0.2)))
 				(DECL <float> $2)
-				(SET $2 (FLOAT.SUB (GET $1) (FLOAT.CONST 1.0)))
-				(DROP (LIST.NEW (BOOL.CONST false) (GET $0) (GET $2)))
+				(SET $2 (FLOAT.SUB (LOCAL.GET $1) (FLOAT.CONST 1.0)))
+				(DROP (LIST.NEW (BOOL.CONST false) (LOCAL.GET $0) (LOCAL.GET $2)))
 				(ENDPROGRAM)
 		`.trim());
 	});
@@ -182,8 +181,8 @@ test.suite('ExprVisitorBuild#visit', () => {
 				(DECL <float> $1)
 				(SET $1 (FLOAT.MUL (FLOAT.CONST 3.0) (FLOAT.CONST 0.2)))
 				(DECL <float> $2)
-				(SET $2 (FLOAT.SUB (GET $1) (FLOAT.CONST 1.0)))
-				(DROP (DICT.NEW @a->(BOOL.CONST false) @b->(GET $0) @c->(GET $2)))
+				(SET $2 (FLOAT.SUB (LOCAL.GET $1) (FLOAT.CONST 1.0)))
+				(DROP (DICT.NEW @a->(BOOL.CONST false) @b->(LOCAL.GET $0) @c->(LOCAL.GET $2)))
 				(ENDPROGRAM)
 		`.trim());
 	});
@@ -199,8 +198,8 @@ test.suite('ExprVisitorBuild#visit', () => {
 				(DECL <float> $1)
 				(SET $1 (FLOAT.MUL (FLOAT.CONST 3.0) (FLOAT.CONST 0.2)))
 				(DECL <float> $2)
-				(SET $2 (FLOAT.SUB (GET $1) (FLOAT.CONST 1.0)))
-				(DROP (SET.NEW (BOOL.CONST false) (GET $0) (GET $2)))
+				(SET $2 (FLOAT.SUB (LOCAL.GET $1) (FLOAT.CONST 1.0)))
+				(DROP (SET.NEW (BOOL.CONST false) (LOCAL.GET $0) (LOCAL.GET $2)))
 				(ENDPROGRAM)
 		`.trim());
 	});
@@ -217,8 +216,8 @@ test.suite('ExprVisitorBuild#visit', () => {
 					(DECL <float> $1)
 					(SET $1 (FLOAT.MUL (FLOAT.CONST 3.0) (FLOAT.CONST 0.2)))
 					(DECL <float> $2)
-					(SET $2 (FLOAT.SUB (GET $1) (FLOAT.CONST 1.0)))
-					(DROP (MAP.NEW (STR.CONST "a")->(BOOL.CONST false) (STR.CONST "b")->(GET $0) (STR.CONST "c")->(GET $2)))
+					(SET $2 (FLOAT.SUB (LOCAL.GET $1) (FLOAT.CONST 1.0)))
+					(DROP (MAP.NEW (STR.CONST "a")->(BOOL.CONST false) (STR.CONST "b")->(LOCAL.GET $0) (STR.CONST "c")->(LOCAL.GET $2)))
 					(ENDPROGRAM)
 			`.trim());
 		});
@@ -236,12 +235,12 @@ test.suite('ExprVisitorBuild#visit', () => {
 					(DECL <int> $3)
 					(SET $3 (INT.MUL (INT.CONST 5) (INT.CONST 2)))
 					(DECL <int> $4)
-					(SET $4 (INT.ADD (GET $3) (INT.CONST 3)))
+					(SET $4 (INT.ADD (LOCAL.GET $3) (INT.CONST 3)))
 					(DECL <int> $5)
 					(SET $5 (INT.MUL (INT.CONST 7) (INT.CONST 2)))
 					(DECL <List> $6)
-					(SET $6 (LIST.NEW (GET $5)))
-					(DROP (MAP.NEW (GET $0)->(GET $1) (GET $2)->(GET $4) (GET $6)->(INT.CONST 15)))
+					(SET $6 (LIST.NEW (LOCAL.GET $5)))
+					(DROP (MAP.NEW (LOCAL.GET $0)->(LOCAL.GET $1) (LOCAL.GET $2)->(LOCAL.GET $4) (LOCAL.GET $6)->(INT.CONST 15)))
 					(ENDPROGRAM)
 			`.trim());
 		});
@@ -264,14 +263,14 @@ test.suite('ExprVisitorBuild#visit', () => {
 			"block-0":
 				(DECL <int> x)
 				(SET x (INT.CONST 42))
-				(SET x (INT.ADD (GET x) (INT.CONST 2)))
+				(SET x (INT.ADD (LOCAL.GET x) (INT.CONST 2)))
 				(DECL <int> y)
-				(SET y (INT.DIV (GET x) (INT.CONST 2)))
-				(DROP (GET y))
-				(SET y (INT.ADD (GET y) (GET x)))
+				(SET y (INT.DIV (LOCAL.GET x) (INT.CONST 2)))
+				(DROP (LOCAL.GET y))
+				(SET y (INT.ADD (LOCAL.GET y) (LOCAL.GET x)))
 				(DECL <int> $0)
-				(SET $0 (INT.MUL (GET y) (INT.CONST 2)))
-				(SET y (INT.ADD (GET $0) (GET y)))
+				(SET $0 (INT.MUL (LOCAL.GET y) (INT.CONST 2)))
+				(SET y (INT.ADD (LOCAL.GET $0) (LOCAL.GET y)))
 				(ENDPROGRAM)
 		`.trim());
 		return assert.strictEqual(setupScript(`{
@@ -284,10 +283,10 @@ test.suite('ExprVisitorBuild#visit', () => {
 				(SET x (INT.CONST 42))
 				(DECL <int> y)
 				(SET y (INT.CONST 69))
-				(DROP (GET x))
+				(DROP (LOCAL.GET x))
 				(DECL <int> $0)
-				(SET $0 (INT.MUL (GET x) (GET y)))
-				(DROP (INT.ADD (GET x) (GET $0)))
+				(SET $0 (INT.MUL (LOCAL.GET x) (LOCAL.GET y)))
+				(DROP (INT.ADD (LOCAL.GET x) (LOCAL.GET $0)))
 				(ENDPROGRAM)
 		`.trim());
 	});
@@ -312,17 +311,17 @@ test.suite('ExprVisitorBuild#visit', () => {
 			return xjs.String.dedent`
 				${''}
 					(DECL <Maybe> ${return_name})
-					(GOTO.IF (${base_type}.HAS ${accessor_idx} (GET ${base_name})) "${block_then}" "${block_else}")
+					(GOTO.IF (${base_type}.HAS ${accessor_idx} (LOCAL.GET ${base_name})) "${block_then}" "${block_else}")
 				"${block_then}":
 					(DECL <${access_type}> ${get_name})
-					(SET ${get_name} (${base_type}.GET ${accessor_idx} (GET ${base_name})))
-					(SET ${return_name} (MAYBE.NEW (GET ${get_name})))
+					(SET ${get_name} (${base_type}.GET ${accessor_idx} (LOCAL.GET ${base_name})))
+					(SET ${return_name} (MAYBE.NEW (LOCAL.GET ${get_name})))
 					(GOTO "${block_endif}")
 				"${block_else}":
 					(SET ${return_name} (MAYBE.NEW))
 					(GOTO "${block_endif}")
 				"${block_endif}":
-					${return_doer(`(GET ${return_name})`)}
+					${return_doer(`(LOCAL.GET ${return_name})`)}
 			`.trim();
 		}
 		test.suite('access kind: normal access (`a.‹b›`).', () => {
@@ -339,8 +338,8 @@ test.suite('ExprVisitorBuild#visit', () => {
 							(DECL <int> $2)
 							(SET $2 (INT.SUB (INT.CONST 43) (INT.CONST 3)))
 							(DECL <tuple> $3)
-							(SET $3 (TUPLE.NEW (GET $0) (GET $1) (GET $2)))
-							(DROP (TUPLE.GET 1 (GET $3)))
+							(SET $3 (TUPLE.NEW (LOCAL.GET $0) (LOCAL.GET $1) (LOCAL.GET $2)))
+							(DROP (TUPLE.GET 1 (LOCAL.GET $3)))
 							(ENDPROGRAM)
 					`.trim());
 				});
@@ -360,13 +359,13 @@ test.suite('ExprVisitorBuild#visit', () => {
 							(DECL <int> $2)
 							(SET $2 (INT.EXP (INT.CONST 43) (INT.CONST 3)))
 							(DECL <tuple> my_tupleA)
-							(SET my_tupleA (TUPLE.NEW (GET $0) (GET $1) (GET $2)))
+							(SET my_tupleA (TUPLE.NEW (LOCAL.GET $0) (LOCAL.GET $1) (LOCAL.GET $2)))
 							(DECL <int> $3)
 							(SET $3 (INT.ADD (INT.CONST 41) (INT.CONST 1)))
 							(DECL <int> $4)
 							(SET $4 (INT.DIV (INT.CONST 42) (INT.CONST 2)))
 							(DECL <tuple> my_tupleB)
-							(SET my_tupleB (TUPLE.NEW (GET $3) (GET $4)))
+							(SET my_tupleB (TUPLE.NEW (LOCAL.GET $3) (LOCAL.GET $4)))
 							${optional_access_output(1, 'TUPLE', 'my_tupleA', '2', 'int', 5)}
 							${optional_access_output(4, 'TUPLE', 'my_tupleB', '2', 'int', 7)}
 							(ENDPROGRAM)
@@ -386,8 +385,8 @@ test.suite('ExprVisitorBuild#visit', () => {
 							(DECL <int> $2)
 							(SET $2 (INT.SUB (INT.CONST 43) (INT.CONST 3)))
 							(DECL <record> $3)
-							(SET $3 (RECORD.NEW @a->(GET $0) @b->(GET $1) @c->(GET $2)))
-							(DROP (RECORD.GET @b (GET $3)))
+							(SET $3 (RECORD.NEW @a->(LOCAL.GET $0) @b->(LOCAL.GET $1) @c->(LOCAL.GET $2)))
+							(DROP (RECORD.GET @b (LOCAL.GET $3)))
 							(ENDPROGRAM)
 					`.trim());
 				});
@@ -407,13 +406,13 @@ test.suite('ExprVisitorBuild#visit', () => {
 							(DECL <int> $2)
 							(SET $2 (INT.EXP (INT.CONST 43) (INT.CONST 3)))
 							(DECL <record> my_recordX)
-							(SET my_recordX (RECORD.NEW @a->(GET $0) @c->(GET $1) @b->(GET $2)))
+							(SET my_recordX (RECORD.NEW @a->(LOCAL.GET $0) @c->(LOCAL.GET $1) @b->(LOCAL.GET $2)))
 							(DECL <int> $3)
 							(SET $3 (INT.ADD (INT.CONST 41) (INT.CONST 1)))
 							(DECL <int> $4)
 							(SET $4 (INT.DIV (INT.CONST 42) (INT.CONST 2)))
 							(DECL <record> my_recordY)
-							(SET my_recordY (RECORD.NEW @a->(GET $3) @c->(GET $4)))
+							(SET my_recordY (RECORD.NEW @a->(LOCAL.GET $3) @c->(LOCAL.GET $4)))
 							${optional_access_output(1, 'RECORD', 'my_recordX', '@b', 'int', 5)}
 							${optional_access_output(4, 'RECORD', 'my_recordY', '@b', 'int', 7)}
 							(ENDPROGRAM)
@@ -432,8 +431,8 @@ test.suite('ExprVisitorBuild#visit', () => {
 						(DECL <int> $2)
 						(SET $2 (INT.SUB (INT.CONST 43) (INT.CONST 3)))
 						(DECL <List> $3)
-						(SET $3 (LIST.NEW (GET $0) (GET $1) (GET $2)))
-						(DROP (LIST.GET (GET $3) (INT.CONST 1)))
+						(SET $3 (LIST.NEW (LOCAL.GET $0) (LOCAL.GET $1) (LOCAL.GET $2)))
+						(DROP (LIST.GET (LOCAL.GET $3) (INT.CONST 1)))
 						(ENDPROGRAM)
 				`.trim());
 			});
@@ -449,8 +448,8 @@ test.suite('ExprVisitorBuild#visit', () => {
 						(DECL <int> $2)
 						(SET $2 (INT.SUB (INT.CONST 43) (INT.CONST 3)))
 						(DECL <Dict> $3)
-						(SET $3 (DICT.NEW @a->(GET $0) @b->(GET $1) @c->(GET $2)))
-						(DROP (DICT.GET (GET $3) (SYM.CONST @b)))
+						(SET $3 (DICT.NEW @a->(LOCAL.GET $0) @b->(LOCAL.GET $1) @c->(LOCAL.GET $2)))
+						(DROP (DICT.GET (LOCAL.GET $3) (SYM.CONST @b)))
 						(ENDPROGRAM)
 				`.trim());
 			});
@@ -466,8 +465,8 @@ test.suite('ExprVisitorBuild#visit', () => {
 						(DECL <int> $2)
 						(SET $2 (INT.SUB (INT.CONST 43) (INT.CONST 3)))
 						(DECL <Set> $3)
-						(SET $3 (SET.NEW (GET $0) (GET $1) (GET $2)))
-						(DROP (SET.GET (GET $3) (INT.CONST 21)))
+						(SET $3 (SET.NEW (LOCAL.GET $0) (LOCAL.GET $1) (LOCAL.GET $2)))
+						(DROP (SET.GET (LOCAL.GET $3) (INT.CONST 21)))
 						(ENDPROGRAM)
 				`.trim());
 			});
@@ -483,8 +482,8 @@ test.suite('ExprVisitorBuild#visit', () => {
 						(DECL <int> $2)
 						(SET $2 (INT.SUB (INT.CONST 43) (INT.CONST 3)))
 						(DECL <Map> $3)
-						(SET $3 (MAP.NEW (INT.CONST 21)->(GET $0) (INT.CONST 22)->(GET $1) (INT.CONST 23)->(GET $2)))
-						(DROP (MAP.GET (GET $3) (INT.CONST 22)))
+						(SET $3 (MAP.NEW (INT.CONST 21)->(LOCAL.GET $0) (INT.CONST 22)->(LOCAL.GET $1) (INT.CONST 23)->(LOCAL.GET $2)))
+						(DROP (MAP.GET (LOCAL.GET $3) (INT.CONST 22)))
 						(ENDPROGRAM)
 				`.trim());
 			});
@@ -496,14 +495,14 @@ test.suite('ExprVisitorBuild#visit', () => {
 						(DECL <Set> $0)
 						(SET $0 (SET.NEW (INT.CONST 41) (INT.CONST 42) (INT.CONST 43)))
 						(DECL <tuple> $1)
-						(SET $1 (TUPLE.NEW (STR.CONST "hello") (GET $0)))
+						(SET $1 (TUPLE.NEW (STR.CONST "hello") (LOCAL.GET $0)))
 						(DECL <List> $2)
-						(SET $2 (LIST.NEW (GET $1)))
+						(SET $2 (LIST.NEW (LOCAL.GET $1)))
 						(DECL <tuple> $3)
-						(SET $3 (LIST.GET (GET $2) (INT.CONST 0)))
+						(SET $3 (LIST.GET (LOCAL.GET $2) (INT.CONST 0)))
 						(DECL <Set> $4)
-						(SET $4 (TUPLE.GET 1 (GET $3)))
-						(DROP (SET.GET (GET $4) (INT.CONST 42)))
+						(SET $4 (TUPLE.GET 1 (LOCAL.GET $3)))
+						(DROP (SET.GET (LOCAL.GET $4) (INT.CONST 42)))
 						(ENDPROGRAM)
 				`.trim());
 			});
@@ -535,12 +534,12 @@ test.suite('ExprVisitorBuild#visit', () => {
 						(SET 'set' (SET.NEW (INT.CONST 42)))
 						(DECL <Map> map)
 						(SET map (MAP.NEW (INT.CONST 42)->(STR.CONST "hello")))
-						(DROP (TUPLE.GET 0 (GET tup)))
-						(DROP (RECORD.GET @a (GET rec)))
-						(DROP (LIST.GET (GET list) (INT.CONST 0)))
-						(DROP (DICT.GET (GET dict) (SYM.CONST @a)))
-						(DROP (SET.GET (GET 'set') (INT.CONST 42)))
-						(DROP (MAP.GET (GET map) (INT.CONST 42)))
+						(DROP (TUPLE.GET 0 (LOCAL.GET tup)))
+						(DROP (RECORD.GET @a (LOCAL.GET rec)))
+						(DROP (LIST.GET (LOCAL.GET list) (INT.CONST 0)))
+						(DROP (DICT.GET (LOCAL.GET dict) (SYM.CONST @a)))
+						(DROP (SET.GET (LOCAL.GET 'set') (INT.CONST 42)))
+						(DROP (MAP.GET (LOCAL.GET map) (INT.CONST 42)))
 						(ENDPROGRAM)
 				`.trim());
 			});
@@ -560,7 +559,7 @@ test.suite('ExprVisitorBuild#visit', () => {
 				return xjs.String.dedent`
 					${''}
 						(DECL <Maybe> ${return_name})
-						(GOTO.IF (NONE.IS (GET ${base_name})) "${block_then}" "${block_else}")
+						(GOTO.IF (NONE.IS (LOCAL.GET ${base_name})) "${block_then}" "${block_else}")
 					"${block_then}":
 						(SET ${return_name} (MAYBE.NEW))
 						(GOTO "${block_endif}")
@@ -568,7 +567,7 @@ test.suite('ExprVisitorBuild#visit', () => {
 						${return_setup((ret_val) => `(SET ${return_name} (MAYBE.NEW ${ret_val}))`)}
 						(GOTO "${block_endif}")
 					"${block_endif}":
-						(DROP (GET ${return_name}))
+						(DROP (LOCAL.GET ${return_name}))
 				`.trim();
 			}
 			test.test('tuple access.', () => {
@@ -589,43 +588,43 @@ test.suite('ExprVisitorBuild#visit', () => {
 						(DECL <int> $2)
 						(SET $2 (INT.EXP (INT.CONST 43) (INT.CONST 3)))
 						(DECL <tuple> $3)
-						(SET $3 (TUPLE.NEW (GET $0) (GET $1) (GET $2)))
+						(SET $3 (TUPLE.NEW (LOCAL.GET $0) (LOCAL.GET $1) (LOCAL.GET $2)))
 						(DECL <Maybe> some_tupleA)
-						(SET some_tupleA (MAYBE.NEW (GET $3)))
+						(SET some_tupleA (MAYBE.NEW (LOCAL.GET $3)))
 						(DECL <int> $4)
 						(SET $4 (INT.ADD (INT.CONST 41) (INT.CONST 1)))
 						(DECL <int> $5)
 						(SET $5 (INT.DIV (INT.CONST 42) (INT.CONST 2)))
 						(DECL <tuple> $6)
-						(SET $6 (TUPLE.NEW (GET $4) (GET $5)))
+						(SET $6 (TUPLE.NEW (LOCAL.GET $4) (LOCAL.GET $5)))
 						(DECL <Maybe> some_tupleB)
-						(SET some_tupleB (MAYBE.NEW (GET $6)))
+						(SET some_tupleB (MAYBE.NEW (LOCAL.GET $6)))
 						${maybe_access_output(1, 'some_tupleA', 7, (return_setter) => xjs.String.dedent`
 							${''}
 								(DECL <tuple> $8)
-								(SET $8 (MAYBE.UNWRAP (GET some_tupleA)))
+								(SET $8 (MAYBE.UNWRAP (LOCAL.GET some_tupleA)))
 								(DECL <int> $9)
-								(SET $9 (TUPLE.GET 1 (GET $8)))
-								${return_setter('(GET $9)')}
+								(SET $9 (TUPLE.GET 1 (LOCAL.GET $8)))
+								${return_setter('(LOCAL.GET $9)')}
 						`.trim())}
 						${maybe_access_output(4, 'some_tupleB', 10, (return_setter) => xjs.String.dedent`
 							${''}
 								(DECL <tuple> $11)
-								(SET $11 (MAYBE.UNWRAP (GET some_tupleB)))
+								(SET $11 (MAYBE.UNWRAP (LOCAL.GET some_tupleB)))
 								(DECL <int> $12)
-								(SET $12 (TUPLE.GET 1 (GET $11)))
-								${return_setter('(GET $12)')}
+								(SET $12 (TUPLE.GET 1 (LOCAL.GET $11)))
+								${return_setter('(LOCAL.GET $12)')}
 						`.trim())}
 						${maybe_access_output(7, 'some_tupleA', 13, (return_setter) => xjs.String.dedent`
 							${''}
 								(DECL <tuple> $14)
-								(SET $14 (MAYBE.UNWRAP (GET some_tupleA)))
+								(SET $14 (MAYBE.UNWRAP (LOCAL.GET some_tupleA)))
 								${optional_access_output(10, 'TUPLE', '$14', '2', 'int', 15, (ret_val) => return_setter(ret_val))}
 						`.trim())}
 						${maybe_access_output(13, 'some_tupleB', 17, (return_setter) => xjs.String.dedent`
 							${''}
 								(DECL <tuple> $18)
-								(SET $18 (MAYBE.UNWRAP (GET some_tupleB)))
+								(SET $18 (MAYBE.UNWRAP (LOCAL.GET some_tupleB)))
 								${optional_access_output(16, 'TUPLE', '$18', '2', 'int', 19, (ret_val) => return_setter(ret_val))}
 						`.trim())}
 						(ENDPROGRAM)
@@ -649,43 +648,43 @@ test.suite('ExprVisitorBuild#visit', () => {
 						(DECL <int> $2)
 						(SET $2 (INT.EXP (INT.CONST 43) (INT.CONST 3)))
 						(DECL <record> $3)
-						(SET $3 (RECORD.NEW @a->(GET $0) @c->(GET $1) @b->(GET $2)))
+						(SET $3 (RECORD.NEW @a->(LOCAL.GET $0) @c->(LOCAL.GET $1) @b->(LOCAL.GET $2)))
 						(DECL <Maybe> some_recordX)
-						(SET some_recordX (MAYBE.NEW (GET $3)))
+						(SET some_recordX (MAYBE.NEW (LOCAL.GET $3)))
 						(DECL <int> $4)
 						(SET $4 (INT.ADD (INT.CONST 41) (INT.CONST 1)))
 						(DECL <int> $5)
 						(SET $5 (INT.DIV (INT.CONST 42) (INT.CONST 2)))
 						(DECL <record> $6)
-						(SET $6 (RECORD.NEW @a->(GET $4) @c->(GET $5)))
+						(SET $6 (RECORD.NEW @a->(LOCAL.GET $4) @c->(LOCAL.GET $5)))
 						(DECL <Maybe> some_recordY)
-						(SET some_recordY (MAYBE.NEW (GET $6)))
+						(SET some_recordY (MAYBE.NEW (LOCAL.GET $6)))
 						${maybe_access_output(1, 'some_recordX', 7, (return_setter) => xjs.String.dedent`
 							${''}
 								(DECL <record> $8)
-								(SET $8 (MAYBE.UNWRAP (GET some_recordX)))
+								(SET $8 (MAYBE.UNWRAP (LOCAL.GET some_recordX)))
 								(DECL <int> $9)
-								(SET $9 (RECORD.GET @a (GET $8)))
-								${return_setter('(GET $9)')}
+								(SET $9 (RECORD.GET @a (LOCAL.GET $8)))
+								${return_setter('(LOCAL.GET $9)')}
 						`.trim())}
 						${maybe_access_output(4, 'some_recordY', 10, (return_setter) => xjs.String.dedent`
 							${''}
 								(DECL <record> $11)
-								(SET $11 (MAYBE.UNWRAP (GET some_recordY)))
+								(SET $11 (MAYBE.UNWRAP (LOCAL.GET some_recordY)))
 								(DECL <int> $12)
-								(SET $12 (RECORD.GET @a (GET $11)))
-								${return_setter('(GET $12)')}
+								(SET $12 (RECORD.GET @a (LOCAL.GET $11)))
+								${return_setter('(LOCAL.GET $12)')}
 						`.trim())}
 						${maybe_access_output(7, 'some_recordX', 13, (return_setter) => xjs.String.dedent`
 							${''}
 								(DECL <record> $14)
-								(SET $14 (MAYBE.UNWRAP (GET some_recordX)))
+								(SET $14 (MAYBE.UNWRAP (LOCAL.GET some_recordX)))
 								${optional_access_output(10, 'RECORD', '$14', '@b', 'int', 15, (ret_val) => return_setter(ret_val))}
 						`.trim())}
 						${maybe_access_output(13, 'some_recordY', 17, (return_setter) => xjs.String.dedent`
 							${''}
 								(DECL <record> $18)
-								(SET $18 (MAYBE.UNWRAP (GET some_recordY)))
+								(SET $18 (MAYBE.UNWRAP (LOCAL.GET some_recordY)))
 								${optional_access_output(16, 'RECORD', '$18', '@b', 'int', 19, (ret_val) => return_setter(ret_val))}
 						`.trim())}
 						(ENDPROGRAM)
@@ -702,8 +701,8 @@ test.suite('ExprVisitorBuild#visit', () => {
 						${maybe_access_output(1, 'my_list', 0, (return_setter) => xjs.String.dedent`
 							${''}
 								(DECL <int> $1)
-								(SET $1 (LIST.GET (GET my_list) (INT.CONST 2)))
-								${return_setter('(GET $1)')}
+								(SET $1 (LIST.GET (LOCAL.GET my_list) (INT.CONST 2)))
+								${return_setter('(LOCAL.GET $1)')}
 						`.trim())}
 						(ENDPROGRAM)
 				`.trim());
@@ -719,8 +718,8 @@ test.suite('ExprVisitorBuild#visit', () => {
 						${maybe_access_output(1, 'my_dict', 0, (return_setter) => xjs.String.dedent`
 							${''}
 								(DECL <int> $1)
-								(SET $1 (DICT.GET (GET my_dict) (SYM.CONST @b)))
-								${return_setter('(GET $1)')}
+								(SET $1 (DICT.GET (LOCAL.GET my_dict) (SYM.CONST @b)))
+								${return_setter('(LOCAL.GET $1)')}
 						`.trim())}
 						(ENDPROGRAM)
 				`.trim());
@@ -738,8 +737,8 @@ test.suite('ExprVisitorBuild#visit', () => {
 						${maybe_access_output(1, '$0', 1, (return_setter) => xjs.String.dedent`
 							${''}
 								(DECL <int> $2)
-								(SET $2 (MAP.GET (GET $0) (GET accessor)))
-								${return_setter('(GET $2)')}
+								(SET $2 (MAP.GET (LOCAL.GET $0) (LOCAL.GET accessor)))
+								${return_setter('(LOCAL.GET $2)')}
 						`.trim())}
 						(ENDPROGRAM)
 				`.trim());
@@ -771,35 +770,35 @@ test.suite('ExprVisitorBuild#visit', () => {
 						${maybe_access_output(1, 'my_tup', 0, (return_setter) => xjs.String.dedent`
 							${''}
 								(DECL <tuple> $1)
-								(SET $1 (MAYBE.UNWRAP (GET my_tup)))
+								(SET $1 (MAYBE.UNWRAP (LOCAL.GET my_tup)))
 								(DECL <bool> $2)
-								(SET $2 (TUPLE.GET 1 (GET $1)))
-								${return_setter('(GET $2)')}
+								(SET $2 (TUPLE.GET 1 (LOCAL.GET $1)))
+								${return_setter('(LOCAL.GET $2)')}
 						`.trim())}
 						${maybe_access_output(4, 'my_rec', 3, (return_setter) => xjs.String.dedent`
 							${''}
 								(DECL <record> $4)
-								(SET $4 (MAYBE.UNWRAP (GET my_rec)))
+								(SET $4 (MAYBE.UNWRAP (LOCAL.GET my_rec)))
 								(DECL <int> $5)
-								(SET $5 (RECORD.GET @a (GET $4)))
-								${return_setter('(GET $5)')}
+								(SET $5 (RECORD.GET @a (LOCAL.GET $4)))
+								${return_setter('(LOCAL.GET $5)')}
 						`.trim())}
 						${maybe_access_output(7, 'my_list', 6, (return_setter) => xjs.String.dedent`
 							${''}
 								(DECL <List> $7)
-								(SET $7 (MAYBE.UNWRAP (GET my_list)))
+								(SET $7 (MAYBE.UNWRAP (LOCAL.GET my_list)))
 								(DECL <int> $8)
 								(SET $8 (INT.MUL (INT.CONST 2) (INT.CONST 2)))
 								(DECL <int> $9)
-								(SET $9 (INT.SUB (GET $8) (INT.CONST 3)))
+								(SET $9 (INT.SUB (LOCAL.GET $8) (INT.CONST 3)))
 								(DECL <Maybe> $10)
-								(SET $10 (LIST.GET (GET $7) (GET $9)))
-								${return_setter('(GET $10)')}
+								(SET $10 (LIST.GET (LOCAL.GET $7) (LOCAL.GET $9)))
+								${return_setter('(LOCAL.GET $10)')}
 						`.trim())}
 						${maybe_access_output(10, 'my_dict', 11, (return_setter) => xjs.String.dedent`
 							${''}
 								(DECL <Dict> $12)
-								(SET $12 (MAYBE.UNWRAP (GET my_dict)))
+								(SET $12 (MAYBE.UNWRAP (LOCAL.GET my_dict)))
 								(DECL <sym> $13)
 								(GOTO.IF (BOOL.FROM (SYM.CONST @b)) "block-13" "block-14")
 							"block-13":
@@ -810,20 +809,20 @@ test.suite('ExprVisitorBuild#visit', () => {
 								(GOTO "block-15")
 							"block-15":
 								(DECL <Maybe> $14)
-								(SET $14 (DICT.GET (GET $12) (GET $13)))
-								${return_setter('(GET $14)')}
+								(SET $14 (DICT.GET (LOCAL.GET $12) (LOCAL.GET $13)))
+								${return_setter('(LOCAL.GET $14)')}
 						`.trim())}
 						${maybe_access_output(16, 'my_map', 15, (return_setter) => xjs.String.dedent`
 							${''}
 								(DECL <Map> $16)
-								(SET $16 (MAYBE.UNWRAP (GET my_map)))
+								(SET $16 (MAYBE.UNWRAP (LOCAL.GET my_map)))
 								(DECL <int> $17)
 								(SET $17 (INT.MUL (INT.CONST 3) (INT.CONST 2)))
 								(DECL <int> $18)
-								(SET $18 (INT.ADD (INT.CONST 5) (GET $17)))
+								(SET $18 (INT.ADD (INT.CONST 5) (LOCAL.GET $17)))
 								(DECL <Maybe> $19)
-								(SET $19 (MAP.GET (GET $16) (GET $18)))
-								${return_setter('(GET $19)')}
+								(SET $19 (MAP.GET (LOCAL.GET $16) (LOCAL.GET $18)))
+								${return_setter('(LOCAL.GET $19)')}
 						`.trim())}
 						(ENDPROGRAM)
 				`.trim());
@@ -845,17 +844,17 @@ test.suite('ExprVisitorBuild#visit', () => {
 				return xjs.String.dedent`
 					${''}
 						(DECL <Result> ${return_name})
-						(GOTO.IF (FAIL.IS (GET ${base_name})) "${block_then}" "${block_else}")
+						(GOTO.IF (FAIL.IS (LOCAL.GET ${base_name})) "${block_then}" "${block_else}")
 					"${block_then}":
 						(DECL <Exception> ${excp_name})
-						(SET ${excp_name} (RESULT.EXTRACT (GET ${base_name})))
-						(SET ${return_name} (RESULT.NEW nil (GET ${excp_name})))
+						(SET ${excp_name} (RESULT.EXTRACT (LOCAL.GET ${base_name})))
+						(SET ${return_name} (RESULT.NEW nil (LOCAL.GET ${excp_name})))
 						(GOTO "${block_endif}")
 					"${block_else}":
 						${return_setup((ret_val) => `(SET ${return_name} (RESULT.NEW ${ret_val} nil))`)}
 						(GOTO "${block_endif}")
 					"${block_endif}":
-						(DROP (GET ${return_name}))
+						(DROP (LOCAL.GET ${return_name}))
 				`.trim();
 			}
 			test.test('tuple access.', () => {
@@ -876,43 +875,43 @@ test.suite('ExprVisitorBuild#visit', () => {
 						(DECL <int> $2)
 						(SET $2 (INT.EXP (INT.CONST 43) (INT.CONST 3)))
 						(DECL <tuple> $3)
-						(SET $3 (TUPLE.NEW (GET $0) (GET $1) (GET $2)))
+						(SET $3 (TUPLE.NEW (LOCAL.GET $0) (LOCAL.GET $1) (LOCAL.GET $2)))
 						(DECL <Result> ok_tupleA)
-						(SET ok_tupleA (RESULT.NEW (GET $3) nil))
+						(SET ok_tupleA (RESULT.NEW (LOCAL.GET $3) nil))
 						(DECL <int> $4)
 						(SET $4 (INT.ADD (INT.CONST 41) (INT.CONST 1)))
 						(DECL <int> $5)
 						(SET $5 (INT.DIV (INT.CONST 42) (INT.CONST 2)))
 						(DECL <tuple> $6)
-						(SET $6 (TUPLE.NEW (GET $4) (GET $5)))
+						(SET $6 (TUPLE.NEW (LOCAL.GET $4) (LOCAL.GET $5)))
 						(DECL <Result> ok_tupleB)
-						(SET ok_tupleB (RESULT.NEW (GET $6) nil))
+						(SET ok_tupleB (RESULT.NEW (LOCAL.GET $6) nil))
 						${result_access_output(1, 'ok_tupleA', 7, (return_setter) => xjs.String.dedent`
 							${''}
 								(DECL <tuple> $9)
-								(SET $9 (RESULT.UNWRAP (GET ok_tupleA)))
+								(SET $9 (RESULT.UNWRAP (LOCAL.GET ok_tupleA)))
 								(DECL <int> $10)
-								(SET $10 (TUPLE.GET 1 (GET $9)))
-								${return_setter('(GET $10)')}
+								(SET $10 (TUPLE.GET 1 (LOCAL.GET $9)))
+								${return_setter('(LOCAL.GET $10)')}
 						`.trim())}
 						${result_access_output(4, 'ok_tupleB', 11, (return_setter) => xjs.String.dedent`
 							${''}
 								(DECL <tuple> $13)
-								(SET $13 (RESULT.UNWRAP (GET ok_tupleB)))
+								(SET $13 (RESULT.UNWRAP (LOCAL.GET ok_tupleB)))
 								(DECL <int> $14)
-								(SET $14 (TUPLE.GET 1 (GET $13)))
-								${return_setter('(GET $14)')}
+								(SET $14 (TUPLE.GET 1 (LOCAL.GET $13)))
+								${return_setter('(LOCAL.GET $14)')}
 						`.trim())}
 						${result_access_output(7, 'ok_tupleA', 15, (return_setter) => xjs.String.dedent`
 							${''}
 								(DECL <tuple> $17)
-								(SET $17 (RESULT.UNWRAP (GET ok_tupleA)))
+								(SET $17 (RESULT.UNWRAP (LOCAL.GET ok_tupleA)))
 								${optional_access_output(10, 'TUPLE', '$17', '2', 'int', 18, (ret_val) => return_setter(ret_val))}
 						`.trim())}
 						${result_access_output(13, 'ok_tupleB', 20, (return_setter) => xjs.String.dedent`
 							${''}
 								(DECL <tuple> $22)
-								(SET $22 (RESULT.UNWRAP (GET ok_tupleB)))
+								(SET $22 (RESULT.UNWRAP (LOCAL.GET ok_tupleB)))
 								${optional_access_output(16, 'TUPLE', '$22', '2', 'int', 23, (ret_val) => return_setter(ret_val))}
 						`.trim())}
 						(ENDPROGRAM)
@@ -936,43 +935,43 @@ test.suite('ExprVisitorBuild#visit', () => {
 						(DECL <int> $2)
 						(SET $2 (INT.EXP (INT.CONST 43) (INT.CONST 3)))
 						(DECL <record> $3)
-						(SET $3 (RECORD.NEW @a->(GET $0) @c->(GET $1) @b->(GET $2)))
+						(SET $3 (RECORD.NEW @a->(LOCAL.GET $0) @c->(LOCAL.GET $1) @b->(LOCAL.GET $2)))
 						(DECL <Result> ok_recordX)
-						(SET ok_recordX (RESULT.NEW (GET $3) nil))
+						(SET ok_recordX (RESULT.NEW (LOCAL.GET $3) nil))
 						(DECL <int> $4)
 						(SET $4 (INT.ADD (INT.CONST 41) (INT.CONST 1)))
 						(DECL <int> $5)
 						(SET $5 (INT.DIV (INT.CONST 42) (INT.CONST 2)))
 						(DECL <record> $6)
-						(SET $6 (RECORD.NEW @a->(GET $4) @c->(GET $5)))
+						(SET $6 (RECORD.NEW @a->(LOCAL.GET $4) @c->(LOCAL.GET $5)))
 						(DECL <Result> ok_recordY)
-						(SET ok_recordY (RESULT.NEW (GET $6) nil))
+						(SET ok_recordY (RESULT.NEW (LOCAL.GET $6) nil))
 						${result_access_output(1, 'ok_recordX', 7, (return_setter) => xjs.String.dedent`
 							${''}
 								(DECL <record> $9)
-								(SET $9 (RESULT.UNWRAP (GET ok_recordX)))
+								(SET $9 (RESULT.UNWRAP (LOCAL.GET ok_recordX)))
 								(DECL <int> $10)
-								(SET $10 (RECORD.GET @a (GET $9)))
-								${return_setter('(GET $10)')}
+								(SET $10 (RECORD.GET @a (LOCAL.GET $9)))
+								${return_setter('(LOCAL.GET $10)')}
 						`.trim())}
 						${result_access_output(4, 'ok_recordY', 11, (return_setter) => xjs.String.dedent`
 							${''}
 								(DECL <record> $13)
-								(SET $13 (RESULT.UNWRAP (GET ok_recordY)))
+								(SET $13 (RESULT.UNWRAP (LOCAL.GET ok_recordY)))
 								(DECL <int> $14)
-								(SET $14 (RECORD.GET @a (GET $13)))
-								${return_setter('(GET $14)')}
+								(SET $14 (RECORD.GET @a (LOCAL.GET $13)))
+								${return_setter('(LOCAL.GET $14)')}
 						`.trim())}
 						${result_access_output(7, 'ok_recordX', 15, (return_setter) => xjs.String.dedent`
 							${''}
 								(DECL <record> $17)
-								(SET $17 (RESULT.UNWRAP (GET ok_recordX)))
+								(SET $17 (RESULT.UNWRAP (LOCAL.GET ok_recordX)))
 								${optional_access_output(10, 'RECORD', '$17', '@b', 'int', 18, (ret_val) => return_setter(ret_val))}
 						`.trim())}
 						${result_access_output(13, 'ok_recordY', 20, (return_setter) => xjs.String.dedent`
 							${''}
 								(DECL <record> $22)
-								(SET $22 (RESULT.UNWRAP (GET ok_recordY)))
+								(SET $22 (RESULT.UNWRAP (LOCAL.GET ok_recordY)))
 								${optional_access_output(16, 'RECORD', '$22', '@b', 'int', 23, (ret_val) => return_setter(ret_val))}
 						`.trim())}
 						(ENDPROGRAM)
@@ -1216,22 +1215,22 @@ test.suite('ExprVisitorBuild#visit', () => {
 					(DROP (STR.FROM (STR.CONST "hello")))
 					(DECL <tuple> $0)
 					(SET $0 (TUPLE.NEW))
-					(DROP (STR.FROM (GET $0)))
+					(DROP (STR.FROM (LOCAL.GET $0)))
 					(DECL <record> $1)
 					(SET $1 (RECORD.NEW @a->(INT.CONST 1)))
-					(DROP (STR.FROM (GET $1)))
+					(DROP (STR.FROM (LOCAL.GET $1)))
 					(DECL <List> $2)
 					(SET $2 (LIST.NEW))
-					(DROP (STR.FROM (GET $2)))
+					(DROP (STR.FROM (LOCAL.GET $2)))
 					(DECL <Dict> $3)
 					(SET $3 (DICT.NEW @a->(INT.CONST 1)))
-					(DROP (STR.FROM (GET $3)))
+					(DROP (STR.FROM (LOCAL.GET $3)))
 					(DECL <Set> $4)
 					(SET $4 (SET.NEW))
-					(DROP (STR.FROM (GET $4)))
+					(DROP (STR.FROM (LOCAL.GET $4)))
 					(DECL <Map> $5)
 					(SET $5 (MAP.NEW (STR.CONST "a")->(INT.CONST 1)))
-					(DROP (STR.FROM (GET $5)))
+					(DROP (STR.FROM (LOCAL.GET $5)))
 					(ENDPROGRAM)
 			`.trim());
 		});
@@ -1245,68 +1244,68 @@ test.suite('ExprVisitorBuild#visit', () => {
 					(SET $0 (LIST.NEW))
 					(DECL <tuple> $1)
 					(SET $1 (TUPLE.NEW))
-					(LIST.COPY (GET $0) (GET $1))
-					(DROP (GET $0))
+					(LIST.COPY (LOCAL.GET $0) (LOCAL.GET $1))
+					(DROP (LOCAL.GET $0))
 					(DECL <List> $2)
 					(SET $2 (LIST.NEW))
 					(DECL <List> $3)
 					(SET $3 (LIST.NEW))
-					(LIST.COPY (GET $2) (GET $3))
-					(DROP (GET $2))
+					(LIST.COPY (LOCAL.GET $2) (LOCAL.GET $3))
+					(DROP (LOCAL.GET $2))
 					(DECL <List> $4)
 					(SET $4 (LIST.NEW))
 					(DECL <List> $5)
 					(SET $5 (LIST.NEW))
-					(LIST.COPY (GET $4) (GET $5))
-					(DROP (GET $4))
+					(LIST.COPY (LOCAL.GET $4) (LOCAL.GET $5))
+					(DROP (LOCAL.GET $4))
 					(DECL <List> $6)
 					(SET $6 (LIST.NEW))
 					(DECL <Set> $7)
 					(SET $7 (SET.NEW))
-					(LIST.COPY (GET $6) (GET $7))
-					(DROP (GET $6))
+					(LIST.COPY (LOCAL.GET $6) (LOCAL.GET $7))
+					(DROP (LOCAL.GET $6))
 					(DECL <List> $8)
 					(SET $8 (LIST.NEW))
 					(DECL <Set> $9)
 					(SET $9 (SET.NEW))
-					(LIST.COPY (GET $8) (GET $9))
-					(DROP (GET $8))
+					(LIST.COPY (LOCAL.GET $8) (LOCAL.GET $9))
+					(DROP (LOCAL.GET $8))
 					(DECL <List> $10)
 					(SET $10 (LIST.NEW))
 					(DECL <tuple> $11)
 					(SET $11 (TUPLE.NEW (INT.CONST 1) (INT.CONST 2) (INT.CONST 3)))
-					(LIST.COPY (GET $10) (GET $11))
-					(DROP (GET $10))
+					(LIST.COPY (LOCAL.GET $10) (LOCAL.GET $11))
+					(DROP (LOCAL.GET $10))
 					(DECL <List> $12)
 					(SET $12 (LIST.NEW))
 					(DECL <List> $13)
 					(SET $13 (LIST.NEW))
 					(DECL <tuple> $14)
 					(SET $14 (TUPLE.NEW (INT.CONST 1) (INT.CONST 2) (INT.CONST 3)))
-					(LIST.COPY (GET $13) (GET $14))
-					(LIST.COPY (GET $12) (GET $13))
-					(DROP (GET $12))
+					(LIST.COPY (LOCAL.GET $13) (LOCAL.GET $14))
+					(LIST.COPY (LOCAL.GET $12) (LOCAL.GET $13))
+					(DROP (LOCAL.GET $12))
 					(DECL <List> $15)
 					(SET $15 (LIST.NEW))
 					(DECL <List> $16)
 					(SET $16 (LIST.NEW (INT.CONST 1) (INT.CONST 2) (INT.CONST 3)))
-					(LIST.COPY (GET $15) (GET $16))
-					(DROP (GET $15))
+					(LIST.COPY (LOCAL.GET $15) (LOCAL.GET $16))
+					(DROP (LOCAL.GET $15))
 					(DECL <List> $17)
 					(SET $17 (LIST.NEW))
 					(DECL <Set> $18)
 					(SET $18 (SET.NEW))
 					(DECL <tuple> $19)
 					(SET $19 (TUPLE.NEW (INT.CONST 1) (INT.CONST 2) (INT.CONST 3)))
-					(SET.COPY (GET $18) (GET $19))
-					(LIST.COPY (GET $17) (GET $18))
-					(DROP (GET $17))
+					(SET.COPY (LOCAL.GET $18) (LOCAL.GET $19))
+					(LIST.COPY (LOCAL.GET $17) (LOCAL.GET $18))
+					(DROP (LOCAL.GET $17))
 					(DECL <List> $20)
 					(SET $20 (LIST.NEW))
 					(DECL <Set> $21)
 					(SET $21 (SET.NEW (INT.CONST 1) (INT.CONST 2) (INT.CONST 3)))
-					(LIST.COPY (GET $20) (GET $21))
-					(DROP (GET $20))
+					(LIST.COPY (LOCAL.GET $20) (LOCAL.GET $21))
+					(DROP (LOCAL.GET $20))
 					(ENDPROGRAM)
 			`.trim());
 		});
@@ -1320,44 +1319,44 @@ test.suite('ExprVisitorBuild#visit', () => {
 					(SET $0 (DICT.NEW))
 					(DECL <tuple> $1)
 					(SET $1 (TUPLE.NEW))
-					(DICT.COPY (GET $0) (GET $1))
-					(DROP (GET $0))
+					(DICT.COPY (LOCAL.GET $0) (LOCAL.GET $1))
+					(DROP (LOCAL.GET $0))
 					(DECL <Dict> $2)
 					(SET $2 (DICT.NEW))
 					(DECL <List> $3)
 					(SET $3 (LIST.NEW))
-					(DICT.COPY (GET $2) (GET $3))
-					(DROP (GET $2))
+					(DICT.COPY (LOCAL.GET $2) (LOCAL.GET $3))
+					(DROP (LOCAL.GET $2))
 					(DECL <Dict> $4)
 					(SET $4 (DICT.NEW))
 					(DECL <List> $5)
 					(SET $5 (LIST.NEW))
-					(DICT.COPY (GET $4) (GET $5))
-					(DROP (GET $4))
+					(DICT.COPY (LOCAL.GET $4) (LOCAL.GET $5))
+					(DROP (LOCAL.GET $4))
 					(DECL <Dict> $6)
 					(SET $6 (DICT.NEW))
 					(DECL <Dict> $7)
 					(SET $7 (DICT.NEW))
-					(DICT.COPY (GET $6) (GET $7))
-					(DROP (GET $6))
+					(DICT.COPY (LOCAL.GET $6) (LOCAL.GET $7))
+					(DROP (LOCAL.GET $6))
 					(DECL <Dict> $8)
 					(SET $8 (DICT.NEW))
 					(DECL <Set> $9)
 					(SET $9 (SET.NEW))
-					(DICT.COPY (GET $8) (GET $9))
-					(DROP (GET $8))
+					(DICT.COPY (LOCAL.GET $8) (LOCAL.GET $9))
+					(DROP (LOCAL.GET $8))
 					(DECL <Dict> $10)
 					(SET $10 (DICT.NEW))
 					(DECL <Set> $11)
 					(SET $11 (SET.NEW))
-					(DICT.COPY (GET $10) (GET $11))
-					(DROP (GET $10))
+					(DICT.COPY (LOCAL.GET $10) (LOCAL.GET $11))
+					(DROP (LOCAL.GET $10))
 					(DECL <Dict> $12)
 					(SET $12 (DICT.NEW))
 					(DECL <Map> $13)
 					(SET $13 (MAP.NEW))
-					(DICT.COPY (GET $12) (GET $13))
-					(DROP (GET $12))
+					(DICT.COPY (LOCAL.GET $12) (LOCAL.GET $13))
+					(DROP (LOCAL.GET $12))
 					(DECL <Dict> $14)
 					(SET $14 (DICT.NEW))
 					(DECL <tuple> $15)
@@ -1367,15 +1366,15 @@ test.suite('ExprVisitorBuild#visit', () => {
 					(DECL <tuple> $17)
 					(SET $17 (TUPLE.NEW (SYM.CONST @c) (INT.CONST 3)))
 					(DECL <tuple> $18)
-					(SET $18 (TUPLE.NEW (GET $15) (GET $16) (GET $17)))
-					(DICT.COPY (GET $14) (GET $18))
-					(DROP (GET $14))
+					(SET $18 (TUPLE.NEW (LOCAL.GET $15) (LOCAL.GET $16) (LOCAL.GET $17)))
+					(DICT.COPY (LOCAL.GET $14) (LOCAL.GET $18))
+					(DROP (LOCAL.GET $14))
 					(DECL <Dict> $19)
 					(SET $19 (DICT.NEW))
 					(DECL <record> $20)
 					(SET $20 (RECORD.NEW @a->(INT.CONST 1) @b->(INT.CONST 2) @c->(INT.CONST 3)))
-					(DICT.COPY (GET $19) (GET $20))
-					(DROP (GET $19))
+					(DICT.COPY (LOCAL.GET $19) (LOCAL.GET $20))
+					(DROP (LOCAL.GET $19))
 					(DECL <Dict> $21)
 					(SET $21 (DICT.NEW))
 					(DECL <List> $22)
@@ -1387,10 +1386,10 @@ test.suite('ExprVisitorBuild#visit', () => {
 					(DECL <tuple> $25)
 					(SET $25 (TUPLE.NEW (SYM.CONST @c) (INT.CONST 3)))
 					(DECL <tuple> $26)
-					(SET $26 (TUPLE.NEW (GET $23) (GET $24) (GET $25)))
-					(LIST.COPY (GET $22) (GET $26))
-					(DICT.COPY (GET $21) (GET $22))
-					(DROP (GET $21))
+					(SET $26 (TUPLE.NEW (LOCAL.GET $23) (LOCAL.GET $24) (LOCAL.GET $25)))
+					(LIST.COPY (LOCAL.GET $22) (LOCAL.GET $26))
+					(DICT.COPY (LOCAL.GET $21) (LOCAL.GET $22))
+					(DROP (LOCAL.GET $21))
 					(DECL <Dict> $27)
 					(SET $27 (DICT.NEW))
 					(DECL <tuple> $28)
@@ -1400,24 +1399,24 @@ test.suite('ExprVisitorBuild#visit', () => {
 					(DECL <tuple> $30)
 					(SET $30 (TUPLE.NEW (SYM.CONST @c) (INT.CONST 3)))
 					(DECL <List> $31)
-					(SET $31 (LIST.NEW (GET $28) (GET $29) (GET $30)))
-					(DICT.COPY (GET $27) (GET $31))
-					(DROP (GET $27))
+					(SET $31 (LIST.NEW (LOCAL.GET $28) (LOCAL.GET $29) (LOCAL.GET $30)))
+					(DICT.COPY (LOCAL.GET $27) (LOCAL.GET $31))
+					(DROP (LOCAL.GET $27))
 					(DECL <Dict> $32)
 					(SET $32 (DICT.NEW))
 					(DECL <Dict> $33)
 					(SET $33 (DICT.NEW))
 					(DECL <record> $34)
 					(SET $34 (RECORD.NEW @a->(INT.CONST 1) @b->(INT.CONST 2) @c->(INT.CONST 3)))
-					(DICT.COPY (GET $33) (GET $34))
-					(DICT.COPY (GET $32) (GET $33))
-					(DROP (GET $32))
+					(DICT.COPY (LOCAL.GET $33) (LOCAL.GET $34))
+					(DICT.COPY (LOCAL.GET $32) (LOCAL.GET $33))
+					(DROP (LOCAL.GET $32))
 					(DECL <Dict> $35)
 					(SET $35 (DICT.NEW))
 					(DECL <Dict> $36)
 					(SET $36 (DICT.NEW @a->(INT.CONST 1) @b->(INT.CONST 2) @c->(INT.CONST 3)))
-					(DICT.COPY (GET $35) (GET $36))
-					(DROP (GET $35))
+					(DICT.COPY (LOCAL.GET $35) (LOCAL.GET $36))
+					(DROP (LOCAL.GET $35))
 					(DECL <Dict> $37)
 					(SET $37 (DICT.NEW))
 					(DECL <Set> $38)
@@ -1429,10 +1428,10 @@ test.suite('ExprVisitorBuild#visit', () => {
 					(DECL <tuple> $41)
 					(SET $41 (TUPLE.NEW (SYM.CONST @c) (INT.CONST 3)))
 					(DECL <tuple> $42)
-					(SET $42 (TUPLE.NEW (GET $39) (GET $40) (GET $41)))
-					(SET.COPY (GET $38) (GET $42))
-					(DICT.COPY (GET $37) (GET $38))
-					(DROP (GET $37))
+					(SET $42 (TUPLE.NEW (LOCAL.GET $39) (LOCAL.GET $40) (LOCAL.GET $41)))
+					(SET.COPY (LOCAL.GET $38) (LOCAL.GET $42))
+					(DICT.COPY (LOCAL.GET $37) (LOCAL.GET $38))
+					(DROP (LOCAL.GET $37))
 					(DECL <Dict> $43)
 					(SET $43 (DICT.NEW))
 					(DECL <tuple> $44)
@@ -1442,9 +1441,9 @@ test.suite('ExprVisitorBuild#visit', () => {
 					(DECL <tuple> $46)
 					(SET $46 (TUPLE.NEW (SYM.CONST @c) (INT.CONST 3)))
 					(DECL <Set> $47)
-					(SET $47 (SET.NEW (GET $44) (GET $45) (GET $46)))
-					(DICT.COPY (GET $43) (GET $47))
-					(DROP (GET $43))
+					(SET $47 (SET.NEW (LOCAL.GET $44) (LOCAL.GET $45) (LOCAL.GET $46)))
+					(DICT.COPY (LOCAL.GET $43) (LOCAL.GET $47))
+					(DROP (LOCAL.GET $43))
 					(DECL <Dict> $48)
 					(SET $48 (DICT.NEW))
 					(DECL <Map> $49)
@@ -1456,16 +1455,16 @@ test.suite('ExprVisitorBuild#visit', () => {
 					(DECL <tuple> $52)
 					(SET $52 (TUPLE.NEW (SYM.CONST @c) (INT.CONST 3)))
 					(DECL <tuple> $53)
-					(SET $53 (TUPLE.NEW (GET $50) (GET $51) (GET $52)))
-					(MAP.COPY (GET $49) (GET $53))
-					(DICT.COPY (GET $48) (GET $49))
-					(DROP (GET $48))
+					(SET $53 (TUPLE.NEW (LOCAL.GET $50) (LOCAL.GET $51) (LOCAL.GET $52)))
+					(MAP.COPY (LOCAL.GET $49) (LOCAL.GET $53))
+					(DICT.COPY (LOCAL.GET $48) (LOCAL.GET $49))
+					(DROP (LOCAL.GET $48))
 					(DECL <Dict> $54)
 					(SET $54 (DICT.NEW))
 					(DECL <Map> $55)
 					(SET $55 (MAP.NEW (SYM.CONST @a)->(INT.CONST 1) (SYM.CONST @b)->(INT.CONST 2) (SYM.CONST @c)->(INT.CONST 3)))
-					(DICT.COPY (GET $54) (GET $55))
-					(DROP (GET $54))
+					(DICT.COPY (LOCAL.GET $54) (LOCAL.GET $55))
+					(DROP (LOCAL.GET $54))
 					(ENDPROGRAM)
 			`.trim());
 		});
@@ -1479,68 +1478,68 @@ test.suite('ExprVisitorBuild#visit', () => {
 					(SET $0 (SET.NEW))
 					(DECL <tuple> $1)
 					(SET $1 (TUPLE.NEW))
-					(SET.COPY (GET $0) (GET $1))
-					(DROP (GET $0))
+					(SET.COPY (LOCAL.GET $0) (LOCAL.GET $1))
+					(DROP (LOCAL.GET $0))
 					(DECL <Set> $2)
 					(SET $2 (SET.NEW))
 					(DECL <List> $3)
 					(SET $3 (LIST.NEW))
-					(SET.COPY (GET $2) (GET $3))
-					(DROP (GET $2))
+					(SET.COPY (LOCAL.GET $2) (LOCAL.GET $3))
+					(DROP (LOCAL.GET $2))
 					(DECL <Set> $4)
 					(SET $4 (SET.NEW))
 					(DECL <List> $5)
 					(SET $5 (LIST.NEW))
-					(SET.COPY (GET $4) (GET $5))
-					(DROP (GET $4))
+					(SET.COPY (LOCAL.GET $4) (LOCAL.GET $5))
+					(DROP (LOCAL.GET $4))
 					(DECL <Set> $6)
 					(SET $6 (SET.NEW))
 					(DECL <Set> $7)
 					(SET $7 (SET.NEW))
-					(SET.COPY (GET $6) (GET $7))
-					(DROP (GET $6))
+					(SET.COPY (LOCAL.GET $6) (LOCAL.GET $7))
+					(DROP (LOCAL.GET $6))
 					(DECL <Set> $8)
 					(SET $8 (SET.NEW))
 					(DECL <Set> $9)
 					(SET $9 (SET.NEW))
-					(SET.COPY (GET $8) (GET $9))
-					(DROP (GET $8))
+					(SET.COPY (LOCAL.GET $8) (LOCAL.GET $9))
+					(DROP (LOCAL.GET $8))
 					(DECL <Set> $10)
 					(SET $10 (SET.NEW))
 					(DECL <tuple> $11)
 					(SET $11 (TUPLE.NEW (INT.CONST 1) (INT.CONST 2) (INT.CONST 3)))
-					(SET.COPY (GET $10) (GET $11))
-					(DROP (GET $10))
+					(SET.COPY (LOCAL.GET $10) (LOCAL.GET $11))
+					(DROP (LOCAL.GET $10))
 					(DECL <Set> $12)
 					(SET $12 (SET.NEW))
 					(DECL <List> $13)
 					(SET $13 (LIST.NEW))
 					(DECL <tuple> $14)
 					(SET $14 (TUPLE.NEW (INT.CONST 1) (INT.CONST 2) (INT.CONST 3)))
-					(LIST.COPY (GET $13) (GET $14))
-					(SET.COPY (GET $12) (GET $13))
-					(DROP (GET $12))
+					(LIST.COPY (LOCAL.GET $13) (LOCAL.GET $14))
+					(SET.COPY (LOCAL.GET $12) (LOCAL.GET $13))
+					(DROP (LOCAL.GET $12))
 					(DECL <Set> $15)
 					(SET $15 (SET.NEW))
 					(DECL <List> $16)
 					(SET $16 (LIST.NEW (INT.CONST 1) (INT.CONST 2) (INT.CONST 3)))
-					(SET.COPY (GET $15) (GET $16))
-					(DROP (GET $15))
+					(SET.COPY (LOCAL.GET $15) (LOCAL.GET $16))
+					(DROP (LOCAL.GET $15))
 					(DECL <Set> $17)
 					(SET $17 (SET.NEW))
 					(DECL <Set> $18)
 					(SET $18 (SET.NEW))
 					(DECL <tuple> $19)
 					(SET $19 (TUPLE.NEW (INT.CONST 1) (INT.CONST 2) (INT.CONST 3)))
-					(SET.COPY (GET $18) (GET $19))
-					(SET.COPY (GET $17) (GET $18))
-					(DROP (GET $17))
+					(SET.COPY (LOCAL.GET $18) (LOCAL.GET $19))
+					(SET.COPY (LOCAL.GET $17) (LOCAL.GET $18))
+					(DROP (LOCAL.GET $17))
 					(DECL <Set> $20)
 					(SET $20 (SET.NEW))
 					(DECL <Set> $21)
 					(SET $21 (SET.NEW (INT.CONST 1) (INT.CONST 2) (INT.CONST 3)))
-					(SET.COPY (GET $20) (GET $21))
-					(DROP (GET $20))
+					(SET.COPY (LOCAL.GET $20) (LOCAL.GET $21))
+					(DROP (LOCAL.GET $20))
 					(ENDPROGRAM)
 			`.trim());
 		});
@@ -1554,38 +1553,38 @@ test.suite('ExprVisitorBuild#visit', () => {
 					(SET $0 (MAP.NEW))
 					(DECL <tuple> $1)
 					(SET $1 (TUPLE.NEW))
-					(MAP.COPY (GET $0) (GET $1))
-					(DROP (GET $0))
+					(MAP.COPY (LOCAL.GET $0) (LOCAL.GET $1))
+					(DROP (LOCAL.GET $0))
 					(DECL <Map> $2)
 					(SET $2 (MAP.NEW))
 					(DECL <List> $3)
 					(SET $3 (LIST.NEW))
-					(MAP.COPY (GET $2) (GET $3))
-					(DROP (GET $2))
+					(MAP.COPY (LOCAL.GET $2) (LOCAL.GET $3))
+					(DROP (LOCAL.GET $2))
 					(DECL <Map> $4)
 					(SET $4 (MAP.NEW))
 					(DECL <List> $5)
 					(SET $5 (LIST.NEW))
-					(MAP.COPY (GET $4) (GET $5))
-					(DROP (GET $4))
+					(MAP.COPY (LOCAL.GET $4) (LOCAL.GET $5))
+					(DROP (LOCAL.GET $4))
 					(DECL <Map> $6)
 					(SET $6 (MAP.NEW))
 					(DECL <Set> $7)
 					(SET $7 (SET.NEW))
-					(MAP.COPY (GET $6) (GET $7))
-					(DROP (GET $6))
+					(MAP.COPY (LOCAL.GET $6) (LOCAL.GET $7))
+					(DROP (LOCAL.GET $6))
 					(DECL <Map> $8)
 					(SET $8 (MAP.NEW))
 					(DECL <Set> $9)
 					(SET $9 (SET.NEW))
-					(MAP.COPY (GET $8) (GET $9))
-					(DROP (GET $8))
+					(MAP.COPY (LOCAL.GET $8) (LOCAL.GET $9))
+					(DROP (LOCAL.GET $8))
 					(DECL <Map> $10)
 					(SET $10 (MAP.NEW))
 					(DECL <Map> $11)
 					(SET $11 (MAP.NEW))
-					(MAP.COPY (GET $10) (GET $11))
-					(DROP (GET $10))
+					(MAP.COPY (LOCAL.GET $10) (LOCAL.GET $11))
+					(DROP (LOCAL.GET $10))
 					(DECL <Map> $12)
 					(SET $12 (MAP.NEW))
 					(DECL <tuple> $13)
@@ -1595,9 +1594,9 @@ test.suite('ExprVisitorBuild#visit', () => {
 					(DECL <tuple> $15)
 					(SET $15 (TUPLE.NEW (INT.CONST 3) (FLOAT.CONST 0.4)))
 					(DECL <tuple> $16)
-					(SET $16 (TUPLE.NEW (GET $13) (GET $14) (GET $15)))
-					(MAP.COPY (GET $12) (GET $16))
-					(DROP (GET $12))
+					(SET $16 (TUPLE.NEW (LOCAL.GET $13) (LOCAL.GET $14) (LOCAL.GET $15)))
+					(MAP.COPY (LOCAL.GET $12) (LOCAL.GET $16))
+					(DROP (LOCAL.GET $12))
 					(DECL <Map> $17)
 					(SET $17 (MAP.NEW))
 					(DECL <List> $18)
@@ -1609,10 +1608,10 @@ test.suite('ExprVisitorBuild#visit', () => {
 					(DECL <tuple> $21)
 					(SET $21 (TUPLE.NEW (INT.CONST 3) (FLOAT.CONST 0.4)))
 					(DECL <tuple> $22)
-					(SET $22 (TUPLE.NEW (GET $19) (GET $20) (GET $21)))
-					(LIST.COPY (GET $18) (GET $22))
-					(MAP.COPY (GET $17) (GET $18))
-					(DROP (GET $17))
+					(SET $22 (TUPLE.NEW (LOCAL.GET $19) (LOCAL.GET $20) (LOCAL.GET $21)))
+					(LIST.COPY (LOCAL.GET $18) (LOCAL.GET $22))
+					(MAP.COPY (LOCAL.GET $17) (LOCAL.GET $18))
+					(DROP (LOCAL.GET $17))
 					(DECL <Map> $23)
 					(SET $23 (MAP.NEW))
 					(DECL <tuple> $24)
@@ -1622,9 +1621,9 @@ test.suite('ExprVisitorBuild#visit', () => {
 					(DECL <tuple> $26)
 					(SET $26 (TUPLE.NEW (INT.CONST 3) (FLOAT.CONST 0.4)))
 					(DECL <List> $27)
-					(SET $27 (LIST.NEW (GET $24) (GET $25) (GET $26)))
-					(MAP.COPY (GET $23) (GET $27))
-					(DROP (GET $23))
+					(SET $27 (LIST.NEW (LOCAL.GET $24) (LOCAL.GET $25) (LOCAL.GET $26)))
+					(MAP.COPY (LOCAL.GET $23) (LOCAL.GET $27))
+					(DROP (LOCAL.GET $23))
 					(DECL <Map> $28)
 					(SET $28 (MAP.NEW))
 					(DECL <Set> $29)
@@ -1636,10 +1635,10 @@ test.suite('ExprVisitorBuild#visit', () => {
 					(DECL <tuple> $32)
 					(SET $32 (TUPLE.NEW (INT.CONST 3) (FLOAT.CONST 0.4)))
 					(DECL <tuple> $33)
-					(SET $33 (TUPLE.NEW (GET $30) (GET $31) (GET $32)))
-					(SET.COPY (GET $29) (GET $33))
-					(MAP.COPY (GET $28) (GET $29))
-					(DROP (GET $28))
+					(SET $33 (TUPLE.NEW (LOCAL.GET $30) (LOCAL.GET $31) (LOCAL.GET $32)))
+					(SET.COPY (LOCAL.GET $29) (LOCAL.GET $33))
+					(MAP.COPY (LOCAL.GET $28) (LOCAL.GET $29))
+					(DROP (LOCAL.GET $28))
 					(DECL <Map> $34)
 					(SET $34 (MAP.NEW))
 					(DECL <tuple> $35)
@@ -1649,9 +1648,9 @@ test.suite('ExprVisitorBuild#visit', () => {
 					(DECL <tuple> $37)
 					(SET $37 (TUPLE.NEW (INT.CONST 3) (FLOAT.CONST 0.4)))
 					(DECL <Set> $38)
-					(SET $38 (SET.NEW (GET $35) (GET $36) (GET $37)))
-					(MAP.COPY (GET $34) (GET $38))
-					(DROP (GET $34))
+					(SET $38 (SET.NEW (LOCAL.GET $35) (LOCAL.GET $36) (LOCAL.GET $37)))
+					(MAP.COPY (LOCAL.GET $34) (LOCAL.GET $38))
+					(DROP (LOCAL.GET $34))
 					(DECL <Map> $39)
 					(SET $39 (MAP.NEW))
 					(DECL <Map> $40)
@@ -1663,16 +1662,16 @@ test.suite('ExprVisitorBuild#visit', () => {
 					(DECL <tuple> $43)
 					(SET $43 (TUPLE.NEW (INT.CONST 3) (FLOAT.CONST 0.4)))
 					(DECL <tuple> $44)
-					(SET $44 (TUPLE.NEW (GET $41) (GET $42) (GET $43)))
-					(MAP.COPY (GET $40) (GET $44))
-					(MAP.COPY (GET $39) (GET $40))
-					(DROP (GET $39))
+					(SET $44 (TUPLE.NEW (LOCAL.GET $41) (LOCAL.GET $42) (LOCAL.GET $43)))
+					(MAP.COPY (LOCAL.GET $40) (LOCAL.GET $44))
+					(MAP.COPY (LOCAL.GET $39) (LOCAL.GET $40))
+					(DROP (LOCAL.GET $39))
 					(DECL <Map> $45)
 					(SET $45 (MAP.NEW))
 					(DECL <Map> $46)
 					(SET $46 (MAP.NEW (INT.CONST 1)->(FLOAT.CONST 0.1) (INT.CONST 2)->(FLOAT.CONST 0.2) (INT.CONST 3)->(FLOAT.CONST 0.4)))
-					(MAP.COPY (GET $45) (GET $46))
-					(DROP (GET $45))
+					(MAP.COPY (LOCAL.GET $45) (LOCAL.GET $46))
+					(DROP (LOCAL.GET $45))
 					(ENDPROGRAM)
 			`.trim());
 		});
@@ -1684,7 +1683,7 @@ test.suite('ExprVisitorBuild#visit', () => {
 					(DROP (EXCP.NEW (STR.CONST "message")))
 					(DECL <Exception> $0)
 					(SET $0 (EXCP.NEW (STR.CONST "cause")))
-					(DROP (EXCP.NEW (STR.CONST "message") (GET $0)))
+					(DROP (EXCP.NEW (STR.CONST "message") (LOCAL.GET $0)))
 					(ENDPROGRAM)
 			`.trim());
 		});
@@ -1713,7 +1712,7 @@ test.suite('ExprVisitorBuild#visit', () => {
 				"block-0":
 					(DECL <Exception> $0)
 					(SET $0 (EXCP.NEW (STR.CONST "message")))
-					(DROP (RESULT.NEW nil (GET $0)))
+					(DROP (RESULT.NEW nil (LOCAL.GET $0)))
 					(ENDPROGRAM)
 			`.trim());
 		});
@@ -1774,9 +1773,9 @@ test.suite('ExprVisitorBuild#visit', () => {
 					(SET y (MAYBE.NEW (NAT.CONST +42)))
 					(SET z (MAYBE.NEW (FLOAT.CONST 4.2)))
 					(SET y (MAYBE.NEW))
-					(DROP (MAYBE.UNWRAP (GET x)))
-					(DROP (MAYBE.UNWRAP (GET y)))
-					(DROP (MAYBE.UNWRAP (GET z)))
+					(DROP (MAYBE.UNWRAP (LOCAL.GET x)))
+					(DROP (MAYBE.UNWRAP (LOCAL.GET y)))
+					(DROP (MAYBE.UNWRAP (LOCAL.GET z)))
 					(ENDPROGRAM)
 			`.trim());
 		});
@@ -1793,14 +1792,14 @@ test.suite('ExprVisitorBuild#visit', () => {
 					(DECL <Exception> $0)
 					(SET $0 (EXCP.NEW (STR.CONST "42")))
 					(DECL <Result> x)
-					(SET x (RESULT.NEW nil (GET $0)))
+					(SET x (RESULT.NEW nil (LOCAL.GET $0)))
 					(DECL <Result> y)
 					(SET y (RESULT.NEW (NAT.CONST +42) nil))
 					(DECL <Result> z)
 					(SET z (RESULT.NEW (FLOAT.CONST 4.2) nil))
-					(DROP (RESULT.UNWRAP (GET x)))
-					(DROP (RESULT.UNWRAP (GET y)))
-					(DROP (RESULT.UNWRAP (GET z)))
+					(DROP (RESULT.UNWRAP (LOCAL.GET x)))
+					(DROP (RESULT.UNWRAP (LOCAL.GET y)))
+					(DROP (RESULT.UNWRAP (LOCAL.GET z)))
 					(ENDPROGRAM)
 			`.trim());
 		});
@@ -1815,8 +1814,8 @@ test.suite('ExprVisitorBuild#visit', () => {
 					(DECL <int> y)
 					(SET y (INT.DIV (INT.CONST 42) (INT.CONST 7)))
 					(DECL <int> $0)
-					(SET $0 (INT.ADD (INT.CONST 42) (GET y)))
-					(DROP (NOT (GET $0)))
+					(SET $0 (INT.ADD (INT.CONST 42) (LOCAL.GET y)))
+					(DROP (NOT (LOCAL.GET $0)))
 					(ENDPROGRAM)
 			`.trim());
 		});
@@ -1830,12 +1829,12 @@ test.suite('ExprVisitorBuild#visit', () => {
 				"block-0":
 					(DECL <int> x)
 					(SET x (INT.CONST 42))
-					(DROP (EMP (GET x)))
+					(DROP (EMP (LOCAL.GET x)))
 					(DECL <int> y)
-					(SET y (INT.DIV (GET x) (INT.CONST 7)))
+					(SET y (INT.DIV (LOCAL.GET x) (INT.CONST 7)))
 					(DECL <int> $0)
-					(SET $0 (INT.ADD (GET x) (GET y)))
-					(DROP (EMP (GET $0)))
+					(SET $0 (INT.ADD (LOCAL.GET x) (LOCAL.GET y)))
+					(DROP (EMP (LOCAL.GET $0)))
 					(ENDPROGRAM)
 			`.trim());
 		});
@@ -1851,12 +1850,12 @@ test.suite('ExprVisitorBuild#visit', () => {
 				"block-0":
 					(DECL <int> x)
 					(SET x (INT.CONST 42))
-					(DROP (NEG (GET x)))
+					(DROP (NEG (LOCAL.GET x)))
 					(DECL <float> y)
 					(SET y (FLOAT.DIV (FLOAT.CONST 42.0) (FLOAT.CONST 7.0)))
 					(DECL <float> $0)
-					(SET $0 (FLOAT.ADD (FLOAT.CONST 3.0) (GET y)))
-					(DROP (NEG (GET $0)))
+					(SET $0 (FLOAT.ADD (FLOAT.CONST 3.0) (LOCAL.GET y)))
+					(DROP (NEG (LOCAL.GET $0)))
 					(DECL <anything> $1)
 					(GOTO.IF (BOOL.CONST false) "block-1" "block-2")
 				"block-1":
@@ -1867,8 +1866,8 @@ test.suite('ExprVisitorBuild#visit', () => {
 					(GOTO "block-3")
 				"block-3":
 					(DECL <anything> z)
-					(SET z (GET $1))
-					(DROP (NEG (GET z)))
+					(SET z (LOCAL.GET $1))
+					(DROP (NEG (LOCAL.GET z)))
 					(ENDPROGRAM)
 			`.trim());
 		});
@@ -1895,15 +1894,15 @@ test.suite('ExprVisitorBuild#visit', () => {
 			return xjs.String.dedent`
 				${''}
 					(DECL <${return_type}> ${return_name})
-					(GOTO.IF (IS (GET ${left_op}) (GET ${right_op})) "${block_then}" "${block_else}")
+					(GOTO.IF (IS (LOCAL.GET ${left_op}) (GLOBAL.GET ${right_op})) "${block_then}" "${block_else}")
 				"${block_then}":
-					(SET ${return_name} ${maybe_cast ? `(MAYBE.NEW (GET ${left_op}))` : `(GET ${left_op})`})
+					(SET ${return_name} ${maybe_cast ? `(MAYBE.NEW (LOCAL.GET ${left_op}))` : `(LOCAL.GET ${left_op})`})
 					(GOTO "${block_endif}")
 				"${block_else}":
 					(SET ${return_name} ${maybe_cast ? '(MAYBE.NEW)' : '(TRAP)'})
 					(GOTO "${block_endif}")
 				"${block_endif}":
-					(DROP (GET ${return_name}))
+					(DROP (LOCAL.GET ${return_name}))
 			`.trim();
 		}
 		test.test('[operator=IS]', () => {
@@ -1914,7 +1913,7 @@ test.suite('ExprVisitorBuild#visit', () => {
 				"block-0":
 					(DECL <null> n)
 					(SET n (NULL.CONST null))
-					${CORE_LIB_NAMES.map((t) => `(DROP (IS (GET n) (GET ${t})))`).join('\n\t')}
+					${CORE_LIB_NAMES.map((t) => `(DROP (IS (LOCAL.GET n) (GLOBAL.GET ${t})))`).join('\n\t')}
 					(ENDPROGRAM)
 			`.trim());
 		});
@@ -1955,12 +1954,12 @@ test.suite('ExprVisitorBuild#visit', () => {
 				(DECL <int> x)
 				(SET x (INT.CONST 42))
 				(DECL <int> $0)
-				(SET $0 (INT.EXP (GET x) (INT.CONST 2)))
+				(SET $0 (INT.EXP (LOCAL.GET x) (INT.CONST 2)))
 				(DECL <int> $1)
 				(SET $1 (INT.EXP (INT.CONST 2) (INT.CONST 3)))
 				(DECL <int> $2)
-				(SET $2 (INT.DIV (GET $0) (GET $1)))
-				(DROP (INT.ADD (INT.CONST 3) (GET $2)))
+				(SET $2 (INT.DIV (LOCAL.GET $0) (LOCAL.GET $1)))
+				(DROP (INT.ADD (INT.CONST 3) (LOCAL.GET $2)))
 				(ENDPROGRAM)
 		`.trim());
 	});
@@ -1988,16 +1987,16 @@ test.suite('ExprVisitorBuild#visit', () => {
 				(SET c (FLOAT.CONST 0.1))
 				(DECL <float> d)
 				(SET d (FLOAT.CONST 0.01))
-				(DROP (LT (GET a) (GET b)))
-				(DROP (GT (GET c) (GET d)))
-				(DROP (LE (GET a) (GET b)))
-				(DROP (GE (GET c) (GET d)))
+				(DROP (LT (LOCAL.GET a) (LOCAL.GET b)))
+				(DROP (GT (LOCAL.GET c) (LOCAL.GET d)))
+				(DROP (LE (LOCAL.GET a) (LOCAL.GET b)))
+				(DROP (GE (LOCAL.GET c) (LOCAL.GET d)))
 				(DECL <bool> $0)
-				(SET $0 (LT (GET a) (GET d)))
-				(DROP (NOT (GET $0)))
+				(SET $0 (LT (LOCAL.GET a) (LOCAL.GET d)))
+				(DROP (NOT (LOCAL.GET $0)))
 				(DECL <bool> $1)
-				(SET $1 (GT (GET b) (GET c)))
-				(DROP (NOT (GET $1)))
+				(SET $1 (GT (LOCAL.GET b) (LOCAL.GET c)))
+				(DROP (NOT (LOCAL.GET $1)))
 				(ENDPROGRAM)
 		`.trim());
 	});
@@ -2023,14 +2022,14 @@ test.suite('ExprVisitorBuild#visit', () => {
 				(SET c (INT.CONST 10))
 				(DECL <float> d)
 				(SET d (FLOAT.CONST 0.1))
-				(DROP (ID (GET a) (GET b)))
-				(DROP (EQ (GET c) (GET d)))
+				(DROP (ID (LOCAL.GET a) (LOCAL.GET b)))
+				(DROP (EQ (LOCAL.GET c) (LOCAL.GET d)))
 				(DECL <bool> $0)
-				(SET $0 (ID (GET c) (GET a)))
-				(DROP (NOT (GET $0)))
+				(SET $0 (ID (LOCAL.GET c) (LOCAL.GET a)))
+				(DROP (NOT (LOCAL.GET $0)))
 				(DECL <bool> $1)
-				(SET $1 (EQ (GET d) (GET b)))
-				(DROP (NOT (GET $1)))
+				(SET $1 (EQ (LOCAL.GET d) (LOCAL.GET b)))
+				(DROP (NOT (LOCAL.GET $1)))
 				(ENDPROGRAM)
 		`.trim());
 	});
@@ -2050,27 +2049,27 @@ test.suite('ExprVisitorBuild#visit', () => {
 					(DECL <bool> b)
 					(SET b (BOOL.CONST false))
 					(DECL <anything> $0)
-					(GOTO.IF (BOOL.FROM (GET a)) "block-1" "block-2")
+					(GOTO.IF (BOOL.FROM (LOCAL.GET a)) "block-1" "block-2")
 				"block-1":
-					(SET $0 (GET b))
+					(SET $0 (LOCAL.GET b))
 					(GOTO "block-3")
 				"block-2":
-					(SET $0 (GET a))
+					(SET $0 (LOCAL.GET a))
 					(GOTO "block-3")
 				"block-3":
-					(DROP (GET $0))
+					(DROP (LOCAL.GET $0))
 					(DECL <bool> $1)
-					(SET $1 (NOT (GET a)))
+					(SET $1 (NOT (LOCAL.GET a)))
 					(DECL <bool> $2)
-					(GOTO.IF (BOOL.FROM (GET $1)) "block-4" "block-5")
+					(GOTO.IF (BOOL.FROM (LOCAL.GET $1)) "block-4" "block-5")
 				"block-4":
-					(SET $2 (NOT (GET b)))
+					(SET $2 (NOT (LOCAL.GET b)))
 					(GOTO "block-6")
 				"block-5":
-					(SET $2 (GET $1))
+					(SET $2 (LOCAL.GET $1))
 					(GOTO "block-6")
 				"block-6":
-					(DROP (GET $2))
+					(DROP (LOCAL.GET $2))
 					(ENDPROGRAM)
 			`.trim());
 		});
@@ -2087,29 +2086,29 @@ test.suite('ExprVisitorBuild#visit', () => {
 					(DECL <float> d)
 					(SET d (FLOAT.CONST 0.1))
 					(DECL <anything> $0)
-					(GOTO.IF (BOOL.FROM (GET c)) "block-1" "block-2")
+					(GOTO.IF (BOOL.FROM (LOCAL.GET c)) "block-1" "block-2")
 				"block-1":
-					(SET $0 (GET c))
+					(SET $0 (LOCAL.GET c))
 					(GOTO "block-3")
 				"block-2":
-					(SET $0 (GET d))
+					(SET $0 (LOCAL.GET d))
 					(GOTO "block-3")
 				"block-3":
-					(DROP (GET $0))
+					(DROP (LOCAL.GET $0))
 					(DECL <int> $1)
-					(SET $1 (NEG (GET c)))
+					(SET $1 (NEG (LOCAL.GET c)))
 					(DECL <int> $2)
-					(SET $2 (INT.ADD (GET $1) (INT.CONST 1)))
+					(SET $2 (INT.ADD (LOCAL.GET $1) (INT.CONST 1)))
 					(DECL <anything> $3)
-					(GOTO.IF (BOOL.FROM (GET $2)) "block-4" "block-5")
+					(GOTO.IF (BOOL.FROM (LOCAL.GET $2)) "block-4" "block-5")
 				"block-4":
-					(SET $3 (GET $2))
+					(SET $3 (LOCAL.GET $2))
 					(GOTO "block-6")
 				"block-5":
-					(SET $3 (FLOAT.SUB (FLOAT.CONST 1.0) (GET d)))
+					(SET $3 (FLOAT.SUB (FLOAT.CONST 1.0) (LOCAL.GET d)))
 					(GOTO "block-6")
 				"block-6":
-					(DROP (GET $3))
+					(DROP (LOCAL.GET $3))
 					(ENDPROGRAM)
 			`.trim());
 		});
@@ -2125,15 +2124,15 @@ test.suite('ExprVisitorBuild#visit', () => {
 					(DECL <bool> b)
 					(SET b (BOOL.CONST false))
 					(DECL <anything> $0)
-					(GOTO.IF (BOOL.FROM (GET a)) "block-1" "block-2")
+					(GOTO.IF (BOOL.FROM (LOCAL.GET a)) "block-1" "block-2")
 				"block-1":
-					(SET $0 (GET b))
+					(SET $0 (LOCAL.GET b))
 					(GOTO "block-3")
 				"block-2":
-					(SET $0 (GET a))
+					(SET $0 (LOCAL.GET a))
 					(GOTO "block-3")
 				"block-3":
-					(DROP (NOT (GET $0)))
+					(DROP (NOT (LOCAL.GET $0)))
 					(ENDPROGRAM)
 			`.trim());
 		});
@@ -2149,15 +2148,15 @@ test.suite('ExprVisitorBuild#visit', () => {
 					(DECL <float> d)
 					(SET d (FLOAT.CONST 0.1))
 					(DECL <anything> $0)
-					(GOTO.IF (BOOL.FROM (GET c)) "block-1" "block-2")
+					(GOTO.IF (BOOL.FROM (LOCAL.GET c)) "block-1" "block-2")
 				"block-1":
-					(SET $0 (GET c))
+					(SET $0 (LOCAL.GET c))
 					(GOTO "block-3")
 				"block-2":
-					(SET $0 (GET d))
+					(SET $0 (LOCAL.GET d))
 					(GOTO "block-3")
 				"block-3":
-					(DROP (NOT (GET $0)))
+					(DROP (NOT (LOCAL.GET $0)))
 					(ENDPROGRAM)
 			`.trim());
 		});
@@ -2180,29 +2179,29 @@ test.suite('ExprVisitorBuild#visit', () => {
 				(DECL <float> z)
 				(SET z (FLOAT.CONST 0.2))
 				(DECL <float> $0)
-				(GOTO.IF (GET x) "block-1" "block-2")
+				(GOTO.IF (LOCAL.GET x) "block-1" "block-2")
 			"block-1":
-				(SET $0 (GET y))
+				(SET $0 (LOCAL.GET y))
 				(GOTO "block-3")
 			"block-2":
-				(SET $0 (GET z))
+				(SET $0 (LOCAL.GET z))
 				(GOTO "block-3")
 			"block-3":
-				(DROP (GET $0))
+				(DROP (LOCAL.GET $0))
 				(DECL <float> $1)
-				(GOTO.IF (LT (GET y) (GET z)) "block-4" "block-5")
+				(GOTO.IF (LT (LOCAL.GET y) (LOCAL.GET z)) "block-4" "block-5")
 			"block-4":
 				(DECL <float> $2)
-				(SET $2 (FLOAT.MUL (GET y) (FLOAT.CONST 2.0)))
-				(SET $1 (FLOAT.ADD (FLOAT.CONST 0.03) (GET $2)))
+				(SET $2 (FLOAT.MUL (LOCAL.GET y) (FLOAT.CONST 2.0)))
+				(SET $1 (FLOAT.ADD (FLOAT.CONST 0.03) (LOCAL.GET $2)))
 				(GOTO "block-6")
 			"block-5":
 				(DECL <float> $3)
-				(SET $3 (FLOAT.MUL (FLOAT.CONST 3.0) (GET z)))
-				(SET $1 (FLOAT.ADD (GET $3) (FLOAT.CONST 0.02)))
+				(SET $3 (FLOAT.MUL (FLOAT.CONST 3.0) (LOCAL.GET z)))
+				(SET $1 (FLOAT.ADD (LOCAL.GET $3) (FLOAT.CONST 0.02)))
 				(GOTO "block-6")
 			"block-6":
-				(DROP (GET $1))
+				(DROP (LOCAL.GET $1))
 				(ENDPROGRAM)
 		`.trim());
 	});
@@ -2226,7 +2225,7 @@ test.suite('ExprVisitorBuild#visit', () => {
 				(DECL <int> $0)
 				(SET $0 (INT.ADD (INT.CONST 21) (INT.CONST 21)))
 				(DECL <bool> $1)
-				(GOTO.IF (ID (GET $0) (INT.CONST 42)) "block-1" "block-2")
+				(GOTO.IF (ID (LOCAL.GET $0) (INT.CONST 42)) "block-1" "block-2")
 			"block-1":
 				(SET $1 (BOOL.CONST false))
 				(GOTO "block-3")
@@ -2234,7 +2233,7 @@ test.suite('ExprVisitorBuild#visit', () => {
 				(SET $1 (BOOL.CONST true))
 				(GOTO "block-3")
 			"block-3":
-				(DROP (GET $1))
+				(DROP (LOCAL.GET $1))
 				(ENDPROGRAM)
 		`.trim());
 		return assert.strictEqual(setupScript(`{
@@ -2254,7 +2253,7 @@ test.suite('ExprVisitorBuild#visit', () => {
 				(DECL <int> $1)
 				(DECL <float> $2)
 				(SET $2 (FLOAT.ADD (FLOAT.CONST 2.0) (FLOAT.CONST 0.2)))
-				(GOTO.IF (ID (FLOAT.CONST 4.2) (GET $2)) "block-4" "block-5")
+				(GOTO.IF (ID (FLOAT.CONST 4.2) (LOCAL.GET $2)) "block-4" "block-5")
 			"block-4":
 				(SET $1 (INT.CONST 20))
 				(GOTO "block-6")
@@ -2274,16 +2273,16 @@ test.suite('ExprVisitorBuild#visit', () => {
 				(SET $4 (INT.CONST 40))
 				(GOTO "block-12")
 			"block-12":
-				(SET $3 (GET $4))
+				(SET $3 (LOCAL.GET $4))
 				(GOTO "block-9")
 			"block-9":
-				(SET $1 (GET $3))
+				(SET $1 (LOCAL.GET $3))
 				(GOTO "block-6")
 			"block-6":
-				(SET $0 (GET $1))
+				(SET $0 (LOCAL.GET $1))
 				(GOTO "block-3")
 			"block-3":
-				(DROP (GET $0))
+				(DROP (LOCAL.GET $0))
 				(ENDPROGRAM)
 		`.trim());
 	});
@@ -2309,7 +2308,7 @@ test.suite('ExprVisitorBuild#visit', () => {
 					(DROP (FUNC.NEW {${xjs.String.dedent`
 						"block-0":
 							(DECL <int> x)
-							(DROP (GET x))
+							(DROP (LOCAL.GET x))
 							(RETURN void nil)
 							(ENDPROGRAM)
 					`}}))
@@ -2317,8 +2316,8 @@ test.suite('ExprVisitorBuild#visit', () => {
 						"block-0":
 							(DECL <float> x)
 							(DECL <float> y)
-							(DROP (FLOAT.ADD (GET x) (GET y)))
-							(DROP (INT.ADD (GET z) (INT.CONST 10)))
+							(DROP (FLOAT.ADD (LOCAL.GET x) (LOCAL.GET y)))
+							(DROP (INT.ADD (LOCAL.GET z) (INT.CONST 10)))
 							(RETURN void nil)
 							(ENDPROGRAM)
 					`}}))
@@ -2351,16 +2350,16 @@ test.suite('ExprVisitorBuild#visit', () => {
 									(DECL <Function> inner)
 									(SET inner (FUNC.NEW {${xjs.String.dedent`
 										"block-0":
-											(RETURN (GET x) nil)
+											(RETURN (LOCAL.GET x) nil)
 											(ENDPROGRAM)
 									`}}))
-									(RETURN (GET inner) nil)
+									(RETURN (LOCAL.GET inner) nil)
 									(ENDPROGRAM)
 							`}}))
-							(RETURN (GET middle) nil)
+							(RETURN (LOCAL.GET middle) nil)
 							(ENDPROGRAM)
 					`}}))
-					(DROP (GET outer))
+					(DROP (LOCAL.GET outer))
 					(ENDPROGRAM)
 			`.trim());
 		});

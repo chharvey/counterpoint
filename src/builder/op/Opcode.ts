@@ -53,7 +53,10 @@ export enum OpCode {
 
 	STR_TEMPLATE,
 
-	GET,
+	LOCAL_GET,
+	PARAM_GET,
+	CAPT_GET,
+	GLOBAL_GET,
 
 	TUPLE_NEW,
 	RECORD_NEW,

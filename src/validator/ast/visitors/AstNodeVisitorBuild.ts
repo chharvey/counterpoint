@@ -213,7 +213,7 @@ export class AstNodeVisitorBuild extends AstNodeVisitor<void> {
 	public override visitStmtIteration(stmt: STMT.StatementIteration): void {
 		const iterable: OP.ValueTac = this.#exprVisitorBuild.visit(stmt.iterable).asTac(this.builder);
 		const index:    Temp        = this.builder.newTemp(TYPE.NAT);
-		const get_index             = new OP.Get(index);
+		const get_index             = new OP.Get(OP.GetName.LOCAL, index);
 		assert_instanceof(iterable.type, TYPE.List);
 
 		stmt.labelWhile    = this.builder.newLabel();

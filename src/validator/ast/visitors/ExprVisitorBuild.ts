@@ -8,10 +8,14 @@ import {
 	VALUE,
 	TYPE,
 } from '../../../typer/index.ts';
-import {CoreLibName} from '../../../parser/index.ts';
 import {
-	SymbolSchemaVar,
-	type SymbolSchemaClass,
+	CoreLibName,
+	CORE_LIB_NAMES,
+} from '../../../parser/index.ts';
+import {
+	type SymbolSchemaVar,
+	SymbolSchemaFunc,
+	SymbolSchemaClass,
 } from '../../index.ts';
 import {Operator} from '../../Operator.ts';
 import type {CallableClassName} from '../utils-private.ts';
@@ -55,8 +59,15 @@ export class ExprVisitorBuild extends EXPR.ExprVisitor<OP.Value> {
 
 	@memoizePerNode
 	public override visitVariable(expr: EXPR.Variable): OP.Value {
-		const symbol = expr.validator.getSymbol(expr.id) as SymbolSchemaVar | SymbolSchemaClass;
-		return new OP.Get(symbol, symbol instanceof SymbolSchemaVar ? symbol.irType : TYPE.CLASS);
+		const symbol = expr.validator.getSymbol(expr.id) as SymbolSchemaVar | SymbolSchemaFunc | SymbolSchemaClass;
+
+		if (symbol instanceof SymbolSchemaFunc) {
+			throw new Error('Function references will no longer be supported in v0.7.');
+		}
+		if (symbol instanceof SymbolSchemaClass && CORE_LIB_NAMES.includes(symbol.source as CoreLibName)) {
+			return new OP.Get(OP.GetName.GLOBAL, symbol);
+		}
+		return new OP.Get(OP.GetName.LOCAL, symbol);
 	}
 
 	@memoizePerNode

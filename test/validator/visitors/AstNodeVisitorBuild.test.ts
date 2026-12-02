@@ -17,7 +17,7 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 					(DECL <Function> $0)
 					(DECL <float> e)
 					(SET e (FLOAT.CONST 2.718))
-					(DROP (GET e))
+					(DROP (LOCAL.GET e))
 					(SET $0 (FUNC.NEW f {${xjs.String.dedent`
 						"block-0":
 							(RETURN void nil)
@@ -33,7 +33,7 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 			}`, {codegen: false}).builder.print(), xjs.String.dedent`
 				"block-0":
 					(DECL <Function> $0)
-					(DROP (CALL (GET $0)))
+					(DROP (CALL (LOCAL.GET $0)))
 					(SET $0 (FUNCTION f {${xjs.String.dedent`
 						"block-0":
 							(RETURN void nil)
@@ -103,11 +103,11 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 				(SET assignee_b (MAYBE.NEW))
 				(DECL <int> assignee_c)
 				(SET assignee_c (INT.CONST 42))
-				(DROP (GET assignee_c))
+				(DROP (LOCAL.GET assignee_c))
 				(DECL <int> assignee_d)
-				(SET assignee_d (GET assignee_c))
+				(SET assignee_d (LOCAL.GET assignee_c))
 				(DECL <int> assignee_e)
-				(SET assignee_e (GET assignee_c))
+				(SET assignee_e (LOCAL.GET assignee_c))
 				(ENDPROGRAM)
 		`.trim());
 	});
@@ -142,7 +142,7 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 						"block-0":
 							(DECL <int> $0)
 							(SET $0 (INT.ADD (INT.CONST 1) (INT.CONST 2)))
-							(DROP (ID (GET $0) (INT.CONST 3)))
+							(DROP (ID (LOCAL.GET $0) (INT.CONST 3)))
 							(RETURN void nil)
 							(ENDPROGRAM)
 					`}}))
@@ -160,7 +160,7 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 						"block-0":
 							(DECL <int> $0)
 							(SET $0 (INT.ADD (INT.CONST 1) (INT.CONST 2)))
-							(RETURN (ID (GET $0) (INT.CONST 3)) nil)
+							(RETURN (ID (LOCAL.GET $0) (INT.CONST 3)) nil)
 							(ENDPROGRAM)
 					`}}))
 					(ENDPROGRAM)
@@ -184,7 +184,7 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 					(SET y (FLOAT.CONST 4.2))
 					(SET $0 (FUNC.NEW f {${xjs.String.dedent`
 						"block-0":
-							(DROP (INT.ADD (GET x) (INT.CONST 10)))
+							(DROP (INT.ADD (LOCAL.GET x) (INT.CONST 10)))
 							(SET y (FLOAT.CONST 5.2))
 							(RETURN void nil)
 							(ENDPROGRAM)
@@ -218,12 +218,12 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 									(DECL <Function> $0)
 									(SET $0 (FUNC.NEW inner {${xjs.String.dedent`
 										"block-0":
-											(RETURN (GET x) nil)
+											(RETURN (LOCAL.GET x) nil)
 											(ENDPROGRAM)
 									`}}))
 									(RETURN (FUNC.NEW {${xjs.String.dedent`
 										"block-0":
-											(RETURN (CALL (GET $0)) nil)
+											(RETURN (CALL (LOCAL.GET $0)) nil)
 											(ENDPROGRAM)
 									`}}) nil)
 									(ENDPROGRAM)
@@ -231,12 +231,12 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 							(DECL <Function> $0)
 							(RETURN (FUNC.NEW {${xjs.String.dedent`
 								"block-0":
-									(RETURN (CALL (GET $0)) nil)
+									(RETURN (CALL (LOCAL.GET $0)) nil)
 									(ENDPROGRAM)
 							`}}) nil)
 							(ENDPROGRAM)
 					`}}))
-					(DROP (CALL (GET $0)))
+					(DROP (CALL (LOCAL.GET $0)))
 					(ENDPROGRAM)
 			`.trim());
 		});
@@ -257,9 +257,9 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 							(DECL <int> foo)
 							(DECL <int> bar)
 							(DECL <Maybe> qux)
-							(DROP (GET foo))
-							(DROP (GET bar))
-							(DROP (GET qux))
+							(DROP (LOCAL.GET foo))
+							(DROP (LOCAL.GET bar))
+							(DROP (LOCAL.GET qux))
 							(RETURN void nil)
 							(DROP (INT.CONST 42))
 							(ENDPROGRAM)
@@ -326,7 +326,7 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 							(DROP (INT.CONST 45))
 							(DECL <Exception> $0)
 							(SET $0 (EXCP.NEW (STR.CONST "world")))
-							(RETURN nil (EXCP.NEW (STR.CONST "hello") (GET $0)))
+							(RETURN nil (EXCP.NEW (STR.CONST "hello") (LOCAL.GET $0)))
 							(GOTO "block-3")
 						"block-3":
 							(DROP (INT.CONST 46))
@@ -346,13 +346,13 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 					(SET $0 (FUNC.NEW inc {${xjs.String.dedent`
 						"block-0":
 							(DECL <int> x)
-							(RETURN (INT.ADD (GET x) (INT.CONST 1)) nil)
+							(RETURN (INT.ADD (LOCAL.GET x) (INT.CONST 1)) nil)
 							(ENDPROGRAM)
 					`}}))
 					(SET $1 (FUNC.NEW inc {${xjs.String.dedent`
 						"block-0":
 							(DECL <float> x)
-							(RETURN (FLOAT.ADD (GET x) (FLOAT.CONST 1.0)) nil)
+							(RETURN (FLOAT.ADD (LOCAL.GET x) (FLOAT.CONST 1.0)) nil)
 							(ENDPROGRAM)
 					`}}))
 					(ENDPROGRAM)
@@ -377,7 +377,7 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 		assert.strictEqual(builder.instructions.length, 2);
 		return assert.strictEqual(builder.print(), xjs.String.dedent`
 			"block-0":
-				(DROP (GET x))
+				(DROP (LOCAL.GET x))
 				(DROP (INT.CONST 42))
 		`.trim());
 	});
@@ -391,7 +391,7 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 		VISITOR.visit(stmts[1]);
 		return assert.strictEqual(builder.print(), xjs.String.dedent`
 			"block-0":
-				(DROP (GET x))
+				(DROP (LOCAL.GET x))
 		`.trim());
 	});
 
@@ -459,17 +459,17 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 					(DECL <int> $2)
 					(SET $2 (INT.EXP (INT.CONST 43) (INT.CONST 3)))
 					(DECL <Set> my_set)
-					(SET my_set (SET.NEW (GET $0) (GET $1) (GET $2)))
+					(SET my_set (SET.NEW (LOCAL.GET $0) (LOCAL.GET $1) (LOCAL.GET $2)))
 					(DECL <Map> my_map)
 					(SET my_map (MAP.NEW (INT.CONST 21)->(INT.CONST 41) (INT.CONST 22)->(INT.CONST 42) (INT.CONST 23)->(INT.CONST 43)))
 					(DECL <int> accessor)
 					(SET accessor (INT.CONST 22))
 					(DECL <int> $3)
 					(SET $3 (INT.ADD (INT.CONST 0) (INT.CONST 1)))
-					(LIST.SET (GET my_list) (GET $3) (INT.CONST 84))
-					(DICT.SET (GET my_dict) (SYM.CONST @b) (INT.CONST 84))
-					(SET.SET (GET my_set) (GET accessor) (BOOL.CONST true))
-					(MAP.SET (GET my_map) (GET accessor) (INT.CONST 84))
+					(LIST.SET (LOCAL.GET my_list) (LOCAL.GET $3) (INT.CONST 84))
+					(DICT.SET (LOCAL.GET my_dict) (SYM.CONST @b) (INT.CONST 84))
+					(SET.SET (LOCAL.GET my_set) (LOCAL.GET accessor) (BOOL.CONST true))
+					(MAP.SET (LOCAL.GET my_map) (LOCAL.GET accessor) (INT.CONST 84))
 					(ENDPROGRAM)
 			`.trim());
 		});
@@ -492,13 +492,13 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 				"block-1":
 					(DECL <int> $0)
 					(SET $0 (INT.MUL (INT.CONST 2) (INT.CONST 1)))
-					(DROP (INT.ADD (GET $0) (INT.CONST 0)))
+					(DROP (INT.ADD (LOCAL.GET $0) (INT.CONST 0)))
 					(DROP (FLOAT.CONST 2.2))
 					(GOTO "block-3")
 				"block-2":
 					(DECL <int> $1)
 					(SET $1 (INT.ADD (INT.CONST 1) (INT.CONST 1)))
-					(DROP (INT.DIV (INT.CONST 6) (GET $1)))
+					(DROP (INT.DIV (INT.CONST 6) (LOCAL.GET $1)))
 					(DROP (FLOAT.CONST 3.3))
 					(GOTO "block-3")
 				"block-3":
@@ -517,7 +517,7 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 				"block-1":
 					(DECL <int> $0)
 					(SET $0 (INT.MUL (INT.CONST 2) (INT.CONST 1)))
-					(DROP (INT.ADD (GET $0) (INT.CONST 0)))
+					(DROP (INT.ADD (LOCAL.GET $0) (INT.CONST 0)))
 					(DROP (FLOAT.CONST 2.2))
 					(GOTO "block-2")
 				"block-2":
@@ -536,7 +536,7 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 				"block-1":
 					(DECL <int> $0)
 					(SET $0 (INT.MUL (INT.CONST 2) (INT.CONST 1)))
-					(DROP (INT.ADD (GET $0) (INT.CONST 0)))
+					(DROP (INT.ADD (LOCAL.GET $0) (INT.CONST 0)))
 					(DROP (FLOAT.CONST 2.2))
 					(GOTO "block-2")
 				"block-2":
@@ -561,23 +561,23 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 					(SET unknown_cond (BOOL.CONST false))
 					(DECL <int> x)
 					(SET x (INT.CONST 42))
-					(GOTO.IF (GET unknown_cond) "block-1" "block-2")
+					(GOTO.IF (LOCAL.GET unknown_cond) "block-1" "block-2")
 				"block-1":
 					(DECL <int> $0)
 					(SET $0 (INT.ADD (INT.CONST 1) (INT.CONST 1)))
-					(SET x (INT.MUL (GET x) (GET $0)))
+					(SET x (INT.MUL (LOCAL.GET x) (LOCAL.GET $0)))
 					(DECL <float> y)
 					(SET y (FLOAT.CONST 2.2))
 					(GOTO "block-3")
 				"block-2":
 					(DECL <int> $1)
 					(SET $1 (INT.DIV (INT.CONST 6) (INT.CONST 2)))
-					(SET x (INT.SUB (GET x) (GET $1)))
+					(SET x (INT.SUB (LOCAL.GET x) (LOCAL.GET $1)))
 					(DECL <float> y)
 					(SET y (FLOAT.CONST 3.3))
 					(GOTO "block-3")
 				"block-3":
-					(DROP (GET x))
+					(DROP (LOCAL.GET x))
 					(ENDPROGRAM)
 			`.trim());
 		});
@@ -597,12 +597,12 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 					(DECL <Maybe> cond)
 					(SET cond (MAYBE.NEW))
 					(SET cond (MAYBE.NEW (BOOL.CONST true)))
-					(GOTO.IF (EQ (GET cond) (BOOL.CONST true)) "block-1" "block-2")
+					(GOTO.IF (EQ (LOCAL.GET cond) (BOOL.CONST true)) "block-1" "block-2")
 				"block-1":
 					(DROP (INT.CONST 10))
 					(GOTO "block-3")
 				"block-2":
-					(GOTO.IF (EQ (GET cond) (BOOL.CONST false)) "block-4" "block-5")
+					(GOTO.IF (EQ (LOCAL.GET cond) (BOOL.CONST false)) "block-4" "block-5")
 				"block-4":
 					(DROP (INT.CONST 20))
 					(GOTO "block-6")
@@ -632,7 +632,7 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 					(SET cond (BOOL.CONST false))
 					(GOTO "block-1")
 				"block-1":
-					(GOTO.IF (GET cond) "block-2" "block-3")
+					(GOTO.IF (LOCAL.GET cond) "block-2" "block-3")
 				"block-2":
 					(DROP (INT.CONST 42))
 					(DROP (FLOAT.CONST 4.2))
@@ -653,7 +653,7 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 					(SET cond (BOOL.CONST false))
 					(GOTO "block-1")
 				"block-1":
-					(GOTO.IF (NOT (GET cond)) "block-2" "block-3")
+					(GOTO.IF (NOT (LOCAL.GET cond)) "block-2" "block-3")
 				"block-2":
 					(DROP (INT.CONST 42))
 					(GOTO "block-1")
@@ -679,12 +679,12 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 				"block-1":
 					(DROP (INT.CONST 42))
 					(DROP (FLOAT.CONST 4.2))
-					(GOTO.IF (GET cond) "block-1" "block-2")
+					(GOTO.IF (LOCAL.GET cond) "block-1" "block-2")
 				"block-2":
 					(GOTO "block-3")
 				"block-3":
 					(DROP (INT.CONST 42))
-					(GOTO.IF (NOT (GET cond)) "block-3" "block-4")
+					(GOTO.IF (NOT (LOCAL.GET cond)) "block-3" "block-4")
 				"block-4":
 					(ENDPROGRAM)
 			`.trim());
@@ -709,13 +709,13 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 				(GOTO "block-1")
 			"block-1":
 				(DECL <nat> $2)
-				(SET $2 (LIST.COUNT (GET $0)))
-				(GOTO.IF (LT (GET $1) (GET $2)) "block-2" "block-3")
+				(SET $2 (LIST.COUNT (LOCAL.GET $0)))
+				(GOTO.IF (LT (LOCAL.GET $1) (LOCAL.GET $2)) "block-2" "block-3")
 			"block-2":
 				(DECL <int> item)
-				(SET item (LIST.GET (GET $0) (GET $1)))
-				(DROP (INT.ADD (GET item) (INT.CONST 5)))
-				(SET $1 (NAT.ADD (GET $1) (NAT.CONST +1)))
+				(SET item (LIST.GET (LOCAL.GET $0) (LOCAL.GET $1)))
+				(DROP (INT.ADD (LOCAL.GET item) (INT.CONST 5)))
+				(SET $1 (NAT.ADD (LOCAL.GET $1) (NAT.CONST +1)))
 				(GOTO "block-1")
 			"block-3":
 				(DECL <List> $3)
@@ -725,11 +725,11 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 				(GOTO "block-4")
 			"block-4":
 				(DECL <nat> $5)
-				(SET $5 (LIST.COUNT (GET $3)))
-				(GOTO.IF (LT (GET $4) (GET $5)) "block-5" "block-6")
+				(SET $5 (LIST.COUNT (LOCAL.GET $3)))
+				(GOTO.IF (LT (LOCAL.GET $4) (LOCAL.GET $5)) "block-5" "block-6")
 			"block-5":
 				(DROP (NULL.CONST null))
-				(SET $4 (NAT.ADD (GET $4) (NAT.CONST +1)))
+				(SET $4 (NAT.ADD (LOCAL.GET $4) (NAT.CONST +1)))
 				(GOTO "block-4")
 			"block-6":
 				(ENDPROGRAM)
@@ -776,11 +776,11 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 					(GOTO "block-6")
 				"block-6":
 					(DECL <nat> $2)
-					(SET $2 (LIST.COUNT (GET $0)))
-					(GOTO.IF (LT (GET $1) (GET $2)) "block-7" "block-8")
+					(SET $2 (LIST.COUNT (LOCAL.GET $0)))
+					(GOTO.IF (LT (LOCAL.GET $1) (LOCAL.GET $2)) "block-7" "block-8")
 				"block-7":
 					(DECL <str> word)
-					(SET word (LIST.GET (GET $0) (GET $1)))
+					(SET word (LIST.GET (LOCAL.GET $0) (LOCAL.GET $1)))
 					(DROP (INT.CONST 10))
 					(GOTO "block-6")
 				"unreachable-9":
@@ -788,7 +788,7 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 					(GOTO "block-8")
 				"unreachable-10":
 					(DROP (INT.CONST 30))
-					(SET $1 (NAT.ADD (GET $1) (NAT.CONST +1)))
+					(SET $1 (NAT.ADD (LOCAL.GET $1) (NAT.CONST +1)))
 					(GOTO "block-6")
 				"block-8":
 					(ENDPROGRAM)

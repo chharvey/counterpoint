@@ -24,7 +24,7 @@ String Interpret((STR.CONST `s`)) :=
 	1. *Return:* `s`.
 ;
 
-Value! Interpret((GET `id`)) :=
+Value! Interpret((LOCAL.GET `id`)) :=
 	1. *If* the interpreter’s symbol table contains `id`:
 		1. *Let* `value` be the value stored at `id`.
 		2. *Return:* `value`.

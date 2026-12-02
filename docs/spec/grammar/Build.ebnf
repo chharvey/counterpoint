@@ -29,7 +29,10 @@ NAT.CONST  (VALUE.Natural) -> Value;
 FLOAT.CONST(VALUE.Float)   -> Value;
 STR.CONST  (VALUE.String)  -> Value;
 
-GET(SymbolSchemaVar|native-string) -> Value;
+LOCAL.GET (SymbolSchemaVar|SymbolSchemaClass|native-string)               -> Value;
+PARAM.GET (SymbolSchemaVar                                 native-bigint) -> Value;
+CAPT.GET  (SymbolSchemaVar                                 native-bigint) -> Value;
+GLOBAL.GET(SymbolSchemaVar|SymbolSchemaFunc|native-string)                -> Value;
 
 STR.TEMPLATE([Value*]) -> String;
 
@@ -180,7 +183,10 @@ Build(SemanticExpressionTemplate tpl) := (STR.TEMPLATE `...tpl.children.map(
 	else "(STR.FROM `Build(tpl.children[i])`)"
 )`);
 
-Build(SemanticExpressionVariable var) := (GET `GetSymbolSchema(var)`);
+Build(SemanticExpressionVariable var) := (LOCAL.GET  `GetSymbolSchema(var)`);
+Build(SemanticExpressionVariable var) := (PARAM.GET  `GetSymbolSchema(var)` ‹index›);
+Build(SemanticExpressionVariable var) := (CAPT.GET   `GetSymbolSchema(var)` ‹index›);
+Build(SemanticExpressionVariable var) := (GLOBAL.GET `GetSymbolSchema(var)`);
 
 Build(SemanticExpressionTuple tup)  := (TUPLE.NEW  [`...tup.children.map(Build)`]);
 Build(SemanticExpressionRecord rec) := (RECORD.NEW `...rec.children.map(Sequence [prop.0.id, Build(prop.1)])`);
@@ -203,7 +209,7 @@ Build(SemanticExpressionAccess[kind=NORMAL] ::= SemanticExpression SemanticIndex
 			(DECL ‹type› $base)
 			(SET $base `base_value`)
 			(DECL <Maybe> $returned)
-			(GOTO.IF (TUPLE.HAS `SemanticIndex.index` (GET $base)) "then" "else")
+			(GOTO.IF (TUPLE.HAS `SemanticIndex.index` (LOCAL.GET $base)) "then" "else")
 			"then":
 			(SET $returned (MAYBE.NEW `returned`))
 			(GOTO "endif")
@@ -211,7 +217,7 @@ Build(SemanticExpressionAccess[kind=NORMAL] ::= SemanticExpression SemanticIndex
 			(SET $returned (MAYBE.NEW))
 			(GOTO "endif")
 			"endif":
-			return (GET $returned).
+			return (LOCAL.GET $returned).
 		].
 	5. *Else:*
 		1. *Return:* `returned`.
@@ -227,7 +233,7 @@ Build(SemanticExpressionAccess[kind=NORMAL] ::= SemanticExpression SemanticKey) 
 			(DECL ‹type› $base)
 			(SET $base `base_value`)
 			(DECL <Maybe> $returned)
-			(GOTO.IF (RECORD.HAS `SemanticKey.id` (GET $base)) "then" "else")
+			(GOTO.IF (RECORD.HAS `SemanticKey.id` (LOCAL.GET $base)) "then" "else")
 			"then":
 			(SET $returned (MAYBE.NEW `returned`))
 			(GOTO "endif")
@@ -235,7 +241,7 @@ Build(SemanticExpressionAccess[kind=NORMAL] ::= SemanticExpression SemanticKey) 
 			(SET $returned (MAYBE.NEW))
 			(GOTO "endif")
 			"endif":
-			return (GET $returned).
+			return (LOCAL.GET $returned).
 		].
 	6. *Else:*
 		1. *Return:* `returned`.
@@ -250,29 +256,29 @@ Build(SemanticExpressionAccess[kind=MAYBE] ::= SemanticExpression__0 (SemanticIn
 	(DECL ‹type› $base)
 	(SET $base `Build(SemanticExpression__0)`)
 	(DECL <Maybe> $returned)
-	(GOTO.IF (NONE.IS (GET $base)) "then" "else")
+	(GOTO.IF (NONE.IS (LOCAL.GET $base)) "then" "else")
 	"then":
 	(SET $returned (MAYBE.NEW))
 	(GOTO "endif")
 	"else":
-	(SET $returned (MAYBE.NEW `Build(SemanticExpressionAccess[kind=NORMAL] ::= (MAYBE.UNWRAP (GET $base)) (SemanticIndex | SemanticKey | SemanticExpression__1))`))
+	(SET $returned (MAYBE.NEW `Build(SemanticExpressionAccess[kind=NORMAL] ::= (MAYBE.UNWRAP (LOCAL.GET $base)) (SemanticIndex | SemanticKey | SemanticExpression__1))`))
 	(GOTO "endif")
 	"endif":
-	return (GET $returned).
+	return (LOCAL.GET $returned).
 ];
 Build(SemanticExpressionAccess[kind=RESULT] ::= SemanticExpression__0 (SemanticIndex | SemanticKey | SemanticExpression__1)) := [
 	(DECL ‹type› $base)
 	(SET $base `Build(SemanticExpression__0)`)
 	(DECL <Maybe> $returned)
-	(GOTO.IF (FAIL.IS (GET $base)) "then" "else")
+	(GOTO.IF (FAIL.IS (LOCAL.GET $base)) "then" "else")
 	"then":
-	(SET $returned (RESULT.NEW nil (RESULT.EXTRACT (GET $base))))
+	(SET $returned (RESULT.NEW nil (RESULT.EXTRACT (LOCAL.GET $base))))
 	(GOTO "endif")
 	"else":
-	(SET $returned (RESULT.NEW `Build(SemanticExpressionAccess[kind=NORMAL] ::= (RESULT.UNWRAP (GET $base)) (SemanticIndex | SemanticKey | SemanticExpression__1))` nil))
+	(SET $returned (RESULT.NEW `Build(SemanticExpressionAccess[kind=NORMAL] ::= (RESULT.UNWRAP (LOCAL.GET $base)) (SemanticIndex | SemanticKey | SemanticExpression__1))` nil))
 	(GOTO "endif")
 	"endif":
-	return (GET $returned).
+	return (LOCAL.GET $returned).
 ];
 
 Build(SemanticExpressionCall:has(SemanticExpressionVariable ::= "Boolean"):has(SemanticExpression*) call) := (BOOL.FROM  `Build(call.SemanticExpression*.0)`);
@@ -291,32 +297,32 @@ Build(SemanticExpressionCall:has(SemanticExpressionVariable ::= "List"):has(Sema
 	(SET $destination (LIST.NEW))
 	(DECL ‹type› $arg)
 	(SET $arg `Build(call.SemanticExpression*.0)`)
-	(LIST.COPY (GET $destination) (GET $arg))
-	return (GET $destination).
+	(LIST.COPY (LOCAL.GET $destination) (LOCAL.GET $arg))
+	return (LOCAL.GET $destination).
 ];
 Build(SemanticExpressionCall:has(SemanticExpressionVariable ::= "Dict"):has(SemanticExpression) call) := [
 	(DECL <Dict> $destination)
 	(SET $destination (DICT.NEW))
 	(DECL ‹type› $arg)
 	(SET $arg `Build(call.SemanticExpression*.0)`)
-	(DICT.COPY (GET $destination) (GET $arg))
-	return (GET $destination).
+	(DICT.COPY (LOCAL.GET $destination) (LOCAL.GET $arg))
+	return (LOCAL.GET $destination).
 ];
 Build(SemanticExpressionCall:has(SemanticExpressionVariable ::= "Set"):has(SemanticExpression*) call) := [
 	(DECL <Set> $destination)
 	(SET $destination (SET.NEW))
 	(DECL ‹type› $arg)
 	(SET $arg `Build(call.SemanticExpression*.0)`)
-	(SET.COPY (GET $destination) (GET $arg))
-	return (GET $destination).
+	(SET.COPY (LOCAL.GET $destination) (LOCAL.GET $arg))
+	return (LOCAL.GET $destination).
 ];
 Build(SemanticExpressionCall:has(SemanticExpressionVariable ::= "Map"):has(SemanticExpression*) call) := [
 	(DECL <Map> $destination)
 	(SET $destination (MAP.NEW))
 	(DECL ‹type› $arg)
 	(SET $arg `Build(call.SemanticExpression*.0)`)
-	(MAP.COPY (GET $destination) (GET $arg))
-	return (GET $destination).
+	(MAP.COPY (LOCAL.GET $destination) (LOCAL.GET $arg))
+	return (LOCAL.GET $destination).
 ];
 Build(SemanticExpressionCall ::= "Exception" SemanticType* SemanticExpression__1)
 	:= (EXCP.NEW `Build(SemanticExpression__1)`);
@@ -342,15 +348,15 @@ Build(SemanticExpressionOperation[operator=IS] ::= SemanticExpression "Boolean")
 	(DECL <bool> $left)
 	(SET $left (ID `Build(SemanticExpression)` (BOOL.CONST false)))
 	(DECL <bool> $returned)
-	(GOTO.IF (GET $left) "then" "else")
+	(GOTO.IF (LOCAL.GET $left) "then" "else")
 	"then":
-	(SET $returned (GET $left))
+	(SET $returned (LOCAL.GET $left))
 	(GOTO "endif")
 	"else":
 	(SET $returned (ID `Build(SemanticExpression)` (BOOL.CONST true)))
 	(GOTO "endif")
 	"endif":
-	return (GET $returned).
+	return (LOCAL.GET $returned).
 ];
 Build(SemanticExpressionOperation[operator=IS] ::= SemanticExpression__0 SemanticExpression__1[type: Class])
 	:= (IS `Build(SemanticExpression__0)` `Build(SemanticExpression__1)`);
@@ -365,7 +371,7 @@ Build(SemanticExpressionOperation[operator=CAST] ::= SemanticExpression__0 Seman
 	(SET $returned (TRAP))
 	(GOTO "endif")
 	"endif":
-	return (GET $returned).
+	return (LOCAL.GET $returned).
 ];
 
 Build(SemanticExpressionOperation[operator=MAYBE] ::= SemanticExpression__0 SemanticExpression__1[type: Class]) := [
@@ -378,7 +384,7 @@ Build(SemanticExpressionOperation[operator=MAYBE] ::= SemanticExpression__0 Sema
 	(SET $returned (MAYBE.NEW))
 	(GOTO "endif")
 	"endif":
-	return (GET $returned).
+	return (LOCAL.GET $returned).
 ];
 
 Build(SemanticExpressionOperation[operator=ADD][0: Integer][1: Integer] op) := (INT.ADD [`Build(op.0)` `Build(op.1)`]);
@@ -411,30 +417,30 @@ Build(SemanticExpressionOperation[operator=AND] op) := [
 	(DECL ‹type› $left)
 	(SET $left `Build(op.0)`)
 	(DECL ‹type› $returned)
-	(GOTO.IF (BOOL.FROM (GET $left)) "then" "else")
+	(GOTO.IF (BOOL.FROM (LOCAL.GET $left)) "then" "else")
 	"then":
 	(SET $returned `Build(op.1)`)
 	(GOTO "endif")
 	"else":
-	(SET $returned (GET $left))
+	(SET $returned (LOCAL.GET $left))
 	(GOTO "endif")
 	"endif":
-	return (GET $returned).
+	return (LOCAL.GET $returned).
 ];
 
 Build(SemanticExpressionOperation[operator=OR] op) := [
 	(DECL ‹type› $left)
 	(SET $left `Build(op.0)`)
 	(DECL ‹type› $returned)
-	(GOTO.IF (BOOL.FROM (GET $left)) "then" "else")
+	(GOTO.IF (BOOL.FROM (LOCAL.GET $left)) "then" "else")
 	"then":
-	(SET $returned (GET $left))
+	(SET $returned (LOCAL.GET $left))
 	(GOTO "endif")
 	"else":
 	(SET $returned `Build(op.1)`)
 	(GOTO "endif")
 	"endif":
-	return (GET $returned).
+	return (LOCAL.GET $returned).
 ];
 
 Build(SemanticExpressionOperation[operator=COND] op) := [
@@ -447,7 +453,7 @@ Build(SemanticExpressionOperation[operator=COND] op) := [
 	(SET $returned `Build(op.2)`)
 	(GOTO "endif")
 	"endif":
-	return (GET $returned).
+	return (LOCAL.GET $returned).
 ];
 
 Build(SemanticExpressionSwitch ::= SemanticExpression__0 (SemanticCase ::= SemanticExpression__1+ SemanticExpression__2)* SemanticExpression__3) := [
@@ -460,7 +466,7 @@ Build(SemanticExpressionSwitch ::= SemanticExpression__0 (SemanticCase ::= Seman
 	(SET $returned `Build(SemanticExpressionSwitch ::= SemanticExpression__0 (SemanticCase ::= SemanticExpression__1.slice(1)+ SemanticExpression__2)* SemanticExpression__3)`)
 	(GOTO "endif")
 	"endif":
-	return (GET $returned).
+	return (LOCAL.GET $returned).
 ];
 Build(SemanticExpressionSwitch ::= SemanticExpression__0 (SemanticCase ::= SemanticExpression__1 SemanticExpression__2)* SemanticExpression__3) := [
 	(DECL ‹type› $returned)
@@ -472,7 +478,7 @@ Build(SemanticExpressionSwitch ::= SemanticExpression__0 (SemanticCase ::= Seman
 	(SET $returned `Build(SemanticExpressionSwitch ::= SemanticExpression__0 SemanticCase.slice(1)* SemanticExpression__3)`)
 	(GOTO "endif")
 	"endif":
-	return (GET $returned).
+	return (LOCAL.GET $returned).
 ];
 Build(SemanticExpressionSwitch ::= SemanticExpression__0 SemanticExpression__1) := [
 	(DROP `Build(SemanticExpression__0)`)
@@ -608,12 +614,12 @@ Build(SemanticStatementIteration[id: RealNumber] ::= SemanticType SemanticExpres
 	(SET $index (NAT.CONST +0))
 	(GOTO "while")
 	"while":
-	(GOTO.IF (LT (GET $index) (LIST.COUNT (GET $iterable))) "do" "endwhile")
+	(GOTO.IF (LT (LOCAL.GET $index) (LIST.COUNT (LOCAL.GET $iterable))) "do" "endwhile")
 	"do":
 	(DECL ‹type› `GetSymbolSchema(id)`)
-	(SET `GetSymbolSchema(id)` (LIST.GET (GET $iterable) (GET $index)))
+	(SET `GetSymbolSchema(id)` (LIST.GET (LOCAL.GET $iterable) (LOCAL.GET $index)))
 	...`Build(SemanticBlock)`
-	(SET $index (NAT.ADD (GET $index) (NAT.CONST +1)))
+	(SET $index (NAT.ADD (LOCAL.GET $index) (NAT.CONST +1)))
 	(GOTO "while")
 	"endwhile":
 ];
@@ -624,10 +630,10 @@ Build(SemanticStatementIteration ::= SemanticType SemanticExpression SemanticBlo
 	(SET $index (NAT.CONST +0))
 	(GOTO "while")
 	"while":
-	(GOTO.IF (LT (GET $index) (LIST.COUNT (GET $iterable))) "do" "endwhile")
+	(GOTO.IF (LT (LOCAL.GET $index) (LIST.COUNT (LOCAL.GET $iterable))) "do" "endwhile")
 	"do":
 	...`Build(SemanticBlock)`
-	(SET $index (NAT.ADD (GET $index) (NAT.CONST +1)))
+	(SET $index (NAT.ADD (LOCAL.GET $index) (NAT.CONST +1)))
 	(GOTO "while")
 	"endwhile":
 ];
@@ -647,7 +653,7 @@ Build(SemanticStatementReturn[panic=true] ::= SemanticExpression) := [
 
 
 
-SymbolSchemaVar GetSymbolSchema(SemanticExpressionVariable var) :=
-	1. *Assert:* the validator’s symbol table contains a SymbolSchemaVar `symbol` whose `id` is `var.id`.
+SymbolSchema GetSymbolSchema(SemanticExpressionVariable) :=
+	1. *Assert:* the validator’s symbol table contains a SymbolSchema `symbol` whose `id` is `SemanticExpressionVariable.id`.
 	2. *Return:* `symbol`.
 ;

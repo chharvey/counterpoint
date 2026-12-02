@@ -40,6 +40,15 @@ export enum TypeName {
 
 
 
+export enum GetName {
+	LOCAL,
+	PARAM,
+	CAPT,
+	GLOBAL,
+}
+
+
+
 export type CollectionDynamicName = (
 	| TypeName.LIST
 	| TypeName.DICT
@@ -110,14 +119,14 @@ export function ast_type_name(typ: TYPE.Type): TypeName {
  * (SET $result ‹alternative›)
  * (GOTO "endif")
  * "endif":
- * return (GET $result).
+ * return (LOCAL.GET $result).
  * ```
  * @param builder
  * @param return_type the type of the expression’s value
  * @param condition
  * @param consequent
  * @param alternative
- * @return            a (GET) of the results based on the condition
+ * @return            a (LOCAL.GET) of the results based on the condition
  */
 export function conditional_expression(
 	builder:   Builder,
@@ -143,5 +152,5 @@ export function conditional_expression(
 	builder.terminateBlock(new Goto(label_endif));
 
 	builder.initiateBlock(label_endif);
-	return new Get(result);
+	return new Get(GetName.LOCAL, result);
 }
