@@ -1,10 +1,10 @@
 import * as assert from 'node:assert';
 import * as binaryen from 'binaryen.ts';
 import {VirtualMachine} from '../vm/index.ts';
-import {SymbolSchema} from '../validator/index.ts';
-import type {
-	BuilderSymbol,
-	Builder,
+import {
+	type BuilderSymbol,
+	builder_symbol_name,
+	type Builder,
 } from '../builder/index.ts';
 import {
 	Local,
@@ -110,7 +110,7 @@ export class CodeGenerator {
 
 	/** Utility function that returns {@link CodeGenerator#getLocal} if it exists, otherwise throws a native ReferenceError. */
 	public getLocalOrThrow(schema: BuilderSymbol): Local {
-		return this.getLocal(schema) ?? assert.fail(new ReferenceError(`Expected WASM local \`${schema instanceof SymbolSchema ? schema.source : schema.name}\` to be registered in code-generator.`));
+		return this.getLocal(schema) ?? assert.fail(new ReferenceError(`Expected WASM local \`${builder_symbol_name(schema)}\` to be registered in code-generator.`));
 	}
 
 	/**

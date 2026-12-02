@@ -1,6 +1,9 @@
 import {SymbolSchemaVar} from '../../validator/index.ts';
 import type {TYPE} from '../../typer/index.ts';
-import type {Temp} from '../Builder.ts';
+import {
+	type Temp,
+	builder_symbol_name,
+} from '../Builder.ts';
 import {OpCode} from './Opcode.ts';
 import {Instruction} from './Instruction.ts';
 import type {Value} from './Value.ts';
@@ -18,13 +21,8 @@ class OpSet extends Instruction {
 		public readonly value:  Value,
 	) {
 		super(OpCode.SET);
-		if (this.target instanceof SymbolSchemaVar) {
-			this.targetName = this.target.source;
-			this.targetType = this.target.irType;
-		} else {
-			this.targetName = this.target.name;
-			this.targetType = this.target.type;
-		}
+		this.targetName = builder_symbol_name(target);
+		this.targetType = this.target instanceof SymbolSchemaVar ? this.target.irType : this.target.type;
 	}
 
 	public override toString(): string {

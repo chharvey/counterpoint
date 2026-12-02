@@ -2,7 +2,10 @@ import type * as binaryen from 'binaryen.ts';
 import type {CodeGenerator} from '../../index.ts';
 import {SymbolSchemaVar} from '../../validator/index.ts';
 import type {TYPE} from '../../typer/index.ts';
-import type {Temp} from '../Builder.ts';
+import {
+	type Temp,
+	builder_symbol_name,
+} from '../Builder.ts';
 import {
 	TypeName,
 	ast_type_name,
@@ -47,13 +50,8 @@ export class Decl extends Instruction {
 
 	public constructor(public readonly target: SymbolSchemaVar | Temp) {
 		super(OpCode.DECL);
-		if (this.target instanceof SymbolSchemaVar) {
-			this.targetName = this.target.source;
-			this.targetType = this.target.irType;
-		} else {
-			this.targetName = this.target.name;
-			this.targetType = this.target.type;
-		}
+		this.targetName = builder_symbol_name(target);
+		this.targetType = this.target instanceof SymbolSchemaVar ? this.target.irType : this.target.type;
 	}
 
 	public override toString(): string {

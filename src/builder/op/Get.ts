@@ -3,9 +3,10 @@ import {
 	SymbolSchemaVar,
 	SymbolSchemaClass,
 } from '../../validator/index.ts';
-import type {
-	Temp,
-	BuilderSymbol,
+import {
+	type Temp,
+	type BuilderSymbol,
+	builder_symbol_name,
 } from '../Builder.ts';
 import {OpCode} from './Opcode.ts';
 import {ValueTac} from './ValueTac.ts';
@@ -21,7 +22,7 @@ export class Get extends ValueTac {
 	public constructor(target: Temp);
 	public constructor(public readonly target: BuilderSymbol, typ?: TYPE.Type) {
 		super(OpCode.GET, target instanceof SymbolSchemaVar || target instanceof SymbolSchemaClass ? typ! : target.type);
-		this.targetName = this.target instanceof SymbolSchemaVar || this.target instanceof SymbolSchemaClass ? this.target.source : this.target.name;
+		this.targetName = builder_symbol_name(this.target);
 	}
 
 

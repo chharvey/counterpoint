@@ -7,9 +7,10 @@ import {
 	runOnceMethod,
 } from '../lib/index.ts';
 import type {TYPE} from '../typer/index.ts';
-import type {
-	SymbolSchemaVar,
-	SymbolSchemaClass,
+import {
+	SymbolSchema,
+	type SymbolSchemaVar,
+	type SymbolSchemaClass,
 } from '../validator/index.ts';
 import {
 	OP,
@@ -32,6 +33,9 @@ export type BuilderSymbol = SymbolSchemaVar | SymbolSchemaClass | Temp;
 export enum BuilderSymbolStatus {
 	DECLARED,
 	SET,
+}
+export function builder_symbol_name(s: BuilderSymbol): string {
+	return s instanceof SymbolSchema ? s.source : s.name;
 }
 
 
