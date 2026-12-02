@@ -2304,13 +2304,13 @@ test.suite('ExprVisitorBuild#visit', () => {
 				"block-0":
 					(LOCAL.DECL <int> z)
 					(LOCAL.SET z (INT.CONST 42))
-					(DROP (FUNC.NEW {${xjs.String.dedent`
+					(DROP (FUNC.NEW (PARAMETERS x) {${xjs.String.dedent`
 						"block-0":
 							(DROP (PARAM.GET x))
 							(RETURN void nil)
 							(ENDPROGRAM)
 					`}}))
-					(DROP (FUNC.NEW {${xjs.String.dedent`
+					(DROP (FUNC.NEW (CAPTURES z) (PARAMETERS x y) {${xjs.String.dedent`
 						"block-0":
 							(DROP (FLOAT.ADD (PARAM.GET x) (PARAM.GET y)))
 							(DROP (INT.ADD (CAPT.GET z) (INT.CONST 10)))
@@ -2338,13 +2338,13 @@ test.suite('ExprVisitorBuild#visit', () => {
 					(LOCAL.DECL <str> x)
 					(LOCAL.SET x (STR.CONST "hello"))
 					(LOCAL.DECL <Function> outer)
-					(LOCAL.SET outer (FUNC.NEW {${xjs.String.dedent`
+					(LOCAL.SET outer (FUNC.NEW (CAPTURES x) {${xjs.String.dedent`
 						"block-0":
 							(LOCAL.DECL <Function> middle)
-							(LOCAL.SET middle (FUNC.NEW {${xjs.String.dedent`
+							(LOCAL.SET middle (FUNC.NEW (CAPTURES x) {${xjs.String.dedent`
 								"block-0":
 									(LOCAL.DECL <Function> inner)
-									(LOCAL.SET inner (FUNC.NEW {${xjs.String.dedent`
+									(LOCAL.SET inner (FUNC.NEW (CAPTURES x) {${xjs.String.dedent`
 										"block-0":
 											(RETURN (CAPT.GET x) nil)
 											(ENDPROGRAM)
