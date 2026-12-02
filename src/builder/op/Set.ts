@@ -20,7 +20,7 @@ class OpSet extends Instruction {
 		public readonly target: SymbolSchemaVar | Temp,
 		public readonly value:  Value,
 	) {
-		super(OpCode.SET);
+		super(OpCode.LOCAL_SET);
 		this.targetName = builder_symbol_name(target);
 		this.targetType = this.target instanceof SymbolSchemaVar ? this.target.irType : this.target.type;
 	}

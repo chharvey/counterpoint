@@ -141,11 +141,11 @@ export abstract class Value extends Opcode {
 	 * ```
 	 * become flattened with the use of temporary locals:
 	 * ```
-	 * (SET $0 (NEG x))          ;; t0 := -x
-	 * (SET $1 (MUL $0 2))       ;; t1 := t0 * 2
-	 * (SET $2 (ADD 5 (LOCAL.GET $1))) ;; t2 := 5 + t1
-	 * (SET $3 (SUB (LOCAL.GET $2) 3)) ;; t3 := t2 - 3
-	 * (LOCAL.GET $3)                  ;; t3
+	 * (LOCAL.SET $0 (NEG x))                ;; t0 := -x
+	 * (LOCAL.SET $1 (MUL $0 2))             ;; t1 := t0 * 2
+	 * (LOCAL.SET $2 (ADD 5 (LOCAL.GET $1))) ;; t2 := 5 + t1
+	 * (LOCAL.SET $3 (SUB (LOCAL.GET $2) 3)) ;; t3 := t2 - 3
+	 * (LOCAL.GET $3)                        ;; t3
 	 * ```
 	 * Similarly, any compound objects (tuples, templates, etc.) should only contain TAC-formatted values.
 	 *

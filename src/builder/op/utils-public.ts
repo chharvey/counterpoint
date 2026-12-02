@@ -110,13 +110,13 @@ export function ast_type_name(typ: TYPE.Type): TypeName {
  * ```
  * IR Outline:
  * ```
- * (DECL ‹result_type› $result)
+ * (LOCAL.DECL ‹result_type› $result)
  * (GOTO.IF ‹condition› "then" "else")
  * "then":
- * (SET $result ‹consequent›)
+ * (LOCAL.SET $result ‹consequent›)
  * (GOTO "endif")
  * "else":
- * (SET $result ‹alternative›)
+ * (LOCAL.SET $result ‹alternative›)
  * (GOTO "endif")
  * "endif":
  * return (LOCAL.GET $result).
