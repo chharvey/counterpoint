@@ -55,10 +55,7 @@ export class ExprVisitorBuild extends EXPR.ExprVisitor<OP.Value> {
 
 	@memoizePerNode
 	public override visitVariable(expr: EXPR.Variable): OP.Value {
-		const symbol = expr.validator.getSymbol(expr.id) as SymbolSchemaVar | SymbolSchemaFunc | SymbolSchemaClass;
-		if (symbol instanceof SymbolSchemaFunc) {
-			return new OP.NoValue(); // not used in `this.visitCall`
-		}
+		const symbol = expr.validator.getSymbol(expr.id) as SymbolSchemaVar | SymbolSchemaClass; // `this.visitCall` never calls this method, so it will never be a `SymbolSchemaFunc`
 		return new OP.Get(symbol, symbol instanceof SymbolSchemaVar ? symbol.irType : TYPE.CLASS);
 	}
 
