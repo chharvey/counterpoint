@@ -29,7 +29,7 @@ import {
 	Decl,
 	Set as OpSet,
 } from './index.ts';
-import {GetName} from './utils-public.ts';
+import {VarScope} from './utils-public.ts';
 import {
 	type OpCode,
 	Opcode,
@@ -160,6 +160,6 @@ export abstract class Value extends Opcode {
 		const temp: Temp = builder.newTemp(this.type);
 		builder.pushInstruction(new Decl(temp));
 		builder.pushInstruction(new OpSet(temp, this));
-		return new Get(GetName.LOCAL, temp);
+		return new Get(VarScope.LOCAL, temp);
 	}
 }

@@ -40,7 +40,7 @@ export enum TypeName {
 
 
 
-export enum GetName {
+export enum VarScope {
 	LOCAL,
 	PARAM,
 	CAPT,
@@ -152,5 +152,5 @@ export function conditional_expression(
 	builder.terminateBlock(new Goto(label_endif));
 
 	builder.initiateBlock(label_endif);
-	return new Get(GetName.LOCAL, result);
+	return new Get(VarScope.LOCAL, result);
 }

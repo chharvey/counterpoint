@@ -65,9 +65,9 @@ export class ExprVisitorBuild extends EXPR.ExprVisitor<OP.Value> {
 			throw new Error('Function references will no longer be supported in v0.7.');
 		}
 		if (symbol instanceof SymbolSchemaClass && CORE_LIB_NAMES.includes(symbol.source as CoreLibName)) {
-			return new OP.Get(OP.GetName.GLOBAL, symbol);
+			return new OP.Get(OP.VarScope.GLOBAL, symbol);
 		}
-		return new OP.Get(OP.GetName.LOCAL, symbol);
+		return new OP.Get(OP.VarScope.LOCAL, symbol);
 	}
 
 	@memoizePerNode

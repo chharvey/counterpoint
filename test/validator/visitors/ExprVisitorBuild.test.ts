@@ -32,7 +32,7 @@ test.suite('ExprVisitorBuild#visit', () => {
 			const expr = (stmts[1] as AST.STMT.StatementExpression).expr as AST.EXPR.Variable;
 			const symbol: SymbolSchema | undefined = expr.validator.getSymbol(expr.id);
 			assert_instanceof(symbol, SymbolSchemaVar);
-			return assert.deepStrictEqual(VISITOR.visit(expr), new OP.Get(OP.GetName.LOCAL, symbol));
+			return assert.deepStrictEqual(VISITOR.visit(expr), new OP.Get(OP.VarScope.LOCAL, symbol));
 		});
 
 		test.test('gets core lib class references.', () => {
