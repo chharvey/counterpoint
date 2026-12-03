@@ -28,15 +28,14 @@
     "url": "git+https://github.com/chharvey/counterpoint.git"
   },
   "scripts": {
+    "install": "node-gyp-build",
     "pregenerate": "tsc",
     "generate": "tree-sitter generate",
     "pretest": "tsc --project ./test/tsconfig.json && tsx ./test/build.mts",
     "test": "tree-sitter test --show-diff-markers",
-    "prebuild": "npm run generate && npm run test",
+    "ci": "npm run generate && npm run test",
     "build": "prebuildify --napi --strip",
-    "sync": "npm run generate && npm run build --ignore-scripts",
-    "install": "node-gyp-build",
-    "prepublishOnly": "npm run build"
+    "prepublishOnly": "npm run ci && npm run build"
   },
   "dependencies": {
     "node-addon-api": "^8.3.0",
