@@ -35,9 +35,10 @@
     "lint": "eslint ./",
     "test": "tsx --test --test-isolation=none -- './test/**/*.test.ts'",
     "test:only": "tsx --test --test-only --test-isolation=none -- './test/**/*.test.ts'",
-    "prebuild": "npm run build -w ./tree-sitter-counterpoint/ && npm rebuild",
-    "build": "npm run compile && npm run lint && npm run test",
-    "sync": "npm run sync -w ./tree-sitter-counterpoint/ && npm rebuild && npm run precompile"
+    "presync": "npm run generate -w ./tree-sitter-counterpoint/ && npm run build -w ./tree-sitter-counterpoint/ && npm rebuild",
+    "sync": "npm run precompile",
+    "ci": "npm run compile && npm run lint && npm run test",
+    "prepublishOnly": "npm run prepublishOnly -w ./tree-sitter-counterpoint/ && npm rebuild && npm run ci"
   },
   "dependencies": {
     "binaryen.ts": "^0.3.0",

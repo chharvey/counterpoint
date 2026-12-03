@@ -471,9 +471,10 @@ export class VirtualMachine {
 			['Property#TOMBSTONE', {name: 'Property.TOMBSTONE', type: this.reftype.Property}],
 			['Case#TOMBSTONE',     {name: 'Case.TOMBSTONE',     type: this.reftype.Case}],
 
-			['Value#NULL',  {name: 'Value.NULL',  type: this.reftype.Value}],
-			['Value#FALSE', {name: 'Value.FALSE', type: this.reftype.Value}],
-			['Value#TRUE',  {name: 'Value.TRUE',  type: this.reftype.Value}],
+			['Value#VOID',  {name: 'Value.VOID',  type: this.reftype.Value}],
+			['Value#NULL',  {name: 'Value.NULL',  type: this.reftype.CplPrimitive}],
+			['Value#FALSE', {name: 'Value.FALSE', type: this.reftype.CplPrimitive}],
+			['Value#TRUE',  {name: 'Value.TRUE',  type: this.reftype.CplPrimitive}],
 
 			['Class#CLASS',     {name: 'Class.CLASS',     type: this.reftype.Class}],
 			['Class#NULL',      {name: 'Class.NULL',      type: this.reftype.Class}],
