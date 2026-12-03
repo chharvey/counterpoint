@@ -166,7 +166,7 @@ A **SymbolSchemaFunc** represents the name of a declared function.
 Property  | Read-Only? | Description
 --------- | ---------- | -----------
 \`id\`    | yes        | the unique identifier of the declared function
-\`types\` | yes        | a mutable Sequence of Counterpoint Language Types for the function’s overloads
+\`types\` | yes        | a mutable Schema of Counterpoint Language Types for the function’s overloads
 
 ##### SymbolSchemaClass
 A **SymbolSchemaClass** represents the name of a declared interface or class.

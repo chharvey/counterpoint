@@ -14,8 +14,8 @@ Codegen((STR.CONST `v`)) := (call $Value.from-string
 	(array.new_fixed $String `v.data.map("(i32.const `v.data[i]`)")`)
 );
 
-Codegen((GET `id ::= CoreLibName`)) := (global.get ‹index›);
-Codegen((GET `id`)) := (local.get ‹index›);
+Codegen((GLOBAL.GET `id`)) := (global.get ‹index›);
+Codegen((LOCAL.GET `id`))  := (local.get ‹index›);
 
 Codegen((STR.TEMPLATE `strings`)) := (block (result (ref $Value))
 	`strings.map("(local.set $str_`i` (call $Value.as-string `Codegen(strings[i])`))")`
@@ -128,11 +128,7 @@ Codegen((OBJECT.NEW `true` `class`)) := (struct.new $Class
 	(ref.null $Dict)
 	(call $Object.ctr-plus-plus)
 );
-Codegen((OBJECT.NEW `true`)) := (struct.new $Class
-	(ref.null $Class)
-	(ref.null $Dict)
-	(call $Object.ctr-plus-plus)
-);
+Codegen((OBJECT.NEW `true`)) := (global.get $Class.CLASS);
 
 Codegen((EXCP.NEW `message`)) := (struct.new $Exception
 	(global.get $Class.EXCEPTION)
@@ -294,24 +290,21 @@ Codegen((ID `v0` `v1`)) := (call $op:id `Codegen(v0)` `Codegen(v1)`);
 Codegen((EQ `v0` `v1`)) := (call $op:eq `Codegen(v0)` `Codegen(v1)`);
 Codegen((IS `v0` `v1`)) := (call $op:is `Codegen(v0)` `Codegen(v1)`);
 
-Codegen((FUNCTION `name` `source` `instructions`)) := [
-	(func $func-`name` (param (ref $List) (ref null $List)) (result (ref null $Value) (ref null $Exception))
+Codegen((FUNC.NEW `source` `instructions`)) := [
+	(func $func-‹counter› (param (ref $List) (ref null $List)) (result (ref null $Value) (ref null $Exception))
 		...`Codegen(instructions)`
 	)
-	return (struct.new $Function
-		(global.get $Class.FUNCTION)
-		(ref.null $Dict)
-		(call $Object.ctr-plus-plus)
+	return (call $Value.from-closure (struct.new $Closure
 		(i32.const ‹arity›)
-		(ref.func $func-`name`)
-	)
+		(array.new_fixed $Tuple 0)
+		(ref.func $func-‹counter›)
+	))
 ];
 
 Codegen((DROP `v`)) := (drop `Codegen(v)`);
 
-Codegen((DECL `id` `type` `v`)) := (local.set ‹index› `id` `Codegen(v)`);
-Codegen((DECL `id` `type`))     := (local.set ‹index› `id` (struct.new_default $Value));
-Codegen((SET  `id` `v`))        := (local.set ‹index› `id` `Codegen(v)`);
+Codegen((LOCAL.DECL `id` `type`)) := (local.set ‹index› `id` (struct.new_default $Value));
+Codegen((LOCAL.SET  `id` `v`))    := (local.set ‹index› `id` `Codegen(v)`);
 
 Codegen((LIST.SET `obj` `accessor` `v`)) := (call $List.set
 	(call $Value.as-list `Codegen(obj)`)

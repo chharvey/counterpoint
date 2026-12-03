@@ -1,5 +1,6 @@
 import * as assert from 'node:assert';
 import {
+	type BuilderSymbol,
 	Builder,
 	OP,
 } from '../../../index.ts';
@@ -7,12 +8,15 @@ import {assert_instanceof} from '../../../lib/index.ts';
 import {
 	TYPE,
 } from '../../../typer/index.ts';
-import {CoreLibName} from '../../../parser/index.ts';
+import {
+	CoreLibName,
+	CORE_LIB_NAMES,
+} from '../../../parser/index.ts';
 import {
 	type SymbolSchema,
-	SymbolSchemaVar,
+	type SymbolSchemaVar,
 	SymbolSchemaFunc,
-	type SymbolSchemaClass,
+	SymbolSchemaClass,
 } from '../../index.ts';
 import {Operator} from '../../Operator.ts';
 import {Index} from '../Index-.ts';
@@ -56,10 +60,24 @@ export class ExprVisitorBuild extends EXPR.ExprVisitor<OP.Value> {
 	@memoizePerNode
 	public override visitVariable(expr: EXPR.Variable): OP.Value {
 		const symbol = expr.validator.getSymbol(expr.id) as SymbolSchemaVar | SymbolSchemaFunc | SymbolSchemaClass;
+
 		if (symbol instanceof SymbolSchemaFunc) {
 			return new OP.NoValue(); // not used in `this.visitCall`
 		}
-		return new OP.Get(symbol, symbol instanceof SymbolSchemaVar ? symbol.irType : TYPE.CLASS);
+		if (symbol instanceof SymbolSchemaClass && CORE_LIB_NAMES.includes(symbol.source as CoreLibName)) {
+			return new OP.Get(OP.VarScope.GLOBAL, symbol);
+		}
+
+		const found_local: [number, BuilderSymbol] | undefined = [...this.builder.locals  .entries()].toReversed().find(([_, schema]) => schema === symbol);
+		const found_param: [number, BuilderSymbol] | undefined = [...this.builder.params  .entries()].toReversed().find(([_, schema]) => schema === symbol);
+		const found_capt:  [number, BuilderSymbol] | undefined = [...this.builder.captures.entries()].toReversed().find(([_, schema]) => schema === symbol);
+
+		return (
+			found_local !== undefined ? new OP.Get(OP.VarScope.LOCAL, symbol) :
+			found_param !== undefined ? new OP.Get(OP.VarScope.PARAM, symbol, BigInt(found_param[0])) :
+			found_capt  !== undefined ? new OP.Get(OP.VarScope.CAPT,  symbol, BigInt(found_capt[0])) :
+			new OP.Get(OP.VarScope.GLOBAL, symbol)
+		);
 	}
 
 	@memoizePerNode
@@ -218,7 +236,7 @@ export class ExprVisitorBuild extends EXPR.ExprVisitor<OP.Value> {
 		const symbol: SymbolSchema | undefined = expr.base instanceof EXPR.Variable ? expr.validator.getSymbol(expr.base.id) : undefined;
 		return new OP.Call(
 			symbol instanceof SymbolSchemaFunc
-				? new OP.Get(this.builder.funcs.get(symbol.id)!.get(expr.overloadMatch!)!)
+				? new OP.Get(OP.VarScope.LOCAL, this.builder.getFunc(symbol.id, expr.overloadMatch!)!)
 				: this.visit(expr.base).asTac(this.builder),
 			expr.exprargsPosit.map((arg) => this.visit(arg).asTac(this.builder)),
 			new Map(expr.exprargsNamed.map(({key, val}) => [key.id, this.visit(val).asTac(this.builder)])),
@@ -387,14 +405,9 @@ export class ExprVisitorBuild extends EXPR.ExprVisitor<OP.Value> {
 	@memoizePerNode
 	public override visitFunction(expr: EXPR.Function): OP.Value {
 		const func_builder = new Builder(this.builder);
-		const func_visitor = new AstNodeVisitorBuild(func_builder);
-		expr.captures   .forEach((capt)  => func_visitor.visit(capt));
-		expr.parameters .forEach((param) => func_visitor.visit(param));
-		func_visitor.visit(expr.block);
-		func_builder.terminateBlock(new OP.EndProgram());
-		func_builder.validate();
+		new AstNodeVisitorBuild(func_builder).visitFunctionlike(expr);
 
-		return new OP.Function(expr.type as TYPE.Function, '', expr.source.replaceAll(/\s+/g, ' '), func_builder);
+		return new OP.FuncNew(expr.type as TYPE.Function, '', expr.source.replaceAll(/\s+/g, ' '), func_builder);
 	}
 
 	public override defaultVisit(_expr: EXPR.Expression): OP.Value {

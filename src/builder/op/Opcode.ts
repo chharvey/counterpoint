@@ -8,6 +8,7 @@ import {
 	RecordNew,
 	DictNew,
 	MapNew,
+	FuncNew,
 	ObjectNew,
 	ExcpNew,
 	MaybeNew,
@@ -20,7 +21,6 @@ import {
 	Call,
 	Unop,
 	Binop,
-	Function as OpFunction,
 	Instruction,
 	Drop,
 	Decl,
@@ -54,7 +54,10 @@ export enum OpCode {
 
 	STR_TEMPLATE,
 
-	GET,
+	LOCAL_GET,
+	PARAM_GET,
+	CAPT_GET,
+	GLOBAL_GET,
 
 	TUPLE_NEW,
 	RECORD_NEW,
@@ -62,6 +65,7 @@ export enum OpCode {
 	DICT_NEW,
 	SET_NEW,
 	MAP_NEW,
+	FUNC_NEW,
 	OBJECT_NEW,
 	EXCP_NEW,
 	MAYBE_NEW,
@@ -130,11 +134,12 @@ export enum OpCode {
 	/** @deprecated Phi nodes are unused for now but may be used later when we add SSA. SSA will be implemented as an IR optimization later. */
 	PHI,
 
-	FUNCTION,
-
 	DROP,
-	DECL,
-	SET,
+	LOCAL_DECL,
+	LOCAL_SET,
+	PARAM_SET,
+	CAPT_SET,
+	GLOBAL_SET,
 
 	LIST_SET,
 	DICT_SET,
@@ -164,6 +169,7 @@ export abstract class OpcodeVisitor<T> {
 	public visitRecordNew            (val: RecordNew):            T { return this.defaultVisit(val); }
 	public visitDictNew              (val: DictNew):              T { return this.defaultVisit(val); }
 	public visitMapNew               (val: MapNew):               T { return this.defaultVisit(val); }
+	public visitFuncNew              (val: FuncNew):              T { return this.defaultVisit(val); }
 	public visitObjectNew            (val: ObjectNew):            T { return this.defaultVisit(val); }
 	public visitExcpNew              (val: ExcpNew):              T { return this.defaultVisit(val); }
 	public visitMaybeNew             (val: MaybeNew):             T { return this.defaultVisit(val); }
@@ -176,7 +182,6 @@ export abstract class OpcodeVisitor<T> {
 	public visitCall                 (val: Call):                 T { return this.defaultVisit(val); }
 	public visitUnop                 (val: Unop):                 T { return this.defaultVisit(val); }
 	public visitBinop                (val: Binop):                T { return this.defaultVisit(val); }
-	public visitFunction             (val: OpFunction):           T { return this.defaultVisit(val); }
 	public visitValue                (val: Value):                T { return this.defaultVisit(val); }
 
 	public visitDrop                  (instr: Drop):                  T { return this.defaultVisit(instr); }
@@ -206,6 +211,7 @@ export abstract class OpcodeVisitor<T> {
 			case RecordNew:            { return this.visitRecordNew            (op as RecordNew); }
 			case DictNew:              { return this.visitDictNew              (op as DictNew); }
 			case MapNew:               { return this.visitMapNew               (op as MapNew); }
+			case FuncNew:              { return this.visitFuncNew              (op as FuncNew); }
 			case ObjectNew:            { return this.visitObjectNew            (op as ObjectNew); }
 			case ExcpNew:              { return this.visitExcpNew              (op as ExcpNew); }
 			case MaybeNew:             { return this.visitMaybeNew             (op as MaybeNew); }
@@ -218,7 +224,6 @@ export abstract class OpcodeVisitor<T> {
 			case Call:                 { return this.visitCall                 (op as Call); }
 			case Unop:                 { return this.visitUnop                 (op as Unop); }
 			case Binop:                { return this.visitBinop                (op as Binop); }
-			case OpFunction:           { return this.visitFunction             (op as OpFunction); }
 			case Value:                { return this.visitValue                (op as Value); }
 
 			case Drop:                  { return this.visitDrop                  (op as Drop); }

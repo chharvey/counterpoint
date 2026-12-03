@@ -1,7 +1,6 @@
 import * as assert from 'node:assert';
 import {assert_instanceof} from '../../../lib/index.ts';
 import {VALUE} from '../../../typer/index.ts';
-import {SymbolSchemaVar} from '../../../validator/index.ts';
 import type {Interpreter} from '../../Interpreter.ts';
 import {TypeName} from '../utils-public.ts';
 import {
@@ -10,7 +9,6 @@ import {
 } from '../Opcode.ts';
 import {NoValue} from '../NoValue.ts';
 import type {Drop} from '../Drop.ts';
-import type {Decl} from '../Decl.ts';
 import type {Set as OpSet} from '../Set.ts';
 import type {CollectionDynamicSet} from '../CollectionDynamicSet.ts';
 import type {CollectionDynamicCopy} from '../CollectionDynamicCopy.ts';
@@ -39,17 +37,8 @@ export class OpcodeVisitorInterpret extends OpcodeVisitor<void> {
 		return this.interp.pushDrop(this.#valueVisitorInterpret.visit(instr.value));
 	}
 
-	public override visitDecl(instr: Decl): void {
-		if (instr.target instanceof SymbolSchemaVar) {
-			// @ts-expect-error --- FIXME: function params do not have an initial value
-			this.interp.setLocalValue(instr.target, instr.value && this.#valueVisitorInterpret.visit(instr.value));
-		} else if (instr.target.value) {
-			this.interp.setLocalValue(instr.target, this.#valueVisitorInterpret.visit(instr.target.value));
-		}
-	}
-
 	public override visitSet(instr: OpSet): void {
-		this.interp.setLocalValue(instr.target, this.#valueVisitorInterpret.visit(instr.value));
+		this.interp.setSymbolValue(instr.target, this.#valueVisitorInterpret.visit(instr.value));
 	}
 
 	public override visitCollectionDynamicSet(instr: CollectionDynamicSet): void {

@@ -188,6 +188,27 @@ test.suite('ValueVisitorInterpret#visit', () => {
 	});
 
 
+	test.test('FuncNew', () => {
+		const {stmts, visitors} = setupScript(`{
+			val u: int = 42;
+			val v: int = u;
+			\\(x: int, $y: int, zulu= z: int) with (v): void {
+				x * y + z;
+				v;
+				return;
+			};
+		}`, {codegen: false});
+		const typ: TYPE.Type | null = (stmts[2] as AST.STMT.StatementExpression).expr!.type;
+		const fn:  OP.Value         = visitors.build.expr.visit((stmts[2] as AST.STMT.StatementExpression).expr!);
+		assert_instanceof(typ, TYPE.Function);
+		assert_instanceof(fn, OP.FuncNew);
+		return assert.deepStrictEqual(
+			new OP.ValueVisitorInterpret(new Interpreter()).visit(fn),
+			new VALUE.Function(typ, '\\(x: int, $y: int, zulu= z: int) with (v): void { x * y + z; v; return; }', fn.builder),
+		);
+	});
+
+
 	test.test('ObjectNew', () => {
 		const builder      = new Builder();
 		const interp       = new Interpreter();
@@ -530,7 +551,7 @@ test.suite('ValueVisitorInterpret#visit', () => {
 					const interp       = new Interpreter();
 					const code_visitor = new OP.OpcodeVisitorInterpret(interp);
 					const VISITOR      = new OP.ValueVisitorInterpret(interp);
-					builder.instructions.slice(0, 8).map((instr) => code_visitor.visit(instr)); // instr index 5 is the decl for the Exception argument
+					builder.instructions.filter((instr) => !(instr instanceof OP.Drop)).map((instr) => code_visitor.visit(instr));
 					// there exists no syntax for “is None”/“is Fail”, so constructing it manually
 					return assert_equal_values(stmts.slice(7).map((stmt) => VISITOR.visit(new OP.Unop(
 						operator,
@@ -550,8 +571,8 @@ test.suite('ValueVisitorInterpret#visit', () => {
 					x~?;
 				}`, {codegen: false}).builder.instructions;
 				const code_visitor = new OP.OpcodeVisitorInterpret(new Interpreter());
-				code_visitor.visit(instrs[0]);
-				return assert.throws(() => code_visitor.visit(instrs[1]), /Unwrapped a None value/);
+				xjs.Array.forEachAggregated(instrs.slice(0, 2), (instr) => code_visitor.visit(instr));
+				return assert.throws(() => code_visitor.visit(instrs[2]), /Unwrapped a None value/);
 			});
 			test.test('returns the value when operand is a Some.', () => {
 				assert_equal_values(interpret_extracted_drops(`{
@@ -568,9 +589,8 @@ test.suite('ValueVisitorInterpret#visit', () => {
 					x~!;
 				}`, {codegen: false}).builder.instructions;
 				const code_visitor = new OP.OpcodeVisitorInterpret(new Interpreter());
-				code_visitor.visit(instrs[0]);
-				code_visitor.visit(instrs[1]);
-				return assert.throws(() => code_visitor.visit(instrs[2]), /Unwrapped a Fail value/);
+				xjs.Array.forEachAggregated(instrs.slice(0, 4), (instr) => code_visitor.visit(instr));
+				return assert.throws(() => code_visitor.visit(instrs[4]), /Unwrapped a Fail value/);
 			});
 			test.test('returns the value when operand is an Ok.', () => {
 				assert_equal_values(interpret_extracted_drops(`{
@@ -593,9 +613,9 @@ test.suite('ValueVisitorInterpret#visit', () => {
 					new OP.ResultNew(true, TYPE.INT, TYPE.EXCP, new OP.Const(VALUE.INT_1)).asTac(builder),
 					TYPE.EXCP,
 				)));
-				assert.strictEqual(builder.instructions.length, 2);
-				code_visitor.visit(builder.instructions[0]);
-				return assert.throws(() => code_visitor.visit(builder.instructions[1]), /Extracted from an Ok value/);
+				assert.strictEqual(builder.instructions.length, 3);
+				xjs.Array.forEachAggregated(builder.instructions.slice(0, 2), (instr) => code_visitor.visit(instr));
+				return assert.throws(() => code_visitor.visit(builder.instructions[2]), /Extracted from an Ok value/);
 			});
 			test.test('returns the reason when operand is a Fail.', () => {
 				const builder      = new Builder();
@@ -1114,23 +1134,5 @@ test.suite('ValueVisitorInterpret#visit', () => {
 				});
 			});
 		});
-	});
-
-
-	test.test('OpFunction', () => {
-		const {stmts, builder} = setupScript(`{
-			\\(x: int): void {
-				x;
-				return;
-			};
-		}`, {codegen: false});
-		const typ: TYPE.Type | null = (stmts[0] as AST.STMT.StatementExpression).expr!.type;
-		const fn:  OP.Value         = (builder.instructions[0] as OP.Drop).value;
-		assert_instanceof(typ, TYPE.Function);
-		assert_instanceof(fn,  OP.Function);
-		return assert.deepStrictEqual(
-			new OP.ValueVisitorInterpret(new Interpreter()).visit(fn),
-			new VALUE.Function(typ, '\\(x: int): void { x; return; }', fn.builder),
-		);
 	});
 });
