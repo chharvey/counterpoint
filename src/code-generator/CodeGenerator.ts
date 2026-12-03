@@ -343,7 +343,7 @@ export class CodeGenerator {
 			while (items.length > capacity * CodeGenerator.#LOAD_FACTOR) {
 				capacity *= 2;
 			}
-			const entries: (binaryen.ExpressionRef /* (ref null $Value) */)[] = Array.from(
+			const entries: readonly (binaryen.ExpressionRef /* (ref null $Value) */)[] = Array.from(
 				new Array(capacity),
 				(_, i) => items[i] ?? wasm.ref.null(heaptype.Value),
 			);
@@ -426,11 +426,12 @@ export class CodeGenerator {
 
 	/**
 	 * Return a new `$Closure`.
-	 * @param arity   the number of functional parameters
-	 * @param builder the function’s executable code stored in a Builder
-	 * @return        `(struct.new $Closure ...)`
+	 * @param arity    the number of functional parameters
+	 * @param upvalues the values captured and attached to the closure
+	 * @param builder  the function’s executable code stored in a Builder
+	 * @return         `(struct.new $Closure ...)`
 	 */
-	public codegenClosure(arity: bigint, builder: Builder): binaryen.ExpressionRef /* (ref $Closure) */ {
+	public codegenClosure(arity: bigint, upvalues: readonly (binaryen.ExpressionRef /* (ref $Value) */)[], builder: Builder): binaryen.ExpressionRef /* (ref $Closure) */ {
 		const {vm: {heaptype, reftypeNull}, mod: {wasm}} = this;
 		const fn_name: string = `func-${this.#funcCounter++}`;
 		const cg = new CodeGenerator(this.vm, this.mod, 2);
@@ -444,7 +445,7 @@ export class CodeGenerator {
 		);
 		return wasm.struct.new([
 			wasm.i32.const(Number(arity)),
-			wasm.ref.null(heaptype.Tuple), // TODO: populate with captures
+			upvalues.length ? this.codegenTuple(upvalues) : wasm.ref.null(heaptype.Tuple),
 			// @ts-expect-error --- `binaren.Module.Function#type` needs updating
 			wasm.ref.func(fn_name, new binaryen.Module.Function(this.mod.functions.get(fn_name)).type),
 		], heaptype.Closure);

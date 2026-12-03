@@ -446,7 +446,7 @@ test.suite('ValueVisitorCodegen#visit', () => {
 
 
 	test.test('FuncNew', () => {
-		const {stmts, cg, visitors, visitors: {codegen: {value: VISITOR}}} = setupScript(`{
+		const {stmts, cg: {vm: {reftype, Value}}, wasm, visitors, visitors: {codegen: {value: VISITOR}}} = setupScript(`{
 			val u: int = 42;
 			val v: int = u;
 			\\(x: int, $y: int, zulu= z: int) with (v): void {
@@ -454,12 +454,16 @@ test.suite('ValueVisitorCodegen#visit', () => {
 				v;
 				return;
 			};
-		}`, {codegen: false});
+		}`);
 		const op_fn: OP.Value = visitors.build.expr.visit((stmts[2] as AST.STMT.StatementExpression).expr!);
 		assert_instanceof(op_fn, OP.FuncNew);
 		return assertEqualBins(
 			VISITOR.visit(op_fn),
-			cg.vm.Value.fromClosure(new CodeGenerator().codegenClosure(3n, op_fn.builder)), // new CodeGenerator resets the count
+			Value.fromClosure(new CodeGenerator().codegenClosure( // new CodeGenerator resets the count
+				3n,
+				[wasm.local.get(1, reftype.Value)],
+				op_fn.builder,
+			)),
 		);
 	});
 

@@ -190,7 +190,11 @@ export class ValueVisitorCodegen extends ValueVisitor<binaryen.ExpressionRef /* 
 
 	@memoizePerCode
 	public override visitFuncNew(val: FuncNew): binaryen.ExpressionRef /* (ref $Value) */ {
-		return this.cg.vm.Value.fromClosure(this.cg.codegenClosure(val.type.maxArity, val.builder));
+		return this.cg.vm.Value.fromClosure(this.cg.codegenClosure(
+			val.type.maxArity,
+			val.builder.upvalues.map((uv) => this.visit(uv)),
+			val.builder,
+		));
 	}
 
 	@memoizePerCode
