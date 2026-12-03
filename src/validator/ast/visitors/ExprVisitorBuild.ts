@@ -400,6 +400,7 @@ export class ExprVisitorBuild extends EXPR.ExprVisitor<OP.Value> {
 	public override visitFunction(expr: EXPR.Function): OP.Value {
 		const func_builder = new Builder(this.builder);
 		new AstNodeVisitorBuild(func_builder).visitFunctionlike(expr);
+		expr.captures.forEach((capt) => func_builder.upvalues.push(this.visit(capt.variable)));
 
 		return new OP.FuncNew(expr.type as TYPE.Function, '', expr.source.replaceAll(/\s+/g, ' '), func_builder);
 	}
