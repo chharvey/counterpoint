@@ -1,12 +1,11 @@
-import type {TYPE} from '../../typer/index.ts';
 import {
 	SymbolSchemaVar,
-	SymbolSchemaClass,
 } from '../../validator/index.ts';
-import type {
-	Temp,
-	BuilderSymbol,
+import {
+	type BuilderSymbol,
+	builder_symbol_name,
 } from '../Builder.ts';
+import {VarScope} from './utils-public.ts';
 import {OpCode} from './Opcode.ts';
 import {ValueTac} from './ValueTac.ts';
 
@@ -17,11 +16,20 @@ export class Get extends ValueTac {
 	public readonly targetName: string;
 
 
-	public constructor(target: SymbolSchemaVar | SymbolSchemaClass, typ: TYPE.Type);
-	public constructor(target: Temp);
-	public constructor(public readonly target: BuilderSymbol, typ?: TYPE.Type) {
-		super(OpCode.GET, target instanceof SymbolSchemaVar || target instanceof SymbolSchemaClass ? typ! : target.type);
-		this.targetName = this.target instanceof SymbolSchemaVar || this.target instanceof SymbolSchemaClass ? this.target.source : this.target.name;
+	public constructor(scope: VarScope.LOCAL | VarScope.GLOBAL, target: BuilderSymbol);
+	public constructor(scope: VarScope.PARAM | VarScope.CAPT, target: BuilderSymbol, index: bigint);
+	public constructor(
+		public readonly scope:  VarScope,
+		public readonly target: BuilderSymbol,
+		public readonly index?: bigint,
+	) {
+		super(new Map<typeof scope, OpCode>([
+			[VarScope.LOCAL,  OpCode.LOCAL_GET],
+			[VarScope.PARAM,  OpCode.PARAM_GET],
+			[VarScope.CAPT,   OpCode.CAPT_GET],
+			[VarScope.GLOBAL, OpCode.GLOBAL_GET],
+		]).get(scope)!, target instanceof SymbolSchemaVar ? target.irType : target.type);
+		this.targetName = builder_symbol_name(this.target);
 	}
 
 

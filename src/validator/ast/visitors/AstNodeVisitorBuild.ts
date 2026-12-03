@@ -2,6 +2,7 @@ import * as assert from 'node:assert';
 import * as xjs from 'extrajs';
 import {
 	type Temp,
+	type BuilderSymbol,
 	BuilderSymbolStatus,
 	Builder,
 	OP,
@@ -55,14 +56,18 @@ export class AstNodeVisitorBuild extends AstNodeVisitor<void> {
 		if (node.identifier) {
 			const symbol = (node.parent as Functionlike).block.validator.getSymbol(node.id!) as SymbolSchemaVar;
 			symbol.irType = symbol.isUninitialized ? new TYPE.Maybe(symbol.type) : symbol.type;
-			this.builder.pushInstruction(new OP.Decl(symbol));
+			this.builder.params.push(symbol);
 			return this.builder.setSymbolStatus(symbol, BuilderSymbolStatus.SET);
 		}
 	}
 
 	@runOncePerNode
 	public override visitCapture(node: Capture): void {
-		return this.builder.setSymbolStatus((node.parent as Functionlike).block.validator.getSymbol(node.variable.id) as SymbolSchemaVar, BuilderSymbolStatus.SET);
+		const symbol = (node.parent as Functionlike).block.validator.getSymbol(node.variable.id) as SymbolSchemaVar;
+		symbol.irType = symbol.isUninitialized ? new TYPE.Maybe(symbol.type) : symbol.type;
+		this.builder.captures.push(symbol);
+		// TODO: separate copy-captures from ref-captures
+		return this.builder.setSymbolStatus(symbol, BuilderSymbolStatus.SET);
 	}
 
 	@runOncePerNode
@@ -93,8 +98,8 @@ export class AstNodeVisitorBuild extends AstNodeVisitor<void> {
 		const value:  OP.Value                    = stmt.assigned ? this.#exprVisitorBuild.visit(stmt.assigned) : new OP.MaybeNew(symbol!.type);
 		if (stmt.assignee) {
 			symbol!.irType = value.type;
-			this.builder.pushInstruction(new OP.Decl(symbol!));
-			return this.builder.pushInstruction(new OP.Set(symbol!, value));
+			this.builder.declareLocal(symbol!);
+			return this.builder.pushInstruction(new OP.Set(OP.VarScope.LOCAL, symbol!, value));
 		} else {
 			return this.builder.pushInstruction(new OP.Drop(value));
 		}
@@ -106,7 +111,7 @@ export class AstNodeVisitorBuild extends AstNodeVisitor<void> {
 			const [op_set, func_builder] = this.#hoistFuncDecl(stmt);
 			new AstNodeVisitorBuild(func_builder).visitFunctionlike(stmt);
 
-			return this.builder.pushInstruction(op_set);
+			return this.builder.pushInstruction(op_set());
 		}
 	}
 
@@ -136,7 +141,18 @@ export class AstNodeVisitorBuild extends AstNodeVisitor<void> {
 				value = new OP.MaybeNew(symbol.type);
 			}
 			symbol.irType = value.type;
-			return this.builder.pushInstruction(new OP.Set(symbol, value));
+
+			const found_local: [number, BuilderSymbol] | undefined = [...this.builder.locals  .entries()].toReversed().find(([_, schema]) => schema === symbol);
+			const found_param: [number, BuilderSymbol] | undefined = [...this.builder.params  .entries()].toReversed().find(([_, schema]) => schema === symbol);
+			const found_capt:  [number, BuilderSymbol] | undefined = [...this.builder.captures.entries()].toReversed().find(([_, schema]) => schema === symbol);
+
+			const op_set: OP.Set = (
+				found_local !== undefined ? new OP.Set(OP.VarScope.LOCAL, symbol, value) :
+				found_param !== undefined ? new OP.Set(OP.VarScope.PARAM, symbol, value, BigInt(found_param[0])) :
+				found_capt  !== undefined ? new OP.Set(OP.VarScope.CAPT,  symbol, value, BigInt(found_capt[0])) :
+				new OP.Set(OP.VarScope.GLOBAL, symbol, value)
+			);
+			return this.builder.pushInstruction(op_set);
 		} else if (stmt.assigned) {
 			assert_instanceof(stmt.assignee.accessor, EXPR.Expression);
 			const base_value:    OP.ValueTac = this.#exprVisitorBuild.visit(stmt.assignee.base).asTac(this.builder);
@@ -213,15 +229,15 @@ export class AstNodeVisitorBuild extends AstNodeVisitor<void> {
 	public override visitStmtIteration(stmt: STMT.StatementIteration): void {
 		const iterable: OP.ValueTac = this.#exprVisitorBuild.visit(stmt.iterable).asTac(this.builder);
 		const index:    Temp        = this.builder.newTemp(TYPE.NAT);
-		const get_index             = new OP.Get(index);
+		const get_index             = new OP.Get(OP.VarScope.LOCAL, index);
 		assert_instanceof(iterable.type, TYPE.List);
 
 		stmt.labelWhile    = this.builder.newLabel();
 		stmt.labelDo       = this.builder.newLabel();
 		stmt.labelEndwhile = this.builder.newLabel();
 
-		this.builder.pushInstruction(new OP.Decl(index));
-		this.builder.pushInstruction(new OP.Set(index, new OP.Const(VALUE.NAT_0)));
+		this.builder.declareLocal(index);
+		this.builder.pushInstruction(new OP.Set(OP.VarScope.LOCAL, index, new OP.Const(VALUE.NAT_0)));
 		this.builder.terminateBlock(new OP.Goto(stmt.labels.while!));
 
 		this.builder.initiateBlock(stmt.labels.while!);
@@ -236,8 +252,8 @@ export class AstNodeVisitorBuild extends AstNodeVisitor<void> {
 		if (stmt.assignee) {
 			const symbol = stmt.block.validator.getSymbol(stmt.id!) as SymbolSchemaVar;
 			symbol.irType = iterable.type.typearg;
-			this.builder.pushInstruction(new OP.Decl(symbol));
-			this.builder.pushInstruction(new OP.Set(symbol, new OP.CollectionDynamicGet(
+			this.builder.declareLocal(symbol);
+			this.builder.pushInstruction(new OP.Set(OP.VarScope.LOCAL, symbol, new OP.CollectionDynamicGet(
 				OP.TypeName.LIST,
 				iterable,
 				get_index,
@@ -245,7 +261,7 @@ export class AstNodeVisitorBuild extends AstNodeVisitor<void> {
 			)));
 		}
 		this.visit(stmt.block);
-		this.builder.pushInstruction(new OP.Set(index, new OP.Binop(OP.OpCode.NAT_ADD, get_index, new OP.Const(VALUE.NAT_1), index.type)));
+		this.builder.pushInstruction(new OP.Set(OP.VarScope.LOCAL, index, new OP.Binop(OP.OpCode.NAT_ADD, get_index, new OP.Const(VALUE.NAT_1), index.type)));
 		this.builder.terminateBlock(new OP.Goto(stmt.labels.while!));
 
 		return this.builder.initiateBlock(stmt.labels.endwhile!);
@@ -289,17 +305,18 @@ export class AstNodeVisitorBuild extends AstNodeVisitor<void> {
 	}
 
 	@memoizePerNode
-	#hoistFuncDecl(decl: STMT.DeclarationFunction): [OP.Set, Builder] {
+	#hoistFuncDecl(decl: STMT.DeclarationFunction): [() => OP.Set, Builder] {
 		const symbol                  = decl.validator.getSymbol(decl.id!) as SymbolSchemaFunc;
 		const ovl_type: TYPE.Function = symbol.types.get(decl)!;
 		const temp:     Temp          = this.builder.newTemp(ovl_type);
 
 		this.builder.setFunc(symbol.id, ovl_type, temp);
-		this.builder.pushInstruction(new OP.Decl(temp));
+		this.builder.declareLocal(temp);
 		this.builder.setSymbolStatus(temp, BuilderSymbolStatus.SET);
 
 		const func_builder = new Builder(this.builder);
-		return [new OP.Set(temp, new OP.FuncNew(
+		// returns a thunk so that function is built after hoisting
+		return [() => new OP.Set(OP.VarScope.LOCAL, temp, new OP.FuncNew(
 			ovl_type,
 			symbol.source,
 			decl.source.replaceAll(/\s+/g, ' '),

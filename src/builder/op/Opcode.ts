@@ -54,7 +54,10 @@ export enum OpCode {
 
 	STR_TEMPLATE,
 
-	GET,
+	LOCAL_GET,
+	PARAM_GET,
+	CAPT_GET,
+	GLOBAL_GET,
 
 	TUPLE_NEW,
 	RECORD_NEW,
@@ -132,8 +135,11 @@ export enum OpCode {
 	PHI,
 
 	DROP,
-	DECL,
-	SET,
+	LOCAL_DECL,
+	LOCAL_SET,
+	PARAM_SET,
+	CAPT_SET,
+	GLOBAL_SET,
 
 	LIST_SET,
 	DICT_SET,

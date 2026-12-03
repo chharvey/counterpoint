@@ -190,18 +190,21 @@ test.suite('ValueVisitorInterpret#visit', () => {
 
 	test.test('FuncNew', () => {
 		const {stmts, builder} = setupScript(`{
-			\\(x: int): void {
-				x;
+			val u: int = 42;
+			val v: int = u;
+			\\(x: int, $y: int, zulu= z: int) with (v): void {
+				x * y + z;
+				v;
 				return;
 			};
 		}`, {codegen: false});
-		const typ: TYPE.Type | null = (stmts[0] as AST.STMT.StatementExpression).expr!.type;
-		const fn:  OP.Value         = (builder.instructions[0] as OP.Drop).value;
+		const typ: TYPE.Type | null = (stmts[2] as AST.STMT.StatementExpression).expr!.type;
+		const fn:  OP.Value         = (builder.instructions[4] as OP.Drop).value;
 		assert_instanceof(typ, TYPE.Function);
-		assert_instanceof(fn,  OP.FuncNew);
+		assert_instanceof(fn, OP.FuncNew);
 		return assert.deepStrictEqual(
 			new OP.ValueVisitorInterpret(new Interpreter()).visit(fn),
-			new VALUE.Function(typ, '\\(x: int): void { x; return; }', fn.builder),
+			new VALUE.Function(typ, '\\(x: int, $y: int, zulu= z: int) with (v): void { x * y + z; v; return; }', fn.builder),
 		);
 	});
 

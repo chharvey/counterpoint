@@ -10,7 +10,11 @@ import {
 	CORE_LIB_NAMES,
 } from '../../../parser/index.ts';
 import {SymbolSchemaClass} from '../../../validator/index.ts';
-import {TypeName} from '../utils-public.ts';
+import {builder_symbol_name} from '../../Builder.ts';
+import {
+	TypeName,
+	VarScope,
+} from '../utils-public.ts';
 import {OpCode} from '../Opcode.ts';
 import {
 	ValueVisitor,
@@ -100,7 +104,28 @@ export class ValueVisitorCodegen extends ValueVisitor<binaryen.ExpressionRef /* 
 				case CoreLibName.CLASS:     { return this.cg.vm.Class.CLASS; }
 			}
 		}
-		return this.cg.getLocalOrThrow(val.target).get();
+		switch (val.scope) {
+			case VarScope.LOCAL: {
+				return this.cg.getLocalOrThrow(val.target).get();
+			}
+			case VarScope.PARAM: {
+				return this.wasm.array.get(
+					this.wasm.local.get(1, this.reftype.Tuple),
+					this.wasm.i32.const(Number(val.index)),
+					this.reftype.Value,
+				);
+			}
+			case VarScope.CAPT: {
+				return this.wasm.array.get(
+					this.wasm.local.get(0, this.reftype.Tuple),
+					this.wasm.i32.const(Number(val.index)),
+					this.reftype.Value,
+				);
+			}
+			case VarScope.GLOBAL: {
+				return this.wasm.global.get(builder_symbol_name(val.target), this.reftype.Value);
+			}
+		}
 	}
 
 	@memoizePerCode

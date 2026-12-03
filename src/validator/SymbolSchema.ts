@@ -106,6 +106,7 @@ export class SymbolSchemaFunc extends SymbolSchema {
 
 /** The symbol of a declared class. */
 export class SymbolSchemaClass extends SymbolSchema {
+	public readonly type: TYPE.Type = TYPE.CLASS;
 	public constructor(
 		id: bigint,
 		classname: string,
