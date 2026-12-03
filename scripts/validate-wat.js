@@ -16,7 +16,6 @@ const inputs = Promise.all([
 	'utils/compare-numbers.wat',
 	'utils/stringify.wat',
 	'utils/hash.wat',
-	'ops.wat',
 	'classes/Vect.wat',
 	'classes/Property.wat',
 	'classes/Case.wat',
@@ -27,6 +26,7 @@ const inputs = Promise.all([
 	'classes/Value.wat',
 	'classes/Object.wat',
 	'classes/Class.wat',
+	'ops.wat',
 ].map((filename) => fs.promises.readFile(rel_path(`../src/vm/wat/${filename}`), 'utf8')));
 
 const concatpath = rel_path('../dist/vm/module.wat');

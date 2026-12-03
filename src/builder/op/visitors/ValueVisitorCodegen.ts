@@ -1,4 +1,3 @@
-import * as assert from 'node:assert';
 import type * as binaryen from 'binaryen.ts';
 import type {
 	CodeGenerator,
@@ -11,7 +10,11 @@ import {
 	CORE_LIB_NAMES,
 } from '../../../parser/index.ts';
 import {SymbolSchemaClass} from '../../../validator/index.ts';
-import {TypeName} from '../utils-public.ts';
+import {builder_symbol_name} from '../../Builder.ts';
+import {
+	TypeName,
+	VarScope,
+} from '../utils-public.ts';
 import {OpCode} from '../Opcode.ts';
 import {
 	ValueVisitor,
@@ -25,6 +28,7 @@ import type {CollectionLinearNew} from '../CollectionLinearNew.ts';
 import type {RecordNew} from '../RecordNew.ts';
 import type {DictNew} from '../DictNew.ts';
 import type {MapNew} from '../MapNew.ts';
+import type {FuncNew} from '../FuncNew.ts';
 import type {ObjectNew} from '../ObjectNew.ts';
 import type {ExcpNew} from '../ExcpNew.ts';
 import type {MaybeNew} from '../MaybeNew.ts';
@@ -37,7 +41,6 @@ import type {CollectionDynamicGet} from '../CollectionDynamicGet.ts';
 import type {Call} from '../Call.ts';
 import type {Unop} from '../Unop.ts';
 import type {Binop} from '../Binop.ts';
-import type {Function as OpFunction} from '../Function.ts';
 import {memoizePerCode} from './decorators.ts';
 
 
@@ -77,7 +80,7 @@ export class ValueVisitorCodegen extends ValueVisitor<binaryen.ExpressionRef /* 
 			val.target instanceof SymbolSchemaClass &&
 			CORE_LIB_NAMES.includes(val.target.source as CoreLibName)
 		) {
-			switch (val.target.source) {
+			switch (val.target.source as CoreLibName) {
 				case CoreLibName.NULL:      { return this.cg.vm.Class.NULL; }
 				case CoreLibName.BOOLEAN:   { return this.cg.vm.Class.BOOLEAN; }
 				case CoreLibName.SYMBOL:    { return this.cg.vm.Class.SYMBOL; }
@@ -99,12 +102,30 @@ export class ValueVisitorCodegen extends ValueVisitor<binaryen.ExpressionRef /* 
 				case CoreLibName.OK:        { return this.cg.vm.Class.OK; }
 				case CoreLibName.FUNCTION:  { return this.cg.vm.Class.FUNCTION; }
 				case CoreLibName.CLASS:     { return this.cg.vm.Class.CLASS; }
-				default: {
-					return this.cg.codegenClass(this.cg.vm.Class.CLASS); // returns a new class who is an instance of `Class`
-				}
 			}
 		}
-		return this.cg.getLocal(val.target)?.get() ?? assert.fail(new ReferenceError(`Local variable \`${val.targetName}\` must be set first!`));
+		switch (val.scope) {
+			case VarScope.LOCAL: {
+				return this.cg.getLocalOrThrow(val.target).get();
+			}
+			case VarScope.PARAM: {
+				return this.wasm.array.get(
+					this.wasm.local.get(1, this.reftype.Tuple),
+					this.wasm.i32.const(Number(val.index)),
+					this.reftype.Value,
+				);
+			}
+			case VarScope.CAPT: {
+				return this.wasm.array.get(
+					this.wasm.local.get(0, this.reftype.Tuple),
+					this.wasm.i32.const(Number(val.index)),
+					this.reftype.Value,
+				);
+			}
+			case VarScope.GLOBAL: {
+				return this.wasm.global.get(builder_symbol_name(val.target), this.reftype.Value);
+			}
+		}
 	}
 
 	@memoizePerCode
@@ -168,9 +189,24 @@ export class ValueVisitorCodegen extends ValueVisitor<binaryen.ExpressionRef /* 
 	}
 
 	@memoizePerCode
+	public override visitFuncNew(val: FuncNew): binaryen.ExpressionRef /* (ref $Value) */ {
+		return this.cg.vm.Value.fromClosure(this.cg.codegenClosure(val.type.maxArity, val.builder));
+	}
+
+	@memoizePerCode
 	public override visitObjectNew(val: ObjectNew): binaryen.ExpressionRef /* (ref $Value) */ {
 		const class_: binaryen.ExpressionRef /* (ref $Class) */ | undefined = val.class_ && this.wasm.ref.cast(this.visit(val.class_), this.reftype.Class);
-		return val.isClass ? this.cg.codegenClass(class_) : this.cg.codegenObject(class_!);
+		return val.isClass
+			? class_ ? this.wasm.struct.new([
+				class_,
+				this.wasm.ref.null(this.heaptype.Dict),
+				this.cg.vm.Object.ctrPlusPlus(),
+			], this.heaptype.Class) : this.cg.vm.Class.CLASS
+			: this.wasm.struct.new([
+				class_!,
+				this.wasm.ref.null(this.heaptype.Dict),
+				this.cg.vm.Object.ctrPlusPlus(),
+			], this.heaptype.Object);
 	}
 
 	@memoizePerCode
@@ -345,11 +381,6 @@ export class ValueVisitorCodegen extends ValueVisitor<binaryen.ExpressionRef /* 
 			case OpCode.EQ: { return op.eq(code0, code1); }
 			case OpCode.IS: { return op.is(code0, code1); }
 		}
-	}
-
-	@memoizePerCode
-	public override visitFunction(val: OpFunction): binaryen.ExpressionRef /* (ref $Value) */ {
-		return this.cg.codegenFunction(val.tempName, val.type.maxArity, val.builder);
 	}
 
 	public override defaultVisit(val: Value): binaryen.ExpressionRef /* (ref $Value) */ {

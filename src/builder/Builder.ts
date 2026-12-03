@@ -7,9 +7,10 @@ import {
 	runOnceMethod,
 } from '../lib/index.ts';
 import type {TYPE} from '../typer/index.ts';
-import type {
-	SymbolSchemaVar,
-	SymbolSchemaClass,
+import {
+	SymbolSchema,
+	type SymbolSchemaVar,
+	type SymbolSchemaClass,
 } from '../validator/index.ts';
 import {
 	OP,
@@ -21,15 +22,21 @@ import {CfgNode} from './CfgNode.ts';
 
 /** A variable internal to the Builder (not present in the AST). */
 export type Temp = {
-	readonly id:     bigint,
-	readonly name:   string,
-	readonly type:   TYPE.Type,
-	readonly value?: OP.Value,
+	readonly id:   bigint,
+	readonly name: string,
+	readonly type: TYPE.Type,
 };
 
 
 
-export type BuilderLocalSymbol = SymbolSchemaVar | SymbolSchemaClass | Temp;
+export type BuilderSymbol = SymbolSchemaVar | SymbolSchemaClass | Temp;
+export enum BuilderSymbolStatus {
+	DECLARED,
+	SET,
+}
+export function builder_symbol_name(s: BuilderSymbol): string {
+	return s instanceof SymbolSchema ? s.source : s.name;
+}
 
 
 
@@ -43,14 +50,23 @@ export class Builder {
 	#labelCounter: bigint = 0n;
 
 	/** A map containing local variable/temp statuses. */
-	readonly #locals = new Map<BuilderLocalSymbol, 'declared' | 'set'>();
+	readonly #symbols = new Map<BuilderSymbol, BuilderSymbolStatus>();
+
+	/** Stack of variable schemata corresponding to copy-captures of the function. */
+	public readonly captures: BuilderSymbol[] = [];
+
+	/** Stack of variable schemata corresponding to the function’s positional & named parameters (all arranged linearly). */
+	public readonly params: BuilderSymbol[] = [];
+
+	/** Stack of variable schemata corresponding to the function’s internal locals. */
+	public readonly locals: BuilderSymbol[] = [];
 
 	/**
 	 * Declared function overloads, stored in Temps.
 	 * Function overload declarations all share the same id, so SymbolSchemaFunc cannot be used.
 	 * Every function declaration visited has its own Temp.
 	 */
-	public readonly funcs = new Map<bigint, Map<TYPE.Function, Temp>>();
+	readonly #funcs = new Map<bigint, WeakMap<TYPE.Function, Temp>>();
 
 	private currentBlock?: CfgNode = new CfgNode(this.newLabel());
 
@@ -74,30 +90,51 @@ export class Builder {
 	}
 
 	/**
-	 * Create a new IR temporary given a value; or a type, if uninitialized with a value.
-	 * If a value is given, the type is read from that value.
-	 * @return a new Temp with newly-generated id & name, the given value (or `undefined`), and the type
+	 * Create a new IR temporary given a type.
+	 * @return a new Temp with newly-generated id, name, and type
 	 */
-	public newTemp(value_or_type: OP.Value | TYPE.Type): Temp {
+	public newTemp(typ: TYPE.Type): Temp {
 		const id:   bigint = this.#tempCounter--; // temp ids are negative so as not to conflict with actual variable ids
 		const name: string = `$${-id}`; // appears positive
-		const temp: Temp   = {
+		return {
 			id,
 			name,
-			...(value_or_type instanceof OP.Value
-				? {value: value_or_type, type: value_or_type.type}
-				: {type: value_or_type}
-			),
+			type: typ,
 		};
-		return temp;
 	}
 
-	public getLocalStatus(local: BuilderLocalSymbol): 'declared' | 'set' | undefined {
-		return this.#locals.get(local);
+	public getSymbolStatus(schema: BuilderSymbol): BuilderSymbolStatus | undefined {
+		return this.#symbols.get(schema);
 	}
 
-	public setLocalStatus(local: BuilderLocalSymbol, status: 'declared' | 'set'): void {
-		this.#locals.set(local, status);
+	public setSymbolStatus(schema: BuilderSymbol, status: BuilderSymbolStatus): void {
+		this.#symbols.set(schema, status);
+	}
+
+	private hasFunc(id: bigint): boolean {
+		return this.#funcs.has(id) || (this.parent?.hasFunc(id) ?? false);
+	}
+
+	private getFunc(id: bigint, ovl_type: TYPE.Function): Temp | undefined {
+		return this.#funcs.get(id)?.get(ovl_type) ?? this.parent?.getFunc(id, ovl_type);
+	}
+
+	public setFunc(id: bigint, ovl_type: TYPE.Function, temp: Temp): void {
+		if (!this.hasFunc(id)) {
+			this.#funcs.set(id, new WeakMap());
+		}
+		this.#funcs.get(id)!.set(ovl_type, temp);
+	}
+
+	private removeFunc(id: bigint, ovl_type?: TYPE.Function): void {
+		if (this.hasFunc(id) && ovl_type) {
+			this.#funcs.get(id)!.delete(ovl_type);
+		}
+		this.#funcs.delete(id);
+	}
+
+	private getAllFuncs(): Map<bigint, WeakMap<TYPE.Function, Temp>> {
+		return new Map([...(this.parent ? this.parent.#funcs : []), ...this.#funcs]);
 	}
 
 	public initiateBlock(label: string): void {
@@ -123,6 +160,12 @@ export class Builder {
 			throw new Error('Builder does not have an active block to push to. Try calling `Builder#initiateBlock` first.');
 		}
 		this.currentBlock.pushInstruction(instr);
+	}
+
+	/** Utility method for pushing an `OP.Decl` instruction and pushing the target to locals. */
+	public declareLocal(target: OP.Decl['target']): void {
+		this.pushInstruction(new OP.Decl(target)); // first rethrows error
+		this.locals.push(target);
 	}
 
 	@runOnceMethod

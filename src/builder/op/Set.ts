@@ -1,6 +1,10 @@
 import {SymbolSchemaVar} from '../../validator/index.ts';
 import type {TYPE} from '../../typer/index.ts';
-import type {Temp} from '../Builder.ts';
+import {
+	type Temp,
+	builder_symbol_name,
+} from '../Builder.ts';
+import {VarScope} from './utils-public.ts';
 import {OpCode} from './Opcode.ts';
 import {Instruction} from './Instruction.ts';
 import type {Value} from './Value.ts';
@@ -11,26 +15,24 @@ import type {Value} from './Value.ts';
 class OpSet extends Instruction {
 	public readonly targetName: string;
 	public readonly targetType: TYPE.Type;
-	public readonly value:      Value;
 
 
-	public constructor(target: SymbolSchemaVar, typ: TYPE.Type, value: Value);
-	public constructor(target: Temp, value: Value);
+	public constructor(scope: VarScope.LOCAL | VarScope.GLOBAL, target: SymbolSchemaVar | Temp, value: Value);
+	public constructor(scope: VarScope.PARAM | VarScope.CAPT, target: SymbolSchemaVar | Temp, value: Value, index: bigint);
 	public constructor(
+		public readonly scope:  VarScope,
 		public readonly target: SymbolSchemaVar | Temp,
-		arg1:  TYPE.Type | Value,
-		arg2?: Value,
+		public readonly value:  Value,
+		public readonly index?: bigint,
 	) {
-		super(OpCode.SET);
-		if (this.target instanceof SymbolSchemaVar) {
-			this.targetName = this.target.source;
-			this.targetType = arg1 as TYPE.Type;
-			this.value = arg2!;
-		} else {
-			this.targetName = this.target.name;
-			this.targetType = this.target.type;
-			this.value = arg1 as Value;
-		}
+		super(new Map<typeof scope, OpCode>([
+			[VarScope.LOCAL,  OpCode.LOCAL_SET],
+			[VarScope.PARAM,  OpCode.PARAM_SET],
+			[VarScope.CAPT,   OpCode.CAPT_SET],
+			[VarScope.GLOBAL, OpCode.GLOBAL_SET],
+		]).get(scope)!);
+		this.targetName = builder_symbol_name(target);
+		this.targetType = this.target instanceof SymbolSchemaVar ? this.target.irType : this.target.type;
 	}
 
 	public override toString(): string {

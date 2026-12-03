@@ -13,6 +13,7 @@ import {
 	RecordNew,
 	DictNew,
 	MapNew,
+	FuncNew,
 	ObjectNew,
 	ExcpNew,
 	MaybeNew,
@@ -25,9 +26,9 @@ import {
 	Call,
 	Unop,
 	Binop,
-	Function as OpFunction,
-	Decl,
+	Set as OpSet,
 } from './index.ts';
+import {VarScope} from './utils-public.ts';
 import {
 	type OpCode,
 	Opcode,
@@ -45,6 +46,7 @@ export abstract class ValueVisitor<T> {
 	public visitRecordNew            (val: RecordNew):            T { return this.defaultVisit(val); }
 	public visitDictNew              (val: DictNew):              T { return this.defaultVisit(val); }
 	public visitMapNew               (val: MapNew):               T { return this.defaultVisit(val); }
+	public visitFuncNew              (val: FuncNew):              T { return this.defaultVisit(val); }
 	public visitObjectNew            (val: ObjectNew):            T { return this.defaultVisit(val); }
 	public visitExcpNew              (val: ExcpNew):              T { return this.defaultVisit(val); }
 	public visitMaybeNew             (val: MaybeNew):             T { return this.defaultVisit(val); }
@@ -57,7 +59,6 @@ export abstract class ValueVisitor<T> {
 	public visitCall                 (val: Call):                 T { return this.defaultVisit(val); }
 	public visitUnop                 (val: Unop):                 T { return this.defaultVisit(val); }
 	public visitBinop                (val: Binop):                T { return this.defaultVisit(val); }
-	public visitFunction             (val: OpFunction):           T { return this.defaultVisit(val); }
 	/* eslint-enable @stylistic/space-before-function-paren */
 
 	public abstract defaultVisit(val: Value): T;
@@ -73,6 +74,7 @@ export abstract class ValueVisitor<T> {
 			case RecordNew:            { return this.visitRecordNew            (val as RecordNew); }
 			case DictNew:              { return this.visitDictNew              (val as DictNew); }
 			case MapNew:               { return this.visitMapNew               (val as MapNew); }
+			case FuncNew:              { return this.visitFuncNew              (val as FuncNew); }
 			case ObjectNew:            { return this.visitObjectNew            (val as ObjectNew); }
 			case ExcpNew:              { return this.visitExcpNew              (val as ExcpNew); }
 			case MaybeNew:             { return this.visitMaybeNew             (val as MaybeNew); } // eslint-disable-line @typescript-eslint/no-unnecessary-type-assertion
@@ -85,7 +87,6 @@ export abstract class ValueVisitor<T> {
 			case Call:                 { return this.visitCall                 (val as Call); }
 			case Unop:                 { return this.visitUnop                 (val as Unop); }
 			case Binop:                { return this.visitBinop                (val as Binop); }
-			case OpFunction:           { return this.visitFunction             (val as OpFunction); }
 
 			default: { return this.defaultVisit(val); }
 		}
@@ -102,6 +103,7 @@ export abstract class ValueVisitor<T> {
  * - RecordNew
  * - DictNew
  * - MapNew
+ * - OpFunction
  * - ObjectNew
  * - ExcpNew
  * - MaybeNew
@@ -115,7 +117,6 @@ export abstract class ValueVisitor<T> {
  * - Unop
  * - Binop
  * - Phi
- * - OpFunction
  */
 export abstract class Value extends Opcode {
 	/**
@@ -139,11 +140,11 @@ export abstract class Value extends Opcode {
 	 * ```
 	 * become flattened with the use of temporary locals:
 	 * ```
-	 * (SET $0 (NEG x))          ;; t0 := -x
-	 * (SET $1 (MUL $0 2))       ;; t1 := t0 * 2
-	 * (SET $2 (ADD 5 (GET $1))) ;; t2 := 5 + t1
-	 * (SET $3 (SUB (GET $2) 3)) ;; t3 := t2 - 3
-	 * (GET $3)                  ;; t3
+	 * (LOCAL.SET $0 (NEG x))                ;; t0 := -x
+	 * (LOCAL.SET $1 (MUL $0 2))             ;; t1 := t0 * 2
+	 * (LOCAL.SET $2 (ADD 5 (LOCAL.GET $1))) ;; t2 := 5 + t1
+	 * (LOCAL.SET $3 (SUB (LOCAL.GET $2) 3)) ;; t3 := t2 - 3
+	 * (LOCAL.GET $3)                        ;; t3
 	 * ```
 	 * Similarly, any compound objects (tuples, templates, etc.) should only contain TAC-formatted values.
 	 *
@@ -155,8 +156,9 @@ export abstract class Value extends Opcode {
 	 * @see https://en.wikipedia.org/wiki/Three-address_code
 	 */
 	public asTac(builder: Builder): ValueTac {
-		const temp: Temp = builder.newTemp(this);
-		builder.pushInstruction(new Decl(temp));
-		return new Get(temp);
+		const temp: Temp = builder.newTemp(this.type);
+		builder.declareLocal(temp);
+		builder.pushInstruction(new OpSet(VarScope.LOCAL, temp, this));
+		return new Get(VarScope.LOCAL, temp);
 	}
 }

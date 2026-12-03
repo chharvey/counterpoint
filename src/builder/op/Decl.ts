@@ -2,14 +2,16 @@ import type * as binaryen from 'binaryen.ts';
 import type {CodeGenerator} from '../../index.ts';
 import {SymbolSchemaVar} from '../../validator/index.ts';
 import type {TYPE} from '../../typer/index.ts';
-import type {Temp} from '../Builder.ts';
+import {
+	type Temp,
+	builder_symbol_name,
+} from '../Builder.ts';
 import {
 	TypeName,
 	ast_type_name,
 } from './utils-public.ts';
 import {OpCode} from './Opcode.ts';
 import {Instruction} from './Instruction.ts';
-import type {Value} from './Value.ts';
 
 
 
@@ -43,33 +45,17 @@ function stringify_type_name(typename: TypeName): string | undefined {
 
 /** Declare a variable/local without initializing it. */
 export class Decl extends Instruction {
-	public readonly targetType: TYPE.Type;
-	public readonly value?:     Value;
+	private readonly targetName: string;
+	public  readonly targetType: TYPE.Type;
 
-	public constructor(target: SymbolSchemaVar, typ: TYPE.Type, value?: Value);
-	public constructor(target: Temp);
-	public constructor(
-		public readonly target: SymbolSchemaVar | Temp,
-		typ?:   TYPE.Type,
-		value?: Value,
-	) {
-		super(OpCode.DECL);
-		this.targetType = this.target instanceof SymbolSchemaVar ? typ! : this.target.type;
-		if (this.target instanceof SymbolSchemaVar) {
-			if (value) {
-				this.value = value;
-			}
-		} else if (this.target.value) {
-			this.value = this.target.value;
-		}
+	public constructor(public readonly target: SymbolSchemaVar | Temp) {
+		super(OpCode.LOCAL_DECL);
+		this.targetName = builder_symbol_name(target);
+		this.targetType = this.target instanceof SymbolSchemaVar ? this.target.irType : this.target.type;
 	}
 
 	public override toString(): string {
-		return super.toString(
-			`<${stringify_type_name(ast_type_name(this.targetType))}>`,
-			this.target instanceof SymbolSchemaVar ? this.target.source : this.target.name,
-			this.value ?? '',
-		);
+		return super.toString(`<${stringify_type_name(ast_type_name(this.targetType))}>`, this.targetName);
 	}
 
 	/* eslint-disable */
