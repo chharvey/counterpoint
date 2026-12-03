@@ -24,7 +24,7 @@ export class CfgNode {
 	public constructor(public readonly label: string) {}
 
 	public get instructions(): OP.Instruction[] {
-		return [...this.#instructions];
+		return this.#instructions.slice();
 	}
 
 	public get terminator(): OP.Terminator | undefined {

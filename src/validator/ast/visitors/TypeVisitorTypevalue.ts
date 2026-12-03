@@ -200,6 +200,6 @@ export class TypeVisitorTypevalue extends AST_TYPE.TypeVisitor<TYPE.Type> {
 				}
 			}
 		});
-		return [...generic_args];
+		return generic_args.slice();
 	}
 }

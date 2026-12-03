@@ -1267,8 +1267,8 @@ test.suite('ExprVisitorType#visit', () => {
 	test.suite('Operation', () => {
 		function typeOperations(tests: ReadonlyMap<string, TYPE.Type>): void {
 			return assertEqualTypes(
-				[...tests.keys()].map((src) => VISITOR.visit(AST.EXPR.Operation.fromSource(src))),
-				[...tests.values()],
+				tests.keys().map((src) => VISITOR.visit(AST.EXPR.Operation.fromSource(src))).toArray(),
+				tests.values().toArray(),
 			);
 		}
 		function typeOfStmtExpr(stmt: AST.STMT.Statement): TYPE.Type {

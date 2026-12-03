@@ -105,7 +105,7 @@ export class CodeGenerator {
 	 * @return        the local or `undefined`
 	 */
 	public getLocal(schema: BuilderSymbol): Local | undefined {
-		return [...this.#locals].find((local) => local.schema === schema);
+		return this.#locals.keys().find((local) => local.schema === schema);
 	}
 
 	/** Utility function that returns {@link CodeGenerator#getLocal} if it exists, otherwise throws a native ReferenceError. */
@@ -148,7 +148,7 @@ export class CodeGenerator {
 	 * @return the local variables in an array
 	 */
 	public getAllLocals(): Local[] {
-		return [...this.#locals];
+		return this.#locals.keys().toArray();
 	}
 
 	/**
@@ -157,7 +157,7 @@ export class CodeGenerator {
 	 * @return      the global or `undefined`
 	 */
 	private getGlobal(name: string): Global | undefined {
-		return [...this.#globals].find((global) => global.name === name);
+		return this.#globals.keys().find((global) => global.name === name);
 	}
 
 	/** Utility function that returns {@link CodeGenerator#getGlobal} if it exists, otherwise throws a native ReferenceError. */
@@ -200,7 +200,7 @@ export class CodeGenerator {
 	 * @return the global variables in an array
 	 */
 	private getAllGlobals(): Global[] {
-		return [...this.#globals];
+		return this.#globals.keys().toArray();
 	}
 
 	/**
@@ -419,7 +419,7 @@ export class CodeGenerator {
 		const local: Local = this.newLocal(map_obj, reftype.Map);
 		return wasm.block(null, [
 			local.set(),
-			...[...cases].map(([ant, con]) => VmMap.set(local.get(), ant, con)),
+			...cases.entries().map(([ant, con]) => VmMap.set(local.get(), ant, con)),
 			local.get(),
 		], reftype.Map);
 	}

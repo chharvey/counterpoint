@@ -31,7 +31,7 @@ class TypeRecord extends ValueType {
 	 * @return a new record type with the provided properties
 	 */
 	public static fromTypes(propertytypes: ReadonlyMap<bigint, Type> = new Map()): TypeRecord {
-		return new TypeRecord(new Map<bigint, EntryType>([...propertytypes].map(([id, t]) => [id, {
+		return new TypeRecord(new Map<bigint, EntryType>(propertytypes.entries().map(([id, t]) => [id, {
 			type:     t,
 			optional: false,
 		}])));
@@ -48,7 +48,7 @@ class TypeRecord extends ValueType {
 
 	/** The minimum possible number of properties in this record type. */
 	public get minCount(): bigint {
-		return BigInt([...this.typeargs.values()].filter((val) => !val.optional).length);
+		return BigInt(this.typeargs.values().filter((val) => !val.optional).toArray().length);
 	}
 
 	/** The maximum possible number of properties in this record type. */
@@ -57,7 +57,7 @@ class TypeRecord extends ValueType {
 	}
 
 	public override toString(): string {
-		return `(${[...this.typeargs].map(([key, value]) => `${Validator.unhashIdentifierId(key) || key}${value.optional ? '?:' : ':'} ${value.type}`).join(', ')})`;
+		return `(${this.typeargs.entries().map(([key, value]) => `${Validator.unhashIdentifierId(key) || key}${value.optional ? '?:' : ':'} ${value.type}`).toArray().join(', ')})`;
 	}
 
 	@instanceOf(() => VALUE.Record)
@@ -72,7 +72,7 @@ class TypeRecord extends ValueType {
 	public override isSubtypeOf(t: Type): boolean {
 		return (
 			this.minCount >= (t as TypeRecord).minCount &&
-			[...(t as TypeRecord).typeargs].every(([id, thattype]) => {
+			(t as TypeRecord).typeargs.entries().every(([id, thattype]) => {
 				const thistype: EntryType | undefined = this.typeargs.get(id);
 				/* NOTE: We *cannot* assert `thistype` exists and is not optional since properties are not ordered.
 					We can however make the assertion in tuple types because of item ordering. */
@@ -101,7 +101,7 @@ class TypeRecord extends ValueType {
 	}
 
 	public valueTypes(): Type {
-		return Union.all(...[...this.typeargs.values()].map((t) => t.type));
+		return Union.all(...this.typeargs.values().map((t) => t.type));
 	}
 }
 export {TypeRecord as Record};

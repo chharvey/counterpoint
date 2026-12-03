@@ -550,7 +550,7 @@ export class TypeInterface extends Type {
 
 	@memoizeGetter
 	public override get isBottomType(): boolean {
-		return [...this.properties.values()].some((value) => value.isBottomType);
+		return this.properties.values().some((value) => value.isBottomType);
 	}
 
 	public override get isTopType(): boolean {
@@ -558,11 +558,11 @@ export class TypeInterface extends Type {
 	}
 
 	public override toString(): string {
-		return `[${[...this.properties].map((prop) => prop.join(': ')).join(', ')}]`;
+		return `[${this.properties.entries().map((prop) => prop.join(': ')).toArray().join(', ')}]`;
 	}
 
 	public override includes(v: VALUE.Value): boolean {
-		return [...this.properties.keys()].every((key) => key in v);
+		return this.properties.keys().every((key) => key in v);
 	}
 
 	/**
@@ -575,7 +575,7 @@ export class TypeInterface extends Type {
 	public override intersect(t: Type): Type {
 		if (t instanceof TypeInterface) {
 			const props = new Map<string, Type>([...this.properties]);
-			[...t.properties].forEach(([name, type_]) => {
+			t.properties.entries().forEach(([name, type_]) => {
 				props.set(name, props.get(name)?.intersect(type_) ?? type_);
 			});
 			return new TypeInterface(props);
@@ -594,7 +594,7 @@ export class TypeInterface extends Type {
 	public override union(t: Type): Type {
 		if (t instanceof TypeInterface) {
 			const props = new Map<string, Type>();
-			[...this.properties].forEach(([name, type_]) => {
+			this.properties.entries().forEach(([name, type_]) => {
 				if (t.properties.has(name)) {
 					props.set(name, type_.union(t.properties.get(name)!));
 				}
@@ -615,7 +615,7 @@ export class TypeInterface extends Type {
 	@subtypeLaws
 	public override isSubtypeOf(t: Type): boolean {
 		if (t instanceof TypeInterface) {
-			if (![...this.typeparams.entries()].every(([name, this_param]) => {
+			if (!this.typeparams.entries().every(([name, this_param]) => {
 				const that_param: GenericParameter | undefined = t.typeparams.get(name);
 				if (!that_param) {
 					return true;
@@ -637,7 +637,7 @@ export class TypeInterface extends Type {
 			})) {
 				return false;
 			}
-			return [...t.properties].every(([name, type_]) => (
+			return t.properties.entries().every(([name, type_]) => (
 				this.properties.has(name) && this.properties.get(name)!.isSubtypeOf(type_)
 			));
 		} else {

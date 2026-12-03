@@ -142,9 +142,9 @@ export class AstNodeVisitorBuild extends AstNodeVisitor<void> {
 			}
 			symbol.irType = value.type;
 
-			const found_local: [number, BuilderSymbol] | undefined = [...this.builder.locals  .entries()].toReversed().find(([_, schema]) => schema === symbol);
-			const found_param: [number, BuilderSymbol] | undefined = [...this.builder.params  .entries()].toReversed().find(([_, schema]) => schema === symbol);
-			const found_capt:  [number, BuilderSymbol] | undefined = [...this.builder.captures.entries()].toReversed().find(([_, schema]) => schema === symbol);
+			const found_local: [number, BuilderSymbol] | undefined = this.builder.locals  .entries().toArray().toReversed().find(([_, schema]) => schema === symbol);
+			const found_param: [number, BuilderSymbol] | undefined = this.builder.params  .entries().toArray().toReversed().find(([_, schema]) => schema === symbol);
+			const found_capt:  [number, BuilderSymbol] | undefined = this.builder.captures.entries().toArray().toReversed().find(([_, schema]) => schema === symbol);
 
 			const op_set: OP.Set = (
 				found_local !== undefined ? new OP.Set(OP.VarScope.LOCAL, symbol, value) :

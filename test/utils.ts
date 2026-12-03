@@ -97,7 +97,7 @@ export function assertEqualTypes(actual: readonly TYPE.Type[], expected: readonl
 export function assertEqualTypes(types: ReadonlyMap<TYPE.Type, TYPE.Type>): void;
 export function assertEqualTypes(arg0: TYPE.Type | readonly TYPE.Type[] | ReadonlyMap<TYPE.Type, TYPE.Type>, arg1?: TYPE.Type | readonly TYPE.Type[]): void {
 	if (arg0 instanceof Map) {
-		return assertEqualTypes([...arg0.keys()], [...arg0.values()]);
+		return assertEqualTypes(arg0.keys().toArray(), arg0.values().toArray());
 	} else if (Array.isArray(arg0)) {
 		assert.strictEqual(arg0.length, (arg1 as TYPE.Type[]).length, 'Expected arrays to have the same length.');
 		return xjs.Array.forEachAggregated(arg0, (act, i) => assertEqualTypes(act as TYPE.Type, (arg1 as TYPE.Type[])[i]));
@@ -139,7 +139,7 @@ export function assert_equal_values(actual: readonly VALUE.Value[], expected: re
 export function assert_equal_values(types: ReadonlyMap<VALUE.Value, VALUE.Value>): void;
 export function assert_equal_values(arg0: VALUE.Value | readonly VALUE.Value[] | ReadonlyMap<VALUE.Value, VALUE.Value>, arg1?: VALUE.Value | readonly VALUE.Value[]): void {
 	if (arg0 instanceof Map) {
-		return assert_equal_values([...arg0.keys()], [...arg0.values()]);
+		return assert_equal_values(arg0.keys().toArray(), arg0.values().toArray());
 	} else if (Array.isArray(arg0)) {
 		assert.strictEqual(arg0.length, (arg1 as VALUE.Value[]).length, 'Expected arrays to have the same length.');
 		return xjs.Array.forEachAggregated(arg0, (act, i) => assert_equal_values(act as VALUE.Value, (arg1 as VALUE.Value[])[i]));
@@ -153,7 +153,7 @@ export function assertEqualBins<Ref extends binaryen.ExpressionRef>(actual: read
 export function assertEqualBins<Ref extends binaryen.ExpressionRef>(bins: ReadonlyMap<Ref, Ref>): void;
 export function assertEqualBins<Ref extends binaryen.ExpressionRef>(arg0: Ref | readonly Ref[] | ReadonlyMap<Ref, Ref>, arg1?: Ref | readonly Ref[], message?: Parameters<typeof assert.strictEqual>[2]): void {
 	if (arg0 instanceof Map) {
-		return assertEqualBins([...arg0.keys()], [...arg0.values()]);
+		return assertEqualBins(arg0.keys().toArray(), arg0.values().toArray());
 	} else if (Array.isArray(arg0)) {
 		try {
 			return assert.deepStrictEqual(arg0, arg1);

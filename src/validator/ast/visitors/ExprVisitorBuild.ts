@@ -69,9 +69,9 @@ export class ExprVisitorBuild extends EXPR.ExprVisitor<OP.Value> {
 			return new OP.Get(OP.VarScope.GLOBAL, symbol);
 		}
 
-		const found_local: [number, BuilderSymbol] | undefined = [...this.builder.locals  .entries()].toReversed().find(([_, schema]) => schema === symbol);
-		const found_param: [number, BuilderSymbol] | undefined = [...this.builder.params  .entries()].toReversed().find(([_, schema]) => schema === symbol);
-		const found_capt:  [number, BuilderSymbol] | undefined = [...this.builder.captures.entries()].toReversed().find(([_, schema]) => schema === symbol);
+		const found_local: [number, BuilderSymbol] | undefined = this.builder.locals  .entries().toArray().toReversed().find(([_, schema]) => schema === symbol);
+		const found_param: [number, BuilderSymbol] | undefined = this.builder.params  .entries().toArray().toReversed().find(([_, schema]) => schema === symbol);
+		const found_capt:  [number, BuilderSymbol] | undefined = this.builder.captures.entries().toArray().toReversed().find(([_, schema]) => schema === symbol);
 
 		return (
 			found_local !== undefined ? new OP.Get(OP.VarScope.LOCAL, symbol) :

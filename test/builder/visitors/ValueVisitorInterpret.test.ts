@@ -105,7 +105,7 @@ test.suite('ValueVisitorInterpret#visit', () => {
 					CoreLibName.FUNCTION,
 					CoreLibName.CLASS,
 				].join(';')};
-			}`), [...new Map<TYPE.Type, VALUE.Class['nativeClass']>([
+			}`), new Map<TYPE.Type, VALUE.Class['nativeClass']>([
 				[TYPE.NULL,                                  VALUE.Null],
 				[TYPE.BOOL,                                  VALUE.Boolean],
 				[TYPE.SYM,                                   VALUE.Symbol],
@@ -127,7 +127,7 @@ test.suite('ValueVisitorInterpret#visit', () => {
 				[new TYPE.Ok(TYPE.ANYTHING),                 VALUE.Ok],
 				[TYPE.FUNCTION,                              VALUE.Function],
 				[TYPE.CLASS,                                 VALUE.Class],
-			])].map(([t, c]) => new VALUE.Class(t, c)));
+			]).entries().map(([t, c]) => new VALUE.Class(t, c)).toArray());
 		});
 	});
 

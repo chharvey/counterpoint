@@ -618,7 +618,7 @@ test.suite('AstNodeVisitorTypeCheck#visit', () => {
 			assert.strictEqual(info_f.types.size, 0);
 			VISITOR.visit(stmts[0]);
 			VISITOR.visit(stmts[1]);
-			return assertEqualTypes([...info_f.types.values()], [
+			return assertEqualTypes(info_f.types.values().toArray(), [
 				new TYPE.Function(TYPE.Tuple.fromTypes([TYPE.INT])),
 				new TYPE.Function(new TYPE.Tuple(), TYPE.Record.fromTypes(new Map<bigint, TYPE.Type>([
 					[Validator.keyId('b'), TYPE.NAT],
