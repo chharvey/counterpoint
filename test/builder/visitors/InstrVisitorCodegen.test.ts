@@ -113,7 +113,7 @@ test.suite('InstrVisitorCodegen#visit', () => {
 			return assertEqualBins(
 				fn_builder.instructions.slice(0, 2).map((instr) => VISITOR.visit(instr)),
 				[0, 1].map((i) => wasm.array.set(
-					wasm.local.get(1, reftype.Tuple),
+					wasm.local.get(1, reftype.Params),
 					wasm.i32.const(i),
 					genConst(cg, 43n),
 				)),

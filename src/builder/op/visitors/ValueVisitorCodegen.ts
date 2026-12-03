@@ -110,7 +110,7 @@ export class ValueVisitorCodegen extends ValueVisitor<binaryen.ExpressionRef /* 
 			}
 			case VarScope.PARAM: {
 				return this.wasm.array.get(
-					this.wasm.local.get(1, this.reftype.Tuple),
+					this.wasm.local.get(1, this.reftype.Params),
 					this.wasm.i32.const(Number(val.index)),
 					this.reftype.Value,
 				);

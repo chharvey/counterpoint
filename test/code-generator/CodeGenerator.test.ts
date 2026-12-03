@@ -254,7 +254,7 @@ test.suite('CodeGenerator', () => {
 				cg.codegenClosure(3n, builder),
 				wasm.struct.new([
 					wasm.i32.const(3),
-					cg.codegenTuple(),
+					wasm.ref.null(cg.vm.heaptype.Tuple),
 					// @ts-expect-error --- `binaren.Module.Function#type` needs updating
 					wasm.ref.func('func-0', new binaryen.Module.Function(cg.mod.functions.get('func-0')).type),
 				], cg.vm.heaptype.Closure),

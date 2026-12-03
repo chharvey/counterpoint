@@ -106,7 +106,7 @@ test.suite('ValueVisitorCodegen#visit', () => {
 			return assertEqualBins(
 				fn_builder.instructions.slice(0, 3).map((instr) => VISITOR.visit((instr as OP.Drop).value)),
 				[0, 1, 2].map((i) => wasm.array.get(
-					wasm.local.get(1, reftype.Tuple),
+					wasm.local.get(1, reftype.Params),
 					wasm.i32.const(i),
 					reftype.Value,
 				)),
