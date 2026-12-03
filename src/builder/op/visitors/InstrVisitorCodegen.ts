@@ -6,6 +6,7 @@ import type {
 	VirtualMachine,
 } from '../../../index.ts';
 import {TYPE} from '../../../typer/index.ts';
+import {builder_symbol_name} from '../../Builder.ts';
 import {
 	TypeName,
 	VarScope,
@@ -59,14 +60,27 @@ export class InstrVisitorCodegen extends InstrVisitor<binaryen.ExpressionRef /* 
 
 	@memoizePerCode
 	public override visitSet(instr: OpSet): binaryen.ExpressionRef /* void */ {
+		const value: binaryen.ExpressionRef /* (ref $Value) */ = this.#valueVisitorCodegen.visit(instr.value);
 		switch (instr.scope) {
 			case VarScope.LOCAL: {
 				return this.cg.getLocalOrThrow(instr.target).set(this.#valueVisitorCodegen.visit(instr.value));
 			}
-			case VarScope.PARAM:
-			case VarScope.CAPT:
+			case VarScope.PARAM: {
+				return this.wasm.array.set(
+					this.wasm.local.get(1, this.reftype.Tuple),
+					this.wasm.i32.const(Number(instr.index)),
+					value,
+				);
+			}
+			case VarScope.CAPT: {
+				return this.wasm.array.set(
+					this.wasm.local.get(0, this.reftype.Tuple),
+					this.wasm.i32.const(Number(instr.index)),
+					value,
+				);
+			}
 			case VarScope.GLOBAL: {
-				throw new Error('not yet supported.');
+				return this.wasm.global.set(builder_symbol_name(instr.target), value);
 			}
 		}
 	}

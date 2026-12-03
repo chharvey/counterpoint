@@ -73,6 +73,45 @@ test.suite('ValueVisitorCodegen#visit', () => {
 				Array.from(new Array(6), (_, i) => wasm.local.get(i, cg.vm.reftype.Value)),
 			);
 		});
+		test.test('captures return (array.get (local.get 0) (i32.const)).', () => {
+			const {builder, cg: {vm: {reftype}}, wasm, visitors: {codegen: {value: VISITOR}}} = setupScript(`{
+				val x: int = 42;
+				val mut y: float = 4.2;
+				func f() with (x, ref y): void {
+					x + 10;
+					set y = 5.2;
+					return;
+				}
+			}`, {codegen: false});
+			const fn_builder: Builder = ((builder.instructions.at(-1) as OP.Set).value as OP.FuncNew).builder;
+			return assertEqualBins(
+				VISITOR.visit(((fn_builder.instructions[0] as OP.Drop).value as OP.Binop).operand0),
+				wasm.array.get(
+					wasm.local.get(0, reftype.Tuple),
+					wasm.i32.const(0),
+					reftype.Value,
+				),
+			);
+		});
+		test.test('parameters return (array.get (local.get 1) (i32.const)).', () => {
+			const {builder, cg: {vm: {reftype}}, wasm, visitors: {codegen: {value: VISITOR}}} = setupScript(`{
+				func f(foo: int, bar?: int = 41, qux?: int): void {
+					foo;
+					bar;
+					qux;
+					return;
+				}
+			}`, {codegen: false});
+			const fn_builder: Builder = ((builder.instructions.at(-1) as OP.Set).value as OP.FuncNew).builder;
+			return assertEqualBins(
+				fn_builder.instructions.slice(0, 3).map((instr) => VISITOR.visit((instr as OP.Drop).value)),
+				[0, 1, 2].map((i) => wasm.array.get(
+					wasm.local.get(1, reftype.Tuple),
+					wasm.i32.const(i),
+					reftype.Value,
+				)),
+			);
+		});
 		test.test('core lib classes return (global.get).', () => {
 			const {stmts, cg, visitors, visitors: {codegen: {value: VISITOR}}} = setupScript(`{
 				${CORE_LIB_NAMES.join(';')};
@@ -406,7 +445,7 @@ test.suite('ValueVisitorCodegen#visit', () => {
 	});
 
 
-	test.test('FuncNew', {expectFailure: true}, () => {
+	test.test('FuncNew', () => {
 		const {stmts, cg, visitors, visitors: {codegen: {value: VISITOR}}} = setupScript(`{
 			val u: int = 42;
 			val v: int = u;
