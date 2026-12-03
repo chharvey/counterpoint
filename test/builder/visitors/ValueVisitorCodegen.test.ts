@@ -798,7 +798,6 @@ test.suite('ValueVisitorCodegen#visit', () => {
 				wasm.local.set(3, wasm.block(null, [
 					wasm.local.set(4, Closure.call(
 						Value.asClosure(dub_call_base),
-						cg.codegenTuple(),
 						cg.codegenTuple([genConst(cg, 42n)]),
 					)),
 					wasm.if(
@@ -810,7 +809,6 @@ test.suite('ValueVisitorCodegen#visit', () => {
 				wasm.local.set(5, wasm.block(null, [
 					wasm.local.set(6, Closure.call(
 						Value.asClosure(crash_call_base),
-						cg.codegenTuple(),
 						null_tuple,
 					)),
 					wasm.if(
@@ -822,7 +820,6 @@ test.suite('ValueVisitorCodegen#visit', () => {
 				wasm.drop(wasm.block(null, [
 					wasm.local.set(7, Closure.call(
 						Value.asClosure(noop_call_base),
-						cg.codegenTuple(),
 						null_tuple,
 					)),
 					wasm.if(
@@ -853,7 +850,6 @@ test.suite('ValueVisitorCodegen#visit', () => {
 			return assertEqualBins(visitors.codegen.instr.visit(builder.instructions[1]), wasm.drop(wasm.block(null, [
 				wasm.local.set(1, Closure.call(
 					Value.asClosure(noop_call_base),
-					cg.codegenTuple(),
 					null_tuple,
 				)),
 				wasm.if(
@@ -888,7 +884,6 @@ test.suite('ValueVisitorCodegen#visit', () => {
 				wasm.drop(wasm.block(null, [
 					wasm.local.set(2, Closure.call(
 						Value.asClosure(dub0_call_base),
-						cg.codegenTuple(),
 						cg.codegenTuple([genConst(cg, 42n)]),
 					)),
 					wasm.if(
@@ -900,7 +895,6 @@ test.suite('ValueVisitorCodegen#visit', () => {
 				wasm.drop(wasm.block(null, [
 					wasm.local.set(3, Closure.call(
 						Value.asClosure(dub1_call_base),
-						cg.codegenTuple(),
 						cg.codegenTuple([genConst(cg, 4.2)]),
 					)),
 					wasm.if(
