@@ -6,7 +6,11 @@ import type {
 	VirtualMachine,
 } from '../../../index.ts';
 import {TYPE} from '../../../typer/index.ts';
-import {TypeName} from '../utils-public.ts';
+import {builder_symbol_name} from '../../Builder.ts';
+import {
+	TypeName,
+	VarScope,
+} from '../utils-public.ts';
 import {
 	InstrVisitor,
 	type Instruction,
@@ -56,7 +60,29 @@ export class InstrVisitorCodegen extends InstrVisitor<binaryen.ExpressionRef /* 
 
 	@memoizePerCode
 	public override visitSet(instr: OpSet): binaryen.ExpressionRef /* void */ {
-		return this.cg.getLocalOrThrow(instr.target).set(this.#valueVisitorCodegen.visit(instr.value));
+		const value: binaryen.ExpressionRef /* (ref $Value) */ = this.#valueVisitorCodegen.visit(instr.value);
+		switch (instr.scope) {
+			case VarScope.LOCAL: {
+				return this.cg.getLocalOrThrow(instr.target).set(this.#valueVisitorCodegen.visit(instr.value));
+			}
+			case VarScope.PARAM: {
+				return this.wasm.array.set(
+					this.wasm.local.get(1, this.reftype.Tuple),
+					this.wasm.i32.const(Number(instr.index)),
+					value,
+				);
+			}
+			case VarScope.CAPT: {
+				return this.wasm.array.set(
+					this.wasm.local.get(0, this.reftype.Tuple),
+					this.wasm.i32.const(Number(instr.index)),
+					value,
+				);
+			}
+			case VarScope.GLOBAL: {
+				return this.wasm.global.set(builder_symbol_name(instr.target), value);
+			}
+		}
 	}
 
 	@memoizePerCode

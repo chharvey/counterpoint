@@ -73,6 +73,45 @@ test.suite('ValueVisitorCodegen#visit', () => {
 				Array.from(new Array(6), (_, i) => wasm.local.get(i, cg.vm.reftype.Value)),
 			);
 		});
+		test.test('captures return (array.get (local.get 0) (i32.const)).', () => {
+			const {builder, cg: {vm: {reftype}}, wasm, visitors: {codegen: {value: VISITOR}}} = setupScript(`{
+				val x: int = 42;
+				val mut y: float = 4.2;
+				func f() with (x, ref y): void {
+					x + 10;
+					set y = 5.2;
+					return;
+				}
+			}`, {codegen: false});
+			const fn_builder: Builder = ((builder.instructions.at(-1) as OP.Set).value as OP.FuncNew).builder;
+			return assertEqualBins(
+				VISITOR.visit(((fn_builder.instructions[0] as OP.Drop).value as OP.Binop).operand0),
+				wasm.array.get(
+					wasm.local.get(0, reftype.Tuple),
+					wasm.i32.const(0),
+					reftype.Value,
+				),
+			);
+		});
+		test.test('parameters return (array.get (local.get 1) (i32.const)).', () => {
+			const {builder, cg: {vm: {reftype}}, wasm, visitors: {codegen: {value: VISITOR}}} = setupScript(`{
+				func f(foo: int, bar?: int = 41, qux?: int): void {
+					foo;
+					bar;
+					qux;
+					return;
+				}
+			}`, {codegen: false});
+			const fn_builder: Builder = ((builder.instructions.at(-1) as OP.Set).value as OP.FuncNew).builder;
+			return assertEqualBins(
+				fn_builder.instructions.slice(0, 3).map((instr) => VISITOR.visit((instr as OP.Drop).value)),
+				[0, 1, 2].map((i) => wasm.array.get(
+					wasm.local.get(1, reftype.Tuple),
+					wasm.i32.const(i),
+					reftype.Value,
+				)),
+			);
+		});
 		test.test('core lib classes return (global.get).', () => {
 			const {stmts, cg, visitors, visitors: {codegen: {value: VISITOR}}} = setupScript(`{
 				${CORE_LIB_NAMES.join(';')};
@@ -247,7 +286,7 @@ test.suite('ValueVisitorCodegen#visit', () => {
 					wasm.local.get(0, cg.vm.reftype.Value),
 					genConst(cg, 4.2),
 					wasm.local.get(1, cg.vm.reftype.Value),
-					wasm.local.get(2, cg.vm.reftype.Value), // from TAC (local.set $2 (INT.DIV (GET x) (INT.CONST 2)))
+					wasm.local.get(2, cg.vm.reftype.Value), // from TAC (local.set $2 (INT.DIV (LOCAL.GET x) (INT.CONST 2)))
 					genConst(cg, 'e', 'sym'),
 				]))).replaceAll('$4', '$3'),
 			);
@@ -280,7 +319,7 @@ test.suite('ValueVisitorCodegen#visit', () => {
 					[id_a, cg.newProperty(id_a, wasm.local.get(0, cg.vm.reftype.Value))],
 					[id_b, cg.newProperty(id_b, genConst(cg, 4.2))],
 					[id_c, cg.newProperty(id_c, wasm.local.get(1, cg.vm.reftype.Value))],
-					[id_d, cg.newProperty(id_d, wasm.local.get(2, cg.vm.reftype.Value))], // from TAC (local.set $2 (INT.DIV (GET x) (INT.CONST 2)))
+					[id_d, cg.newProperty(id_d, wasm.local.get(2, cg.vm.reftype.Value))], // from TAC (local.set $2 (INT.DIV (LOCAL.GET x) (INT.CONST 2)))
 					[id_e, cg.newProperty(id_e, genConst(cg, Symbol(id_e.toString())))],
 				]))),
 			);
@@ -398,7 +437,7 @@ test.suite('ValueVisitorCodegen#visit', () => {
 					[genConst(cg, 1.1), wasm.local.get(0, cg.vm.reftype.Value)],
 					[genConst(cg, 2.2), genConst(cg, 4.2)],
 					[genConst(cg, 3.3), wasm.local.get(1, cg.vm.reftype.Value)],
-					[genConst(cg, 4.4), wasm.local.get(2, cg.vm.reftype.Value)], // from TAC (local.set $2 (INT.DIV (GET x) (INT.CONST 2)))
+					[genConst(cg, 4.4), wasm.local.get(2, cg.vm.reftype.Value)], // from TAC (local.set $2 (INT.DIV (LOCAL.GET x) (INT.CONST 2)))
 					[genConst(cg, 5.5), genConst(cg, 'e', 'sym')],
 				])))).replaceAll('$4', '$3'),
 			);
@@ -408,12 +447,15 @@ test.suite('ValueVisitorCodegen#visit', () => {
 
 	test.test('FuncNew', () => {
 		const {stmts, cg, visitors, visitors: {codegen: {value: VISITOR}}} = setupScript(`{
-			\\(x: int, $y: int, zulu= z: int): void {
+			val u: int = 42;
+			val v: int = u;
+			\\(x: int, $y: int, zulu= z: int) with (v): void {
 				x * y + z;
+				v;
 				return;
 			};
 		}`, {codegen: false});
-		const op_fn: OP.Value = visitors.build.expr.visit((stmts[0] as AST.STMT.StatementExpression).expr!);
+		const op_fn: OP.Value = visitors.build.expr.visit((stmts[2] as AST.STMT.StatementExpression).expr!);
 		assert_instanceof(op_fn, OP.FuncNew);
 		return assertEqualBins(
 			VISITOR.visit(op_fn),

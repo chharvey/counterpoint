@@ -6,7 +6,6 @@ import type {
 import {
 	type Value,
 	Get,
-	Decl,
 	Set as OpSet,
 	Goto,
 	GotoConditional,
@@ -36,6 +35,15 @@ export enum TypeName {
 	FUNCTION,
 	CLASS,
 	ANYTHING,
+}
+
+
+
+export enum VarScope {
+	LOCAL,
+	PARAM,
+	CAPT,
+	GLOBAL,
 }
 
 
@@ -101,23 +109,23 @@ export function ast_type_name(typ: TYPE.Type): TypeName {
  * ```
  * IR Outline:
  * ```
- * (DECL ‹result_type› $result)
+ * (LOCAL.DECL ‹result_type› $result)
  * (GOTO.IF ‹condition› "then" "else")
  * "then":
- * (SET $result ‹consequent›)
+ * (LOCAL.SET $result ‹consequent›)
  * (GOTO "endif")
  * "else":
- * (SET $result ‹alternative›)
+ * (LOCAL.SET $result ‹alternative›)
  * (GOTO "endif")
  * "endif":
- * return (GET $result).
+ * return (LOCAL.GET $result).
  * ```
  * @param builder
  * @param return_type the type of the expression’s value
  * @param condition
  * @param consequent
  * @param alternative
- * @return            a (GET) of the results based on the condition
+ * @return            a (LOCAL.GET) of the results based on the condition
  */
 export function conditional_expression(
 	builder:   Builder,
@@ -131,17 +139,17 @@ export function conditional_expression(
 	const label_endif: string = builder.newLabel();
 
 	const result: Temp = builder.newTemp(return_type);
-	builder.pushInstruction(new Decl(result));
+	builder.declareLocal(result);
 	builder.terminateBlock(new GotoConditional(condition(), label_then, label_else));
 
 	builder.initiateBlock(label_then);
-	builder.pushInstruction(new OpSet(result, consequent()));
+	builder.pushInstruction(new OpSet(VarScope.LOCAL, result, consequent()));
 	builder.terminateBlock(new Goto(label_endif));
 
 	builder.initiateBlock(label_else);
-	builder.pushInstruction(new OpSet(result, alternative()));
+	builder.pushInstruction(new OpSet(VarScope.LOCAL, result, alternative()));
 	builder.terminateBlock(new Goto(label_endif));
 
 	builder.initiateBlock(label_endif);
-	return new Get(result);
+	return new Get(VarScope.LOCAL, result);
 }

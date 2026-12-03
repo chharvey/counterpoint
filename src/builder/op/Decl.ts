@@ -49,7 +49,7 @@ export class Decl extends Instruction {
 	public  readonly targetType: TYPE.Type;
 
 	public constructor(public readonly target: SymbolSchemaVar | Temp) {
-		super(OpCode.DECL);
+		super(OpCode.LOCAL_DECL);
 		this.targetName = builder_symbol_name(target);
 		this.targetType = this.target instanceof SymbolSchemaVar ? this.target.irType : this.target.type;
 	}

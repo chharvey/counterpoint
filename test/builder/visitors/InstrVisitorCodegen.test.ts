@@ -3,6 +3,7 @@ import type * as binaryen from 'binaryen.ts';
 import * as xjs from 'extrajs';
 import {
 	type AST,
+	type Builder,
 	OP,
 } from '../../../src/index.ts';
 import {
@@ -35,49 +36,89 @@ test.suite('InstrVisitorCodegen#visit', () => {
 	});
 
 
-	test.test('Decl & Set both return (local.set).', () => {
-		const {builder, cg, wasm, visitors: {codegen: {instr: VISITOR}}} = setupScript(`{
-			val mut a: null  = null;
-			val mut b: bool  = false;
-			val mut c: sym   = @hello;
-			val mut d: int   = 42;
-			val mut e: float = 4.2;
-			val mut f?: str;
+	test.suite('Decl & Set', () => {
+		test.test('locals: both return (local.set).', () => {
+			const {builder, cg, wasm, visitors: {codegen: {instr: VISITOR}}} = setupScript(`{
+				val mut a: null  = null;
+				val mut b: bool  = false;
+				val mut c: sym   = @hello;
+				val mut d: int   = 42;
+				val mut e: float = 4.2;
+				val mut f?: str;
 
-			set a = null;
-			set b = true;
-			set c = @world;
-			set d = 43;
-			set e = 4.3;
-			set f = "hello";
-			delete f;
-		}`, {codegen: false});
-		const value_default: binaryen.ExpressionRef /* (ref $Value) */ = wasm.struct.new_default(cg.vm.heaptype.Value);
-		return assertEqualBins(
-			builder.instructions.map((instr) => VISITOR.visit(instr)),
-			[
-				wasm.local.set(0, value_default),
-				wasm.local.set(0, genConst(cg)),
-				wasm.local.set(1, value_default),
-				wasm.local.set(1, genConst(cg, false)),
-				wasm.local.set(2, value_default),
-				wasm.local.set(2, genConst(cg, 'hello', 'sym')),
-				wasm.local.set(3, value_default),
-				wasm.local.set(3, genConst(cg, 42n)),
-				wasm.local.set(4, value_default),
-				wasm.local.set(4, genConst(cg, 4.2)),
-				wasm.local.set(5, value_default),
-				wasm.local.set(5, cg.codegenMaybe()),
+				set a = null;
+				set b = true;
+				set c = @world;
+				set d = 43;
+				set e = 4.3;
+				set f = "hello";
+				delete f;
+			}`, {codegen: false});
+			const value_default: binaryen.ExpressionRef /* (ref $Value) */ = wasm.struct.new_default(cg.vm.heaptype.Value);
+			return assertEqualBins(
+				builder.instructions.map((instr) => VISITOR.visit(instr)),
+				[
+					wasm.local.set(0, value_default),
+					wasm.local.set(0, genConst(cg)),
+					wasm.local.set(1, value_default),
+					wasm.local.set(1, genConst(cg, false)),
+					wasm.local.set(2, value_default),
+					wasm.local.set(2, genConst(cg, 'hello', 'sym')),
+					wasm.local.set(3, value_default),
+					wasm.local.set(3, genConst(cg, 42n)),
+					wasm.local.set(4, value_default),
+					wasm.local.set(4, genConst(cg, 4.2)),
+					wasm.local.set(5, value_default),
+					wasm.local.set(5, cg.codegenMaybe()),
 
-				wasm.local.set(0, genConst(cg)),
-				wasm.local.set(1, genConst(cg, true)),
-				wasm.local.set(2, genConst(cg, 'world', 'sym')),
-				wasm.local.set(3, genConst(cg, 43n)),
-				wasm.local.set(4, genConst(cg, 4.3)),
-				wasm.local.set(5, cg.codegenMaybe(genConst(cg, 'hello'))),
-				wasm.local.set(5, cg.codegenMaybe()),
-			],
-		);
+					wasm.local.set(0, genConst(cg)),
+					wasm.local.set(1, genConst(cg, true)),
+					wasm.local.set(2, genConst(cg, 'world', 'sym')),
+					wasm.local.set(3, genConst(cg, 43n)),
+					wasm.local.set(4, genConst(cg, 4.3)),
+					wasm.local.set(5, cg.codegenMaybe(genConst(cg, 'hello'))),
+					wasm.local.set(5, cg.codegenMaybe()),
+				],
+			);
+		});
+		test.test('mutable captures return (array.set (local.get 0) (i32.const)).', () => {
+			const {builder, cg, cg: {vm: {reftype}}, wasm, visitors: {codegen: {instr: VISITOR}}} = setupScript(`{
+				val x: int = 42;
+				val mut y: float = 4.2;
+				func f() with (x, ref y): void {
+					x + 10;
+					set y = 5.2;
+					return;
+				}
+			}`, {codegen: false});
+			const fn_builder: Builder = ((builder.instructions.at(-1) as OP.Set).value as OP.FuncNew).builder;
+			return assertEqualBins(
+				VISITOR.visit(fn_builder.instructions[1]),
+				wasm.array.set(
+					wasm.local.get(0, reftype.Tuple),
+					wasm.i32.const(1),
+					genConst(cg, 5.2),
+				),
+			);
+		});
+		test.test('writable parameters return (array.set (local.get 1) (i32.const)).', () => {
+			const {builder, cg, cg: {vm: {reftype}}, wasm, visitors: {codegen: {instr: VISITOR}}} = setupScript(`{
+				func f(mut foo: int, mut bar?: int = 41): void {
+					set foo = 43;
+					set bar = 43;
+					return;
+				}
+			}`, {codegen: false});
+			const fn_builder: Builder = ((builder.instructions.at(-1) as OP.Set).value as OP.FuncNew).builder;
+			return assertEqualBins(
+				fn_builder.instructions.slice(0, 2).map((instr) => VISITOR.visit(instr)),
+				[0, 1].map((i) => wasm.array.set(
+					wasm.local.get(1, reftype.Tuple),
+					wasm.i32.const(i),
+					genConst(cg, 43n),
+				)),
+			);
+		});
 	});
 
 

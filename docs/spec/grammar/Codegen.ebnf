@@ -13,8 +13,8 @@ Codegen((STR.CONST `v`)) := (call $Value.from-string
 	(array.new_fixed $String `v.data.map("(i32.const `v.data[i]`)")`)
 );
 
-Codegen((GET `id ::= CoreLibName`)) := (global.get ‹index›);
-Codegen((GET `id`)) := (local.get ‹index›);
+Codegen((GLOBAL.GET `id`)) := (global.get ‹index›);
+Codegen((LOCAL.GET `id`))  := (local.get ‹index›);
 
 Codegen((STR.TEMPLATE `strings`)) := (block (result (ref $Value))
 	`strings.map("(local.set $str_`i` (call $Value.as-string `Codegen(strings[i])`))")`
@@ -302,8 +302,8 @@ Codegen((FUNC.NEW `source` `instructions`)) := [
 
 Codegen((DROP `v`)) := (drop `Codegen(v)`);
 
-Codegen((DECL `id` `type`)) := (local.set ‹index› `id` (struct.new_default $Value));
-Codegen((SET  `id` `v`))    := (local.set ‹index› `id` `Codegen(v)`);
+Codegen((LOCAL.DECL `id` `type`)) := (local.set ‹index› `id` (struct.new_default $Value));
+Codegen((LOCAL.SET  `id` `v`))    := (local.set ‹index› `id` `Codegen(v)`);
 
 Codegen((LIST.SET `obj` `accessor` `v`)) := (call $List.set
 	(call $Value.as-list `Codegen(obj)`)

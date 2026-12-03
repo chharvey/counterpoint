@@ -1,5 +1,6 @@
 import * as assert from 'node:assert';
 import {
+	type BuilderSymbol,
 	Builder,
 	OP,
 } from '../../../index.ts';
@@ -8,10 +9,14 @@ import {
 	VALUE,
 	TYPE,
 } from '../../../typer/index.ts';
-import {CoreLibName} from '../../../parser/index.ts';
 import {
-	SymbolSchemaVar,
-	type SymbolSchemaClass,
+	CoreLibName,
+	CORE_LIB_NAMES,
+} from '../../../parser/index.ts';
+import {
+	type SymbolSchemaVar,
+	SymbolSchemaFunc,
+	SymbolSchemaClass,
 } from '../../index.ts';
 import {Operator} from '../../Operator.ts';
 import type {CallableClassName} from '../utils-private.ts';
@@ -55,8 +60,25 @@ export class ExprVisitorBuild extends EXPR.ExprVisitor<OP.Value> {
 
 	@memoizePerNode
 	public override visitVariable(expr: EXPR.Variable): OP.Value {
-		const symbol = expr.validator.getSymbol(expr.id) as SymbolSchemaVar | SymbolSchemaClass;
-		return new OP.Get(symbol, symbol instanceof SymbolSchemaVar ? symbol.irType : TYPE.CLASS);
+		const symbol = expr.validator.getSymbol(expr.id) as SymbolSchemaVar | SymbolSchemaFunc | SymbolSchemaClass;
+
+		if (symbol instanceof SymbolSchemaFunc) {
+			throw new Error('Function references will no longer be supported in v0.7.');
+		}
+		if (symbol instanceof SymbolSchemaClass && CORE_LIB_NAMES.includes(symbol.source as CoreLibName)) {
+			return new OP.Get(OP.VarScope.GLOBAL, symbol);
+		}
+
+		const found_local: [number, BuilderSymbol] | undefined = [...this.builder.locals  .entries()].toReversed().find(([_, schema]) => schema === symbol);
+		const found_param: [number, BuilderSymbol] | undefined = [...this.builder.params  .entries()].toReversed().find(([_, schema]) => schema === symbol);
+		const found_capt:  [number, BuilderSymbol] | undefined = [...this.builder.captures.entries()].toReversed().find(([_, schema]) => schema === symbol);
+
+		return (
+			found_local !== undefined ? new OP.Get(OP.VarScope.LOCAL, symbol) :
+			found_param !== undefined ? new OP.Get(OP.VarScope.PARAM, symbol, BigInt(found_param[0])) :
+			found_capt  !== undefined ? new OP.Get(OP.VarScope.CAPT,  symbol, BigInt(found_capt[0])) :
+			new OP.Get(OP.VarScope.GLOBAL, symbol)
+		);
 	}
 
 	@memoizePerNode
