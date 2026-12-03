@@ -109,6 +109,7 @@ export class AstNodeVisitorBuild extends AstNodeVisitor<void> {
 	public override visitDeclFunction(stmt: STMT.DeclarationFunction): void {
 		if (stmt.identifier) {
 			const [op_set, func_builder] = this.#hoistFuncDecl(stmt);
+			stmt.captures.forEach((capt) => func_builder.upvalues.push(this.#exprVisitorBuild.visit(capt.variable)));
 			new AstNodeVisitorBuild(func_builder).visitFunctionlike(stmt);
 
 			return this.builder.pushInstruction(op_set());

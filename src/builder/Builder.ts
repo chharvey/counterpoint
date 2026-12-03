@@ -52,6 +52,16 @@ export class Builder {
 	/** A map containing local variable/temp statuses. */
 	readonly #symbols = new Map<BuilderSymbol, BuilderSymbolStatus>();
 
+	/**
+	 * Map of Stack of captured variable values.
+	 *
+	 * Must match one-to-one with the symbols in {@link Builder#captures | this.captures}.
+	 * They are constructed in separate steps:
+	 * 1. Upvalues are built and pushed when the builder containing the `OP.FuncNew` visits the function.
+	 * 2. Captures schemata are pushed when the function’s inner builder visits them.
+	 */
+	public readonly upvalues: OP.Value[] = [];
+
 	/** Stack of variable schemata corresponding to copy-captures of the function. */
 	public readonly captures: BuilderSymbol[] = [];
 

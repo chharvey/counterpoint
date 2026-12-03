@@ -250,13 +250,22 @@ test.suite('CodeGenerator', () => {
 		test.test('#codegenClosure', () => {
 			const builder = new Builder();
 			builder.terminateBlock(new OP.EndProgram());
-			return assertEqualBins(
-				cg.codegenClosure(3n, builder),
+			assertEqualBins(
+				cg.codegenClosure(3n, [], builder),
 				wasm.struct.new([
 					wasm.i32.const(3),
-					cg.codegenTuple(),
+					wasm.ref.null(cg.vm.heaptype.Tuple),
 					// @ts-expect-error --- `binaren.Module.Function#type` needs updating
 					wasm.ref.func('func-0', new binaryen.Module.Function(cg.mod.functions.get('func-0')).type),
+				], cg.vm.heaptype.Closure),
+			);
+			return assertEqualBins(
+				cg.codegenClosure(4n, [genConst(cg, 5n)], builder),
+				wasm.struct.new([
+					wasm.i32.const(4),
+					cg.codegenTuple([genConst(cg, 5n)]),
+					// @ts-expect-error --- `binaren.Module.Function#type` needs updating
+					wasm.ref.func('func-1', new binaryen.Module.Function(cg.mod.functions.get('func-1')).type),
 				], cg.vm.heaptype.Closure),
 			);
 		});
