@@ -8,7 +8,7 @@ import {
 	AST,
 	VALUE,
 	TYPE,
-	Builder,
+	type Builder,
 	OP,
 	CodeGenerator,
 } from '../src/index.ts';
@@ -283,11 +283,10 @@ export function setupScript(
 	},
 } {
 	const goal: AST.Goal     = AST.Goal.fromSource(source);
-	const builder            = new Builder();
 	const cg                 = new CodeGenerator();
 	const visitor_ref_check  = new AST.AstNodeVisitorRefCheck();
 	const visitor_type_check = new AST.AstNodeVisitorTypeCheck();
-	const visitor_build      = new AST.AstNodeVisitorBuild(builder);
+	const visitor_build      = new AST.AstNodeVisitorBuild(goal.builder);
 	assert.ok(goal.block, 'Expected AST.Goal to contain a block.');
 	opts.refCheck  ??= true;
 	opts.typeCheck ??= true;
@@ -296,13 +295,13 @@ export function setupScript(
 	opts.refCheck &&                                                 visitor_ref_check.visit(goal);
 	opts.refCheck && opts.typeCheck &&                               visitor_type_check.visit(goal);
 	opts.refCheck && opts.typeCheck && opts.build &&                 visitor_build.visit(goal);
-	opts.refCheck && opts.typeCheck && opts.build && opts.codegen && builder.codegen(cg);
+	opts.refCheck && opts.typeCheck && opts.build && opts.codegen && goal.builder.codegen(cg);
 	return {
 		goal,
-		builder,
 		cg,
-		stmts: goal.block.children,
-		wasm:  cg.mod.wasm,
+		stmts:   goal.block.children,
+		builder: goal.builder,
+		wasm:    cg.mod.wasm,
 
 		visitors: {
 			refCheck:  visitor_ref_check,
@@ -310,7 +309,7 @@ export function setupScript(
 
 			build: {
 				node: visitor_build,
-				expr: new AST.ExprVisitorBuild(builder),
+				expr: new AST.ExprVisitorBuild(goal.builder),
 			},
 			codegen: {
 				value: new OP.ValueVisitorCodegen(cg),

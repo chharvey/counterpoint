@@ -5,7 +5,7 @@ import {
 } from '../core/index.ts';
 import {AST} from '../validator/index.ts';
 import {
-	Builder,
+	type Builder,
 	Interpreter,
 } from '../builder/index.ts';
 import {CodeGenerator} from '../code-generator/index.ts';
@@ -28,11 +28,10 @@ export class Program {
 
 	@memoizeMethod
 	#build(): Builder {
-		const builder = new Builder();
 		new AST.AstNodeVisitorRefCheck().visit(this.#astGoal);
 		new AST.AstNodeVisitorTypeCheck().visit(this.#astGoal);
-		new AST.AstNodeVisitorBuild(builder).visit(this.#astGoal);
-		return builder;
+		new AST.AstNodeVisitorBuild(this.#astGoal.builder).visit(this.#astGoal);
+		return this.#astGoal.builder;
 	}
 
 	@memoizeMethod

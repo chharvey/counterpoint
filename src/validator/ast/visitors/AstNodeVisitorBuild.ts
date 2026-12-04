@@ -4,7 +4,7 @@ import {
 	type Temp,
 	type BuilderSymbol,
 	BuilderSymbolStatus,
-	Builder,
+	type Builder,
 	OP,
 } from '../../../index.ts';
 import {assert_instanceof} from '../../../lib/index.ts';
@@ -315,13 +315,12 @@ export class AstNodeVisitorBuild extends AstNodeVisitor<void> {
 		this.builder.declareLocal(temp);
 		this.builder.setSymbolStatus(temp, BuilderSymbolStatus.SET);
 
-		const func_builder = new Builder(this.builder);
 		// returns a thunk so that function is built after hoisting
 		return [() => new OP.Set(OP.VarScope.LOCAL, temp, new OP.FuncNew(
 			ovl_type,
 			symbol.source,
 			decl.source.replaceAll(/\s+/g, ' '),
-			func_builder,
-		)), func_builder];
+			decl.builder,
+		)), decl.builder];
 	}
 }

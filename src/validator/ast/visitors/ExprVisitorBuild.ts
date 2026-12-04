@@ -1,7 +1,7 @@
 import * as assert from 'node:assert';
 import {
 	type BuilderSymbol,
-	Builder,
+	type Builder,
 	OP,
 } from '../../../index.ts';
 import {assert_instanceof} from '../../../lib/index.ts';
@@ -398,11 +398,10 @@ export class ExprVisitorBuild extends EXPR.ExprVisitor<OP.Value> {
 
 	@memoizePerNode
 	public override visitFunction(expr: EXPR.Function): OP.Value {
-		const func_builder = new Builder(this.builder);
-		new AstNodeVisitorBuild(func_builder).visitFunctionlike(expr);
-		expr.captures.forEach((capt) => func_builder.upvalues.push(this.visit(capt.variable)));
+		new AstNodeVisitorBuild(expr.builder).visitFunctionlike(expr);
+		expr.captures.forEach((capt) => expr.builder.upvalues.push(this.visit(capt.variable)));
 
-		return new OP.FuncNew(expr.type as TYPE.Function, '', expr.source.replaceAll(/\s+/g, ' '), func_builder);
+		return new OP.FuncNew(expr.type as TYPE.Function, '', expr.source.replaceAll(/\s+/g, ' '), expr.builder);
 	}
 
 	public override defaultVisit(_expr: EXPR.Expression): OP.Value {
