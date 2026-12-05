@@ -286,7 +286,7 @@ export function setupScript(
 	const cg                 = new CodeGenerator();
 	const visitor_ref_check  = new AST.AstNodeVisitorRefCheck();
 	const visitor_type_check = new AST.AstNodeVisitorTypeCheck();
-	const visitor_build      = new AST.AstNodeVisitorBuild(goal.builder);
+	const visitor_build      = new AST.AstNodeVisitorBuild();
 	assert.ok(goal.block, 'Expected AST.Goal to contain a block.');
 	opts.refCheck  ??= true;
 	opts.typeCheck ??= true;

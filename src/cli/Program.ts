@@ -30,7 +30,7 @@ export class Program {
 	#build(): Builder {
 		new AST.AstNodeVisitorRefCheck().visit(this.#astGoal);
 		new AST.AstNodeVisitorTypeCheck().visit(this.#astGoal);
-		new AST.AstNodeVisitorBuild(this.#astGoal.builder).visit(this.#astGoal);
+		new AST.AstNodeVisitorBuild().visit(this.#astGoal);
 		return this.#astGoal.builder;
 	}
 

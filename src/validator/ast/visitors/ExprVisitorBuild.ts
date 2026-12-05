@@ -129,7 +129,7 @@ export class ExprVisitorBuild extends EXPR.ExprVisitor<OP.Value> {
 
 	@memoizePerNode
 	public override visitExprBlock(expr: EXPR.ExpressionBlock): OP.Value {
-		this.#nodeVisitorBuild ??= new AstNodeVisitorBuild(expr.builder);
+		this.#nodeVisitorBuild ??= new AstNodeVisitorBuild();
 		expr.block.children.slice(0, -1).forEach((stmt) => this.#nodeVisitorBuild!.visit(stmt));
 		return this.visit((expr.block.children.at(-1) as STMT.StatementExpression).expr!);
 	}
@@ -405,7 +405,7 @@ export class ExprVisitorBuild extends EXPR.ExprVisitor<OP.Value> {
 
 	@memoizePerNode
 	public override visitFunction(expr: EXPR.Function): OP.Value {
-		new AstNodeVisitorBuild(expr.builder).visitFunctionlike(expr);
+		new AstNodeVisitorBuild().visitFunctionlike(expr);
 		expr.captures.forEach((capt) => expr.builder.upvalues.push(this.visit(capt.variable)));
 
 		return new OP.FuncNew(expr.type as TYPE.Function, '', expr.source.replaceAll(/\s+/g, ' '), expr.builder);

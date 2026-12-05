@@ -45,7 +45,7 @@ export class AstNodeVisitorBuild extends AstNodeVisitor<void> {
 	readonly #exprVisitorBuild: ExprVisitorBuild;
 
 
-	public constructor(private readonly builder: Builder) {
+	public constructor() {
 		super();
 		this.#exprVisitorBuild = new ExprVisitorBuild();
 	}
@@ -56,8 +56,8 @@ export class AstNodeVisitorBuild extends AstNodeVisitor<void> {
 		if (node.identifier) {
 			const symbol = (node.parent as Functionlike).block.validator.getSymbol(node.id!) as SymbolSchemaVar;
 			symbol.irType = symbol.isUninitialized ? new TYPE.Maybe(symbol.type) : symbol.type;
-			this.builder.params.push(symbol);
-			return this.builder.setSymbolStatus(symbol, BuilderSymbolStatus.SET);
+			node.builder.params.push(symbol);
+			return node.builder.setSymbolStatus(symbol, BuilderSymbolStatus.SET);
 		}
 	}
 
@@ -65,9 +65,9 @@ export class AstNodeVisitorBuild extends AstNodeVisitor<void> {
 	public override visitCapture(node: Capture): void {
 		const symbol = (node.parent as Functionlike).block.validator.getSymbol(node.variable.id) as SymbolSchemaVar;
 		symbol.irType = symbol.isUninitialized ? new TYPE.Maybe(symbol.type) : symbol.type;
-		this.builder.captures.push(symbol);
+		node.builder.captures.push(symbol);
 		// TODO: separate copy-captures from ref-captures
-		return this.builder.setSymbolStatus(symbol, BuilderSymbolStatus.SET);
+		return node.builder.setSymbolStatus(symbol, BuilderSymbolStatus.SET);
 	}
 
 	@runOncePerNode
@@ -85,11 +85,11 @@ export class AstNodeVisitorBuild extends AstNodeVisitor<void> {
 		node.validator.getAllSymbols().values().filter((schema): schema is SymbolSchemaClass => (
 			schema instanceof SymbolSchemaClass &&
 			CORE_LIB_NAMES.includes(schema.source as CoreLibName)
-		)).forEach((schema) => this.builder.setSymbolStatus(schema, BuilderSymbolStatus.SET));
+		)).forEach((schema) => node.builder.setSymbolStatus(schema, BuilderSymbolStatus.SET));
 
 		node.block && this.visit(node.block);
-		this.builder.terminateBlock(new OP.EndProgram());
-		return this.builder.validate();
+		node.builder.terminateBlock(new OP.EndProgram());
+		return node.builder.validate();
 	}
 
 	@runOncePerNode
@@ -98,10 +98,10 @@ export class AstNodeVisitorBuild extends AstNodeVisitor<void> {
 		const value:  OP.Value                    = stmt.assigned ? this.#exprVisitorBuild.visit(stmt.assigned) : new OP.MaybeNew(symbol!.type);
 		if (stmt.assignee) {
 			symbol!.irType = value.type;
-			this.builder.declareLocal(symbol!);
-			return this.builder.pushInstruction(new OP.Set(OP.VarScope.LOCAL, symbol!, value));
+			stmt.builder.declareLocal(symbol!);
+			return stmt.builder.pushInstruction(new OP.Set(OP.VarScope.LOCAL, symbol!, value));
 		} else {
-			return this.builder.pushInstruction(new OP.Drop(value));
+			return stmt.builder.pushInstruction(new OP.Drop(value));
 		}
 	}
 
@@ -109,22 +109,22 @@ export class AstNodeVisitorBuild extends AstNodeVisitor<void> {
 	public override visitDeclFunction(stmt: STMT.DeclarationFunction): void {
 		if (stmt.identifier) {
 			stmt.captures.forEach((capt) => stmt.builder.upvalues.push(this.#exprVisitorBuild.visit(capt.variable)));
-			new AstNodeVisitorBuild(stmt.builder).visitFunctionlike(stmt);
+			new AstNodeVisitorBuild().visitFunctionlike(stmt);
 
-			return this.builder.pushInstruction(this.#hoistFuncDecl(stmt));
+			return stmt.parent!.builder.pushInstruction(this.#hoistFuncDecl(stmt));
 		}
 	}
 
 	@runOncePerNode
 	public override visitStmtExpr(stmt: STMT.StatementExpression): void {
 		if (stmt.expr) {
-			return this.builder.pushInstruction(new OP.Drop(this.#exprVisitorBuild.visit(stmt.expr)));
+			return stmt.builder.pushInstruction(new OP.Drop(this.#exprVisitorBuild.visit(stmt.expr)));
 		}
 	}
 
 	@runOncePerNode
 	public override visitStmtClaim(stmt: STMT.StatementClaim): void {
-		return this.builder.pushInstruction(new OP.Drop(this.#exprVisitorBuild.visit(stmt.assignee)));
+		return stmt.builder.pushInstruction(new OP.Drop(this.#exprVisitorBuild.visit(stmt.assignee)));
 	}
 
 	@runOncePerNode
@@ -135,16 +135,16 @@ export class AstNodeVisitorBuild extends AstNodeVisitor<void> {
 			if (stmt.assigned) {
 				value = this.#exprVisitorBuild.visit(stmt.assigned);
 				if (symbol.isUninitialized) {
-					value = new OP.MaybeNew(symbol.type, value.asTac(this.builder));
+					value = new OP.MaybeNew(symbol.type, value.asTac(stmt.builder));
 				}
 			} else {
 				value = new OP.MaybeNew(symbol.type);
 			}
 			symbol.irType = value.type;
 
-			const found_local: [number, BuilderSymbol] | undefined = this.builder.locals  .entries().toArray().toReversed().find(([_, schema]) => schema === symbol);
-			const found_param: [number, BuilderSymbol] | undefined = this.builder.params  .entries().toArray().toReversed().find(([_, schema]) => schema === symbol);
-			const found_capt:  [number, BuilderSymbol] | undefined = this.builder.captures.entries().toArray().toReversed().find(([_, schema]) => schema === symbol);
+			const found_local: [number, BuilderSymbol] | undefined = stmt.builder.locals  .entries().toArray().toReversed().find(([_, schema]) => schema === symbol);
+			const found_param: [number, BuilderSymbol] | undefined = stmt.builder.params  .entries().toArray().toReversed().find(([_, schema]) => schema === symbol);
+			const found_capt:  [number, BuilderSymbol] | undefined = stmt.builder.captures.entries().toArray().toReversed().find(([_, schema]) => schema === symbol);
 
 			const op_set: OP.Set = (
 				found_local !== undefined ? new OP.Set(OP.VarScope.LOCAL, symbol, value) :
@@ -152,17 +152,17 @@ export class AstNodeVisitorBuild extends AstNodeVisitor<void> {
 				found_capt  !== undefined ? new OP.Set(OP.VarScope.CAPT,  symbol, value, BigInt(found_capt[0])) :
 				new OP.Set(OP.VarScope.GLOBAL, symbol, value)
 			);
-			return this.builder.pushInstruction(op_set);
+			return stmt.builder.pushInstruction(op_set);
 		} else if (stmt.assigned) {
 			assert_instanceof(stmt.assignee.accessor, EXPR.Expression);
-			const base_value:    OP.ValueTac = this.#exprVisitorBuild.visit(stmt.assignee.base).asTac(this.builder);
+			const base_value:    OP.ValueTac = this.#exprVisitorBuild.visit(stmt.assignee.base).asTac(stmt.builder);
 			const base_typename: OP.TypeName = OP.ast_type_name(base_value.type);
 			assert.ok([OP.TypeName.LIST, OP.TypeName.DICT, OP.TypeName.SET, OP.TypeName.MAP].includes(base_typename), `Expected ${OP.TypeName[base_typename]} to be a dynamic collection.`);
-			return this.builder.pushInstruction(new OP.CollectionDynamicSet(
+			return stmt.builder.pushInstruction(new OP.CollectionDynamicSet(
 				base_typename as OP.CollectionDynamicName,
 				base_value,
-				this.#exprVisitorBuild.visit(stmt.assignee.accessor) .asTac(this.builder),
-				this.#exprVisitorBuild.visit(stmt.assigned)          .asTac(this.builder),
+				this.#exprVisitorBuild.visit(stmt.assignee.accessor) .asTac(stmt.builder),
+				this.#exprVisitorBuild.visit(stmt.assigned)          .asTac(stmt.builder),
 			));
 		}
 		return assert.fail('Expected `TypeCheck(SemanticStatementReassignment)` to throw by now.');
@@ -172,88 +172,88 @@ export class AstNodeVisitorBuild extends AstNodeVisitor<void> {
 	public override visitStmtConditional(stmt: STMT.StatementConditional): void {
 		let condition: () => OP.Value = () => this.#exprVisitorBuild.visit(stmt.condition);
 		if (stmt.unless) {
-			condition = () => new OP.Unop(OP.OpCode.NOT, this.#exprVisitorBuild.visit(stmt.condition).asTac(this.builder), TYPE.BOOL);
+			condition = () => new OP.Unop(OP.OpCode.NOT, this.#exprVisitorBuild.visit(stmt.condition).asTac(stmt.builder), TYPE.BOOL);
 		}
 
-		const label_then:  string = this.builder.newLabel();
-		const label_else:  string = this.builder.newLabel();
-		const label_endif: string = stmt.alternative ? this.builder.newLabel() : label_else;
+		const label_then:  string = stmt.builder.newLabel();
+		const label_else:  string = stmt.builder.newLabel();
+		const label_endif: string = stmt.alternative ? stmt.builder.newLabel() : label_else;
 
-		this.builder.terminateBlock(new OP.GotoConditional(condition(), label_then, stmt.alternative ? label_else : label_endif));
+		stmt.builder.terminateBlock(new OP.GotoConditional(condition(), label_then, stmt.alternative ? label_else : label_endif));
 
-		this.builder.initiateBlock(label_then);
+		stmt.builder.initiateBlock(label_then);
 		this.visit(stmt.consequent);
-		this.builder.terminateBlock(new OP.Goto(label_endif));
+		stmt.builder.terminateBlock(new OP.Goto(label_endif));
 
 		if (stmt.alternative) {
-			this.builder.initiateBlock(label_else);
+			stmt.builder.initiateBlock(label_else);
 			this.visit(stmt.alternative);
-			this.builder.terminateBlock(new OP.Goto(label_endif));
+			stmt.builder.terminateBlock(new OP.Goto(label_endif));
 		}
 
-		return this.builder.initiateBlock(label_endif);
+		return stmt.builder.initiateBlock(label_endif);
 	}
 
 	@runOncePerNode
 	public override visitStmtLoop(stmt: STMT.StatementLoop): void {
 		let condition: () => OP.Value = () => this.#exprVisitorBuild.visit(stmt.condition);
 		if (stmt.until) {
-			condition = () => new OP.Unop(OP.OpCode.NOT, this.#exprVisitorBuild.visit(stmt.condition).asTac(this.builder), TYPE.BOOL);
+			condition = () => new OP.Unop(OP.OpCode.NOT, this.#exprVisitorBuild.visit(stmt.condition).asTac(stmt.builder), TYPE.BOOL);
 		}
 
-		stmt.labelWhile    = this.builder.newLabel();
-		stmt.labelDo       = stmt.doFirst ? stmt.labels.while! : this.builder.newLabel();
-		stmt.labelEndwhile = this.builder.newLabel();
+		stmt.labelWhile    = stmt.builder.newLabel();
+		stmt.labelDo       = stmt.doFirst ? stmt.labels.while! : stmt.builder.newLabel();
+		stmt.labelEndwhile = stmt.builder.newLabel();
 
 		if (stmt.doFirst) {
-			this.builder.terminateBlock(new OP.Goto(stmt.labels.do!));
+			stmt.builder.terminateBlock(new OP.Goto(stmt.labels.do!));
 
-			this.builder.initiateBlock(stmt.labels.do!);
+			stmt.builder.initiateBlock(stmt.labels.do!);
 			this.visit(stmt.block);
-			this.builder.terminateBlock(new OP.GotoConditional(condition(), stmt.labels.do!, stmt.labels.endwhile!));
+			stmt.builder.terminateBlock(new OP.GotoConditional(condition(), stmt.labels.do!, stmt.labels.endwhile!));
 		} else {
-			this.builder.terminateBlock(new OP.Goto(stmt.labels.while!));
+			stmt.builder.terminateBlock(new OP.Goto(stmt.labels.while!));
 
-			this.builder.initiateBlock(stmt.labels.while!);
-			this.builder.terminateBlock(new OP.GotoConditional(condition(), stmt.labels.do!, stmt.labels.endwhile!));
+			stmt.builder.initiateBlock(stmt.labels.while!);
+			stmt.builder.terminateBlock(new OP.GotoConditional(condition(), stmt.labels.do!, stmt.labels.endwhile!));
 
-			this.builder.initiateBlock(stmt.labels.do!);
+			stmt.builder.initiateBlock(stmt.labels.do!);
 			this.visit(stmt.block);
-			this.builder.terminateBlock(new OP.Goto(stmt.labels.while!));
+			stmt.builder.terminateBlock(new OP.Goto(stmt.labels.while!));
 		}
 
-		return this.builder.initiateBlock(stmt.labels.endwhile!);
+		return stmt.builder.initiateBlock(stmt.labels.endwhile!);
 	}
 
 	@runOncePerNode
 	public override visitStmtIteration(stmt: STMT.StatementIteration): void {
-		const iterable: OP.ValueTac = this.#exprVisitorBuild.visit(stmt.iterable).asTac(this.builder);
-		const index:    Temp        = this.builder.newTemp(TYPE.NAT);
+		const iterable: OP.ValueTac = this.#exprVisitorBuild.visit(stmt.iterable).asTac(stmt.builder);
+		const index:    Temp        = stmt.builder.newTemp(TYPE.NAT);
 		const get_index             = new OP.Get(OP.VarScope.LOCAL, index);
 		assert_instanceof(iterable.type, TYPE.List);
 
-		stmt.labelWhile    = this.builder.newLabel();
-		stmt.labelDo       = this.builder.newLabel();
-		stmt.labelEndwhile = this.builder.newLabel();
+		stmt.labelWhile    = stmt.builder.newLabel();
+		stmt.labelDo       = stmt.builder.newLabel();
+		stmt.labelEndwhile = stmt.builder.newLabel();
 
-		this.builder.declareLocal(index);
-		this.builder.pushInstruction(new OP.Set(OP.VarScope.LOCAL, index, new OP.Const(VALUE.NAT_0)));
-		this.builder.terminateBlock(new OP.Goto(stmt.labels.while!));
+		stmt.builder.declareLocal(index);
+		stmt.builder.pushInstruction(new OP.Set(OP.VarScope.LOCAL, index, new OP.Const(VALUE.NAT_0)));
+		stmt.builder.terminateBlock(new OP.Goto(stmt.labels.while!));
 
-		this.builder.initiateBlock(stmt.labels.while!);
-		this.builder.terminateBlock(new OP.GotoConditional(new OP.Binop(
+		stmt.builder.initiateBlock(stmt.labels.while!);
+		stmt.builder.terminateBlock(new OP.GotoConditional(new OP.Binop(
 			OP.OpCode.LT,
 			get_index,
-			new OP.Unop(OP.OpCode.LIST_COUNT, iterable, TYPE.NAT).asTac(this.builder),
+			new OP.Unop(OP.OpCode.LIST_COUNT, iterable, TYPE.NAT).asTac(stmt.builder),
 			TYPE.BOOL,
 		), stmt.labels.do!, stmt.labels.endwhile!));
 
-		this.builder.initiateBlock(stmt.labels.do!);
+		stmt.builder.initiateBlock(stmt.labels.do!);
 		if (stmt.assignee) {
 			const symbol = stmt.block.validator.getSymbol(stmt.id!) as SymbolSchemaVar;
 			symbol.irType = iterable.type.typearg;
-			this.builder.declareLocal(symbol);
-			this.builder.pushInstruction(new OP.Set(OP.VarScope.LOCAL, symbol, new OP.CollectionDynamicGet(
+			stmt.builder.declareLocal(symbol);
+			stmt.builder.pushInstruction(new OP.Set(OP.VarScope.LOCAL, symbol, new OP.CollectionDynamicGet(
 				OP.TypeName.LIST,
 				iterable,
 				get_index,
@@ -261,10 +261,10 @@ export class AstNodeVisitorBuild extends AstNodeVisitor<void> {
 			)));
 		}
 		this.visit(stmt.block);
-		this.builder.pushInstruction(new OP.Set(OP.VarScope.LOCAL, index, new OP.Binop(OP.OpCode.NAT_ADD, get_index, new OP.Const(VALUE.NAT_1), index.type)));
-		this.builder.terminateBlock(new OP.Goto(stmt.labels.while!));
+		stmt.builder.pushInstruction(new OP.Set(OP.VarScope.LOCAL, index, new OP.Binop(OP.OpCode.NAT_ADD, get_index, new OP.Const(VALUE.NAT_1), index.type)));
+		stmt.builder.terminateBlock(new OP.Goto(stmt.labels.while!));
 
-		return this.builder.initiateBlock(stmt.labels.endwhile!);
+		return stmt.builder.initiateBlock(stmt.labels.endwhile!);
 	}
 
 	@runOncePerNode
@@ -280,13 +280,13 @@ export class AstNodeVisitorBuild extends AstNodeVisitor<void> {
 		// we should already have labels by the time we reach the root node
 		assert.ok(labels, 'Expected StatementBreak to be nested inside (directly or indirectly) a StatementBreakable.');
 		assert.ok(labels.while && labels.endwhile, 'Expected containing StatementBreakable to have its labels already created.');
-		this.builder.terminateBlock(new OP.Goto(stmt.skip ? labels.while : labels.endwhile));
-		return this.builder.initiateBlock(this.builder.newLabel(true));
+		stmt.builder.terminateBlock(new OP.Goto(stmt.skip ? labels.while : labels.endwhile));
+		return stmt.builder.initiateBlock(stmt.builder.newLabel(true));
 	}
 
 	@runOncePerNode
 	public override visitStmtReturn(stmt: STMT.StatementReturn): void {
-		return this.builder.pushInstruction(new OP.Return(
+		return stmt.builder.pushInstruction(new OP.Return(
 			!stmt.panic,
 			stmt.expression ? this.#exprVisitorBuild.visit(stmt.expression) : undefined,
 		));
@@ -300,19 +300,20 @@ export class AstNodeVisitorBuild extends AstNodeVisitor<void> {
 		fn.captures   .forEach((capt)  => this.visit(capt));
 		fn.parameters .forEach((param) => this.visit(param));
 		this.visit(fn.block);
-		this.builder.terminateBlock(new OP.EndProgram());
-		return this.builder.validate();
+		fn.builder.terminateBlock(new OP.EndProgram());
+		return fn.builder.validate();
 	}
 
 	@memoizePerNode
 	#hoistFuncDecl(decl: STMT.DeclarationFunction): OP.Set {
-		const symbol                  = decl.validator.getSymbol(decl.id!) as SymbolSchemaFunc;
-		const ovl_type: TYPE.Function = symbol.types.get(decl)!;
-		const temp:     Temp          = this.builder.newTemp(ovl_type);
+		const symbol                        = decl.validator.getSymbol(decl.id!) as SymbolSchemaFunc;
+		const ovl_type:       TYPE.Function = symbol.types.get(decl)!;
+		const parent_builder: Builder       = decl.parent!.builder;
+		const temp:           Temp          = parent_builder.newTemp(ovl_type);
 
-		this.builder.setFunc(symbol.id, ovl_type, temp);
-		this.builder.declareLocal(temp);
-		this.builder.setSymbolStatus(temp, BuilderSymbolStatus.SET);
+		parent_builder.setFunc(symbol.id, ovl_type, temp);
+		parent_builder.declareLocal(temp);
+		parent_builder.setSymbolStatus(temp, BuilderSymbolStatus.SET);
 
 		return new OP.Set(OP.VarScope.LOCAL, temp, new OP.FuncNew(
 			ovl_type,
