@@ -7,7 +7,6 @@ import {
 	AST,
 	type SymbolSchema,
 	SymbolSchemaVar,
-	Builder,
 	OP,
 } from '../../../src/index.ts';
 import {
@@ -19,7 +18,7 @@ import {
 test.suite('ExprVisitorBuild#visit', () => {
 	test.test('Constant returns an OP.Const.', () => {
 		const value: AST.EXPR.Constant = AST.EXPR.Constant.fromSource('42');
-		return assert.deepStrictEqual(new AST.ExprVisitorBuild(new Builder()).visit(value), new OP.Const(value.interpreterValue));
+		return assert.deepStrictEqual(new AST.ExprVisitorBuild().visit(value), new OP.Const(value.interpreterValue));
 	});
 
 

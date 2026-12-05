@@ -9,7 +9,6 @@ import {
 	VALUE,
 	TYPE,
 	CORE_LIB_NAMES,
-	Builder,
 	OP,
 	CodeGenerator,
 } from '../../../src/index.ts';
@@ -550,8 +549,8 @@ test.suite('ValueVisitorCodegen#visit', () => {
 
 	test.test('TupleHas', () => {
 		// there exists no syntax for Tuple has, so constructing it manually
-		const tuple = new AST.ExprVisitorBuild(new Builder()).visit(AST.EXPR.Tuple.fromSource('(10, 20)'));
-		const cg    = new CodeGenerator();
+		const tuple: OP.Value = new AST.ExprVisitorBuild().visit(AST.EXPR.Tuple.fromSource('(10, 20)'));
+		const cg              = new CodeGenerator();
 		const {vm: {Value}, mod: {wasm}} = cg;
 		const VISITOR = new OP.ValueVisitorCodegen(cg);
 		xjs.Array.forEachAggregated([1n, 2n], (idx) => assertEqualBins(
@@ -566,8 +565,8 @@ test.suite('ValueVisitorCodegen#visit', () => {
 
 	test.test('RecordHas', () => {
 		// there exists no syntax for Record has, so constructing it manually
-		const record = new AST.ExprVisitorBuild(new Builder()).visit(AST.EXPR.Record.fromSource('(a= 10, c= 20)'));
-		const cg     = new CodeGenerator();
+		const record: OP.Value = new AST.ExprVisitorBuild().visit(AST.EXPR.Record.fromSource('(a= 10, c= 20)'));
+		const cg               = new CodeGenerator();
 		const {vm: {Value, Record}, mod: {wasm}} = cg;
 		const VISITOR = new OP.ValueVisitorCodegen(cg);
 		return xjs.Array.forEachAggregated(['a', 'b'], (keysrc) => {

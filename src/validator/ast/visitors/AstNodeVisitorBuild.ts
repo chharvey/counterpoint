@@ -47,7 +47,7 @@ export class AstNodeVisitorBuild extends AstNodeVisitor<void> {
 
 	public constructor(private readonly builder: Builder) {
 		super();
-		this.#exprVisitorBuild = new ExprVisitorBuild(this.builder);
+		this.#exprVisitorBuild = new ExprVisitorBuild();
 	}
 
 

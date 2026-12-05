@@ -309,7 +309,7 @@ export function setupScript(
 
 			build: {
 				node: visitor_build,
-				expr: new AST.ExprVisitorBuild(goal.builder),
+				expr: new AST.ExprVisitorBuild(),
 			},
 			codegen: {
 				value: new OP.ValueVisitorCodegen(cg),
