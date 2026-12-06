@@ -340,17 +340,20 @@ test.suite('Value', () => {
 
 
 	test.suite('#codegen', () => {
+		let cg: CodeGenerator;
+		test.before(() => {
+			cg = new CodeGenerator();
+		});
+
 		test.test('Null', () => {
-			const cg = new CodeGenerator();
-			return assertEqualBins(
+			assertEqualBins(
 				VALUE.NULL.codegen(cg),
 				cg.vm.Value.NULL,
 			);
 		});
 
 		test.test('Boolean', () => {
-			const cg = new CodeGenerator();
-			return assertEqualBins([
+			assertEqualBins([
 				VALUE.FALSE.codegen(cg),
 				VALUE.TRUE .codegen(cg),
 			], [
@@ -360,7 +363,6 @@ test.suite('Value', () => {
 		});
 
 		test.test('Symbol', () => {
-			const cg = new CodeGenerator();
 			const {vm: {Vect, Value}, mod: {wasm}} = cg;
 			return assertEqualBins(
 				new VALUE.Symbol(0x100n, 'hello').codegen(cg),
@@ -384,7 +386,6 @@ test.suite('Value', () => {
 				(42n ** 2n * 420n) % (2n ** 63n),
 				(-5n) ** (2n * 3n),
 			];
-			const cg = new CodeGenerator();
 			const {vm: {Vect, Value}, mod: {wasm}} = cg;
 			return assertEqualBins(
 				data.map((x) => new VALUE.Integer(x).codegen(cg)),
@@ -400,7 +401,6 @@ test.suite('Value', () => {
 				].map((x) => BigInt(Math.trunc(x))),
 				(42n ** 2n * 420n) % (2n ** 64n),
 			];
-			const cg = new CodeGenerator();
 			const {vm: {Vect, Value}, mod: {wasm}} = cg;
 			return assertEqualBins(
 				data.map((x) => new VALUE.Natural(x).codegen(cg)),
@@ -418,7 +418,6 @@ test.suite('Value', () => {
 					3.0 - 2.7,
 					/* eslint-enable @stylistic/list-style */
 				];
-				const cg = new CodeGenerator();
 				const {vm: {Vect, Value}, mod: {wasm}} = cg;
 				return assertEqualBins(
 					data.map((x) => new VALUE.Float(x).codegen(cg)),
@@ -426,7 +425,6 @@ test.suite('Value', () => {
 				);
 			});
 			test.test('builds `0.0` and `-0.0` differently.', () => {
-				const cg = new CodeGenerator();
 				const {vm: {Vect, Value}, mod: {wasm}} = cg;
 				return assertEqualBins(
 					[0.0, -0.0].map((x) => new VALUE.Float(x).codegen(cg)),
@@ -436,7 +434,6 @@ test.suite('Value', () => {
 		});
 
 		test.test('String', () => {
-			const cg = new CodeGenerator();
 			const {vm: {Value}, mod: {wasm}} = cg;
 			return assertEqualBins(
 				new VALUE.String('hello').codegen(cg),
