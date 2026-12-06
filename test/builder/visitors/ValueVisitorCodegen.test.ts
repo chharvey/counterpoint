@@ -72,24 +72,36 @@ test.suite('ValueVisitorCodegen#visit', () => {
 				Array.from(new Array(6), (_, i) => wasm.local.get(i, cg.vm.reftype.Value)),
 			);
 		});
-		test.test('captures return (array.get (local.get 0) (i32.const)).', () => {
-			const {stmts, cg: {vm: {reftype}}, wasm, visitors: {codegen: {value: VISITOR}}} = setupScript(`{
-				val x: int = 42;
-				val mut y: float = 4.2;
-				func f() with (x, ref y): void {
-					x + 10;
-					set y = 5.2;
-					return;
-				}
-			}`, {codegen: false});
-			return assertEqualBins(
-				VISITOR.visit((((stmts[2] as AST.STMT.DeclarationFunction).builder.instructions[0] as OP.Drop).value as OP.Binop).operand0),
-				wasm.array.get(
-					wasm.local.get(0, reftype.Tuple),
-					wasm.i32.const(0),
-					reftype.Value,
-				),
-			);
+		test.suite('getting captures.', () => {
+			let actuals:   readonly binaryen.ExpressionRef[];
+			let expecteds: readonly binaryen.ExpressionRef[];
+			test.before(() => {
+				const {stmts, cg: {vm: {reftype}}, wasm, visitors: {codegen: {value: VISITOR}}} = setupScript(`{
+					val x: int = 42;
+					val mut y: float = 4.2;
+					func f() with (x, ref y): void {
+						x + 10;
+						y + 5.2;
+						return;
+					}
+				}`, {codegen: false});
+				actuals = (stmts[2] as AST.STMT.DeclarationFunction).builder.instructions.slice(0, 2)
+					.map((instr) => VISITOR.visit(((instr as OP.Drop).value as OP.Binop).operand0));
+				expecteds = [
+					wasm.array.get(
+						wasm.local.get(0, reftype.Tuple),
+						wasm.i32.const(0),
+						reftype.Value,
+					),
+					wasm.global.get('y', reftype.Value),
+				];
+			});
+			test.test('copy-captures return (array.get (local.get 0) (i32.const)).', () => {
+				assertEqualBins(actuals[0], expecteds[0]);
+			});
+			test.test('ref-captures return (global.get).', () => {
+				assertEqualBins(actuals[1], expecteds[1]);
+			});
 		});
 		test.test('parameters return (array.get (local.get 1) (i32.const)).', () => {
 			const {stmts, cg: {vm: {reftype}}, wasm, visitors: {codegen: {value: VISITOR}}} = setupScript(`{

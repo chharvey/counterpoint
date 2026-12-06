@@ -80,8 +80,8 @@ test.suite('InstrVisitorCodegen#visit', () => {
 				],
 			);
 		});
-		test.test('mutable captures return (array.set (local.get 0) (i32.const)).', () => {
-			const {stmts, cg, cg: {vm: {reftype}}, wasm, visitors: {codegen: {instr: VISITOR}}} = setupScript(`{
+		test.test('setting ref-captures returns (global.set).', () => {
+			const {stmts, cg, wasm, visitors: {codegen: {instr: VISITOR}}} = setupScript(`{
 				val x: int = 42;
 				val mut y: float = 4.2;
 				func f() with (x, ref y): void {
@@ -92,11 +92,7 @@ test.suite('InstrVisitorCodegen#visit', () => {
 			}`, {codegen: false});
 			return assertEqualBins(
 				VISITOR.visit((stmts[2] as AST.STMT.DeclarationFunction).builder.instructions[1]),
-				wasm.array.set(
-					wasm.local.get(0, reftype.Tuple),
-					wasm.i32.const(1),
-					genConst(cg, 5.2),
-				),
+				wasm.global.set('y', genConst(cg, 5.2)),
 			);
 		});
 		test.test('writable parameters return (array.set (local.get 1) (i32.const)).', () => {

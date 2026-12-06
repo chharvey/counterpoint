@@ -6,7 +6,10 @@ import {
 } from '../../../lib/index.ts';
 import {TYPE} from '../../../typer/index.ts';
 import {BuilderSymbolStatus, type Builder} from '../../Builder.ts';
-import {TypeName} from '../utils-public.ts';
+import {
+	TypeName,
+	VarScope,
+} from '../utils-public.ts';
 import {
 	OpCode,
 	OpcodeVisitor,
@@ -56,7 +59,7 @@ export class OpcodeVisitorValidate extends OpcodeVisitor<void> {
 
 	@runOncePerCode
 	public override visitGet(val: Get): void {
-		if (this.builder.getSymbolStatus(val.target) !== BuilderSymbolStatus.SET) {
+		if (val.scope !== VarScope.GLOBAL && this.builder.getSymbolStatus(val.target) !== BuilderSymbolStatus.SET) {
 			throw new ReferenceError(`Invalid IR: Symbol \`${val.targetName}\` must be set before getting.`);
 		}
 	}

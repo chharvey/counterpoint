@@ -485,8 +485,12 @@ Build(SemanticExpressionFunction ::= SemanticParameterFunction* SemanticCapture*
 Build(SemanticDeclarationType decl) := [];
 
 Build(SemanticDeclarationVariable[id: RealNumber][writable: Boolean] ::= SemanticType? SemanticExpression) := [
-	(LOCAL.DECL ‹type› `GetSymbolSchema(id)`)
+	(LOCAL.DECL ‹type› `GetSymbolSchema(id):(inEnv == false)`)
 	(LOCAL.SET `GetSymbolSchema(id)` `Build(SemanticExpression)`)
+];
+Build(SemanticDeclarationVariable[id: RealNumber][writable: Boolean] ::= SemanticType? SemanticExpression) := [
+	(GLOBAL.DECL ‹type› `GetSymbolSchema(id):(inEnv == true)`)
+	(GLOBAL.SET `GetSymbolSchema(id)` `Build(SemanticExpression)`)
 ];
 Build(SemanticDeclarationVariable[id=*nil*][writable=false] ::= SemanticType? SemanticExpression) := [
 	(DROP `Build(SemanticExpression)`)

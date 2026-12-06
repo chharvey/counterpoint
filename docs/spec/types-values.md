@@ -159,6 +159,7 @@ Property            | Read-Only? | Description
 \`isWritable\`      | yes        | a Boolean, whether the variable may be reassigned
 \`isUninitialized\` | yes        | a Boolean, whether the variable was declared without an initial value
 \`type\`            | no         | the Counterpoint Language Type of the variable
+\`inEnv\`           | no         | a Boolean, whether the variable is stored in the global environment
 
 ##### SymbolSchemaFunc
 A **SymbolSchemaFunc** represents the symbol a function declaration.
