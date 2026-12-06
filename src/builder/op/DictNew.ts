@@ -18,6 +18,6 @@ export class DictNew extends Value {
 	}
 
 	public override toString(): string {
-		return super.toString(...[...this.props].map(([keyid, value]) => `@${Validator.unhashIdentifierId(keyid)}->${value}`));
+		return super.toString(...this.props.entries().map(([keyid, value]) => `@${Validator.unhashIdentifierId(keyid)}->${value}`));
 	}
 }

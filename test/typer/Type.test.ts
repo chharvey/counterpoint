@@ -67,7 +67,7 @@ test.suite('Type', () => {
 				[a.union(b).intersect(c), '((float,) | (int,)) & (str,)'],
 				[a.union(b.intersect(c)), '(float,) | (int,) & (str,)'],
 			]);
-			return assert_shallowStrictEqual([...tests.keys()].map((k) => k.toString()), [...tests.values()]);
+			return assert_shallowStrictEqual(tests.keys().map((k) => k.toString()).toArray(), tests.values().toArray());
 		});
 		test.test('with boolean types.', () => {
 			assert_shallowStrictEqual(

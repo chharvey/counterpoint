@@ -65,7 +65,7 @@ export class Binop extends Value {
 	/* eslint-disable */
 	#optimizationStrategy(this: any, cg: CodeGenerator, Operator: any, t0: any, t1: any, arg0: any, arg1: any, v0: any, v1: any): number {
 		type Local = any;
-		const {wasm} = cg.mod;
+		const {wasm} = cg;
 		let bothInts: any;
 		let bothNats: any;
 		let bothFloats: any;

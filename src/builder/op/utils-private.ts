@@ -18,5 +18,5 @@ export function drop_then(
 	final: binaryen.ExpressionRef | boolean,
 ): binaryen.ExpressionRef {
 	const last_item: binaryen.ExpressionRef = typeof final === 'number' ? final : final ? cg.vm.Value.TRUE : cg.vm.Value.FALSE;
-	return cg.mod.wasm.block(null, [...args.map((arg) => cg.mod.wasm.drop(arg)), last_item], binaryen.getExpressionType(last_item));
+	return cg.wasm.block(null, [...args.map((arg) => cg.wasm.drop(arg)), last_item], binaryen.getExpressionType(last_item));
 }

@@ -21,24 +21,21 @@ declare global {
  * @example
  * "hello world".log();
  */
-Reflect.defineProperty(String.prototype, 'log', {
-	value: function (): string {
-		console.log(this);
-		return this;
-	},
-});
+String.prototype.log = function (this: string): string {
+	console.log(this);
+	return this;
+};
 
 
 
 declare module '../src/builder/Builder.ts' {
 	interface Builder {
-		inspect(cg: CodeGenerator): void;
+		inspect(cg: CodeGenerator): this;
 	}
 }
 /** Logs builder/codegen output. */
-Reflect.defineProperty(Builder.prototype, 'inspect', {
-	value: function (cg: CodeGenerator): void {
-		console.log(this.print());
-		console.log(binaryen.emitText(this.codegen(cg)));
-	},
-});
+Builder.prototype.inspect = function (this: Builder, cg: CodeGenerator): typeof this {
+	console.log(this.print());
+	console.log(binaryen.emitText(this.codegen(cg)));
+	return this;
+};

@@ -22,7 +22,7 @@ export class Interpreter {
 
 	/** Outputs of `OP.Drop` instructions. */
 	public get drops(): VALUE.Value[] {
-		return [...this.#drops];
+		return this.#drops.slice();
 	}
 
 

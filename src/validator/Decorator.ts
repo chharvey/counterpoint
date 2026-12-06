@@ -752,7 +752,7 @@ export class Decorator {
 		]);
 		return (
 			decorators.get(syntaxnode.type) ??
-			[...decorators].find(([key]) => key instanceof RegExp && isSyntaxNodeType(syntaxnode, key))?.[1] ??
+			decorators.entries().find(([key]) => key instanceof RegExp && isSyntaxNodeType(syntaxnode, key))?.[1] ??
 			((node) => {
 				throw new TypeError(`Could not find type of parse node \`${node.type}\`.`);
 			})

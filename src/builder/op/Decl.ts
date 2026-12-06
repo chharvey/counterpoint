@@ -8,6 +8,7 @@ import {
 } from '../Builder.ts';
 import {
 	TypeName,
+	VarScope,
 	ast_type_name,
 } from './utils-public.ts';
 import {OpCode} from './Opcode.ts';
@@ -48,8 +49,11 @@ export class Decl extends Instruction {
 	private readonly targetName: string;
 	public  readonly targetType: TYPE.Type;
 
-	public constructor(public readonly target: SymbolSchemaVar | Temp) {
-		super(OpCode.LOCAL_DECL);
+	public constructor(scope: VarScope.LOCAL | VarScope.GLOBAL, public readonly target: SymbolSchemaVar | Temp) {
+		super(new Map<typeof scope, OpCode>([
+			[VarScope.LOCAL,  OpCode.LOCAL_DECL],
+			[VarScope.GLOBAL, OpCode.GLOBAL_DECL],
+		]).get(scope)!);
 		this.targetName = builder_symbol_name(target);
 		this.targetType = this.target instanceof SymbolSchemaVar ? this.target.irType : this.target.type;
 	}
@@ -80,11 +84,11 @@ export class Decl extends Instruction {
 		 * - `val mut _:     T = assigned_foldable;`
 		 * - `val mut _:     T = assigned_non_foldable;`
 		 */
-		if (!!this.assigned?.fold() && (!this.assignee || !this.writable)) return cg.mod.wasm.nop();
+		if (!!this.assigned?.fold() && (!this.assignee || !this.writable)) return cg.wasm.nop();
 		const value: binaryen.ExpressionRef = this.assigned?.build() ?? VALUE.NULL.build(cg);
 		return this.assignee
 			? cg.teeLocal(this.validator.getSymbol(this.assignee.id) as SymbolSchemaVar, value).set()
-			: cg.mod.wasm.drop(value);
+			: cg.wasm.drop(value);
 	}
 	/* eslint-enable */
 }

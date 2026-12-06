@@ -45,7 +45,7 @@ class Phi extends Value {
 			return drop_then(cg, [arg0], arg2);
 		}
 
-		return cg.mod.wasm.if(cg.vm.Vect.isConst(cg.newVect(arg0), true), arg1, arg2);
+		return cg.wasm.if(cg.vm.Vect.isConst(cg.newVect(arg0), true), arg1, arg2);
 	}
 	/* eslint-enable */
 }

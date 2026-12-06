@@ -7,7 +7,6 @@ import {
 	AST,
 	type SymbolSchema,
 	SymbolSchemaVar,
-	Builder,
 	OP,
 } from '../../../src/index.ts';
 import {
@@ -20,7 +19,7 @@ import {
 test.suite('ExprVisitorBuild#visit', () => {
 	test.test('Constant returns an OP.Const.', () => {
 		const value: AST.EXPR.Constant = AST.EXPR.Constant.fromSource('42');
-		return assert.deepStrictEqual(new AST.ExprVisitorBuild(new Builder()).visit(value), new OP.Const(value.interpreterValue));
+		return assert.deepStrictEqual(new AST.ExprVisitorBuild().visit(value), new OP.Const(value.interpreterValue));
 	});
 
 
@@ -1550,8 +1549,8 @@ test.suite('ExprVisitorBuild#visit', () => {
 				inc.(42);
 			}`, {codegen: false}).builder.print(), xjs.String.dedent`
 				"block-0":
-					(LOCAL.DECL <Function> $0)
-					(LOCAL.SET $0 (FUNC.NEW inc (PARAMETERS x) {${xjs.String.dedent`
+					(GLOBAL.DECL <Function> $0)
+					(GLOBAL.SET $0 (FUNC.NEW inc (PARAMETERS x) {${xjs.String.dedent`
 						"block-0":
 							(RETURN (INT.ADD (PARAM.GET x) (INT.CONST 1)) nil)
 							(ENDPROGRAM)
@@ -1568,14 +1567,14 @@ test.suite('ExprVisitorBuild#visit', () => {
 				inc.(402);
 			}`, {codegen: false}).builder.print(), xjs.String.dedent`
 				"block-0":
-					(LOCAL.DECL <Function> $0)
-					(LOCAL.DECL <Function> $1)
-					(LOCAL.SET $0 (FUNC.NEW inc (PARAMETERS x) {${xjs.String.dedent`
+					(GLOBAL.DECL <Function> $0)
+					(GLOBAL.DECL <Function> $1)
+					(GLOBAL.SET $0 (FUNC.NEW inc (PARAMETERS x) {${xjs.String.dedent`
 						"block-0":
 							(RETURN (INT.ADD (PARAM.GET x) (INT.CONST 1)) nil)
 							(ENDPROGRAM)
 					`}}))
-					(LOCAL.SET $1 (FUNC.NEW inc (PARAMETERS x) {${xjs.String.dedent`
+					(GLOBAL.SET $1 (FUNC.NEW inc (PARAMETERS x) {${xjs.String.dedent`
 						"block-0":
 							(RETURN (FLOAT.ADD (PARAM.GET x) (FLOAT.CONST 1.0)) nil)
 							(ENDPROGRAM)

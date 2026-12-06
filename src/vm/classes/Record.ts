@@ -33,12 +33,12 @@ class VmRecord implements HasFuncData {
 
 	/** Return whether the given record has a property with the given key. */
 	public hasKey(record: binaryen.ExpressionRef /* (ref $Record) */, key: binaryen.ExpressionRef /* i64 */): binaryen.ExpressionRef /* i32 */ {
-		return this.vm.mod.wasm.call('Record.has-key', [record, key], binaryen.Type.i32);
+		return this.vm.wasm.call('Record.has-key', [record, key], binaryen.Type.i32);
 	}
 
 	/** Get the value in a record at the given key. */
 	public get(record: binaryen.ExpressionRef /* (ref $Record) */, key: binaryen.ExpressionRef /* i64 */): binaryen.ExpressionRef /* (ref $Value) */ {
-		return this.vm.mod.wasm.call('Record.get', [record, key], this.vm.reftype.Value);
+		return this.vm.wasm.call('Record.get', [record, key], this.vm.reftype.Value);
 	}
 }
 export {VmRecord as Record};

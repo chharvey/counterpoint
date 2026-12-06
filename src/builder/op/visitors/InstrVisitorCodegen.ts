@@ -42,7 +42,7 @@ export class InstrVisitorCodegen extends InstrVisitor<binaryen.ExpressionRef /* 
 	public constructor(private readonly cg: CodeGenerator) {
 		super();
 		this.#valueVisitorCodegen = new ValueVisitorCodegen(cg);
-		this.wasm     = cg.mod.wasm;
+		this.wasm     = cg.wasm;
 		this.heaptype = cg.vm.heaptype;
 		this.reftype  = cg.vm.reftype;
 	}
@@ -67,11 +67,12 @@ export class InstrVisitorCodegen extends InstrVisitor<binaryen.ExpressionRef /* 
 			}
 			case VarScope.PARAM: {
 				return this.wasm.array.set(
-					this.wasm.local.get(1, this.reftype.Tuple),
+					this.wasm.local.get(1, this.reftype.Params),
 					this.wasm.i32.const(Number(instr.index)),
 					value,
 				);
 			}
+			// FIXME: captures should not be writable
 			case VarScope.CAPT: {
 				return this.wasm.array.set(
 					this.wasm.local.get(0, this.reftype.Tuple),
