@@ -1,6 +1,5 @@
 import * as assert from 'node:assert';
 import {
-	type BuilderSymbol,
 	type Builder,
 	OP,
 } from '../../../index.ts';
@@ -76,14 +75,14 @@ export class ExprVisitorBuild extends EXPR.ExprVisitor<OP.Value> {
 			builder = (expr.parent.parent as Functionlike).parent!.builder;
 		}
 
-		const found_local: [number, BuilderSymbol] | undefined = builder.locals  .entries().toArray().toReversed().find(([_, schema]) => schema === symbol);
-		const found_param: [number, BuilderSymbol] | undefined = builder.params  .entries().toArray().toReversed().find(([_, schema]) => schema === symbol);
-		const found_capt:  [number, BuilderSymbol] | undefined = builder.captures.entries().toArray().toReversed().find(([_, schema]) => schema === symbol);
+		const local_idx: number | undefined = builder.locals  .entries().toArray().toReversed().find(([_, schema])   => schema === symbol)?.[0];
+		const param_idx: number | undefined = builder.params  .entries().toArray().toReversed().find(([_, schema])   => schema === symbol)?.[0];
+		const capt_idx:  number | undefined = builder.captures.entries().toArray().toReversed().find(([_, [schema]]) => schema === symbol)?.[0];
 
 		return (
-			found_local !== undefined ? new OP.Get(OP.VarScope.LOCAL, symbol) :
-			found_param !== undefined ? new OP.Get(OP.VarScope.PARAM, symbol, BigInt(found_param[0])) :
-			found_capt  !== undefined ? new OP.Get(OP.VarScope.CAPT,  symbol, BigInt(found_capt[0])) :
+			local_idx !== undefined ? new OP.Get(OP.VarScope.LOCAL, symbol) :
+			param_idx !== undefined ? new OP.Get(OP.VarScope.PARAM, symbol, BigInt(param_idx)) :
+			capt_idx  !== undefined ? new OP.Get(OP.VarScope.CAPT,  symbol, BigInt(capt_idx)) :
 			new OP.Get(OP.VarScope.GLOBAL, symbol)
 		);
 	}
@@ -406,8 +405,6 @@ export class ExprVisitorBuild extends EXPR.ExprVisitor<OP.Value> {
 	@memoizePerNode
 	public override visitFunction(expr: EXPR.Function): OP.Value {
 		new AstNodeVisitorBuild().visitFunctionlike(expr);
-		expr.captures.forEach((capt) => expr.builder.upvalues.push(this.visit(capt.variable)));
-
 		return new OP.FuncNew(expr.type as TYPE.Function, '', expr.source.replaceAll(/\s+/g, ' '), expr.builder);
 	}
 
