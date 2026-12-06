@@ -6,7 +6,7 @@ import {
 	type CplConfig,
 	CONFIG_DEFAULT,
 } from '../core/index.ts';
-import {Program} from './Program.ts';
+import {WASM_MODULE, Program} from './Program.ts';
 
 
 
@@ -282,14 +282,17 @@ export class Cli {
 	 * @param cwd the current working directory, `process.cwd()`
 	 */
 	public async run(cwd: string): Promise<[string, ...unknown[]]> {
-		const inputfilepath: string                = this.inputPath(cwd);
-		const bytes:         Promise<BufferSource> = fs.promises.readFile(inputfilepath);
+		const wat_binary:    Promise<WebAssembly.Instance> = WebAssembly.instantiate(WASM_MODULE.emitBinary());
+		const inputfilepath: string                        = this.inputPath(cwd);
+		const bytes:         Promise<BufferSource>         = fs.promises.readFile(inputfilepath);
 		return [
 			xjs.String.dedent`
 				Executing………
 				Binary path: ${inputfilepath}
 			`.trimStart(),
-			...(Object.values((await WebAssembly.instantiate(await bytes)).instance.exports) as Array<() => unknown>).map((func) => func()),
+			...(Object.values((await WebAssembly.instantiate(await bytes, {
+				wat: (await wat_binary).exports,
+			})).instance.exports) as Array<() => unknown>).map((func) => func()),
 		];
 	}
 }

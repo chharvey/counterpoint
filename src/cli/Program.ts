@@ -15,7 +15,7 @@ import {CodeGenerator} from '../code-generator/index.ts';
 
 
 
-const WASM_MODULE = binaryen.parseText(
+export const WASM_MODULE = binaryen.parseText(
 	await fs.promises.readFile(path.join(import.meta.dirname, '../../dist/vm/module.wat'), 'utf8'),
 	(0
 		| binaryen.Feature.NontrappingFPToInt
