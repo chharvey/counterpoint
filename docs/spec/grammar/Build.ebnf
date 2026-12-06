@@ -114,7 +114,9 @@ IS([Value Class]) -> Boolean;
 
 DROP([Value]);
 
-LOCAL.DECL(SymbolSchemaVar|native-string Type);
+LOCAL.DECL (SymbolSchemaVar|native-string Type);
+GLOBAL.DECL(SymbolSchemaVar|native-string Type)
+
 LOCAL.SET (SymbolSchemaVar|native-string [Value]);
 PARAM.SET (SymbolSchemaVar|native-string [Value] native-bigint);
 CAPT.SET  (SymbolSchemaVar|native-string [Value] native-bigint);

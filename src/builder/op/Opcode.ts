@@ -134,7 +134,10 @@ export enum OpCode {
 	PHI,
 
 	DROP,
+
 	LOCAL_DECL,
+	GLOBAL_DECL,
+
 	LOCAL_SET,
 	PARAM_SET,
 	CAPT_SET,

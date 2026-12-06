@@ -174,7 +174,7 @@ export class Builder {
 
 	/** Utility method for pushing an `OP.Decl` instruction and pushing the target to locals. */
 	public declareLocal(target: OP.Decl['target']): void {
-		this.pushInstruction(new OP.Decl(target)); // first rethrows error
+		this.pushInstruction(new OP.Decl(OP.VarScope.LOCAL, target)); // first rethrows error
 		this.locals.push(target);
 	}
 

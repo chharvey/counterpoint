@@ -304,7 +304,8 @@ Codegen((FUNC.NEW `source` `instructions`)) := [
 
 Codegen((DROP `v`)) := (drop `Codegen(v)`);
 
-Codegen((LOCAL.DECL `id` `type`)) := (local.set ‹index› `id` (struct.new_default $Value));
+Codegen((LOCAL.DECL  `id` `type`)) := (local.set  ‹index› `id` (struct.new_default $Value));
+Codegen((GLOBAL.DECL `id` `type`)) := (global.set ‹index› `id` (struct.new_default $Value));
 
 Codegen((LOCAL.SET  `id` `v`)) := (local.set `id` `Codegen(v)`);
 Codegen((PARAM.SET  `id` `v`)) := (array.set $Params (local.get $params)   ‹index› `Codegen(v)`);
