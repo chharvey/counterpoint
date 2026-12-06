@@ -37,6 +37,6 @@ export class Property implements HasFuncData {
 	 * When growing/shrinking an array, tombstones are not copied over to the new array.
 	 */
 	public get TOMBSTONE(): binaryen.ExpressionRef /* (ref $Property) */ {
-		return this.vm.mod.wasm.global.get('Property.TOMBSTONE', this.vm.reftype.Property);
+		return this.vm.wasm.global.get('Property.TOMBSTONE', this.vm.reftype.Property);
 	}
 }

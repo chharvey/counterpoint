@@ -15,6 +15,7 @@ import {CodeGenerator} from '../code-generator/index.ts';
 
 
 
+/** The Binaryen module that holds static types and functions, independent of any source program. */
 export const WASM_MODULE = binaryen.parseText(
 	await fs.promises.readFile(path.join(import.meta.dirname, '../../dist/vm/module.wat'), 'utf8'),
 	(0
@@ -33,7 +34,7 @@ export class Program {
 	/** An AST goal produced by a Decorator. */
 	readonly #astGoal: AST.Goal;
 
-
+	/** The Binaryen module holding the generated code. */
 	readonly #mod: binaryen.Module = new binaryen.Module();
 
 

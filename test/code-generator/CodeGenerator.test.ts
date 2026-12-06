@@ -19,7 +19,7 @@ test.suite('CodeGenerator', () => {
 
 	test.beforeEach(() => {
 		cg   = new CodeGenerator();
-		wasm = cg.mod.wasm;
+		wasm = cg.wasm;
 	});
 
 

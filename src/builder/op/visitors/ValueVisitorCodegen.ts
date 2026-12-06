@@ -58,7 +58,7 @@ export class ValueVisitorCodegen extends ValueVisitor<binaryen.ExpressionRef /* 
 
 	public constructor(private readonly cg: CodeGenerator) {
 		super();
-		this.wasm        = cg.mod.wasm;
+		this.wasm        = cg.wasm;
 		this.heaptype    = cg.vm.heaptype;
 		this.reftype     = cg.vm.reftype;
 	}
@@ -66,7 +66,7 @@ export class ValueVisitorCodegen extends ValueVisitor<binaryen.ExpressionRef /* 
 
 	@noopMethod(memoizePerCode)
 	public override visitTrap(_val: Trap): binaryen.ExpressionRef /* (ref $Value) */ {
-		return this.cg.mod.wasm.unreachable();
+		return this.wasm.unreachable();
 	}
 
 	@memoizePerCode

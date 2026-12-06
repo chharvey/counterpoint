@@ -17,8 +17,8 @@ export class Drop extends Instruction {
 
 	/* eslint-disable */
 	#optimizationStrategy(this: any, cg: CodeGenerator): number {
-		if (!this.expr || !!this.expr.fold()) return cg.mod.wasm.nop();
-		return cg.mod.wasm.drop(this.expr!.build());
+		if (!this.expr || !!this.expr.fold()) return cg.wasm.nop();
+		return cg.wasm.drop(this.expr!.build());
 	}
 	/* eslint-enable */
 }

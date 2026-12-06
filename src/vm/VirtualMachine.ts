@@ -426,6 +426,9 @@ const TYPES: {
 
 
 
+/**
+ * Provides an interface to the WASM module written for Counterpoint.
+ */
 export class VirtualMachine {
 	/** A lookup table for heap types created by a Binaryen TypeBuilder. */
 	public readonly heaptype: HeaptypeRegistry;
@@ -435,6 +438,9 @@ export class VirtualMachine {
 
 	/** A registry of reference-null types. */
 	public readonly reftypeNull: ReftypeNullRegistry;
+
+	/** An expression-builder for generating WASM expressions. */
+	public readonly wasm: binaryen.ExpressionBuilder;
 
 	public readonly globalImportDataMap: ReadonlyMap<string, {readonly name: string, readonly type: binaryen.Type}>;
 
@@ -452,15 +458,14 @@ export class VirtualMachine {
 	public readonly op       = ops(this);
 
 
-	public constructor(
-		/** The Binaryen module that holds static types and functions, independent of any source program. */
-		public readonly mod: binaryen.Module,
-	) {
+	public constructor(mod: binaryen.Module) {
 		({
 			heaptypeRegistry:    this.heaptype,
 			reftypeRegistry:     this.reftype,
 			reftypeNullRegistry: this.reftypeNull,
 		} = TYPES);
+
+		this.wasm = mod.wasm;
 
 		this.globalImportDataMap = new Map([
 			['Property#TOMBSTONE', {name: 'Property.TOMBSTONE', type: this.reftype.Property}],

@@ -198,7 +198,7 @@ export class Builder {
 		const term_visitor  = new OP.TermVisitorCodegen(cg, relooper);
 
 		// code-gen & register all blocks before code-genning terminators
-		this.#blocks.forEach((block) => cg.registerBlockRef(block.label, relooper.addBlock(cg.mod.wasm.block(
+		this.#blocks.forEach((block) => cg.registerBlockRef(block.label, relooper.addBlock(cg.wasm.block(
 			block.label,
 			block.instructions.map((instr) => instr_visitor.visit(instr)),
 		))));

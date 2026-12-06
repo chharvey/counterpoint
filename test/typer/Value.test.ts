@@ -363,7 +363,7 @@ test.suite('Value', () => {
 		});
 
 		test.test('Symbol', () => {
-			const {vm: {Vect, Value}, mod: {wasm}} = cg;
+			const {wasm, vm: {Vect, Value}} = cg;
 			return assertEqualBins(
 				new VALUE.Symbol(0x100n, 'hello').codegen(cg),
 				Value.fromNat(Vect.newNat(wasm.i64.const(0x100n))),
@@ -386,7 +386,7 @@ test.suite('Value', () => {
 				(42n ** 2n * 420n) % (2n ** 63n),
 				(-5n) ** (2n * 3n),
 			];
-			const {vm: {Vect, Value}, mod: {wasm}} = cg;
+			const {wasm, vm: {Vect, Value}} = cg;
 			return assertEqualBins(
 				data.map((x) => new VALUE.Integer(x).codegen(cg)),
 				data.map((x) => Value.fromInt(Vect.newInt(wasm.i64.const(x)))),
@@ -401,7 +401,7 @@ test.suite('Value', () => {
 				].map((x) => BigInt(Math.trunc(x))),
 				(42n ** 2n * 420n) % (2n ** 64n),
 			];
-			const {vm: {Vect, Value}, mod: {wasm}} = cg;
+			const {wasm, vm: {Vect, Value}} = cg;
 			return assertEqualBins(
 				data.map((x) => new VALUE.Natural(x).codegen(cg)),
 				data.map((x) => Value.fromNat(Vect.newNat(wasm.i64.const(x)))),
@@ -418,14 +418,14 @@ test.suite('Value', () => {
 					3.0 - 2.7,
 					/* eslint-enable @stylistic/list-style */
 				];
-				const {vm: {Vect, Value}, mod: {wasm}} = cg;
+				const {wasm, vm: {Vect, Value}} = cg;
 				return assertEqualBins(
 					data.map((x) => new VALUE.Float(x).codegen(cg)),
 					data.map((x) => Value.fromFloat(Vect.newFloat(wasm.f64.const(x)))),
 				);
 			});
 			test.test('builds `0.0` and `-0.0` differently.', () => {
-				const {vm: {Vect, Value}, mod: {wasm}} = cg;
+				const {wasm, vm: {Vect, Value}} = cg;
 				return assertEqualBins(
 					[0.0, -0.0].map((x) => new VALUE.Float(x).codegen(cg)),
 					[wasm.f64.const(0.0), wasm.f64.ceil(wasm.f64.const(-0.5))].map((c) => Value.fromFloat(Vect.newFloat(c))),
@@ -434,7 +434,7 @@ test.suite('Value', () => {
 		});
 
 		test.test('String', () => {
-			const {vm: {Value}, mod: {wasm}} = cg;
+			const {wasm, vm: {Value}} = cg;
 			return assertEqualBins(
 				new VALUE.String('hello').codegen(cg),
 				Value.fromString(cg.codegenString([0x68, 0x65, 0x6c, 0x6c, 0x6f].map((c) => wasm.i32.const(c)))),

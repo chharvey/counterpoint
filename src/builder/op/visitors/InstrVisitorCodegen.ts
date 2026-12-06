@@ -42,7 +42,7 @@ export class InstrVisitorCodegen extends InstrVisitor<binaryen.ExpressionRef /* 
 	public constructor(private readonly cg: CodeGenerator) {
 		super();
 		this.#valueVisitorCodegen = new ValueVisitorCodegen(cg);
-		this.wasm     = cg.mod.wasm;
+		this.wasm     = cg.wasm;
 		this.heaptype = cg.vm.heaptype;
 		this.reftype  = cg.vm.reftype;
 	}

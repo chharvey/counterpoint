@@ -19,7 +19,7 @@ export function utils(vm: VirtualMachine) {
 
 
 		capacityNeeded: (param0: binaryen.ExpressionRef /* i32 */): binaryen.ExpressionRef /* i32 */ => (
-			vm.mod.wasm.call('util:capacity-needed', [param0], binaryen.Type.i32)
+			vm.wasm.call('util:capacity-needed', [param0], binaryen.Type.i32)
 		),
 	} as const;
 }

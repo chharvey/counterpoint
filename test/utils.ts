@@ -301,7 +301,7 @@ export function setupScript(
 		cg,
 		stmts:   goal.block.children,
 		builder: goal.builder,
-		wasm:    cg.mod.wasm,
+		wasm:    cg.wasm,
 
 		visitors: {
 			refCheck:  visitor_ref_check,

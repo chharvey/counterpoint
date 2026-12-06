@@ -13,7 +13,7 @@ test.suite('Program', () => {
 	test.suite('#setupMain', () => {
 		test.test('empty WASM module validates successfully.', () => {
 			const cg = new CodeGenerator();
-			new Program('').setupMain(cg, cg.mod.wasm.nop()); // assert does not throw
+			new Program('').setupMain(cg, cg.wasm.nop()); // assert does not throw
 		});
 
 		test.test('nonempty WASM module validates successfully.', () => {

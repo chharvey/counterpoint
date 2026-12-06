@@ -69,10 +69,13 @@ export class CodeGenerator {
 	/** A map containing code-generated `CfgNode`s. */
 	readonly #blockRefs = new Map<string, binaryen.RelooperBlockRef>();
 
+	/** An expression-builder for generating WASM expressions. */
+	public readonly wasm: binaryen.ExpressionBuilder;
+
 	/** Virtual Machine for access to heap types and VM functions. */
 	public readonly vm: VirtualMachine;
 
-	/** The Binaryen module holding the generated code. */
+	/** @deprecated */
 	public readonly mod: binaryen.Module;
 
 
@@ -83,6 +86,7 @@ export class CodeGenerator {
 	) {
 		this.mod = mod ?? new binaryen.Module();
 		this.vm  = vm ?? new VirtualMachine(this.mod);
+		this.wasm = this.mod.wasm;
 	}
 
 	/**
@@ -92,7 +96,7 @@ export class CodeGenerator {
 	 * @return      the new local variable
 	 */
 	public newLocal(value: binaryen.ExpressionRef, typ?: binaryen.Type): Local {
-		const local = new Local(this.mod.wasm, this.paramCount + this.#locals.size, value, typ);
+		const local = new Local(this.wasm, this.paramCount + this.#locals.size, value, typ);
 		this.#locals.add(local);
 		return local;
 	}
@@ -122,7 +126,7 @@ export class CodeGenerator {
 	public setLocal(schema: BuilderSymbol, value: binaryen.ExpressionRef, typ?: binaryen.Type): boolean {
 		let did: boolean = false;
 		if (!this.getLocal(schema)) {
-			this.#locals.add(new Local(this.mod.wasm, this.paramCount + this.#locals.size, value, typ, schema));
+			this.#locals.add(new Local(this.wasm, this.paramCount + this.#locals.size, value, typ, schema));
 			did = true;
 		}
 		return did;
@@ -174,7 +178,7 @@ export class CodeGenerator {
 	private setGlobal(name: string, value: binaryen.ExpressionRef, typ?: binaryen.Type): boolean {
 		let did: boolean = false;
 		if (!this.getGlobal(name)) {
-			this.#globals.add(new Global(this.mod.wasm, name, value, typ));
+			this.#globals.add(new Global(this.wasm, name, value, typ));
 			did = true;
 		}
 		return did;
@@ -272,7 +276,7 @@ export class CodeGenerator {
 	 * @returns a `(struct.new $Value)` holding an encoding of the argument (or `unreachable` if given)
 	 */
 	public newProperty(key: bigint, arg: binaryen.ExpressionRef /* unreachable | (ref $Value) | (ref null $Value) */): binaryen.ExpressionRef /* (ref $Property) */ {
-		const {vm: {heaptype, reftype, reftypeNull}, mod: {wasm}} = this;
+		const {wasm, vm: {heaptype, reftype, reftypeNull}} = this;
 		switch (binaryen.getExpressionType(arg)) {
 			case binaryen.Type.unreachable: {
 				return arg;
@@ -301,7 +305,7 @@ export class CodeGenerator {
 	 * @return      `(array.new_fixed $String <...items>)`
 	 */
 	public codegenString(units: readonly (binaryen.ExpressionRef /* i32 */)[] = []): binaryen.ExpressionRef /* (ref $String) */ {
-		return this.mod.wasm.array.new_fixed(this.vm.heaptype.String, units);
+		return this.wasm.array.new_fixed(this.vm.heaptype.String, units);
 	}
 
 	/**
@@ -310,7 +314,7 @@ export class CodeGenerator {
 	 * @return      `(array.new_fixed $Tuple <...items>)`
 	 */
 	public codegenTuple(items: readonly (binaryen.ExpressionRef /* (ref $Value) */)[] = []): binaryen.ExpressionRef /* (ref $Tuple) */ {
-		return this.mod.wasm.array.new_fixed(this.vm.heaptype.Tuple, items);
+		return this.wasm.array.new_fixed(this.vm.heaptype.Tuple, items);
 	}
 
 	/**
@@ -322,7 +326,7 @@ export class CodeGenerator {
 	public codegenRecord(props: ReadonlyMap<bigint, binaryen.ExpressionRef /* (ref $Property) */> = new Map()): binaryen.ExpressionRef /* (ref $Record) */ {
 		const entries = new Array<binaryen.ExpressionRef /* (ref $Property) */ | undefined>(props.size);
 		props.forEach((code, id) => insert_entry(entries, Number(id) % entries.length, code));
-		return this.mod.wasm.array.new_fixed(this.vm.heaptype.Record, entries as (binaryen.ExpressionRef /* (ref $Property) */)[]);
+		return this.wasm.array.new_fixed(this.vm.heaptype.Record, entries as (binaryen.ExpressionRef /* (ref $Property) */)[]);
 	}
 
 	/**
@@ -332,7 +336,7 @@ export class CodeGenerator {
 	 * @return      `(struct.new $List <count> (array.new_fixed $ListArray <...items>))`
 	 */
 	public codegenList(items: readonly (binaryen.ExpressionRef /* (ref $Value) */)[] = []): binaryen.ExpressionRef /* (ref $List) */ {
-		const {vm: {heaptype}, mod: {wasm}} = this;
+		const {wasm, vm: {heaptype}} = this;
 		let capacity: number = 8;
 		let array: binaryen.ExpressionRef/* (ref $ListArray) */;
 		if (!items.length) {
@@ -361,7 +365,7 @@ export class CodeGenerator {
 	 * @return      `(struct.new $Dict <count> (array.new_fixed $DictArray <...props>))`
 	 */
 	public codegenDict(props: ReadonlyMap<bigint, binaryen.ExpressionRef /* (ref $Property) */> = new Map()): binaryen.ExpressionRef /* (ref $Dict) */ {
-		const {vm: {heaptype}, mod: {wasm}} = this;
+		const {wasm, vm: {heaptype}} = this;
 		let capacity: number = 8;
 		let array: binaryen.ExpressionRef/* (ref $DictArray) */;
 		if (!props.size) {
@@ -402,7 +406,7 @@ export class CodeGenerator {
 	 * @return      `(struct.new $Map <count> (array.new_fixed $MapArray <...cases>))`
 	 */
 	public codegenMap(cases: ReadonlyMap<binaryen.ExpressionRef /* (ref $Value) */, binaryen.ExpressionRef /* (ref $Value) */> = new Map()): binaryen.ExpressionRef /* (ref $Map) */ {
-		const {vm: {heaptype, reftype, Map: VmMap}, mod: {wasm}} = this;
+		const {wasm, vm: {heaptype, reftype, Map: VmMap}} = this;
 		let capacity: number = 8;
 		while (cases.size > capacity * CodeGenerator.#LOAD_FACTOR) {
 			capacity *= 2;
@@ -430,7 +434,7 @@ export class CodeGenerator {
 	 * @return         `(struct.new $Closure ...)`
 	 */
 	public codegenClosure(arity: bigint, upvalues: readonly (binaryen.ExpressionRef /* (ref $Value) */)[], builder: Builder): binaryen.ExpressionRef /* (ref $Closure) */ {
-		const {vm: {heaptype, reftypeNull}, mod: {wasm}} = this;
+		const {wasm, vm: {heaptype, reftypeNull}} = this;
 		const fn_name: string = `func-${this.#funcCounter++}`;
 		const cg = new CodeGenerator(this.vm, this.mod, 2);
 		const body: binaryen.ExpressionRef /* void */ = builder.codegen(cg); // need to code-gen first before getting all locals below
@@ -456,7 +460,7 @@ export class CodeGenerator {
 	 * @return        `(struct.new $Exception <message> <cause?>)`
 	 */
 	public codegenException(message: binaryen.ExpressionRef /* (ref $Cpl-String) */, cause?: binaryen.ExpressionRef /* (ref $Exception) */): binaryen.ExpressionRef /* (ref $Exception) */ {
-		const {vm: {heaptype, Object: VmObject, Class: VmClass}, mod: {wasm}} = this;
+		const {wasm, vm: {heaptype, Object: VmObject, Class: VmClass}} = this;
 		return wasm.struct.new([
 			VmClass.EXCEPTION,
 			wasm.ref.null(heaptype.Dict),
@@ -472,7 +476,7 @@ export class CodeGenerator {
 	 * @return      `(struct.new $Maybe <value?>)`
 	 */
 	public codegenMaybe(value?: binaryen.ExpressionRef /* (ref $Value) */): binaryen.ExpressionRef /* (ref $Maybe) */ {
-		const {vm: {heaptype, Object: VmObject, Class: VmClass}, mod: {wasm}} = this;
+		const {wasm, vm: {heaptype, Object: VmObject, Class: VmClass}} = this;
 		return value === undefined ? wasm.struct.new([
 			VmClass.NONE,
 			wasm.ref.null(heaptype.Dict),
@@ -495,7 +499,7 @@ export class CodeGenerator {
 	 * @return         `(struct.new $Result <value?> <reason?>)`
 	 */
 	public codegenResult(is_ok: boolean, argument: binaryen.ExpressionRef /* (ref $Value) | (ref $Exception) */): binaryen.ExpressionRef /* (ref $Result) */ {
-		const {vm: {heaptype, Object: VmObject, Class: VmClass}, mod: {wasm}} = this;
+		const {wasm, vm: {heaptype, Object: VmObject, Class: VmClass}} = this;
 		return wasm.struct.new(is_ok ? [
 			VmClass.OK,
 			wasm.ref.null(heaptype.Dict),
