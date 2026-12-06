@@ -34,15 +34,15 @@ export class Program {
 		return this.#astGoal.builder;
 	}
 
+	public interpret(): void {
+		return this.#build().interpret(new Interpreter());
+	}
+
 	@memoizeMethod
 	#precompile(): CodeGenerator {
 		const cg = new CodeGenerator();
 		cg.setupMain(this.#build().codegen(cg));
 		return cg;
-	}
-
-	public interpret(): void {
-		return this.#build().interpret(new Interpreter());
 	}
 
 	/**
