@@ -208,7 +208,7 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 					(ENDPROGRAM)
 			`.trim());
 		});
-		test.test('nested captures.', {expectFailure: true}, () => {
+		test.test('nested captures.', () => {
 			assert.strictEqual(setupScript(`{
 				val x: str = "hello";
 				func outer() with (x): \\() => \\() => str {
@@ -226,13 +226,13 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 					(GLOBAL.DECL <Function> $0)
 					(LOCAL.DECL <str> x)
 					(LOCAL.SET x (STR.CONST "hello"))
-					(GLOBAL.SET $0 (FUNC.NEW outer {${xjs.String.dedent`
+					(GLOBAL.SET $0 (FUNC.NEW outer (CAPTURES x) {${xjs.String.dedent`
 						"block-0":
 							(GLOBAL.DECL <Function> $0)
-							(GLOBAL.SET $0 (FUNC.NEW middle {${xjs.String.dedent`
+							(GLOBAL.SET $0 (FUNC.NEW middle (CAPTURES x) {${xjs.String.dedent`
 								"block-0":
 									(GLOBAL.DECL <Function> $0)
-									(GLOBAL.SET $0 (FUNC.NEW inner {${xjs.String.dedent`
+									(GLOBAL.SET $0 (FUNC.NEW inner (CAPTURES x) {${xjs.String.dedent`
 										"block-0":
 											(RETURN (CAPT.GET x) nil)
 											(ENDPROGRAM)
@@ -255,7 +255,7 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 					(ENDPROGRAM)
 			`.trim());
 		});
-		test.test('forward references within function bodies.', {expectFailure: true}, () => {
+		test.test('forward references within function bodies.', () => {
 			assert.strictEqual(setupScript(`{
 				func z(): void {
 					x.();
@@ -266,20 +266,23 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 				z.();
 			}`, {codegen: false}).builder.print(), xjs.String.dedent`
 				"block-0":
-					(DECL <Function> z)
-					(DECL <Function> x)
-					(SET z (FUNC.NEW {${xjs.String.dedent`
+					(GLOBAL.DECL <Function> $0)
+					(GLOBAL.DECL <Function> $1)
+					(GLOBAL.SET $0 (FUNC.NEW z {${xjs.String.dedent`
 						"block-0":
-							(DROP (CALL (GET x)))
+							(DROP (CALL (GLOBAL.GET $1)))
 							(RETURN void nil)
+							(ENDPROGRAM)
 					`}}))
-					(DECL <int> y)
-					(SET y (INT.CONST 42))
-					(SET x (FUNC.NEW {${xjs.String.dedent`
+					(LOCAL.DECL <int> y)
+					(LOCAL.SET y (INT.CONST 42))
+					(GLOBAL.SET $1 (FUNC.NEW x (CAPTURES y) {${xjs.String.dedent`
 						"block-0":
-							(RETURN (INT.ADD (GET y) (INT.CONST 1)))
+							(RETURN (INT.ADD (CAPT.GET y) (INT.CONST 1)) nil)
+							(ENDPROGRAM)
 					`}}))
-					(DROP (CALL (GET z)))
+					(DROP (CALL (GLOBAL.GET $0)))
+					(ENDPROGRAM)
 			`.trim());
 		});
 		test.test('parameters and return statement.', () => {
