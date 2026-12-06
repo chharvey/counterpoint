@@ -74,6 +74,12 @@ export class SymbolSchemaVar extends SymbolSchema {
 	 */
 	public irType: TYPE.Type = TYPE.NOTHING;
 
+	/**
+	 * Whether the variable is ever ref-captured
+	 * and therefore must be stored in the global environment.
+	 */
+	public inEnv: boolean = false;
+
 	public constructor(
 		id:   bigint,
 		node: Serializable,
