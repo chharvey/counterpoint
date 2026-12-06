@@ -62,7 +62,7 @@ export class Program {
 
 	@memoizeMethod
 	#precompile(): binaryen.Module {
-		const cg = new CodeGenerator();
+		const cg = new CodeGenerator(this.#mod);
 		this.setupMain(cg, this.#build().codegen(cg));
 		return this.#mod;
 	}

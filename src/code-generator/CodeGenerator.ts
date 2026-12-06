@@ -75,18 +75,14 @@ export class CodeGenerator {
 	/** Virtual Machine for access to heap types and VM functions. */
 	public readonly vm: VirtualMachine;
 
-	/** @deprecated */
-	public readonly mod: binaryen.Module;
-
 
 	public constructor(
-		vm?:  VirtualMachine,
-		mod?: binaryen.Module,
-		private readonly paramCount: number = 0,
+		/** Binaryen module for adding functions and using with Relooper. */
+		public  readonly mod:        binaryen.Module = new binaryen.Module(),
+		private readonly paramCount: number          = 0,
 	) {
-		this.mod = mod ?? new binaryen.Module();
-		this.vm  = vm ?? new VirtualMachine(this.mod);
-		this.wasm = this.mod.wasm;
+		this.vm   = new VirtualMachine(mod);
+		this.wasm = mod.wasm;
 	}
 
 	/**
@@ -436,7 +432,7 @@ export class CodeGenerator {
 	public codegenClosure(arity: bigint, upvalues: readonly (binaryen.ExpressionRef /* (ref $Value) */)[], builder: Builder): binaryen.ExpressionRef /* (ref $Closure) */ {
 		const {wasm, vm: {heaptype, reftypeNull}} = this;
 		const fn_name: string = `func-${this.#funcCounter++}`;
-		const cg = new CodeGenerator(this.vm, this.mod, 2);
+		const cg = new CodeGenerator(this.mod, 2);
 		const body: binaryen.ExpressionRef /* void */ = builder.codegen(cg); // need to code-gen first before getting all locals below
 		this.mod.functions.add(
 			fn_name,
