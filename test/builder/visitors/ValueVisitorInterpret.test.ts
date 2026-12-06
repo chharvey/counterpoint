@@ -273,7 +273,7 @@ test.suite('ValueVisitorInterpret#visit', () => {
 
 	test.test('TupleHas', () => {
 		// there exists no syntax for Tuple has, so constructing it manually
-		const tuple: OP.Value = new AST.ExprVisitorBuild(new Builder()).visit(AST.EXPR.Tuple.fromSource('(10, 20)'));
+		const tuple: OP.Value = new AST.ExprVisitorBuild().visit(AST.EXPR.Tuple.fromSource('(10, 20)'));
 		const VISITOR         = new OP.ValueVisitorInterpret(new Interpreter());
 		return assert_equal_values(new Map<VALUE.Value, VALUE.Boolean>([
 			[VISITOR.visit(new OP.TupleHas(tuple, 1n)), VALUE.TRUE],
@@ -284,7 +284,7 @@ test.suite('ValueVisitorInterpret#visit', () => {
 
 	test.test('RecordHas', () => {
 		// there exists no syntax for Record has, so constructing it manually
-		const record: OP.Value = new AST.ExprVisitorBuild(new Builder()).visit(AST.EXPR.Record.fromSource('(a= 10, c= 20)'));
+		const record: OP.Value = new AST.ExprVisitorBuild().visit(AST.EXPR.Record.fromSource('(a= 10, c= 20)'));
 		const VISITOR          = new OP.ValueVisitorInterpret(new Interpreter());
 		return assert_equal_values(new Map<VALUE.Value, VALUE.Boolean>([
 			[VISITOR.visit(new OP.RecordHas(record, {keyid: Validator.keyId('a'), keysrc: 'a'})), VALUE.TRUE],
@@ -1070,12 +1070,9 @@ test.suite('ValueVisitorInterpret#visit', () => {
 			`;
 			let expecteds: readonly VALUE.Value[];
 			test.before(() => {
-				const builder      = new Builder();
 				const interp       = new Interpreter();
-				const expr_visitor = new AST.ExprVisitorBuild(builder);
 				const code_visitor = new OP.OpcodeVisitorInterpret(interp);
-				srcs.forEach((src) => builder.pushInstruction(new OP.Drop(expr_visitor.visit(AST.EXPR.Expression.fromSource(src)).asTac(builder))));
-				builder.instructions.forEach((instr) => code_visitor.visit(instr));
+				setupScript(`{ ${srcs.join(';\n')}; }`).builder.instructions.forEach((instr) => code_visitor.visit(instr));
 				expecteds = interp.drops;
 			});
 			test.suite('returns native `instanceof`.', () => {

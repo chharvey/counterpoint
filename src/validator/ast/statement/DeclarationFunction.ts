@@ -1,4 +1,10 @@
-import {assert_instanceof} from '../../../lib/index.ts';
+import {
+	Builder,
+} from '../../../index.ts';
+import {
+	assert_instanceof,
+	memoizeGetter,
+} from '../../../lib/index.ts';
 import {
 	type CplConfig,
 	CONFIG_DEFAULT,
@@ -38,5 +44,12 @@ export class DeclarationFunction extends Statement implements Functionlike {
 		if (this.identifier) {
 			this.id = Validator.cookTokenIdentifier(this.identifier.source);
 		}
+	}
+
+
+	// cannot set a field in constructor because need access to parent node
+	@memoizeGetter
+	public override get builder(): Builder {
+		return new Builder(super.builder);
 	}
 }

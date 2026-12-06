@@ -78,7 +78,7 @@ export class Dict implements HasFuncData {
 	 * “Live” elements are non-null, non-tombstone properties.
 	 */
 	public count(dict: binaryen.ExpressionRef /* (ref $Dict) */): binaryen.ExpressionRef /* i32 */ {
-		return this.vm.mod.wasm.call('Dict.count', [dict], binaryen.Type.i32);
+		return this.vm.wasm.call('Dict.count', [dict], binaryen.Type.i32);
 	}
 
 	/**
@@ -98,7 +98,7 @@ export class Dict implements HasFuncData {
 	 * 	- if a non-null, “live” Property is returned, it was deleted from the Dict and replaced with a tombstone; *do not* change the Dict’s size (as tombstones are still counted)
 	 */
 	public find(dict: binaryen.ExpressionRef /* (ref $Dict) */, key: binaryen.ExpressionRef /* i64 */): binaryen.ExpressionRef /* i32 (ref null $Property) */ {
-		return this.vm.mod.wasm.call('Dict.find', [dict, key], binaryen.createType([binaryen.Type.i32, this.vm.reftypeNull.Property]));
+		return this.vm.wasm.call('Dict.find', [dict, key], binaryen.createType([binaryen.Type.i32, this.vm.reftypeNull.Property]));
 	}
 
 	/**
@@ -106,7 +106,7 @@ export class Dict implements HasFuncData {
 	 * If there is no value at the given key, a trap occurs.
 	 */
 	public get(dict: binaryen.ExpressionRef /* (ref $Dict) */, key: binaryen.ExpressionRef /* i64 */): binaryen.ExpressionRef /* (ref $Value) */ {
-		return this.vm.mod.wasm.call('Dict.get', [dict, key], this.vm.reftype.Value);
+		return this.vm.wasm.call('Dict.get', [dict, key], this.vm.reftype.Value);
 	}
 
 	/**
@@ -114,7 +114,7 @@ export class Dict implements HasFuncData {
 	 * This method first reallocates if necessary, then adds the value.
 	 */
 	public set(dict: binaryen.ExpressionRef /* (ref $Dict) */, key: binaryen.ExpressionRef /* i64 */, val: binaryen.ExpressionRef /* (ref $Value) */): binaryen.ExpressionRef /* void */ {
-		return this.vm.mod.wasm.call('Dict.set', [dict, key, val], binaryen.Type.none);
+		return this.vm.wasm.call('Dict.set', [dict, key, val], binaryen.Type.none);
 	}
 
 	/**
@@ -124,48 +124,48 @@ export class Dict implements HasFuncData {
 	 * This method removes the Property first (if found), then reallocates if necessary.
 	 */
 	public delete(dict: binaryen.ExpressionRef /* (ref $Dict) */, key: binaryen.ExpressionRef /* i64 */): binaryen.ExpressionRef /* (ref null $Value) */ {
-		return this.vm.mod.wasm.call('Dict.delete', [dict, key], this.vm.reftypeNull.Value);
+		return this.vm.wasm.call('Dict.delete', [dict, key], this.vm.reftypeNull.Value);
 	}
 
 	/**
 	 * Copy the properties from a given source Record into the destination Dict.
 	 */
 	public copyFromRecord(dest: binaryen.ExpressionRef /* (ref $Dict) */, src: binaryen.ExpressionRef /* (ref $Record) */): binaryen.ExpressionRef /* void */ {
-		return this.vm.mod.wasm.call('Dict.copy-from-record', [dest, src], binaryen.Type.none);
+		return this.vm.wasm.call('Dict.copy-from-record', [dest, src], binaryen.Type.none);
 	}
 
 	/**
 	 * Copy the properties from a given source Dict into the destination Dict.
 	 */
 	public copyFromDict(dest: binaryen.ExpressionRef /* (ref $Dict) */, src: binaryen.ExpressionRef /* (ref $Dict) */): binaryen.ExpressionRef /* void */ {
-		return this.vm.mod.wasm.call('Dict.copy-from-dict', [dest, src], binaryen.Type.none);
+		return this.vm.wasm.call('Dict.copy-from-dict', [dest, src], binaryen.Type.none);
 	}
 
 	/**
 	 * Fill the destination Dict with properties from the source Tuple.
 	 */
 	public fillFromTuple(dest: binaryen.ExpressionRef /* (ref $Dict) */, src: binaryen.ExpressionRef /* (ref $Tuple) */): binaryen.ExpressionRef /* void */ {
-		return this.vm.mod.wasm.call('Dict.fill-from-tuple', [dest, src], binaryen.Type.none);
+		return this.vm.wasm.call('Dict.fill-from-tuple', [dest, src], binaryen.Type.none);
 	}
 
 	/**
 	 * Fill the destination Dict with properties from the source List.
 	 */
 	public fillFromList(dest: binaryen.ExpressionRef /* (ref $Dict) */, src: binaryen.ExpressionRef /* (ref $List) */): binaryen.ExpressionRef /* void */ {
-		return this.vm.mod.wasm.call('Dict.fill-from-list', [dest, src], binaryen.Type.none);
+		return this.vm.wasm.call('Dict.fill-from-list', [dest, src], binaryen.Type.none);
 	}
 
 	/**
 	 * Fill the destination Dict with properties from the source Map (as a Set).
 	 */
 	public fillFromSet(dest: binaryen.ExpressionRef /* (ref $Dict) */, src: binaryen.ExpressionRef /* (ref $Map) */): binaryen.ExpressionRef /* void */ {
-		return this.vm.mod.wasm.call('Dict.fill-from-set', [dest, src], binaryen.Type.none);
+		return this.vm.wasm.call('Dict.fill-from-set', [dest, src], binaryen.Type.none);
 	}
 
 	/**
 	 * Fill the destination Dict with properties from the source Map.
 	 */
 	public fillFromMap(dest: binaryen.ExpressionRef /* (ref $Dict) */, src: binaryen.ExpressionRef /* (ref $Map) */): binaryen.ExpressionRef /* void */ {
-		return this.vm.mod.wasm.call('Dict.fill-from-map', [dest, src], binaryen.Type.none);
+		return this.vm.wasm.call('Dict.fill-from-map', [dest, src], binaryen.Type.none);
 	}
 }

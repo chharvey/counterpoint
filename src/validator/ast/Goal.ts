@@ -1,6 +1,9 @@
 import * as xjs from 'extrajs';
 import type {SyntaxNode} from 'tree-sitter';
-import {ParseError01} from '../../index.ts';
+import {
+	Builder,
+	ParseError01,
+} from '../../index.ts';
 import {
 	type CplConfig,
 	CONFIG_DEFAULT,
@@ -54,6 +57,7 @@ export class Goal extends AstNode {
 
 
 	readonly #validator: Validator;
+	readonly #builder:   Builder;
 
 
 	public constructor(
@@ -63,9 +67,14 @@ export class Goal extends AstNode {
 	) {
 		super(start_node, {}, block ? [block] : undefined);
 		this.#validator = new Validator(config);
+		this.#builder   = new Builder();
 	}
 
 	public override get validator(): Validator {
 		return this.#validator;
+	}
+
+	public override get builder(): Builder {
+		return this.#builder;
 	}
 }

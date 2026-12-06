@@ -35,6 +35,6 @@ export class Case implements HasFuncData {
 	 * When growing/shrinking an array, tombstones are not copied over to the new array.
 	 */
 	public get TOMBSTONE(): binaryen.ExpressionRef /* (ref $Case) */ {
-		return this.vm.mod.wasm.global.get('Case.TOMBSTONE', this.vm.reftype.Case);
+		return this.vm.wasm.global.get('Case.TOMBSTONE', this.vm.reftype.Case);
 	}
 }

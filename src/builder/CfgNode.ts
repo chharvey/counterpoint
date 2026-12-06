@@ -1,9 +1,6 @@
 import * as assert from 'node:assert';
-import type * as binaryen from 'binaryen.ts';
 import * as xjs from 'extrajs';
-import type {CodeGenerator} from '../index.ts';
 import {
-	memoizeMethod,
 	runOnceMethod,
 } from '../lib/index.ts';
 import {OP} from './index.ts';
@@ -66,11 +63,5 @@ export class CfgNode {
 		const code_visitor = new OP.OpcodeVisitorInterpret(interp);
 		this.#instructions.forEach((instr) => code_visitor.visit(instr));
 		return code_visitor.visit(this.#terminator!);
-	}
-
-	@memoizeMethod
-	public codegen(cg: CodeGenerator, relooper: binaryen.Relooper): binaryen.RelooperBlockRef {
-		const instr_visitor = new OP.InstrVisitorCodegen(cg);
-		return relooper.addBlock(cg.mod.wasm.block(this.label, this.#instructions.map((instr) => instr_visitor.visit(instr)))); // leaving off terminator for branching later
 	}
 }

@@ -24,7 +24,7 @@ String Interpret((STR.CONST `s`)) :=
 	1. *Return:* `s`.
 ;
 
-Value! Interpret((LOCAL.GET `id`)) :=
+Value! Interpret(({LOCAL,PARAM,CAPT,GLOBAL}.GET `id`)) :=
 	1. *If* the interpreter’s symbol table contains `id`:
 		1. *Let* `value` be the value stored at `id`.
 		2. *Return:* `value`.
@@ -501,11 +501,11 @@ Nil! Interpret((DROP `v`)) :=
 	1. *Perform:* `Interpret(v)`.
 ;
 
-Nil! Interpret((LOCAL.DECL `id` `type`)) :=
+Nil! Interpret(({LOCAL,GLOBAL}.DECL `id` `type`)) :=
 	1. Set the key `id` to *nil* in the interpreter’s symbol table.
 ;
 
-Nil! Interpret((LOCAL.SET `id` `v`)) :=
+Nil! Interpret(({LOCAL,PARAM,CAPT,GLOBAL}.SET `id` `v`)) :=
 	1. Set the key `id` to the value `Interpret(v)` in the interpreter’s symbol table.
 ;
 

@@ -1,7 +1,7 @@
 import * as assert from 'node:assert';
 import {
 	type BuilderSymbol,
-	Builder,
+	type Builder,
 	OP,
 } from '../../../index.ts';
 import {assert_instanceof} from '../../../lib/index.ts';
@@ -20,8 +20,10 @@ import {
 } from '../../index.ts';
 import {Operator} from '../../Operator.ts';
 import type {CallableClassName} from '../utils-private.ts';
+import type {Functionlike} from '../Functionlike.ts';
 import {Index} from '../Index-.ts';
 import {Key} from '../Key.ts';
+import {Capture} from '../Capture.ts';
 import * as EXPR from '../expression/index.ts';
 import type * as STMT from '../statement/index.ts';
 import {
@@ -38,7 +40,7 @@ export class ExprVisitorBuild extends EXPR.ExprVisitor<OP.Value> {
 	#nodeVisitorBuild?: AstNodeVisitorBuild;
 
 
-	public constructor(private readonly builder: Builder) {
+	public constructor() {
 		super();
 	}
 
@@ -51,10 +53,10 @@ export class ExprVisitorBuild extends EXPR.ExprVisitor<OP.Value> {
 	@memoizePerNode
 	public override visitTemplate(expr: EXPR.Template): OP.Value {
 		return new OP.Template(expr.children.map((c) => {
-			const build: OP.ValueTac = this.visit(c).asTac(this.builder);
+			const build: OP.ValueTac = this.visit(c).asTac(expr.builder);
 			return c.type.isSubtypeOf(TYPE.STR)
 				? build
-				: new OP.Unop(OP.OpCode.STR_FROM, build, TYPE.STR).asTac(this.builder);
+				: new OP.Unop(OP.OpCode.STR_FROM, build, TYPE.STR).asTac(expr.builder);
 		}));
 	}
 
@@ -69,9 +71,14 @@ export class ExprVisitorBuild extends EXPR.ExprVisitor<OP.Value> {
 			return new OP.Get(OP.VarScope.GLOBAL, symbol);
 		}
 
-		const found_local: [number, BuilderSymbol] | undefined = this.builder.locals  .entries().toArray().toReversed().find(([_, schema]) => schema === symbol);
-		const found_param: [number, BuilderSymbol] | undefined = this.builder.params  .entries().toArray().toReversed().find(([_, schema]) => schema === symbol);
-		const found_capt:  [number, BuilderSymbol] | undefined = this.builder.captures.entries().toArray().toReversed().find(([_, schema]) => schema === symbol);
+		let builder: Builder = expr.builder;
+		if (expr.parent instanceof Capture) {
+			builder = (expr.parent.parent as Functionlike).parent!.builder;
+		}
+
+		const found_local: [number, BuilderSymbol] | undefined = builder.locals  .entries().toArray().toReversed().find(([_, schema]) => schema === symbol);
+		const found_param: [number, BuilderSymbol] | undefined = builder.params  .entries().toArray().toReversed().find(([_, schema]) => schema === symbol);
+		const found_capt:  [number, BuilderSymbol] | undefined = builder.captures.entries().toArray().toReversed().find(([_, schema]) => schema === symbol);
 
 		return (
 			found_local !== undefined ? new OP.Get(OP.VarScope.LOCAL, symbol) :
@@ -83,46 +90,46 @@ export class ExprVisitorBuild extends EXPR.ExprVisitor<OP.Value> {
 
 	@memoizePerNode
 	public override visitTuple(expr: EXPR.Tuple): OP.Value {
-		return new OP.CollectionLinearNew(OP.TypeName.TUPLE, expr.children.map((c) => this.visit(c).asTac(this.builder)), expr.type);
+		return new OP.CollectionLinearNew(OP.TypeName.TUPLE, expr.children.map((c) => this.visit(c).asTac(expr.builder)), expr.type);
 	}
 
 	@memoizePerNode
 	public override visitRecord(expr: EXPR.Record): OP.Value {
 		return new OP.RecordNew(new Map(expr.children.map((c) => ([
 			c.key.id,
-			{keysrc: c.key.source, value: this.visit(c.val).asTac(this.builder)},
+			{keysrc: c.key.source, value: this.visit(c.val).asTac(expr.builder)},
 		]))), expr.type);
 	}
 
 	@memoizePerNode
 	public override visitList(expr: EXPR.List): OP.Value {
-		return new OP.CollectionLinearNew(OP.TypeName.LIST, expr.children.map((c) => this.visit(c).asTac(this.builder)), expr.type);
+		return new OP.CollectionLinearNew(OP.TypeName.LIST, expr.children.map((c) => this.visit(c).asTac(expr.builder)), expr.type);
 	}
 
 	@memoizePerNode
 	public override visitDict(expr: EXPR.Dict): OP.Value {
 		return new OP.DictNew(new Map(expr.children.map((c) => [
 			new VALUE.Symbol(c.key.id, c.key.source),
-			this.visit(c.val).asTac(this.builder),
+			this.visit(c.val).asTac(expr.builder),
 		])), expr.type);
 	}
 
 	@memoizePerNode
 	public override visitSet(expr: EXPR.Set): OP.Value {
-		return new OP.CollectionLinearNew(OP.TypeName.SET, expr.children.map((c) => this.visit(c).asTac(this.builder)), expr.type);
+		return new OP.CollectionLinearNew(OP.TypeName.SET, expr.children.map((c) => this.visit(c).asTac(expr.builder)), expr.type);
 	}
 
 	@memoizePerNode
 	public override visitMap(expr: EXPR.Map): OP.Value {
 		return new OP.MapNew(new Map(expr.children.map((c) => [
-			this.visit(c.antecedents[0]) .asTac(this.builder),
-			this.visit(c.consequent)     .asTac(this.builder),
+			this.visit(c.antecedents[0]) .asTac(expr.builder),
+			this.visit(c.consequent)     .asTac(expr.builder),
 		])), expr.type);
 	}
 
 	@memoizePerNode
 	public override visitExprBlock(expr: EXPR.ExpressionBlock): OP.Value {
-		this.#nodeVisitorBuild ??= new AstNodeVisitorBuild(this.builder);
+		this.#nodeVisitorBuild ??= new AstNodeVisitorBuild();
 		expr.block.children.slice(0, -1).forEach((stmt) => this.#nodeVisitorBuild!.visit(stmt));
 		return this.visit((expr.block.children.at(-1) as STMT.StatementExpression).expr!);
 	}
@@ -130,7 +137,7 @@ export class ExprVisitorBuild extends EXPR.ExprVisitor<OP.Value> {
 	@memoizePerNode
 	public override visitAccess(expr: EXPR.Access): OP.Value {
 		const typ:        TYPE.Type   = expr.type;
-		const base_value: OP.ValueTac = this.visit(expr.base).asTac(this.builder);
+		const base_value: OP.ValueTac = this.visit(expr.base).asTac(expr.builder);
 
 		switch (expr.kind) {
 			case Operator.DOT: {
@@ -139,31 +146,31 @@ export class ExprVisitorBuild extends EXPR.ExprVisitor<OP.Value> {
 			case Operator.DOT_MAYBE: {
 				assert_instanceof(typ, TYPE.Maybe);
 				return OP.conditional_expression(
-					this.builder,
+					expr.builder,
 					typ,
 					() => new OP.Unop(OP.OpCode.NONE_IS, base_value, TYPE.BOOL),
 					() => new OP.MaybeNew(typ.typearg),
 					() => new OP.MaybeNew(typ.typearg, this.#buildUnwrappedGet(
 						expr,
 						// TODO: `base_value.type` should always be `Maybe` once expression access is removed. put the assertion underneath `typ`
-						base_value.type instanceof TYPE.Maybe ? new OP.Unop(OP.OpCode.MAYBE_UNWRAP, base_value, base_value.type.typearg).asTac(this.builder) : base_value,
+						base_value.type instanceof TYPE.Maybe ? new OP.Unop(OP.OpCode.MAYBE_UNWRAP, base_value, base_value.type.typearg).asTac(expr.builder) : base_value,
 						typ.typearg,
-					).asTac(this.builder)),
+					).asTac(expr.builder)),
 				);
 			}
 			case Operator.DOT_RESULT: {
 				assert_instanceof(typ,             TYPE.Result);
 				assert_instanceof(base_value.type, TYPE.Result);
 				return OP.conditional_expression(
-					this.builder,
+					expr.builder,
 					typ,
 					() => new OP.Unop(OP.OpCode.FAIL_IS, base_value, TYPE.BOOL),
-					() => new OP.ResultNew(false, typ.typeargSuccess, typ.typeargFailure, new OP.Unop(OP.OpCode.RESULT_EXTRACT, base_value, (base_value.type as TYPE.Result).typeargFailure).asTac(this.builder)),
+					() => new OP.ResultNew(false, typ.typeargSuccess, typ.typeargFailure, new OP.Unop(OP.OpCode.RESULT_EXTRACT, base_value, (base_value.type as TYPE.Result).typeargFailure).asTac(expr.builder)),
 					() => new OP.ResultNew(true,  typ.typeargSuccess, typ.typeargFailure, this.#buildUnwrappedGet(
 						expr,
-						new OP.Unop(OP.OpCode.RESULT_UNWRAP, base_value, (base_value.type as TYPE.Result).typeargSuccess).asTac(this.builder),
+						new OP.Unop(OP.OpCode.RESULT_UNWRAP, base_value, (base_value.type as TYPE.Result).typeargSuccess).asTac(expr.builder),
 						typ.typeargSuccess,
-					).asTac(this.builder)),
+					).asTac(expr.builder)),
 				);
 			}
 		}
@@ -177,8 +184,8 @@ export class ExprVisitorBuild extends EXPR.ExprVisitor<OP.Value> {
 		 */
 		if (false) { // eslint-disable-line no-constant-condition, @typescript-eslint/no-unnecessary-condition
 			return new OP.Call(
-				this.visit(expr.base).asTac(this.builder),
-				expr.exprargs.map((arg) => this.visit(arg).asTac(this.builder)),
+				this.visit(expr.base).asTac(expr.builder),
+				expr.exprargs.map((arg) => this.visit(arg).asTac(expr.builder)),
 				expr.type,
 			);
 		}
@@ -196,7 +203,7 @@ export class ExprVisitorBuild extends EXPR.ExprVisitor<OP.Value> {
 					[CoreLibName.NATURAL, OP.OpCode.NAT_FROM],
 					[CoreLibName.FLOAT,   OP.OpCode.FLOAT_FROM],
 					[CoreLibName.STRING,  OP.OpCode.STR_FROM],
-				]).get(base_source)!, this.visit(expr.exprargs[0]).asTac(this.builder), expr.type);
+				]).get(base_source)!, this.visit(expr.exprargs[0]).asTac(expr.builder), expr.type);
 			}
 			case CoreLibName.LIST:
 			case CoreLibName.DICT:
@@ -212,19 +219,19 @@ export class ExprVisitorBuild extends EXPR.ExprVisitor<OP.Value> {
 				if (!expr.exprargs.length) {
 					return new_obj;
 				}
-				const dest: OP.ValueTac = new_obj.asTac(this.builder);
-				this.builder.pushInstruction(new OP.CollectionDynamicCopy(name, dest, this.visit(expr.exprargs[0]).asTac(this.builder)));
+				const dest: OP.ValueTac = new_obj.asTac(expr.builder);
+				expr.builder.pushInstruction(new OP.CollectionDynamicCopy(name, dest, this.visit(expr.exprargs[0]).asTac(expr.builder)));
 				return dest;
 			}
 			case CoreLibName.EXCEPTION: {
 				return new OP.ExcpNew(
-					this.visit(expr.exprargs[0]).asTac(this.builder),
-					expr.exprargs[1] ? this.visit(expr.exprargs[1]).asTac(this.builder) : undefined,
+					this.visit(expr.exprargs[0]).asTac(expr.builder),
+					expr.exprargs[1] ? this.visit(expr.exprargs[1]).asTac(expr.builder) : undefined,
 				);
 			}
 			case CoreLibName.NONE:
 			case CoreLibName.SOME: {
-				return new OP.MaybeNew(expr.typeargs[0].typevalue, expr.exprargs[0] ? this.visit(expr.exprargs[0]).asTac(this.builder) : undefined);
+				return new OP.MaybeNew(expr.typeargs[0].typevalue, expr.exprargs[0] ? this.visit(expr.exprargs[0]).asTac(expr.builder) : undefined);
 			}
 			case CoreLibName.FAIL:
 			case CoreLibName.OK: {
@@ -232,7 +239,7 @@ export class ExprVisitorBuild extends EXPR.ExprVisitor<OP.Value> {
 					base_source === CoreLibName.OK,
 					expr.typeargs[0].typevalue,
 					expr.typeargs[1]?.typevalue ?? TYPE.EXCP,
-					this.visit(expr.exprargs[0]).asTac(this.builder),
+					this.visit(expr.exprargs[0]).asTac(expr.builder),
 				);
 			}
 		}
@@ -251,12 +258,12 @@ export class ExprVisitorBuild extends EXPR.ExprVisitor<OP.Value> {
 			[Operator.NOT,       OP.OpCode.NOT],
 			[Operator.EMP,       OP.OpCode.EMP],
 			[Operator.NEG,       OP.OpCode.NEG],
-		]).get(expr.operator)!, this.visit(expr.operand).asTac(this.builder), expr.type);
+		]).get(expr.operator)!, this.visit(expr.operand).asTac(expr.builder), expr.type);
 	}
 
 	@memoizePerNode
 	public override visitOperationBinaryCast(expr: EXPR.OperationBinaryCast): OP.Value {
-		const [v0, v1] = [this.visit(expr.operand0).asTac(this.builder), this.visit(expr.operand1).asTac(this.builder)];
+		const [v0, v1] = [this.visit(expr.operand0).asTac(expr.builder), this.visit(expr.operand1).asTac(expr.builder)];
 		const is_instance = (): OP.Value => new OP.Binop(OP.OpCode.IS, v0, v1, TYPE.BOOL);
 		switch (expr.operator) {
 			case Operator.IS: {
@@ -264,7 +271,7 @@ export class ExprVisitorBuild extends EXPR.ExprVisitor<OP.Value> {
 			}
 			case Operator.CAST: {
 				return OP.conditional_expression(
-					this.builder,
+					expr.builder,
 					expr.type.union(v0.type), // allow invalid type-casting; in that case condition will be false anyway
 					is_instance,
 					() => v0,
@@ -274,7 +281,7 @@ export class ExprVisitorBuild extends EXPR.ExprVisitor<OP.Value> {
 			case Operator.CAST_MAYBE: {
 				const expr_type = expr.type as TYPE.Maybe;
 				return OP.conditional_expression(
-					this.builder,
+					expr.builder,
 					expr_type,
 					is_instance,
 					() => new OP.MaybeNew(expr_type.typearg, v0),
@@ -288,7 +295,7 @@ export class ExprVisitorBuild extends EXPR.ExprVisitor<OP.Value> {
 	public override visitOperationBinaryArithmetic(expr: EXPR.OperationBinaryArithmetic): OP.Value {
 		const typ: TYPE.Type = expr.type;
 		const [t0, t1] = [expr.operand0.type,                            expr.operand1.type];
-		const [v0, v1] = [this.visit(expr.operand0).asTac(this.builder), this.visit(expr.operand1).asTac(this.builder)];
+		const [v0, v1] = [this.visit(expr.operand0).asTac(expr.builder), this.visit(expr.operand1).asTac(expr.builder)];
 		return (
 			bothInts(t0, t1) ? new OP.Binop(new Map<Operator, OP.OpCodeBin>([
 				[Operator.EXP, OP.OpCode.INT_EXP],
@@ -321,7 +328,7 @@ export class ExprVisitorBuild extends EXPR.ExprVisitor<OP.Value> {
 			[Operator.GT, OP.OpCode.GT],
 			[Operator.LE, OP.OpCode.LE],
 			[Operator.GE, OP.OpCode.GE],
-		]).get(expr.operator)!, this.visit(expr.operand0).asTac(this.builder), this.visit(expr.operand1).asTac(this.builder), expr.type);
+		]).get(expr.operator)!, this.visit(expr.operand0).asTac(expr.builder), this.visit(expr.operand1).asTac(expr.builder), expr.type);
 	}
 
 	@memoizePerNode
@@ -329,7 +336,7 @@ export class ExprVisitorBuild extends EXPR.ExprVisitor<OP.Value> {
 		return new OP.Binop(new Map<Operator, OP.OpCodeBin>([
 			[Operator.ID, OP.OpCode.ID],
 			[Operator.EQ, OP.OpCode.EQ],
-		]).get(expr.operator)!, this.visit(expr.operand0).asTac(this.builder), this.visit(expr.operand1).asTac(this.builder), expr.type);
+		]).get(expr.operator)!, this.visit(expr.operand0).asTac(expr.builder), this.visit(expr.operand1).asTac(expr.builder), expr.type);
 	}
 
 	@memoizePerNode
@@ -347,7 +354,7 @@ export class ExprVisitorBuild extends EXPR.ExprVisitor<OP.Value> {
 		 * if !!left then left else ‹v1›
 		 * ```
 		 */
-		const left: OP.ValueTac = this.visit(expr.operand0).asTac(this.builder);
+		const left: OP.ValueTac = this.visit(expr.operand0).asTac(expr.builder);
 
 		// Assume `Operator.AND` first, then switch if `Operator.OR`.
 		let conseq = (): OP.Value => this.visit(expr.operand1);
@@ -357,7 +364,7 @@ export class ExprVisitorBuild extends EXPR.ExprVisitor<OP.Value> {
 		}
 
 		return OP.conditional_expression(
-			this.builder,
+			expr.builder,
 			expr.operand0.type.union(expr.operand1.type), // TODO: turn typeCheck optimization off and just use `expr.type` here
 			() => new OP.Unop(OP.OpCode.BOOL_FROM, left, TYPE.BOOL),
 			conseq,
@@ -368,7 +375,7 @@ export class ExprVisitorBuild extends EXPR.ExprVisitor<OP.Value> {
 	@memoizePerNode
 	public override visitOperationTernary(expr: EXPR.OperationTernary): OP.Value {
 		return OP.conditional_expression(
-			this.builder,
+			expr.builder,
 			expr.operand1.type.union(expr.operand2.type), // TODO: turn typeCheck optimization off and just use `expr.type` here
 			() => this.visit(expr.operand0),
 			() => this.visit(expr.operand1),
@@ -379,30 +386,29 @@ export class ExprVisitorBuild extends EXPR.ExprVisitor<OP.Value> {
 	@memoizePerNode
 	public override visitSwitch(expr: EXPR.Switch): OP.Value {
 		if (!expr.cases.length) {
-			this.builder.pushInstruction(new OP.Drop(this.visit(expr.value)));
+			expr.builder.pushInstruction(new OP.Drop(this.visit(expr.value)));
 			return this.visit(expr.default_);
 		}
 		const expr_type:  TYPE.Type   = expr.type;
-		const expr_value: OP.ValueTac = this.visit(expr.value).asTac(this.builder);
+		const expr_value: OP.ValueTac = this.visit(expr.value).asTac(expr.builder);
 		return expr.cases.flatMap((kase) => {
 			const consequent: () => OP.Value = () => this.visit(kase.consequent);
 			return kase.antecedents.map((ant) => ({
 				consequent,
-				condition: () => new OP.Binop(OP.OpCode.ID, expr_value, this.visit(ant).asTac(this.builder), TYPE.BOOL),
+				condition: () => new OP.Binop(OP.OpCode.ID, expr_value, this.visit(ant).asTac(expr.builder), TYPE.BOOL),
 			}));
 		}).reduceRight(
-			(alternative, {condition, consequent}) => () => OP.conditional_expression(this.builder, expr_type, condition, consequent, alternative),
+			(alternative, {condition, consequent}) => () => OP.conditional_expression(expr.builder, expr_type, condition, consequent, alternative),
 			() => this.visit(expr.default_),
 		)();
 	}
 
 	@memoizePerNode
 	public override visitFunction(expr: EXPR.Function): OP.Value {
-		const func_builder = new Builder(this.builder);
-		new AstNodeVisitorBuild(func_builder).visitFunctionlike(expr);
-		expr.captures.forEach((capt) => func_builder.upvalues.push(this.visit(capt.variable)));
+		new AstNodeVisitorBuild().visitFunctionlike(expr);
+		expr.captures.forEach((capt) => expr.builder.upvalues.push(this.visit(capt.variable)));
 
-		return new OP.FuncNew(expr.type as TYPE.Function, '', expr.source.replaceAll(/\s+/g, ' '), func_builder);
+		return new OP.FuncNew(expr.type as TYPE.Function, '', expr.source.replaceAll(/\s+/g, ' '), expr.builder);
 	}
 
 	public override defaultVisit(_expr: EXPR.Expression): OP.Value {
@@ -417,10 +423,10 @@ export class ExprVisitorBuild extends EXPR.ExprVisitor<OP.Value> {
 				if (access.isEntryOptional) {
 					const get_type: TYPE.Type = (return_type as TYPE.Maybe).typearg;
 					return OP.conditional_expression(
-						this.builder,
+						access.builder,
 						new TYPE.Maybe(get_type),
 						() => new OP.TupleHas(base_val, index),
-						() => new OP.MaybeNew(get_type, new OP.TupleGet(base_val, index, get_type).asTac(this.builder)),
+						() => new OP.MaybeNew(get_type, new OP.TupleGet(base_val, index, get_type).asTac(access.builder)),
 						() => new OP.MaybeNew(get_type),
 					);
 				} else {
@@ -433,10 +439,10 @@ export class ExprVisitorBuild extends EXPR.ExprVisitor<OP.Value> {
 				if (access.isEntryOptional) {
 					const get_type: TYPE.Type = (return_type as TYPE.Maybe).typearg;
 					return OP.conditional_expression(
-						this.builder,
+						access.builder,
 						new TYPE.Maybe(get_type),
 						() => new OP.RecordHas(base_val, key),
-						() => new OP.MaybeNew(get_type, new OP.RecordGet(base_val, key, get_type).asTac(this.builder)),
+						() => new OP.MaybeNew(get_type, new OP.RecordGet(base_val, key, get_type).asTac(access.builder)),
 						() => new OP.MaybeNew(get_type),
 					);
 				} else {
@@ -450,7 +456,7 @@ export class ExprVisitorBuild extends EXPR.ExprVisitor<OP.Value> {
 				return new OP.CollectionDynamicGet(
 					base_typename as OP.CollectionDynamicName,
 					base_val,
-					this.visit(access.accessor).asTac(this.builder),
+					this.visit(access.accessor).asTac(access.builder),
 					return_type,
 				);
 			}

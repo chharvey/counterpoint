@@ -3,7 +3,6 @@ import type * as binaryen from 'binaryen.ts';
 import * as xjs from 'extrajs';
 import {
 	type AST,
-	type Builder,
 	OP,
 } from '../../../src/index.ts';
 import {
@@ -82,7 +81,7 @@ test.suite('InstrVisitorCodegen#visit', () => {
 			);
 		});
 		test.test('mutable captures return (array.set (local.get 0) (i32.const)).', () => {
-			const {builder, cg, cg: {vm: {reftype}}, wasm, visitors: {codegen: {instr: VISITOR}}} = setupScript(`{
+			const {stmts, cg, cg: {vm: {reftype}}, wasm, visitors: {codegen: {instr: VISITOR}}} = setupScript(`{
 				val x: int = 42;
 				val mut y: float = 4.2;
 				func f() with (x, ref y): void {
@@ -91,9 +90,8 @@ test.suite('InstrVisitorCodegen#visit', () => {
 					return;
 				}
 			}`, {codegen: false});
-			const fn_builder: Builder = ((builder.instructions.at(-1) as OP.Set).value as OP.FuncNew).builder;
 			return assertEqualBins(
-				VISITOR.visit(fn_builder.instructions[1]),
+				VISITOR.visit((stmts[2] as AST.STMT.DeclarationFunction).builder.instructions[1]),
 				wasm.array.set(
 					wasm.local.get(0, reftype.Tuple),
 					wasm.i32.const(1),
@@ -102,16 +100,15 @@ test.suite('InstrVisitorCodegen#visit', () => {
 			);
 		});
 		test.test('writable parameters return (array.set (local.get 1) (i32.const)).', () => {
-			const {builder, cg, cg: {vm: {reftype}}, wasm, visitors: {codegen: {instr: VISITOR}}} = setupScript(`{
+			const {stmts, cg, cg: {vm: {reftype}}, wasm, visitors: {codegen: {instr: VISITOR}}} = setupScript(`{
 				func f(mut foo: int, mut bar?: int = 41): void {
 					set foo = 43;
 					set bar = 43;
 					return;
 				}
 			}`, {codegen: false});
-			const fn_builder: Builder = ((builder.instructions.at(-1) as OP.Set).value as OP.FuncNew).builder;
 			return assertEqualBins(
-				fn_builder.instructions.slice(0, 2).map((instr) => VISITOR.visit(instr)),
+				(stmts[0] as AST.STMT.DeclarationFunction).builder.instructions.slice(0, 2).map((instr) => VISITOR.visit(instr)),
 				[0, 1].map((i) => wasm.array.set(
 					wasm.local.get(1, reftype.Params),
 					wasm.i32.const(i),
@@ -466,7 +463,7 @@ test.suite('InstrVisitorCodegen#visit', () => {
 
 
 	test.test('Return returns (return).', () => {
-		const {stmts, builder, cg, wasm, visitors, visitors: {codegen: {instr: VISITOR}}} = setupScript(`{
+		const {builder, cg, wasm, visitors, visitors: {codegen: {instr: VISITOR}}} = setupScript(`{
 			\\(): anything => null;
 			\\(): anything => false;
 			\\(): anything => @hello;
@@ -474,27 +471,24 @@ test.suite('InstrVisitorCodegen#visit', () => {
 			\\(): anything => 4.2;
 			\\(): void { return; };
 			panic Exception.("hello");
-		}`, {build: false});
+		}`);
 		const {heaptype, reftype, Value} = cg.vm;
-		stmts.slice(0, 6).forEach((stmt) => visitors.build.node.visit(((stmt as AST.STMT.StatementExpression).expr as AST.EXPR.Function).block.children[0]));
-		visitors.build.node.visit(stmts[6]);
-		builder.instructions.map((instr) => VISITOR.visit(instr));
 		const ref_null_Value:     binaryen.ExpressionRef /* (ref null $Value) */      = wasm.ref.null(heaptype.Value);
 		const ref_null_Exception: binaryen.ExpressionRef /* (ref null $Expression) */ = wasm.ref.null(heaptype.Exception);
-		return assertEqualBins(
-			builder.instructions.filter((instr) => instr instanceof OP.Return).map((instr) => VISITOR.visit(instr)),
-			[
-				wasm.return(wasm.tuple.make([genConst(cg),                 ref_null_Exception])),
-				wasm.return(wasm.tuple.make([genConst(cg, false),          ref_null_Exception])),
-				wasm.return(wasm.tuple.make([genConst(cg, 'hello', 'sym'), ref_null_Exception])),
-				wasm.return(wasm.tuple.make([genConst(cg, 42n),            ref_null_Exception])),
-				wasm.return(wasm.tuple.make([genConst(cg, 4.2),            ref_null_Exception])),
-				wasm.return(wasm.tuple.make([Value.VOID,                   ref_null_Exception])),
-				wasm.return(wasm.tuple.make([ref_null_Value,               wasm.ref.cast(
-					visitors.codegen.value.visit((builder.instructions.at(-1) as OP.Return).value!), // the exact expression is needed from the ‘actual’ side; cannot be mocked with a new `local.get`
-					reftype.Exception,
-				)])),
-			],
-		);
+		return assertEqualBins([
+			...builder.instructions.filter((instr) => instr instanceof OP.Drop).map((instr) => (instr.value as OP.FuncNew).builder.instructions[0]),
+			builder.instructions.at(-1) as OP.Return,
+		].map((instr) => VISITOR.visit(instr)), [
+			wasm.return(wasm.tuple.make([genConst(cg),                 ref_null_Exception])),
+			wasm.return(wasm.tuple.make([genConst(cg, false),          ref_null_Exception])),
+			wasm.return(wasm.tuple.make([genConst(cg, 'hello', 'sym'), ref_null_Exception])),
+			wasm.return(wasm.tuple.make([genConst(cg, 42n),            ref_null_Exception])),
+			wasm.return(wasm.tuple.make([genConst(cg, 4.2),            ref_null_Exception])),
+			wasm.return(wasm.tuple.make([Value.VOID,                   ref_null_Exception])),
+			wasm.return(wasm.tuple.make([ref_null_Value,               wasm.ref.cast(
+				visitors.codegen.value.visit((builder.instructions.at(-1) as OP.Return).value!), // the exact expression is needed from the ‘actual’ side; cannot be mocked with a new `local.get`
+				reftype.Exception,
+			)])),
+		]);
 	});
 });

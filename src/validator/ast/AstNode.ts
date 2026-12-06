@@ -1,5 +1,8 @@
 import type {SyntaxNode} from 'tree-sitter';
-import {TypeErrorNotAssignable} from '../../index.ts';
+import {
+	type Builder,
+	TypeErrorNotAssignable,
+} from '../../index.ts';
 import {memoizeGetter} from '../../lib/index.ts';
 import type {TYPE} from '../../typer/index.ts';
 import {
@@ -292,6 +295,11 @@ export class AstNode implements Serializable {
 	@memoizeGetter
 	public get validator(): Validator {
 		return this.#parent!.validator;
+	}
+
+	@memoizeGetter
+	public get builder(): Builder {
+		return this.#parent!.builder;
 	}
 
 	/** @implements Serializable */
