@@ -1,5 +1,3 @@
-import * as fs from 'node:fs';
-import * as path from 'node:path';
 import * as binaryen from 'binaryen.ts';
 import {utils} from './ad-hoc/utils.ts';
 import {Vect} from './classes/Vect.ts';
@@ -22,6 +20,7 @@ type TypeKey = (
 	| 'String'
 	| 'Tuple'
 	| 'Record'
+	| 'Params'
 	| 'ListArray'
 	| 'DictArray'
 	| 'MapArray'
@@ -52,7 +51,7 @@ type TypeKey = (
 type HeaptypeRegistry = Readonly<Record<TypeKey, binaryen.HeapType>>;
 type ReftypeRegistry  = Readonly<Record<TypeKey, binaryen.Type>>;
 
-type ReftypeNullRegistry = Readonly<Record<TypeKey & ('Property' | 'Case' | 'Tuple' | 'Value' | 'Class' | 'Exception'), binaryen.Type>>;
+type ReftypeNullRegistry = Readonly<Record<TypeKey & ('Property' | 'Case' | 'Tuple' | 'Params' | 'Value' | 'Class' | 'Exception'), binaryen.Type>>;
 
 
 
@@ -80,18 +79,6 @@ function make_struct_field(
 
 
 
-const WASM_MODULE = binaryen.parseText(
-	await fs.promises.readFile(path.join(import.meta.dirname, '../../dist/vm/module.wat'), 'utf8'),
-	(0
-		| binaryen.Feature.NontrappingFPToInt
-		| binaryen.Feature.SIMD128
-		| binaryen.Feature.TailCall
-		| binaryen.Feature.ReferenceTypes
-		| binaryen.Feature.Multivalue
-		| binaryen.Feature.GC
-	),
-);
-
 /**
  * An object of registries for all the common types.
  * We’ve defined these in a static `types.wat` file,
@@ -110,6 +97,7 @@ const TYPES: {
 	const i_string:        number = tb.getSize(); tb.grow(1);
 	const i_tuple:         number = tb.getSize(); tb.grow(1);
 	const i_record:        number = tb.getSize(); tb.grow(1);
+	const i_params:        number = tb.getSize(); tb.grow(1);
 	const i_list_array:    number = tb.getSize(); tb.grow(1);
 	const i_dict_array:    number = tb.getSize(); tb.grow(1);
 	const i_map_array:     number = tb.getSize(); tb.grow(1);
@@ -170,6 +158,14 @@ const TYPES: {
 		false,
 	);
 
+	/* (type $Params ...) */
+	tb.setArrayType(
+		i_params,
+		tb.getTempRefType(tb.getTempHeapType(i_value), false),
+		binaryen.PackedType.notPacked,
+		true,
+	);
+
 	/* (type $ListArray ...) */
 	tb.setArrayType(
 		i_list_array,
@@ -198,8 +194,8 @@ const TYPES: {
 	tb.setSignatureType(
 		i_signature,
 		binaryen.createType([
-			tb.getTempRefType(tb.getTempHeapType(i_tuple), false),
-			tb.getTempRefType(tb.getTempHeapType(i_tuple), true),
+			/* $captures */ tb.getTempRefType(tb.getTempHeapType(i_tuple),  true),
+			/* $params */   tb.getTempRefType(tb.getTempHeapType(i_params), true),
 		]),
 		binaryen.createType([
 			tb.getTempRefType(tb.getTempHeapType(i_value),     true),
@@ -228,7 +224,7 @@ const TYPES: {
 	/* (type $Closure ...) */
 	tb.setStructType(i_closure, [
 		/* $arity */    make_struct_field(binaryen.Type.i32),
-		/* $upvalues */ make_struct_field(tb.getTempRefType(tb.getTempHeapType(i_tuple),     false)),
+		/* $captures */ make_struct_field(tb.getTempRefType(tb.getTempHeapType(i_tuple),     true)),
 		/* $func */     make_struct_field(tb.getTempRefType(tb.getTempHeapType(i_signature), false)),
 	]);
 
@@ -358,6 +354,7 @@ const TYPES: {
 			String:       heaptypes[i_string],
 			Tuple:        heaptypes[i_tuple],
 			Record:       heaptypes[i_record],
+			Params:       heaptypes[i_params],
 			ListArray:    heaptypes[i_list_array],
 			DictArray:    heaptypes[i_dict_array],
 			MapArray:     heaptypes[i_map_array],
@@ -389,6 +386,7 @@ const TYPES: {
 			String:       binaryen.getTypeFromHeapType(heaptypes[i_string],        false),
 			Tuple:        binaryen.getTypeFromHeapType(heaptypes[i_tuple],         false),
 			Record:       binaryen.getTypeFromHeapType(heaptypes[i_record],        false),
+			Params:       binaryen.getTypeFromHeapType(heaptypes[i_params],        false),
 			ListArray:    binaryen.getTypeFromHeapType(heaptypes[i_list_array],    false),
 			DictArray:    binaryen.getTypeFromHeapType(heaptypes[i_dict_array],    false),
 			MapArray:     binaryen.getTypeFromHeapType(heaptypes[i_map_array],     false),
@@ -417,7 +415,8 @@ const TYPES: {
 		reftypeNullRegistry: {
 			Property:  binaryen.getTypeFromHeapType(heaptypes[i_property],  true), // only used as the fields of `$DictArray`
 			Case:      binaryen.getTypeFromHeapType(heaptypes[i_case],      true), // only used as the fields of `$MapArray`
-			Tuple:     binaryen.getTypeFromHeapType(heaptypes[i_tuple],     true), // only used as the fields of `$Signature`
+			Tuple:     binaryen.getTypeFromHeapType(heaptypes[i_tuple],     true), // only used as the fields of `$Signature` and `$Closure`
+			Params:    binaryen.getTypeFromHeapType(heaptypes[i_params],    true), // only used as the fields of `$Signature`
 			Value:     binaryen.getTypeFromHeapType(heaptypes[i_value],     true), // only used as the fields of `$ListArray`, `$Signature`, and `$Maybe`
 			Class:     binaryen.getTypeFromHeapType(heaptypes[i_class],     true), // only used as the fields of `$Class`
 			Exception: binaryen.getTypeFromHeapType(heaptypes[i_exception], true), // only used as the fields of `$Signature`, `$Exception`, and `$Result`
@@ -427,10 +426,10 @@ const TYPES: {
 
 
 
+/**
+ * Provides an interface to the WASM module written for Counterpoint.
+ */
 export class VirtualMachine {
-	/** The Binaryen module that holds static types and functions, independent of any source program. */
-	public readonly mod: binaryen.Module = WASM_MODULE;
-
 	/** A lookup table for heap types created by a Binaryen TypeBuilder. */
 	public readonly heaptype: HeaptypeRegistry;
 
@@ -439,6 +438,9 @@ export class VirtualMachine {
 
 	/** A registry of reference-null types. */
 	public readonly reftypeNull: ReftypeNullRegistry;
+
+	/** An expression-builder for generating WASM expressions. */
+	public readonly wasm: binaryen.ExpressionBuilder;
 
 	public readonly globalImportDataMap: ReadonlyMap<string, {readonly name: string, readonly type: binaryen.Type}>;
 
@@ -456,16 +458,14 @@ export class VirtualMachine {
 	public readonly op       = ops(this);
 
 
-	public constructor() {
-		if (!this.mod.validate()) {
-			throw new Error('Invalid WebAssembly module in VirtualMachine.');
-		}
-
+	public constructor(mod: binaryen.Module) {
 		({
 			heaptypeRegistry:    this.heaptype,
 			reftypeRegistry:     this.reftype,
 			reftypeNullRegistry: this.reftypeNull,
 		} = TYPES);
+
+		this.wasm = mod.wasm;
 
 		this.globalImportDataMap = new Map([
 			['Property#TOMBSTONE', {name: 'Property.TOMBSTONE', type: this.reftype.Property}],

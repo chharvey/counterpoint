@@ -58,7 +58,7 @@ export class ValueVisitorCodegen extends ValueVisitor<binaryen.ExpressionRef /* 
 
 	public constructor(private readonly cg: CodeGenerator) {
 		super();
-		this.wasm        = cg.mod.wasm;
+		this.wasm        = cg.wasm;
 		this.heaptype    = cg.vm.heaptype;
 		this.reftype     = cg.vm.reftype;
 	}
@@ -66,7 +66,7 @@ export class ValueVisitorCodegen extends ValueVisitor<binaryen.ExpressionRef /* 
 
 	@noopMethod(memoizePerCode)
 	public override visitNoValue(val: NoValue): binaryen.ExpressionRef /* (ref $Value) */ {
-		return val.isVoid ? this.cg.vm.Value.VOID : this.cg.mod.wasm.unreachable();
+		return val.isVoid ? this.cg.vm.Value.VOID : this.wasm.unreachable();
 	}
 
 	@memoizePerCode
@@ -110,7 +110,7 @@ export class ValueVisitorCodegen extends ValueVisitor<binaryen.ExpressionRef /* 
 			}
 			case VarScope.PARAM: {
 				return this.wasm.array.get(
-					this.wasm.local.get(1, this.reftype.Tuple),
+					this.wasm.local.get(1, this.reftype.Params),
 					this.wasm.i32.const(Number(val.index)),
 					this.reftype.Value,
 				);
@@ -166,7 +166,7 @@ export class ValueVisitorCodegen extends ValueVisitor<binaryen.ExpressionRef /* 
 
 	@memoizePerCode
 	public override visitRecordNew(val: RecordNew): binaryen.ExpressionRef /* (ref $Value) */ {
-		return this.cg.vm.Value.fromRecord(this.cg.codegenRecord(new Map<bigint, binaryen.ExpressionRef>([...val.props].map(([id, value]) => [
+		return this.cg.vm.Value.fromRecord(this.cg.codegenRecord(new Map<bigint, binaryen.ExpressionRef>(val.props.entries().map(([id, value]) => [
 			id,
 			this.cg.newProperty(id, this.visit(value)),
 		]))));
@@ -174,7 +174,7 @@ export class ValueVisitorCodegen extends ValueVisitor<binaryen.ExpressionRef /* 
 
 	@memoizePerCode
 	public override visitDictNew(val: DictNew): binaryen.ExpressionRef /* (ref $Value) */ {
-		return this.cg.vm.Value.fromDict(this.cg.codegenDict(new Map<bigint, binaryen.ExpressionRef>([...val.props].map(([id, value]) => [
+		return this.cg.vm.Value.fromDict(this.cg.codegenDict(new Map<bigint, binaryen.ExpressionRef>(val.props.entries().map(([id, value]) => [
 			id,
 			this.cg.newProperty(id, this.visit(value)),
 		]))));
@@ -182,7 +182,7 @@ export class ValueVisitorCodegen extends ValueVisitor<binaryen.ExpressionRef /* 
 
 	@memoizePerCode
 	public override visitMapNew(val: MapNew): binaryen.ExpressionRef /* (ref $Value) */ {
-		return this.cg.vm.Value.fromMap(this.cg.codegenMap(new Map([...val.cases].map(([ant, con]) => [
+		return this.cg.vm.Value.fromMap(this.cg.codegenMap(new Map(val.cases.entries().map(([ant, con]) => [
 			this.visit(ant),
 			this.visit(con),
 		]))));
@@ -190,7 +190,11 @@ export class ValueVisitorCodegen extends ValueVisitor<binaryen.ExpressionRef /* 
 
 	@memoizePerCode
 	public override visitFuncNew(val: FuncNew): binaryen.ExpressionRef /* (ref $Value) */ {
-		return this.cg.vm.Value.fromClosure(this.cg.codegenClosure(val.type.maxArity, val.builder));
+		return this.cg.vm.Value.fromClosure(this.cg.codegenClosure(
+			val.type.maxArity,
+			val.builder.upvalues.map((uv) => this.visit(uv)),
+			val.builder,
+		));
 	}
 
 	@memoizePerCode

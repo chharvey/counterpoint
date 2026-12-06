@@ -120,7 +120,11 @@
 
 
 
-(func $Map.adjust-capacity (export "Map#adjustCapacity") (param $map (ref $Map)) (param $capacity i32)
+;; Reallocate a Map’s internal array as needed, adjusting for size.
+;; Only the Map’s “live” (non-tombstone) cases are copied over to the new array,
+;; according to the usual key hashing and linear probing technique, and its size and count are updated.
+;; There is no guarantee the entries’ positioning and/or order will be preserved.
+(func $!Map.adjust-capacity (param $map (ref $Map)) (param $capacity i32)
 	;; the given Map’s original internal array.
 	(local $orig (ref $MapArray))
 	;; copy of the Map’s entries, to be used as the Map’s new internal array.
@@ -132,8 +136,6 @@
 
 	(local.set $orig (struct.get $Map $array (local.get $map)))
 	(local.set $copy (array.new_default $MapArray (local.get $capacity)))
-
-	(struct.set $Map $array (local.get $map) (local.get $copy))
 
 	;; we can’t perform a simple `(array.copy)` because hashing could be different
 	;; reset the size, incrementing on iteration
@@ -162,6 +164,8 @@
 			(br $repeat)
 		)
 	)
+
+	(struct.set $Map $array (local.get $map) (local.get $copy))
 )
 
 
@@ -200,27 +204,30 @@
 	(local $index i32)
 	;; case at the specified antecedent.
 	(local $case (ref null $Case))
+	;; new size of the Map.
+	(local $new-size i32)
 	;; capacity needed for adjustment.
 	(local $new-capacity i32)
 
 	(local.set $index (local.set $case (call $Map.find (local.get $map) (local.get $ant))))
+	(local.set $new-size (i32.add (struct.get $Map $size (local.get $map)) (i32.const 1)))
 
 	;; if prop is null, we’re adding a new entry. update the capacity, reallocate if necessary, then increment the size.
 	;; else if prop is a tombstone or alive, just replace it without incrementing the size.
 	(if
 		(ref.is_null (local.get $case))
 		(then
-			(local.set $new-capacity (call $util:capacity-needed (i32.add (struct.get $Map $size (local.get $map)) (i32.const 1))))
+			(local.set $new-capacity (call $util:capacity-needed (local.get $new-size)))
 			(if
 				(i32.lt_u (array.len (struct.get $Map $array (local.get $map))) (local.get $new-capacity))
 				(then
-					(call $Map.adjust-capacity (local.get $map) (local.get $new-capacity))
+					(call $!Map.adjust-capacity (local.get $map) (local.get $new-capacity))
 					;; if adjusting the array, local index pointer needs to be reset
 					(local.set $index (drop (call $Map.find (local.get $map) (local.get $ant))))
 				)
 			)
 			;; set this after adjusting, as it was reset in the adjustment
-			(struct.set $Map $size (local.get $map) (i32.add (struct.get $Map $size (local.get $map)) (i32.const 1)))
+			(struct.set $Map $size (local.get $map) (local.get $new-size))
 		)
 	)
 	(array.set $MapArray
@@ -257,7 +264,7 @@
 		(local.get $index)
 		(global.get $Case.TOMBSTONE)
 	)
-	;; capacity adjustment does not occur here. only on insertion.
+	;; resize and capacity adjustment do not occur here. only on insertion.
 
 	(struct.get $Case $con (local.get $case))
 )
@@ -271,7 +278,7 @@
 	(local.set $dest-internal (struct.get $Map $array (local.get $dest)))
 	(local.set $src-internal  (struct.get $Map $array (local.get $src)))
 
-	(call $Map.adjust-capacity (local.get $dest) (array.len (local.get $src-internal)))
+	(call $!Map.adjust-capacity (local.get $dest) (array.len (local.get $src-internal)))
 	(array.copy $MapArray $MapArray
 		(local.get $dest-internal)
 		(i32.const 0)

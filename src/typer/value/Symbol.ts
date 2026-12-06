@@ -52,7 +52,7 @@ class ValueSymbol extends Primitive {
 
 	@memoizeMethod
 	public override codegen(cg: CodeGenerator): binaryen.ExpressionRef /* (ref $Value) */ {
-		return cg.vm.Value.fromNat(cg.vm.Vect.newNat(cg.mod.wasm.i64.const(this.id)));
+		return cg.vm.Value.fromNat(cg.vm.Vect.newNat(cg.wasm.i64.const(this.id)));
 	}
 }
 export {ValueSymbol as Symbol};
