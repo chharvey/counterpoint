@@ -1,3 +1,4 @@
+import * as binaryen from 'binaryen.ts';
 import {memoizeMethod} from '../lib/index.ts';
 import {
 	type CplConfig,
@@ -41,7 +42,7 @@ export class Program {
 	@memoizeMethod
 	#precompile(): CodeGenerator {
 		const cg = new CodeGenerator();
-		cg.setupMain(this.#build().codegen(cg));
+		this.setupMain(cg, this.#build().codegen(cg));
 		return cg;
 	}
 
@@ -59,5 +60,46 @@ export class Program {
 	 */
 	public compile(): Uint8Array {
 		return this.#precompile().mod.emitBinary();
+	}
+
+	/**
+	 * Prepare the main function in this binaryen Module, then performs validation.
+	 * The main function should contain generated code for a program.
+	 * @param mod  a binaryen module to add the main function to
+	 * @param body the body of the main function
+	 */
+	public setupMain(cg: CodeGenerator, body: binaryen.ExpressionRef /* void */): void {
+		const extern_mod_name: string = 'wat';
+		cg.vm.globalImportDataMap.forEach((data, export_name) => (
+			cg.mod.imports.addGlobal(data.name, extern_mod_name, export_name, data.type, false)
+		));
+		[
+			cg.vm.util     .funcImportDataMap,
+			cg.vm.Vect     .funcImportDataMap,
+			cg.vm.Property .funcImportDataMap,
+			cg.vm.Case     .funcImportDataMap,
+			cg.vm.Record   .funcImportDataMap,
+			cg.vm.List     .funcImportDataMap,
+			cg.vm.Dict     .funcImportDataMap,
+			cg.vm.Map      .funcImportDataMap,
+			cg.vm.Value    .funcImportDataMap,
+			cg.vm.Object   .funcImportDataMap,
+			cg.vm.op       .funcImportDataMap,
+		].forEach((datamap) => datamap.forEach((data, export_name) => (
+			cg.mod.imports.addFunction(data.name, extern_mod_name, export_name, data.param, data.result)
+		)));
+
+		const fn_name: string = 'main';
+		cg.mod.functions.add(
+			fn_name,
+			binaryen.Type.none,
+			binaryen.Type.none,
+			cg.getAllLocals().map((local) => local.type),
+			body,
+		);
+		cg.mod.exports.addFunction(fn_name, fn_name);
+		if (!cg.mod.validate()) {
+			throw new Error('Invalid WebAssembly module in Program.');
+		}
 	}
 }

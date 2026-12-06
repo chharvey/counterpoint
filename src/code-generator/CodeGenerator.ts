@@ -512,44 +512,4 @@ export class CodeGenerator {
 			argument,
 		], heaptype.Result);
 	}
-
-	/**
-	 * Prepare the main function in this binaryen Module, then performs validation.
-	 * The main function should contain generated code for a program.
-	 * @param body the body of the main function
-	 */
-	public setupMain(body: binaryen.ExpressionRef /* void */): void {
-		const extern_mod_name: string = 'wat';
-		this.vm.globalImportDataMap.forEach((data, export_name) => (
-			this.mod.imports.addGlobal(data.name, extern_mod_name, export_name, data.type, false)
-		));
-		[
-			this.vm.util     .funcImportDataMap,
-			this.vm.Vect     .funcImportDataMap,
-			this.vm.Property .funcImportDataMap,
-			this.vm.Case     .funcImportDataMap,
-			this.vm.Record   .funcImportDataMap,
-			this.vm.List     .funcImportDataMap,
-			this.vm.Dict     .funcImportDataMap,
-			this.vm.Map      .funcImportDataMap,
-			this.vm.Value    .funcImportDataMap,
-			this.vm.Object   .funcImportDataMap,
-			this.vm.op       .funcImportDataMap,
-		].forEach((datamap) => datamap.forEach((data, export_name) => (
-			this.mod.imports.addFunction(data.name, extern_mod_name, export_name, data.param, data.result)
-		)));
-
-		const fn_name: string = 'main';
-		this.mod.functions.add(
-			fn_name,
-			binaryen.Type.none,
-			binaryen.Type.none,
-			this.getAllLocals().map((local) => local.type),
-			body,
-		);
-		this.mod.exports.addFunction(fn_name, fn_name);
-		if (!this.mod.validate()) {
-			throw new Error('Invalid WebAssembly module in CodeGenerator.');
-		}
-	}
 }
