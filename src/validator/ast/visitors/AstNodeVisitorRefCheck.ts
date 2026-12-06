@@ -66,6 +66,9 @@ export class AstNodeVisitorRefCheck extends AstNodeVisitor<void> {
 	public override visitCapture(node: Capture): void {
 		this.defaultVisit(node);
 		const schema = node.validator.getSymbol(node.variable.id) as SymbolSchemaVar;
+		if (node.ref) {
+			schema.inEnv = true;
+		}
 		(node.parent as Functionlike).block.validator.addSymbol(node.ref ? schema : new SymbolSchemaVar(
 			schema.id,
 			node.variable,

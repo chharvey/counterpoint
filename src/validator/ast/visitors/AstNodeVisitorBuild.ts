@@ -2,7 +2,6 @@ import * as assert from 'node:assert';
 import * as xjs from 'extrajs';
 import {
 	type Temp,
-	type BuilderSymbol,
 	BuilderSymbolStatus,
 	type Builder,
 	OP,
@@ -65,8 +64,9 @@ export class AstNodeVisitorBuild extends AstNodeVisitor<void> {
 	public override visitCapture(node: Capture): void {
 		const symbol = (node.parent as Functionlike).block.validator.getSymbol(node.variable.id) as SymbolSchemaVar;
 		symbol.irType = symbol.isUninitialized ? new TYPE.Maybe(symbol.type) : symbol.type;
-		node.builder.captures.push(symbol);
-		// TODO: separate copy-captures from ref-captures
+		if (!node.ref) {
+			node.builder.captures.push([symbol, this.#exprVisitorBuild.visit(node.variable)]);
+		}
 		return node.builder.setSymbolStatus(symbol, BuilderSymbolStatus.SET);
 	}
 
@@ -98,8 +98,13 @@ export class AstNodeVisitorBuild extends AstNodeVisitor<void> {
 		const value:  OP.Value                    = stmt.assigned ? this.#exprVisitorBuild.visit(stmt.assigned) : new OP.MaybeNew(symbol!.type);
 		if (stmt.assignee) {
 			symbol!.irType = value.type;
-			stmt.builder.declareLocal(symbol!);
-			return stmt.builder.pushInstruction(new OP.Set(OP.VarScope.LOCAL, symbol!, value));
+			if (symbol!.inEnv) {
+				stmt.builder.pushInstruction(new OP.Decl(OP.VarScope.GLOBAL, symbol!));
+				return stmt.builder.pushInstruction(new OP.Set(OP.VarScope.GLOBAL, symbol!, value));
+			} else {
+				stmt.builder.declareLocal(symbol!);
+				return stmt.builder.pushInstruction(new OP.Set(OP.VarScope.LOCAL, symbol!, value));
+			}
 		} else {
 			return stmt.builder.pushInstruction(new OP.Drop(value));
 		}
@@ -108,9 +113,7 @@ export class AstNodeVisitorBuild extends AstNodeVisitor<void> {
 	@runOncePerNode
 	public override visitDeclFunction(stmt: STMT.DeclarationFunction): void {
 		if (stmt.identifier) {
-			stmt.captures.forEach((capt) => stmt.builder.upvalues.push(this.#exprVisitorBuild.visit(capt.variable)));
 			new AstNodeVisitorBuild().visitFunctionlike(stmt);
-
 			return stmt.parent!.builder.pushInstruction(this.#hoistFuncDecl(stmt));
 		}
 	}
@@ -142,14 +145,14 @@ export class AstNodeVisitorBuild extends AstNodeVisitor<void> {
 			}
 			symbol.irType = value.type;
 
-			const found_local: [number, BuilderSymbol] | undefined = stmt.builder.locals  .entries().toArray().toReversed().find(([_, schema]) => schema === symbol);
-			const found_param: [number, BuilderSymbol] | undefined = stmt.builder.params  .entries().toArray().toReversed().find(([_, schema]) => schema === symbol);
-			const found_capt:  [number, BuilderSymbol] | undefined = stmt.builder.captures.entries().toArray().toReversed().find(([_, schema]) => schema === symbol);
+			const local_idx: number | undefined = stmt.builder.locals  .entries().toArray().toReversed().find(([_, schema])   => schema === symbol)?.[0];
+			const param_idx: number | undefined = stmt.builder.params  .entries().toArray().toReversed().find(([_, schema])   => schema === symbol)?.[0];
+			const capt_idx:  number | undefined = stmt.builder.captures.entries().toArray().toReversed().find(([_, [schema]]) => schema === symbol)?.[0];
 
 			const op_set: OP.Set = (
-				found_local !== undefined ? new OP.Set(OP.VarScope.LOCAL, symbol, value) :
-				found_param !== undefined ? new OP.Set(OP.VarScope.PARAM, symbol, value, BigInt(found_param[0])) :
-				found_capt  !== undefined ? new OP.Set(OP.VarScope.CAPT,  symbol, value, BigInt(found_capt[0])) :
+				local_idx !== undefined ? new OP.Set(OP.VarScope.LOCAL, symbol, value) :
+				param_idx !== undefined ? new OP.Set(OP.VarScope.PARAM, symbol, value, BigInt(param_idx)) :
+				capt_idx  !== undefined ? new OP.Set(OP.VarScope.CAPT,  symbol, value, BigInt(capt_idx)) :
 				new OP.Set(OP.VarScope.GLOBAL, symbol, value)
 			);
 			return stmt.builder.pushInstruction(op_set);

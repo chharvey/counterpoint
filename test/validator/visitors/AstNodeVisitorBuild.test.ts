@@ -166,13 +166,43 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 					(GLOBAL.DECL <Function> $0)
 					(LOCAL.DECL <int> x)
 					(LOCAL.SET x (INT.CONST 42))
-					(LOCAL.DECL <float> y)
-					(LOCAL.SET y (FLOAT.CONST 4.2))
-					(GLOBAL.SET $0 (FUNC.NEW f (CAPTURES x y) {${xjs.String.dedent`
+					(GLOBAL.DECL <float> y)
+					(GLOBAL.SET y (FLOAT.CONST 4.2))
+					(GLOBAL.SET $0 (FUNC.NEW f (CAPTURES x) {${xjs.String.dedent`
 						"block-0":
 							(DROP (INT.ADD (CAPT.GET x) (INT.CONST 10)))
-							(CAPT.SET y (FLOAT.CONST 5.2))
+							(GLOBAL.SET y (FLOAT.CONST 5.2))
 							(RETURN void nil)
+							(ENDPROGRAM)
+					`}}))
+					(ENDPROGRAM)
+			`.trim());
+		});
+		test.test('any ref-capture is always declared global.', () => {
+			assert.strictEqual(setupScript(`{
+				val mut x: int = 42;
+				func f() with (x): bool {
+					return x == 42;
+				}
+				func g() with (ref x): bool {
+					set x = 43;
+					return true;
+				}
+			}`, {codegen: false}).builder.print(), xjs.String.dedent`
+				"block-0":
+					(GLOBAL.DECL <Function> $0)
+					(GLOBAL.DECL <Function> $1)
+					(GLOBAL.DECL <int> x)
+					(GLOBAL.SET x (INT.CONST 42))
+					(GLOBAL.SET $0 (FUNC.NEW f (CAPTURES x) {${xjs.String.dedent`
+						"block-0":
+							(RETURN (EQ (CAPT.GET x) (INT.CONST 42)) nil)
+							(ENDPROGRAM)
+					`}}))
+					(GLOBAL.SET $1 (FUNC.NEW g {${xjs.String.dedent`
+						"block-0":
+							(GLOBAL.SET x (INT.CONST 43))
+							(RETURN (BOOL.CONST true) nil)
 							(ENDPROGRAM)
 					`}}))
 					(ENDPROGRAM)
@@ -370,7 +400,7 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 					(ENDPROGRAM)
 			`.trim());
 		});
-		test.test('recursion.', {expectFailure: true}, () => {
+		test.test('recursion.', () => {
 			assert.strictEqual(setupScript(`{
 				func factorial(n: nat): nat {
 					return if n === +0 then +1 else n * factorial.(n - +1);
