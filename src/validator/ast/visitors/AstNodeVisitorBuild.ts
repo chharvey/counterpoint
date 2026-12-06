@@ -64,8 +64,9 @@ export class AstNodeVisitorBuild extends AstNodeVisitor<void> {
 	public override visitCapture(node: Capture): void {
 		const symbol = (node.parent as Functionlike).block.validator.getSymbol(node.variable.id) as SymbolSchemaVar;
 		symbol.irType = symbol.isUninitialized ? new TYPE.Maybe(symbol.type) : symbol.type;
-		node.builder.captures.push([symbol, this.#exprVisitorBuild.visit(node.variable)]);
-		// TODO: separate copy-captures from ref-captures
+		if (!node.ref) {
+			node.builder.captures.push([symbol, this.#exprVisitorBuild.visit(node.variable)]);
+		}
 		return node.builder.setSymbolStatus(symbol, BuilderSymbolStatus.SET);
 	}
 
@@ -97,8 +98,13 @@ export class AstNodeVisitorBuild extends AstNodeVisitor<void> {
 		const value:  OP.Value                    = stmt.assigned ? this.#exprVisitorBuild.visit(stmt.assigned) : new OP.MaybeNew(symbol!.type);
 		if (stmt.assignee) {
 			symbol!.irType = value.type;
-			stmt.builder.declareLocal(symbol!);
-			return stmt.builder.pushInstruction(new OP.Set(OP.VarScope.LOCAL, symbol!, value));
+			if (symbol!.inEnv) {
+				stmt.builder.pushInstruction(new OP.Decl(OP.VarScope.GLOBAL, symbol!));
+				return stmt.builder.pushInstruction(new OP.Set(OP.VarScope.GLOBAL, symbol!, value));
+			} else {
+				stmt.builder.declareLocal(symbol!);
+				return stmt.builder.pushInstruction(new OP.Set(OP.VarScope.LOCAL, symbol!, value));
+			}
 		} else {
 			return stmt.builder.pushInstruction(new OP.Drop(value));
 		}
