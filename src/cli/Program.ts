@@ -1,3 +1,5 @@
+import * as fs from 'node:fs';
+import * as path from 'node:path';
 import * as binaryen from 'binaryen.ts';
 import {memoizeMethod} from '../lib/index.ts';
 import {
@@ -13,9 +15,26 @@ import {CodeGenerator} from '../code-generator/index.ts';
 
 
 
+const WASM_MODULE = binaryen.parseText(
+	await fs.promises.readFile(path.join(import.meta.dirname, '../../dist/vm/module.wat'), 'utf8'),
+	(0
+		| binaryen.Feature.NontrappingFPToInt
+		| binaryen.Feature.SIMD128
+		| binaryen.Feature.TailCall
+		| binaryen.Feature.ReferenceTypes
+		| binaryen.Feature.Multivalue
+		| binaryen.Feature.GC
+	),
+);
+
+
+
 export class Program {
 	/** An AST goal produced by a Decorator. */
 	readonly #astGoal: AST.Goal;
+
+
+	readonly #mod: binaryen.Module = new binaryen.Module();
 
 
 	/**
@@ -24,7 +43,8 @@ export class Program {
 	 * @param config - The configuration settings for an instance program.
 	 */
 	public constructor(source: string, config: CplConfig = CONFIG_DEFAULT) {
-		this.#astGoal = AST.Goal.fromSource(source, config);
+		this.#astGoal      = AST.Goal.fromSource(source, config);
+		this.#mod.features = WASM_MODULE.features;
 	}
 
 	@memoizeMethod
@@ -40,10 +60,10 @@ export class Program {
 	}
 
 	@memoizeMethod
-	#precompile(): CodeGenerator {
+	#precompile(): binaryen.Module {
 		const cg = new CodeGenerator();
 		this.setupMain(cg, this.#build().codegen(cg));
-		return cg;
+		return this.#mod;
 	}
 
 	/**
@@ -51,7 +71,7 @@ export class Program {
 	 * @return a readable text output in WAT format, to be compiled into WASM
 	 */
 	public print(): string {
-		return this.#precompile().mod.emitText();
+		return this.#precompile().emitText();
 	}
 
 	/**
@@ -59,7 +79,7 @@ export class Program {
 	 * @return a binary output in WASM format, which can be executed
 	 */
 	public compile(): Uint8Array {
-		return this.#precompile().mod.emitBinary();
+		return this.#precompile().emitBinary();
 	}
 
 	/**
@@ -71,7 +91,7 @@ export class Program {
 	public setupMain(cg: CodeGenerator, body: binaryen.ExpressionRef /* void */): void {
 		const extern_mod_name: string = 'wat';
 		cg.vm.globalImportDataMap.forEach((data, export_name) => (
-			cg.mod.imports.addGlobal(data.name, extern_mod_name, export_name, data.type, false)
+			this.#mod.imports.addGlobal(data.name, extern_mod_name, export_name, data.type, false)
 		));
 		[
 			cg.vm.util     .funcImportDataMap,
@@ -86,19 +106,19 @@ export class Program {
 			cg.vm.Object   .funcImportDataMap,
 			cg.vm.op       .funcImportDataMap,
 		].forEach((datamap) => datamap.forEach((data, export_name) => (
-			cg.mod.imports.addFunction(data.name, extern_mod_name, export_name, data.param, data.result)
+			this.#mod.imports.addFunction(data.name, extern_mod_name, export_name, data.param, data.result)
 		)));
 
 		const fn_name: string = 'main';
-		cg.mod.functions.add(
+		this.#mod.functions.add(
 			fn_name,
 			binaryen.Type.none,
 			binaryen.Type.none,
 			cg.getAllLocals().map((local) => local.type),
 			body,
 		);
-		cg.mod.exports.addFunction(fn_name, fn_name);
-		if (!cg.mod.validate()) {
+		this.#mod.exports.addFunction(fn_name, fn_name);
+		if (!this.#mod.validate()) {
 			throw new Error('Invalid WebAssembly module in Program.');
 		}
 	}

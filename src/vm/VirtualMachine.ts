@@ -1,5 +1,3 @@
-import * as fs from 'node:fs';
-import * as path from 'node:path';
 import * as binaryen from 'binaryen.ts';
 import {utils} from './ad-hoc/utils.ts';
 import {Vect} from './classes/Vect.ts';
@@ -80,18 +78,6 @@ function make_struct_field(
 }
 
 
-
-const WASM_MODULE = binaryen.parseText(
-	await fs.promises.readFile(path.join(import.meta.dirname, '../../dist/vm/module.wat'), 'utf8'),
-	(0
-		| binaryen.Feature.NontrappingFPToInt
-		| binaryen.Feature.SIMD128
-		| binaryen.Feature.TailCall
-		| binaryen.Feature.ReferenceTypes
-		| binaryen.Feature.Multivalue
-		| binaryen.Feature.GC
-	),
-);
 
 /**
  * An object of registries for all the common types.
@@ -441,9 +427,6 @@ const TYPES: {
 
 
 export class VirtualMachine {
-	/** The Binaryen module that holds static types and functions, independent of any source program. */
-	public readonly mod: binaryen.Module = WASM_MODULE;
-
 	/** A lookup table for heap types created by a Binaryen TypeBuilder. */
 	public readonly heaptype: HeaptypeRegistry;
 
@@ -469,11 +452,10 @@ export class VirtualMachine {
 	public readonly op       = ops(this);
 
 
-	public constructor() {
-		if (!this.mod.validate()) {
-			throw new Error('Invalid WebAssembly module in VirtualMachine.');
-		}
-
+	public constructor(
+		/** The Binaryen module that holds static types and functions, independent of any source program. */
+		public readonly mod: binaryen.Module,
+	) {
 		({
 			heaptypeRegistry:    this.heaptype,
 			reftypeRegistry:     this.reftype,

@@ -69,22 +69,20 @@ export class CodeGenerator {
 	/** A map containing code-generated `CfgNode`s. */
 	readonly #blockRefs = new Map<string, binaryen.RelooperBlockRef>();
 
+	/** Virtual Machine for access to heap types and VM functions. */
+	public readonly vm: VirtualMachine;
+
 	/** The Binaryen module holding the generated code. */
 	public readonly mod: binaryen.Module;
 
 
 	public constructor(
-		/** Virtual Machine for access to heap types and VM functions. */
-		public readonly vm: VirtualMachine = new VirtualMachine(),
+		vm?:  VirtualMachine,
 		mod?: binaryen.Module,
 		private readonly paramCount: number = 0,
 	) {
-		if (mod) {
-			this.mod = mod;
-		} else {
-			this.mod = new binaryen.Module();
-			this.mod.features = vm.mod.features;
-		}
+		this.mod = mod ?? new binaryen.Module();
+		this.vm  = vm ?? new VirtualMachine(this.mod);
 	}
 
 	/**
