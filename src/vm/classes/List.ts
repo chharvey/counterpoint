@@ -64,7 +64,7 @@ export class List implements HasFuncData {
 	 * this should always be equal to the List’s size.
 	 */
 	public count(list: binaryen.ExpressionRef /* (ref $List) */): binaryen.ExpressionRef /* i32 */ {
-		return this.vm.mod.wasm.call('List.count', [list], binaryen.Type.i32);
+		return this.vm.wasm.call('List.count', [list], binaryen.Type.i32);
 	}
 
 	/**
@@ -72,7 +72,7 @@ export class List implements HasFuncData {
 	 * The List’s items are copied over to the new array, preserving the order from the original array.
 	 */
 	public adjustCapacity(list: binaryen.ExpressionRef /* (ref $List) */, capacity: binaryen.ExpressionRef /* i32 */): binaryen.ExpressionRef /* void */ {
-		return this.vm.mod.wasm.call('List.adjust-capacity', [list, capacity], binaryen.Type.none);
+		return this.vm.wasm.call('List.adjust-capacity', [list, capacity], binaryen.Type.none);
 	}
 
 	/**
@@ -82,7 +82,7 @@ export class List implements HasFuncData {
 	 * If there is no item at the given index, a trap occurs.
 	 */
 	public get(list: binaryen.ExpressionRef /* (ref $List) */, index: binaryen.ExpressionRef /* i32 */): binaryen.ExpressionRef /* (ref $Value) */ {
-		return this.vm.mod.wasm.call('List.get', [list, index], this.vm.reftype.Value);
+		return this.vm.wasm.call('List.get', [list, index], this.vm.reftype.Value);
 	}
 
 	/**
@@ -92,7 +92,7 @@ export class List implements HasFuncData {
 	 * This method first reallocates if necessary, then adds the item.
 	 */
 	public set(list: binaryen.ExpressionRef /* (ref $List) */, index: binaryen.ExpressionRef /* i32 */, value: binaryen.ExpressionRef /* (ref $Value) */): binaryen.ExpressionRef /* void */ {
-		return this.vm.mod.wasm.call('List.set', [list, index, value], binaryen.Type.none);
+		return this.vm.wasm.call('List.set', [list, index, value], binaryen.Type.none);
 	}
 
 	/**
@@ -102,21 +102,21 @@ export class List implements HasFuncData {
 	 * This method removes the item first, then reallocates if necessary.
 	 */
 	public delete(list: binaryen.ExpressionRef /* (ref $List) */, index: binaryen.ExpressionRef /* i32 */): binaryen.ExpressionRef /* (ref $Value) */ {
-		return this.vm.mod.wasm.call('List.delete', [list, index], this.vm.reftype.Value);
+		return this.vm.wasm.call('List.delete', [list, index], this.vm.reftype.Value);
 	}
 
 	/**
 	 * Copy the items from a given source Tuple into the destination List.
 	 */
 	public copyFromTuple(dest: binaryen.ExpressionRef /* (ref $List) */, src: binaryen.ExpressionRef /* (ref $Tuple) */): binaryen.ExpressionRef /* void */ {
-		return this.vm.mod.wasm.call('List.copy-from-tuple', [dest, src], binaryen.Type.none);
+		return this.vm.wasm.call('List.copy-from-tuple', [dest, src], binaryen.Type.none);
 	}
 
 	/**
 	 * Copy the items from a given source List into the destination List.
 	 */
 	public copyFromList(dest: binaryen.ExpressionRef /* (ref $List) */, src: binaryen.ExpressionRef /* (ref $List) */): binaryen.ExpressionRef /* void */ {
-		return this.vm.mod.wasm.call('List.copy-from-list', [dest, src], binaryen.Type.none);
+		return this.vm.wasm.call('List.copy-from-list', [dest, src], binaryen.Type.none);
 	}
 
 	/**
@@ -128,6 +128,6 @@ export class List implements HasFuncData {
 	 * however, Set semantics explicitly state that programmers should not expect iteration to occur in any particular order.
 	 */
 	public fillFromSet(dest: binaryen.ExpressionRef /* (ref $List) */, src: binaryen.ExpressionRef /* (ref $Map) */): binaryen.ExpressionRef /* void */ {
-		return this.vm.mod.wasm.call('List.fill-from-set', [dest, src], binaryen.Type.none);
+		return this.vm.wasm.call('List.fill-from-set', [dest, src], binaryen.Type.none);
 	}
 }

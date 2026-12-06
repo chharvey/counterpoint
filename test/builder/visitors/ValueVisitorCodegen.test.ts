@@ -23,7 +23,7 @@ import {
 test.suite('ValueVisitorCodegen#visit', () => {
 	test.test('Trap returns (unreachable).', () => {
 		const cg = new CodeGenerator();
-		return assertEqualBins(new OP.ValueVisitorCodegen(cg).visit(new OP.Trap()), cg.mod.wasm.unreachable());
+		return assertEqualBins(new OP.ValueVisitorCodegen(cg).visit(new OP.Trap()), cg.wasm.unreachable());
 	});
 
 
@@ -467,7 +467,7 @@ test.suite('ValueVisitorCodegen#visit', () => {
 
 	test.test('ObjectNew', () => {
 		const cg = new CodeGenerator();
-		const {vm: {heaptype, reftype, Object: VmObject, Class: VmClass}, mod: {wasm}} = cg;
+		const {wasm, vm: {heaptype, reftype, Object: VmObject, Class: VmClass}} = cg;
 		const VISITOR = new OP.ValueVisitorCodegen(cg);
 
 		/** The class named `Class` — it has a null `class_` field. */
@@ -501,7 +501,7 @@ test.suite('ValueVisitorCodegen#visit', () => {
 
 	test.test('ExcpNew', () => {
 		const cg = new CodeGenerator();
-		const {vm: {reftype}, mod: {wasm}} = cg;
+		const {wasm, vm: {reftype}} = cg;
 		const VISITOR = new OP.ValueVisitorCodegen(cg);
 		const actual = new OP.ExcpNew(new OP.Const(new VALUE.String('hello')));
 		const expected: binaryen.ExpressionRef /* (ref $Exception) */ = cg.codegenException(wasm.ref.cast(genConst(cg, 'hello'), reftype.CplString));
@@ -533,7 +533,7 @@ test.suite('ValueVisitorCodegen#visit', () => {
 
 	test.test('ResultNew', () => {
 		const cg = new CodeGenerator();
-		const {vm: {reftype}, mod: {wasm}} = cg;
+		const {wasm, vm: {reftype}} = cg;
 		const VISITOR = new OP.ValueVisitorCodegen(cg);
 		const excp = new OP.ExcpNew(new OP.Const(new VALUE.String('message')));
 		const value = new OP.Const(new VALUE.Integer(42n));
@@ -551,7 +551,7 @@ test.suite('ValueVisitorCodegen#visit', () => {
 		// there exists no syntax for Tuple has, so constructing it manually
 		const tuple: OP.Value = new AST.ExprVisitorBuild().visit(AST.EXPR.Tuple.fromSource('(10, 20)'));
 		const cg              = new CodeGenerator();
-		const {vm: {Value}, mod: {wasm}} = cg;
+		const {wasm, vm: {Value}} = cg;
 		const VISITOR = new OP.ValueVisitorCodegen(cg);
 		xjs.Array.forEachAggregated([1n, 2n], (idx) => assertEqualBins(
 			VISITOR.visit(new OP.TupleHas(tuple, idx)),
@@ -567,7 +567,7 @@ test.suite('ValueVisitorCodegen#visit', () => {
 		// there exists no syntax for Record has, so constructing it manually
 		const record: OP.Value = new AST.ExprVisitorBuild().visit(AST.EXPR.Record.fromSource('(a= 10, c= 20)'));
 		const cg               = new CodeGenerator();
-		const {vm: {Value, Record}, mod: {wasm}} = cg;
+		const {wasm, vm: {Value, Record}} = cg;
 		const VISITOR = new OP.ValueVisitorCodegen(cg);
 		return xjs.Array.forEachAggregated(['a', 'b'], (keysrc) => {
 			const keyid: bigint = Validator.keyId(keysrc);
