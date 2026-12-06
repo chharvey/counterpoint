@@ -348,7 +348,7 @@ Build(SemanticExpressionCall ::= "Ok"   SemanticType* SemanticExpression__0 Sema
 
 Build(SemanticExpressionCall ::= (SemanticExpression__0 =:= SemanticExpressionVariable[id in SemanticDeclarationFunction[id]]) SemanticType* SemanticPropertyType* SemanticExpression__1* SemanticProperty*) :=
 	(CALL [
-		(GET ‹temp_id›)
+		(GLOBAL.GET ‹temp_id›)
 		`...SemanticExpression__1*.map(Build)`
 		`...(SemanticProperty ::= SemanticKey SemanticExpression__2)*.map(Build(SemanticExpression__2))`
 	])

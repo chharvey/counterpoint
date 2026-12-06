@@ -1555,7 +1555,7 @@ test.suite('ExprVisitorBuild#visit', () => {
 							(RETURN (INT.ADD (PARAM.GET x) (INT.CONST 1)) nil)
 							(ENDPROGRAM)
 					`}}))
-					(DROP (CALL (LOCAL.GET $0) (INT.CONST 42)))
+					(DROP (CALL (GLOBAL.GET $0) (INT.CONST 42)))
 					(ENDPROGRAM)
 			`.trim());
 		});
@@ -1579,8 +1579,8 @@ test.suite('ExprVisitorBuild#visit', () => {
 							(RETURN (FLOAT.ADD (PARAM.GET x) (FLOAT.CONST 1.0)) nil)
 							(ENDPROGRAM)
 					`}}))
-					(DROP (CALL (LOCAL.GET $1) (FLOAT.CONST 4.2)))
-					(DROP (CALL (LOCAL.GET $0) (INT.CONST 402)))
+					(DROP (CALL (GLOBAL.GET $1) (FLOAT.CONST 4.2)))
+					(DROP (CALL (GLOBAL.GET $0) (INT.CONST 402)))
 					(ENDPROGRAM)
 			`.trim());
 		});

@@ -19,7 +19,7 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 					(LOCAL.DECL <float> e)
 					(LOCAL.SET e (FLOAT.CONST 2.718))
 					(DROP (LOCAL.GET e))
-					(DROP (CALL (LOCAL.GET $0)))
+					(DROP (CALL (GLOBAL.GET $0)))
 					(GLOBAL.SET $0 (FUNC.NEW f {${xjs.String.dedent`
 						"block-0":
 							(RETURN void nil)

@@ -243,7 +243,7 @@ export class ExprVisitorBuild extends EXPR.ExprVisitor<OP.Value> {
 		const symbol: SymbolSchema | undefined = expr.base instanceof EXPR.Variable ? expr.validator.getSymbol(expr.base.id) : undefined;
 		return new OP.Call(
 			symbol instanceof SymbolSchemaFunc
-				? new OP.Get(OP.VarScope.LOCAL, expr.builder.getFunc(symbol.id, expr.overloadMatch!)!)
+				? new OP.Get(OP.VarScope.GLOBAL, expr.builder.getFunc(symbol.id, expr.overloadMatch!)!)
 				: this.visit(expr.base).asTac(expr.builder),
 			expr.exprargsPosit.map((arg) => this.visit(arg).asTac(expr.builder)),
 			new Map(expr.exprargsNamed.map(({key, val}) => [key.id, this.visit(val).asTac(expr.builder)])),
