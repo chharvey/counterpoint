@@ -24,11 +24,6 @@ export class Dict implements HasFuncData {
 				param:  binaryen.createType([reftype.Dict, binaryen.Type.i64]),
 				result: binaryen.createType([binaryen.Type.i32, reftypeNull.Property]),
 			}],
-			['Dict#adjustCapacity', {
-				name:   'Dict.adjust-capacity',
-				param:  binaryen.createType([reftype.Dict, binaryen.Type.i32]),
-				result: binaryen.Type.none,
-			}],
 			['Dict#get', {
 				name:   'Dict.get',
 				param:  binaryen.createType([reftype.Dict, binaryen.Type.i64]),
@@ -104,16 +99,6 @@ export class Dict implements HasFuncData {
 	 */
 	public find(dict: binaryen.ExpressionRef /* (ref $Dict) */, key: binaryen.ExpressionRef /* i64 */): binaryen.ExpressionRef /* i32 (ref null $Property) */ {
 		return this.vm.mod.wasm.call('Dict.find', [dict, key], binaryen.createType([binaryen.Type.i32, this.vm.reftypeNull.Property]));
-	}
-
-	/**
-	 * Reallocate a Dict’s internal array as needed, adjusting for size.
-	 * Only the Dict’s “live” (non-tombstone) properties are copied over to the new array,
-	 * according to the usual key hashing and linear probing technique, and its size and count are updated.
-	 * There is no guarantee the entries’ positioning and/or order will be preserved.
-	 */
-	public adjustCapacity(dict: binaryen.ExpressionRef /* (ref $Dict) */, capacity: binaryen.ExpressionRef /* i32 */): binaryen.ExpressionRef /* void */ {
-		return this.vm.mod.wasm.call('Dict.adjust-capacity', [dict, capacity], binaryen.Type.none);
 	}
 
 	/**

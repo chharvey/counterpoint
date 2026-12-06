@@ -24,11 +24,6 @@ class VmMap implements HasFuncData {
 				param:  binaryen.createType([reftype.Map, reftype.Value]),
 				result: binaryen.createType([binaryen.Type.i32, reftypeNull.Case]),
 			}],
-			['Map#adjustCapacity', {
-				name:   'Map.adjust-capacity',
-				param:  binaryen.createType([reftype.Map, binaryen.Type.i32]),
-				result: binaryen.Type.none,
-			}],
 			['Map#get', {
 				name:   'Map.get',
 				param:  binaryen.createType([reftype.Map, reftype.Value]),
@@ -104,16 +99,6 @@ class VmMap implements HasFuncData {
 	 */
 	public find(map: binaryen.ExpressionRef /* (ref $Map) */, ant: binaryen.ExpressionRef /* (ref $Value) */): binaryen.ExpressionRef /* i32 (ref null $Case) */ {
 		return this.vm.mod.wasm.call('Map.find', [map, ant], binaryen.createType([binaryen.Type.i32, this.vm.reftypeNull.Case]));
-	}
-
-	/**
-	 * Reallocate a Map’s internal array as needed, adjusting for size.
-	 * Only the Map’s “live” (non-tombstone) cases are copied over to the new array,
-	 * according to the usual key hashing and linear probing technique, and its size and count are updated.
-	 * There is no guarantee the entries’ positioning and/or order will be preserved.
-	 */
-	public adjustCapacity(map: binaryen.ExpressionRef /* (ref $Map) */, capacity: binaryen.ExpressionRef /* i32 */): binaryen.ExpressionRef /* void */ {
-		return this.vm.mod.wasm.call('Map.adjust-capacity', [map, capacity], binaryen.Type.none);
 	}
 
 	/**

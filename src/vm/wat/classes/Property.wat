@@ -1,5 +1,5 @@
 (global $Property.TOMBSTONE (export "Property#TOMBSTONE") (ref $Property) (struct.new $Property
-	(i64.const 0x7f)
+	(i64.const 0)
 	(struct.new_default $Value)
 ))
 
