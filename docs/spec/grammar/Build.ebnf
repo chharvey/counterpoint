@@ -165,7 +165,7 @@ Build(SemanticCapture[ref: false] ::= SemanticExpressionVariable[id: RealNumber]
 	:= ();
 
 Build(SemanticBlock ::= SemanticStatement+) := [
-	...SemanticStatement+.filter(SemanticDeclarationFunction[id: RealNumber]).map("(LOCAL.DECL <Function> `GetSymbolSchema(SemanticDeclarationFunction.id)`)")
+	...SemanticStatement+.filter(SemanticDeclarationFunction[id: RealNumber]).map("(GLOBAL.DECL <Function> `GetSymbolSchema(SemanticDeclarationFunction.id)`)")
 	...SemanticStatement+.map(Build)
 ];
 
@@ -513,7 +513,7 @@ Build(SemanticDeclarationVariable[id: RealNumber][writable=true] ::= SemanticTyp
 
 Build(SemanticDeclarationFunction[id=*nil*]) := [];
 Build(SemanticDeclarationFunction[id: RealNumber] ::= SemanticParameterFunction* SemanticCapture* SemanticType? SemanticBlock) := [
-	(LOCAL.SET `GetSymbolSchema(id)`
+	(GLOBAL.SET `GetSymbolSchema(id)`
 		(FUNC.NEW ‹temp_name› `SemanticDeclarationFunction.source` `Build(SemanticCapture* SemanticParameterFunction* SemanticBlock)` (ENDPROGRAM))
 	)
 ];

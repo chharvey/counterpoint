@@ -14,11 +14,11 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 				func f(): void { return; };
 			}`, {codegen: false}).builder.print(), xjs.String.dedent`
 				"block-0":
-					(LOCAL.DECL <Function> $0)
+					(GLOBAL.DECL <Function> $0)
 					(LOCAL.DECL <float> e)
 					(LOCAL.SET e (FLOAT.CONST 2.718))
 					(DROP (LOCAL.GET e))
-					(LOCAL.SET $0 (FUNC.NEW f {${xjs.String.dedent`
+					(GLOBAL.SET $0 (FUNC.NEW f {${xjs.String.dedent`
 						"block-0":
 							(RETURN void nil)
 							(ENDPROGRAM)
@@ -137,8 +137,8 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 				}
 			}`, {codegen: false}).builder.print(), xjs.String.dedent`
 				"block-0":
-					(LOCAL.DECL <Function> $0)
-					(LOCAL.SET $0 (FUNC.NEW f {${xjs.String.dedent`
+					(GLOBAL.DECL <Function> $0)
+					(GLOBAL.SET $0 (FUNC.NEW f {${xjs.String.dedent`
 						"block-0":
 							(LOCAL.DECL <int> $0)
 							(LOCAL.SET $0 (INT.ADD (INT.CONST 1) (INT.CONST 2)))
@@ -155,8 +155,8 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 					=> 1 + 2 === 3;
 			}`, {codegen: false}).builder.print(), xjs.String.dedent`
 				"block-0":
-					(LOCAL.DECL <Function> $0)
-					(LOCAL.SET $0 (FUNC.NEW f {${xjs.String.dedent`
+					(GLOBAL.DECL <Function> $0)
+					(GLOBAL.SET $0 (FUNC.NEW f {${xjs.String.dedent`
 						"block-0":
 							(LOCAL.DECL <int> $0)
 							(LOCAL.SET $0 (INT.ADD (INT.CONST 1) (INT.CONST 2)))
@@ -177,12 +177,12 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 				}
 			}`, {codegen: false}).builder.print(), xjs.String.dedent`
 				"block-0":
-					(LOCAL.DECL <Function> $0)
+					(GLOBAL.DECL <Function> $0)
 					(LOCAL.DECL <int> x)
 					(LOCAL.SET x (INT.CONST 42))
 					(LOCAL.DECL <float> y)
 					(LOCAL.SET y (FLOAT.CONST 4.2))
-					(LOCAL.SET $0 (FUNC.NEW f (CAPTURES x y) {${xjs.String.dedent`
+					(GLOBAL.SET $0 (FUNC.NEW f (CAPTURES x y) {${xjs.String.dedent`
 						"block-0":
 							(DROP (INT.ADD (CAPT.GET x) (INT.CONST 10)))
 							(CAPT.SET y (FLOAT.CONST 5.2))
@@ -207,36 +207,35 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 				outer.();
 			}`, {build: false}).builder.print(), xjs.String.dedent`
 				"block-0":
-					(LOCAL.DECL <Function> $0)
+					(GLOBAL.DECL <Function> $0)
 					(LOCAL.DECL <str> x)
 					(LOCAL.SET x (STR.CONST "hello"))
-					(LOCAL.SET $0 (FUNC.NEW outer {${xjs.String.dedent`
+					(GLOBAL.SET $0 (FUNC.NEW outer {${xjs.String.dedent`
 						"block-0":
-							(LOCAL.DECL <Function> $0)
-							(LOCAL.SET $0 (FUNC.NEW middle {${xjs.String.dedent`
+							(GLOBAL.DECL <Function> $0)
+							(GLOBAL.SET $0 (FUNC.NEW middle {${xjs.String.dedent`
 								"block-0":
-									(LOCAL.DECL <Function> $0)
-									(LOCAL.SET $0 (FUNC.NEW inner {${xjs.String.dedent`
+									(GLOBAL.DECL <Function> $0)
+									(GLOBAL.SET $0 (FUNC.NEW inner {${xjs.String.dedent`
 										"block-0":
 											(RETURN (CAPT.GET x) nil)
 											(ENDPROGRAM)
 									`}}))
 									(RETURN (FUNC.NEW {${xjs.String.dedent`
 										"block-0":
-											(RETURN (CALL (LOCAL.GET $0)) nil)
+											(RETURN (CALL (GLOBAL.GET $0)) nil)
 											(ENDPROGRAM)
 									`}}) nil)
 									(ENDPROGRAM)
 							`}}))
-							(LOCAL.DECL <Function> $0)
 							(RETURN (FUNC.NEW {${xjs.String.dedent`
 								"block-0":
-									(RETURN (CALL (LOCAL.GET $0)) nil)
+									(RETURN (CALL (GLOBAL.GET $0)) nil)
 									(ENDPROGRAM)
 							`}}) nil)
 							(ENDPROGRAM)
 					`}}))
-					(DROP (CALL (LOCAL.GET $0)))
+					(DROP (CALL (GLOBAL.GET $0)))
 					(ENDPROGRAM)
 			`.trim());
 		});
@@ -251,8 +250,8 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 				}
 			}`, {codegen: false}).builder.print(), xjs.String.dedent`
 				"block-0":
-					(LOCAL.DECL <Function> $0)
-					(LOCAL.SET $0 (FUNC.NEW f (PARAMETERS foo bar qux) {${xjs.String.dedent`
+					(GLOBAL.DECL <Function> $0)
+					(GLOBAL.SET $0 (FUNC.NEW f (PARAMETERS foo bar qux) {${xjs.String.dedent`
 						"block-0":
 							(DROP (PARAM.GET foo))
 							(DROP (PARAM.GET bar))
@@ -274,8 +273,8 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 				}
 			}`, {codegen: false}).builder.print(), xjs.String.dedent`
 				"block-0":
-					(LOCAL.DECL <Function> $0)
-					(LOCAL.SET $0 (FUNC.NEW f (PARAMETERS foo bar qux) {${xjs.String.dedent`
+					(GLOBAL.DECL <Function> $0)
+					(GLOBAL.SET $0 (FUNC.NEW f (PARAMETERS foo bar qux) {${xjs.String.dedent`
 						"block-0":
 							(PARAM.SET foo (INT.ADD (PARAM.GET foo) (INT.CONST 1)))
 							(PARAM.SET bar (INT.ADD (PARAM.GET bar) (INT.CONST 1)))
@@ -304,8 +303,8 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 				}
 			}`, {codegen: false}).builder.print(), xjs.String.dedent`
 				"block-0":
-					(LOCAL.DECL <Function> $0)
-					(LOCAL.SET $0 (FUNC.NEW f {${xjs.String.dedent`
+					(GLOBAL.DECL <Function> $0)
+					(GLOBAL.SET $0 (FUNC.NEW f {${xjs.String.dedent`
 						"block-0":
 							(GOTO.IF (LT (INT.CONST 42) (INT.CONST 43)) "block-1" "block-2")
 						"block-1":
@@ -337,8 +336,8 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 				}
 			}`, {codegen: false}).builder.print(), xjs.String.dedent`
 				"block-0":
-					(LOCAL.DECL <Function> $0)
-					(LOCAL.SET $0 (FUNC.NEW f {${xjs.String.dedent`
+					(GLOBAL.DECL <Function> $0)
+					(GLOBAL.SET $0 (FUNC.NEW f {${xjs.String.dedent`
 						"block-0":
 							(GOTO.IF (LT (INT.CONST 42) (INT.CONST 43)) "block-1" "block-2")
 						"block-1":
@@ -365,8 +364,8 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 				}
 			}`, {codegen: false}).builder.print(), xjs.String.dedent`
 				"block-0":
-					(LOCAL.DECL <Function> $0)
-					(LOCAL.SET $0 (FUNC.NEW factorial (PARAMETERS n) {${xjs.String.dedent`
+					(GLOBAL.DECL <Function> $0)
+					(GLOBAL.SET $0 (FUNC.NEW factorial (PARAMETERS n) {${xjs.String.dedent`
 						"block-0":
 							(LOCAL.DECL <nat> $0)
 							(GOTO.IF (ID (PARAM.GET n) (NAT.CONST +0)) "block-1" "block-2")
@@ -377,7 +376,7 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 							(LOCAL.DECL <nat> $1)
 							(LOCAL.SET $1 (NAT.SUB (PARAM.GET n) (NAT.CONST +1)))
 							(LOCAL.DECL <nat> $2)
-							(LOCAL.SET $2 (CALL factorial (LOCAL.GET $1)))
+							(LOCAL.SET $2 (CALL (GLOBAL.GET $0) (LOCAL.GET $1)))
 							(LOCAL.SET $0 (NAT.MUL (PARAM.GET n) (LOCAL.GET $2)))
 							(GOTO "block-3")
 						"block-3":
@@ -393,14 +392,14 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 				func inc(x: float): float => x + 1.0;
 			}`, {codegen: false}).builder.print(), xjs.String.dedent`
 				"block-0":
-					(LOCAL.DECL <Function> $0)
-					(LOCAL.DECL <Function> $1)
-					(LOCAL.SET $0 (FUNC.NEW inc (PARAMETERS x) {${xjs.String.dedent`
+					(GLOBAL.DECL <Function> $0)
+					(GLOBAL.DECL <Function> $1)
+					(GLOBAL.SET $0 (FUNC.NEW inc (PARAMETERS x) {${xjs.String.dedent`
 						"block-0":
 							(RETURN (INT.ADD (PARAM.GET x) (INT.CONST 1)) nil)
 							(ENDPROGRAM)
 					`}}))
-					(LOCAL.SET $1 (FUNC.NEW inc (PARAMETERS x) {${xjs.String.dedent`
+					(GLOBAL.SET $1 (FUNC.NEW inc (PARAMETERS x) {${xjs.String.dedent`
 						"block-0":
 							(RETURN (FLOAT.ADD (PARAM.GET x) (FLOAT.CONST 1.0)) nil)
 							(ENDPROGRAM)

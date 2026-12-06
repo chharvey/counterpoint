@@ -312,10 +312,10 @@ export class AstNodeVisitorBuild extends AstNodeVisitor<void> {
 		const temp:           Temp          = parent_builder.newTemp(ovl_type);
 
 		parent_builder.setFunc(symbol.id, ovl_type, temp);
-		parent_builder.declareLocal(temp);
+		parent_builder.pushInstruction(new OP.Decl(OP.VarScope.GLOBAL, temp));
 		parent_builder.setSymbolStatus(temp, BuilderSymbolStatus.SET);
 
-		return new OP.Set(OP.VarScope.LOCAL, temp, new OP.FuncNew(
+		return new OP.Set(OP.VarScope.GLOBAL, temp, new OP.FuncNew(
 			ovl_type,
 			symbol.source,
 			decl.source.replaceAll(/\s+/g, ' '),
