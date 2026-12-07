@@ -21,7 +21,7 @@ export class Call extends Value {
 		return super.toString(
 			this.callable,
 			...this.argsPosit,
-			...[...this.argsNamed].map(([key, val]) => `(@${Validator.unhashIdentifierId(key)}->${val})`),
+			...this.argsNamed.entries().map(([key, val]) => `(@${Validator.unhashIdentifierId(key)}->${val})`),
 		);
 	}
 }

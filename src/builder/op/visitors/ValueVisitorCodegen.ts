@@ -325,7 +325,7 @@ export class ValueVisitorCodegen extends ValueVisitor<binaryen.ExpressionRef /* 
 
 		const args: (binaryen.ExpressionRef /* (ref $Value) */)[] = [
 			...val.argsPosit.map((arg) => this.visit(arg)),
-			...[...val.argsNamed].map(([_, arg]) => this.visit(arg)), // FIXME: sort these by parameter order
+			...val.argsNamed.entries().map(([_, arg]) => this.visit(arg)), // FIXME: sort these by parameter order
 		];
 
 		const result: Local = this.cg.newLocal(Closure.call(

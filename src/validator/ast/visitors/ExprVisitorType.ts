@@ -222,7 +222,7 @@ export class ExprVisitorType extends EXPR.ExprVisitor<TYPE.Type | null> {
 	public override visitCall(expr: EXPR.Call): TYPE.Type | null {
 		const symbol: SymbolSchema | undefined = expr.base instanceof EXPR.Variable ? expr.validator.getSymbol(expr.base.id) : undefined;
 		const base_types: readonly TYPE.Type[] = (
-			symbol instanceof SymbolSchemaFunc  ? [...symbol.types.values()] :
+			symbol instanceof SymbolSchemaFunc  ? symbol.types.values().toArray() :
 			symbol instanceof SymbolSchemaClass ? symbol.classSignature.overloads ? (() => {
 				const generic_args: GenericArgs = this.#typeVisitorTypevalue.checkGenericArgs(expr, symbol.classSignature.genericParams);
 				let return_type: TYPE.Type = symbol.classSignature.returnType(generic_args);

@@ -229,7 +229,7 @@ export class Validator {
 	/** Try to find the identifier name(s) of the given hash value. */
 	public static unhashIdentifierId(i: bigint): string {
 		return (
-			i >= Validator.MIN_VALUE_IDENTIFIER ? [...this.#hashStringMemo].filter(([_, value]) => value === i - Validator.MIN_VALUE_IDENTIFIER).map(([key]) => key).join() :
+			i >= Validator.MIN_VALUE_IDENTIFIER ? this.#hashStringMemo.entries().filter(([_, value]) => value === i - Validator.MIN_VALUE_IDENTIFIER).map(([key]) => key).toArray().join() :
 			i >= Validator.MIN_VALUE_CORE_LIB   ? CORE_LIB_NAMES[Number(i - Validator.MIN_VALUE_CORE_LIB)] :
 			i >= Validator.MIN_VALUE_KEYWORD    ? KEYWORDS[Number(i - Validator.MIN_VALUE_KEYWORD)] :
 			''

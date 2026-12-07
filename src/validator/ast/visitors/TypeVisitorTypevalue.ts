@@ -169,8 +169,8 @@ export class TypeVisitorTypevalue extends AST_TYPE.TypeVisitor<TYPE.Type> {
 		).map((arg) => [arg.key.id, arg.typevalue]));
 
 		/* Argument Counting. Throws if the number of given args does not match the number of expected parameters. */
-		const expected_posit = {min: BigInt(generic_params?.positional?.filter((param) => !param.default).length ?? 0),             max: BigInt(generic_params?.positional?.length ?? 0)} as const;
-		const expected_named = {min: BigInt([...(generic_params?.named?.values().filter((param) => !param.default) ?? [])].length), max: BigInt(generic_params?.named?.size        ?? 0)} as const;
+		const expected_posit = {min: BigInt(generic_params?.positional?.filter((param) => !param.default).length ?? 0),               max: BigInt(generic_params?.positional?.length ?? 0)} as const;
+		const expected_named = {min: BigInt(generic_params?.named?.values().filter((param) => !param.default).toArray().length ?? 0), max: BigInt(generic_params?.named?.size        ?? 0)} as const;
 		const actual_posit: bigint = BigInt(args_posit.length);
 		const actual_named: bigint = BigInt(args_named.size);
 
@@ -222,7 +222,7 @@ export class TypeVisitorTypevalue extends AST_TYPE.TypeVisitor<TYPE.Type> {
 
 		/* Argument Typing. Handles optionality and default values. Also checks if each argument matches the constraints given. */
 		const resolved_positional: TYPE.Type[] = args_posit.map((argnode) => this.visit(argnode));
-		const resolved_named = new Map<bigint, TYPE.Type>([...args_named].map(([argnode_id, argnode_type]) => [argnode_id, this.visit(argnode_type)]));
+		const resolved_named = new Map<bigint, TYPE.Type>(args_named.entries().map(([argnode_id, argnode_type]) => [argnode_id, this.visit(argnode_type)]));
 		const resolved_args: GenericArgs = {
 			positional: resolved_positional,
 			named:      resolved_named,
@@ -244,7 +244,7 @@ export class TypeVisitorTypevalue extends AST_TYPE.TypeVisitor<TYPE.Type> {
 			}
 		});
 		generic_params?.named?.forEach((param, id) => {
-			const argnode: [bigint, AST_TYPE.Type] | undefined = [...args_named].find(([argnode_id]) => argnode_id === id);
+			const argnode: [bigint, AST_TYPE.Type] | undefined = args_named.entries().find(([argnode_id]) => argnode_id === id);
 			if (!argnode) {
 				// we cannot assert param is optional because argument counting above only applies to positional parameters
 				if (!param.default) {
