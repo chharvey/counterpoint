@@ -105,16 +105,17 @@ test.suite('ValueVisitorCodegen#visit', () => {
 		});
 		test.test('parameters return (array.get (local.get 1) (i32.const)).', () => {
 			const {stmts, cg: {vm: {reftype}}, wasm, visitors: {codegen: {value: VISITOR}}} = setupScript(`{
-				func f(foo: int, bar?: int = 41, qux?: int): void {
+				func f(foo: int, bar?: int = 41, $qux?: int, delta= diz?: int = 42): void {
 					foo;
 					bar;
 					qux;
+					diz;
 					return;
 				}
 			}`, {codegen: false});
 			return assertEqualBins(
-				(stmts[0] as AST.STMT.DeclarationFunction).builder.instructions.slice(0, 3).map((instr) => VISITOR.visit((instr as OP.Drop).value)),
-				[0, 1, 2].map((i) => wasm.array.get(
+				(stmts[0] as AST.STMT.DeclarationFunction).builder.instructions.slice(0, 4).map((instr) => VISITOR.visit((instr as OP.Drop).value)),
+				[0, 1, 2, 3].map((i) => wasm.array.get(
 					wasm.local.get(1, reftype.Params),
 					wasm.i32.const(i),
 					reftype.Value,

@@ -319,6 +319,28 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 					(ENDPROGRAM)
 			`.trim());
 		});
+		test.test('named parameters.', () => {
+			assert.strictEqual(setupScript(`{
+				func f($foo: int, bravo= mut bar?: int = 41, mut $qux?: int): void {
+					set bar = 42;
+					set qux = 43;
+					foo;
+					return;
+				}
+			}`, {codegen: false}).builder.print(), xjs.String.dedent`
+				"block-0":
+					(GLOBAL.DECL <Function> $0)
+					(GLOBAL.SET $0 (FUNC.NEW f (PARAMETERS foo bar qux) {${xjs.String.dedent`
+						"block-0":
+							(PARAM.SET bar (INT.CONST 42))
+							(PARAM.SET qux (MAYBE.NEW (INT.CONST 43)))
+							(DROP (PARAM.GET foo))
+							(RETURN void nil)
+							(ENDPROGRAM)
+					`}}))
+					(ENDPROGRAM)
+			`.trim());
+		});
 		test.test('conditional return statements.', () => {
 			assert.strictEqual(setupScript(`{
 				func f(): float {
