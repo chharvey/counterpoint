@@ -1555,7 +1555,7 @@ test.suite('ExprVisitorBuild#visit', () => {
 							(RETURN (INT.ADD (PARAM.GET x) (INT.CONST 1)) nil)
 							(ENDPROGRAM)
 					`}}))
-					(DROP (CALL (LOCAL.GET $0) (INT.CONST 42)))
+					(DROP (CALL (GLOBAL.GET $0) (INT.CONST 42)))
 					(ENDPROGRAM)
 			`.trim());
 		});
@@ -1579,8 +1579,41 @@ test.suite('ExprVisitorBuild#visit', () => {
 							(RETURN (FLOAT.ADD (PARAM.GET x) (FLOAT.CONST 1.0)) nil)
 							(ENDPROGRAM)
 					`}}))
-					(DROP (CALL (LOCAL.GET $1) (FLOAT.CONST 4.2)))
-					(DROP (CALL (LOCAL.GET $0) (INT.CONST 402)))
+					(DROP (CALL (GLOBAL.GET $1) (FLOAT.CONST 4.2)))
+					(DROP (CALL (GLOBAL.GET $0) (INT.CONST 402)))
+					(ENDPROGRAM)
+			`.trim());
+		});
+		test.test('named arguments.', () => {
+			assert.strictEqual(setupScript(`{
+				func sub($x: int, $y: int): int => x - y;
+				func sub(a= x: float, b= y: float): float => x - y;
+				sub.(y= 42 * 10, x= 420 / 10);
+				sub.(b= 4.2 * 10.0, a= 0.42 / 0.1);
+			}`, {codegen: false}).builder.print(), xjs.String.dedent`
+				"block-0":
+					(GLOBAL.DECL <Function> $0)
+					(GLOBAL.DECL <Function> $1)
+					(GLOBAL.SET $0 (FUNC.NEW sub (PARAMETERS x y) {${xjs.String.dedent`
+						"block-0":
+							(RETURN (INT.SUB (PARAM.GET x) (PARAM.GET y)) nil)
+							(ENDPROGRAM)
+					`}}))
+					(GLOBAL.SET $1 (FUNC.NEW sub (PARAMETERS x y) {${xjs.String.dedent`
+						"block-0":
+							(RETURN (FLOAT.SUB (PARAM.GET x) (PARAM.GET y)) nil)
+							(ENDPROGRAM)
+					`}}))
+					(LOCAL.DECL <int> $2)
+					(LOCAL.SET $2 (INT.MUL (INT.CONST 42) (INT.CONST 10)))
+					(LOCAL.DECL <int> $3)
+					(LOCAL.SET $3 (INT.DIV (INT.CONST 420) (INT.CONST 10)))
+					(DROP (CALL (GLOBAL.GET $0) (LOCAL.GET $3) (LOCAL.GET $2)))
+					(LOCAL.DECL <float> $4)
+					(LOCAL.SET $4 (FLOAT.MUL (FLOAT.CONST 4.2) (FLOAT.CONST 10.0)))
+					(LOCAL.DECL <float> $5)
+					(LOCAL.SET $5 (FLOAT.DIV (FLOAT.CONST 0.42) (FLOAT.CONST 0.1)))
+					(DROP (CALL (GLOBAL.GET $1) (LOCAL.GET $5) (LOCAL.GET $4)))
 					(ENDPROGRAM)
 			`.trim());
 		});

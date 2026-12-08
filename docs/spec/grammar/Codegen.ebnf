@@ -226,19 +226,21 @@ Codegen((MAP.GET `obj` `accessor`)) := (call $Map.get
 	`Codegen(accessor)`
 );
 
+Codegen((CALL `callable`)) := (block (result (ref $Value))
+	(local.set $v-returned (local.set $v-panicked (call $Closure.call
+		(call $Value.as-closure `Codegen(callable)`)
+		(ref.null $Params)
+	)))
+	(if (result (ref $Value))
+		(ref.is_null (local.get $v-panicked))
+		(then (ref.as_non_null (local.get $v-returned)))
+		(else (return (local.get $v-returned) (local.get $v-panicked)))
+	)
+);
 Codegen((CALL `callable` `args`)) := (block (result (ref $Value))
-	(local.set $v-returned (local.set $v-panicked (call_ref
-		(struct.new $List
-			(i32.const 0)
-			(array.new_default $ListArray (i32.const 8))
-		)
-		(struct.new $List
-			(i32.const `args.count`)
-			(array.new_fixed $ListArray `CapacityNeeded(args.count)`
-				`args.pad(CapacityNeeded(args.count), "(ref.null $Value)").map(Codegen)`
-			)
-		)
-		(call $Value.as-func `Codegen(callable)`)
+	(local.set $v-returned (local.set $v-panicked (call $Closure.call
+		(call $Value.as-closure `Codegen(callable)`)
+		(array.new_fixed $Params `args.map(Codegen)`)
 	)))
 	(if (result (ref $Value))
 		(ref.is_null (local.get $v-panicked))

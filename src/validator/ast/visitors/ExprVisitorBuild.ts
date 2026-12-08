@@ -5,6 +5,7 @@ import {
 } from '../../../index.ts';
 import {assert_instanceof} from '../../../lib/index.ts';
 import {
+	VALUE,
 	TYPE,
 } from '../../../typer/index.ts';
 import {
@@ -240,12 +241,23 @@ export class ExprVisitorBuild extends EXPR.ExprVisitor<OP.Value> {
 		}
 
 		const symbol: SymbolSchema | undefined = expr.base instanceof EXPR.Variable ? expr.validator.getSymbol(expr.base.id) : undefined;
+
+		// evaluates the args in source order before sending them to the call
+		const argsPosit: readonly OP.ValueTac[]           = expr.exprargsPosit.map((arg) => this.visit(arg).asTac(expr.builder));
+		const argsNamed: ReadonlyMap<bigint, OP.ValueTac> = new Map(expr.exprargsNamed.map(({key, val}) => [key.id, this.visit(val).asTac(expr.builder)]));
+
+		const OP_NULL = new OP.Const(VALUE.NULL);
 		return new OP.Call(
 			symbol instanceof SymbolSchemaFunc
-				? new OP.Get(OP.VarScope.LOCAL, expr.builder.getFunc(symbol.id, expr.overloadMatch!)!)
+				? new OP.Get(OP.VarScope.GLOBAL, expr.builder.getFunc(symbol.id, expr.overloadMatch!)!)
 				: this.visit(expr.base).asTac(expr.builder),
-			expr.exprargsPosit.map((arg) => this.visit(arg).asTac(expr.builder)),
-			new Map(expr.exprargsNamed.map(({key, val}) => [key.id, this.visit(val).asTac(expr.builder)])),
+			symbol instanceof SymbolSchemaFunc ? [
+				...expr.overloadMatch!.typeargParamsPosit.typeargs          .map((_, i)  => argsPosit.at(i)    ?? OP_NULL),
+				...expr.overloadMatch!.typeargParamsNamed.typeargs.entries().map(([idx]) => argsNamed.get(idx) ?? OP_NULL),
+			] : [
+				...argsPosit,
+				...argsNamed.values(),
+			],
 			expr.type ?? TYPE.ANYTHING, // FIXME: function call expression may be void; allow OP.Value to take void type
 		);
 	}

@@ -574,7 +574,7 @@ export class TypeInterface extends Type {
 	@intersectionLaws
 	public override intersect(t: Type): Type {
 		if (t instanceof TypeInterface) {
-			const props = new Map<string, Type>([...this.properties]);
+			const props = new Map<string, Type>(this.properties);
 			t.properties.entries().forEach(([name, type_]) => {
 				props.set(name, props.get(name)?.intersect(type_) ?? type_);
 			});

@@ -20,7 +20,7 @@ export class Closure implements HasFuncData {
 		return new Map<string, FuncImportData>([
 			['Closure#call', {
 				name:   'Closure.call',
-				param:  binaryen.createType([reftype.Closure, reftype.Tuple, reftypeNull.Params]),
+				param:  binaryen.createType([reftype.Closure, reftypeNull.Params]),
 				result: binaryen.createType([reftypeNull.Value, reftypeNull.Exception]),
 			}],
 		]);
@@ -30,9 +30,8 @@ export class Closure implements HasFuncData {
 	/** Calls the given closure with the provided arguments. */
 	public call(
 		closure: binaryen.ExpressionRef /* (ref $Closure) */,
-		env:     binaryen.ExpressionRef /* (ref $Tuple) */,
 		args:    binaryen.ExpressionRef /* (ref null $Params) */,
 	): binaryen.ExpressionRef /* (ref null $Value) (ref null $Exception) */ {
-		return this.vm.wasm.call('Closure.call', [closure, env, args], binaryen.createType([this.vm.reftypeNull.Value, this.vm.reftypeNull.Exception]));
+		return this.vm.wasm.call('Closure.call', [closure, args], binaryen.createType([this.vm.reftypeNull.Value, this.vm.reftypeNull.Exception]));
 	}
 }
