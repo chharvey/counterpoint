@@ -768,10 +768,10 @@ export class Decorator {
 
 	public decorateDirectReturn(expression_node: SyntaxNodeSupertype<'expression'>): AST.Block {
 		return new AST.Block(
-			// @ts-expect-error --- no block node in a direct return (not used anyway)
+			// @ts-expect-error --- no block node in a direct return
 			expression_node,
 			[new AST.STMT.StatementReturn(
-				// @ts-expect-error --- no return statement in a direct return (not used anyway)
+				// @ts-expect-error --- no return statement in a direct return
 				expression_node,
 				false,
 				this.decorateExprNode(expression_node),
