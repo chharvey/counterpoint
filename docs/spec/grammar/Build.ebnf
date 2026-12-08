@@ -665,7 +665,7 @@ Build(SemanticStatementBreak[skip=false] stmt) := [ (GOTO "endwhile") ];
 Build(SemanticStatementBreak[skip=true]  stmt) := [ (GOTO "while") ];
 
 Build(SemanticStatementReturn[panic=false] ::= ()) := [
-	(RETURN "void" nil)
+	(RETURN (VOID) nil)
 ];
 Build(SemanticStatementReturn[panic=false] ::= SemanticExpression) := [
 	(RETURN `Build(SemanticExpression)` nil)
