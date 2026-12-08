@@ -341,6 +341,48 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 					(ENDPROGRAM)
 			`.trim());
 		});
+		test.suite('optional parameters.', () => {
+			test.test('with defaults.', () => {
+				assert.strictEqual(setupScript(`{
+					func add(a: int, b?: int = 1, $c?: int = 2, $d: int): int => a + b + c + d;
+				}`, {codegen: false}).builder.print(), xjs.String.dedent`
+					"block-0":
+						(GLOBAL.DECL <Function> $0)
+						(GLOBAL.SET $0 (FUNC.NEW add (PARAMETERS a b c d) {${xjs.String.dedent`
+							"block-0":
+								(LOCAL.DECL <int> $0)
+								(LOCAL.SET $0 (INT.ADD (PARAM.GET a) (PARAM.GET b)))
+								(LOCAL.DECL <int> $1)
+								(LOCAL.SET $1 (INT.ADD (LOCAL.GET $0) (PARAM.GET c)))
+								(RETURN (INT.ADD (LOCAL.GET $1) (PARAM.GET d)) nil)
+								(ENDPROGRAM)
+						`}}))
+						(ENDPROGRAM)
+				`.trim());
+			});
+			test.test('without defaults.', () => {
+				assert.strictEqual(setupScript(`{
+					func add(a: int, b?: int, $c?: int, $d: int): int => a + b~? + c~? + d;
+				}`, {codegen: false}).builder.print(), xjs.String.dedent`
+					"block-0":
+						(GLOBAL.DECL <Function> $0)
+						(GLOBAL.SET $0 (FUNC.NEW add (PARAMETERS a b c d) {${xjs.String.dedent`
+							"block-0":
+								(LOCAL.DECL <int> $0)
+								(LOCAL.SET $0 (MAYBE.UNWRAP (PARAM.GET b)))
+								(LOCAL.DECL <int> $1)
+								(LOCAL.SET $1 (INT.ADD (PARAM.GET a) (LOCAL.GET $0)))
+								(LOCAL.DECL <int> $2)
+								(LOCAL.SET $2 (MAYBE.UNWRAP (PARAM.GET c)))
+								(LOCAL.DECL <int> $3)
+								(LOCAL.SET $3 (INT.ADD (LOCAL.GET $1) (LOCAL.GET $2)))
+								(RETURN (INT.ADD (LOCAL.GET $3) (PARAM.GET d)) nil)
+								(ENDPROGRAM)
+						`}}))
+						(ENDPROGRAM)
+				`.trim());
+			});
+		});
 		test.test('conditional return statements.', () => {
 			assert.strictEqual(setupScript(`{
 				func f(): float {
