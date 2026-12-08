@@ -60,7 +60,7 @@ DICT.GET([Value Value])           -> Value;
 SET.GET ([Value Value])           -> Value;
 MAP.GET ([Value Value])           -> Value;
 
-CALL([Value*]) -> Value;
+CALL([Value?*]) -> Value?;
 
 BOOL.FROM([Value])   -> Boolean;
 INT.FROM([Number])   -> Integer;
@@ -356,8 +356,8 @@ Build(SemanticExpressionCall ::= (SemanticExpression__0 =:= SemanticExpressionVa
 Build(SemanticExpressionCall ::= SemanticExpression__0 SemanticType* SemanticPropertyType* SemanticExpression__1* SemanticProperty*) :=
 	(CALL [
 		`Build(SemanticExpression__0)`
-		`...SemanticExpression__1*.map(Build)`
-		`...(SemanticProperty ::= SemanticKey SemanticExpression__2)*.map(Build(SemanticExpression__2)).sort()`
+		`...SemanticExpression__1*.map(Build).padEnd(nil)`
+		`...(SemanticProperty ::= SemanticKey SemanticExpression__2)*.map(Build(SemanticExpression__2)).sort().pad(nil)`
 	])
 ;
 

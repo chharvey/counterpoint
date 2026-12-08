@@ -9,13 +9,13 @@ import type {ValueTac} from './ValueTac.ts';
 export class Call extends Value {
 	public constructor(
 		public readonly callable: ValueTac,
-		public readonly args:     readonly ValueTac[],
+		public readonly args:     readonly (ValueTac | undefined)[],
 		return_type: TYPE.Type | null,
 	) {
 		super(OpCode.CALL, return_type);
 	}
 
 	public override toString(): string {
-		return super.toString(this.callable, ...this.args);
+		return super.toString(this.callable, ...this.args.map((arg) => arg ? arg.toString() : 'nil'));
 	}
 }

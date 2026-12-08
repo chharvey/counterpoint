@@ -175,7 +175,7 @@ export class OpcodeVisitorValidate extends OpcodeVisitor<void> {
 
 	@runOncePerCode
 	public override visitCall(val: Call): void {
-		return xjs.Array.forEachAggregated([val.callable, ...val.args], (value) => this.visit(value));
+		return xjs.Array.forEachAggregated([val.callable, ...val.args], (value) => value && this.visit(value));
 	}
 
 	@runOncePerCode

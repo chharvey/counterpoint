@@ -936,6 +936,35 @@ test.suite('ValueVisitorCodegen#visit', () => {
 				], reftype.Value)),
 			]);
 		});
+		test.test('optional arguments.', () => {
+			const {builder, cg, cg: {vm: {heaptype, reftype, reftypeNull, Closure, Value}}, wasm, visitors} = setupScript(`{
+				func add(a: int, b?: int = 1, $c?: int = 2, $d: int): int => a + b + c + d;
+				add.(100, d= 104);
+			}`);
+
+			const fn_return_v_get: binaryen.ExpressionRef /* (ref null $Value) (ref null $Exception) */ = wasm.local.get(1, binaryen.createType([reftypeNull.Value, reftypeNull.Exception]));
+			const v_returned_get:  binaryen.ExpressionRef /* (ref null $Value) */                       = wasm.tuple.extract(fn_return_v_get, 0);
+			const v_panicked_get:  binaryen.ExpressionRef /* (ref null $Value) */                       = wasm.tuple.extract(fn_return_v_get, 1);
+
+			return assertEqualBins(builder.instructions.slice(2).map((instr) => visitors.codegen.instr.visit(instr)), [
+				wasm.drop(wasm.block(null, [
+					wasm.local.set(1, Closure.call(
+						Value.asClosure(wasm.global.get('$0', reftype.Value)),
+						wasm.array.new_fixed(heaptype.Params, [
+							genConst(cg, 100n),
+							wasm.ref.null(heaptype.Value),
+							wasm.ref.null(heaptype.Value),
+							genConst(cg, 104n),
+						]),
+					)),
+					wasm.if(
+						wasm.ref.is_null(v_panicked_get),
+						wasm.ref.as_non_null(v_returned_get),
+						wasm.return(fn_return_v_get),
+					),
+				], reftype.Value)),
+			]);
+		});
 	});
 
 

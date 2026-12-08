@@ -321,9 +321,9 @@ export class ValueVisitorCodegen extends ValueVisitor<binaryen.ExpressionRef /* 
 
 	@memoizePerCode
 	public override visitCall(val: Call): binaryen.ExpressionRef /* (ref $Value) */ {
-		const {vm: {heaptype, reftype, Closure, Value: VmValue}, mod: {wasm}} = this.cg;
+		const {wasm, vm: {heaptype, reftype, Closure, Value: VmValue}} = this.cg;
 
-		const args: (binaryen.ExpressionRef /* (ref $Value) */)[] = val.args.map((arg) => this.visit(arg));
+		const args: (binaryen.ExpressionRef /* (ref null $Value) */)[] = val.args.map((arg) => arg ? this.visit(arg) : wasm.ref.null(heaptype.Value));
 
 		const result: Local = this.cg.newLocal(Closure.call(
 			VmValue.asClosure(this.visit(val.callable)),

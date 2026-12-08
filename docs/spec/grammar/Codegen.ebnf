@@ -240,7 +240,7 @@ Codegen((CALL `callable`)) := (block (result (ref $Value))
 Codegen((CALL `callable` `args`)) := (block (result (ref $Value))
 	(local.set $v-returned (local.set $v-panicked (call $Closure.call
 		(call $Value.as-closure `Codegen(callable)`)
-		(array.new_fixed $Params `args.map(Codegen)`)
+		(array.new_fixed $Params `args.map(Or(Codegen, "(ref.null $Value)"))`)
 	)))
 	(if (result (ref $Value))
 		(ref.is_null (local.get $v-panicked))
