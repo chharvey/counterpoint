@@ -614,8 +614,8 @@ export class ExprVisitorType extends EXPR.ExprVisitor<TYPE.Type | null> {
 	}
 
 	#typeFunctionCall(call: EXPR.Call, t: TYPE.Function): TYPE.Type | null | Error {
-		const expected_posit = {min: t.typeargParamsPosit.minCount, max: BigInt(t.typeargParamsPosit.typeargs.length)} as const;
-		const expected_named = {min: t.typeargParamsNamed.minCount, max: BigInt(t.typeargParamsNamed.typeargs.size)}   as const;
+		const expected_posit = {min: t.typeargParamsPosit.minCount, max: t.typeargParamsPosit.maxCount} as const;
+		const expected_named = {min: t.typeargParamsNamed.minCount, max: t.typeargParamsNamed.maxCount} as const;
 		const actual_posit: bigint = BigInt(call.exprargsPosit.length);
 		const actual_named: bigint = BigInt(call.exprargsNamed.length);
 

@@ -169,8 +169,8 @@ export class TypeVisitorTypevalue extends AST_TYPE.TypeVisitor<TYPE.Type> {
 		).map((arg) => [arg.key.id, arg.typevalue]));
 
 		/* Argument Counting. Throws if the number of given args does not match the number of expected parameters. */
-		const expected_posit = {min: BigInt(generic_params?.positional?.filter((param) => !param.default).length ?? 0),               max: BigInt(generic_params?.positional?.length ?? 0)} as const;
-		const expected_named = {min: BigInt(generic_params?.named?.values().filter((param) => !param.default).toArray().length ?? 0), max: BigInt(generic_params?.named?.size        ?? 0)} as const;
+		const expected_posit = {min: BigInt(generic_params?.positional     ?.filter((param) => !param.default)          .length ?? 0), max: BigInt(generic_params?.positional?.length ?? 0)} as const;
+		const expected_named = {min: BigInt(generic_params?.named?.values() .filter((param) => !param.default).toArray().length ?? 0), max: BigInt(generic_params?.named?.size        ?? 0)} as const;
 		const actual_posit: bigint = BigInt(args_posit.length);
 		const actual_named: bigint = BigInt(args_named.size);
 
