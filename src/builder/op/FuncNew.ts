@@ -1,5 +1,8 @@
 import type {TYPE} from '../../typer/index.ts';
-import type {Builder} from '../Builder.ts';
+import {
+	builder_symbol_name,
+	type Builder,
+} from '../Builder.ts';
 import {OpCode} from './Opcode.ts';
 import {Value} from './Value.ts';
 
@@ -17,6 +20,11 @@ export class FuncNew extends Value {
 	}
 
 	public override toString(): string {
-		return super.toString(this.tempName, `{\n${this.builder.print()}\n}`);
+		return super.toString(
+			this.tempName,
+			this.builder.captures.length ? `(CAPTURES ${this.builder.captures.map(([s]) => builder_symbol_name(s)).join(' ')})` : '',
+			this.builder.params  .length ? `(PARAMETERS ${this.builder.params.map(builder_symbol_name).join(' ')})` : '',
+			`{\n${this.builder.print()}\n}`,
+		);
 	}
 }

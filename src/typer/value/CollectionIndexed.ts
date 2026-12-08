@@ -29,7 +29,7 @@ export abstract class CollectionIndexed<T extends Value = Value> extends Collect
 
 	public constructor(items: readonly T[] = []) {
 		super();
-		this.#items = [...items];
+		this.#items = items.slice();
 	}
 
 	/**
@@ -49,7 +49,7 @@ export abstract class CollectionIndexed<T extends Value = Value> extends Collect
 	}
 
 	public get items(): T[] {
-		return [...this.#items];
+		return this.#items.slice();
 	}
 
 	public override toString(): string {

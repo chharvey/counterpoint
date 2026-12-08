@@ -1,7 +1,9 @@
 import * as assert from 'node:assert';
 import type {VALUE} from '../typer/index.ts';
-import {SymbolSchema} from '../validator/index.ts';
-import type {BuilderSymbol} from './Builder.ts';
+import {
+	type BuilderSymbol,
+	builder_symbol_name,
+} from './Builder.ts';
 import type {CfgNode} from './CfgNode.ts';
 
 
@@ -20,7 +22,7 @@ export class Interpreter {
 
 	/** Outputs of `OP.Drop` instructions. */
 	public get drops(): VALUE.Value[] {
-		return [...this.#drops];
+		return this.#drops.slice();
 	}
 
 
@@ -33,7 +35,7 @@ export class Interpreter {
 	}
 
 	public getSymbolValueOrThrow(schema: BuilderSymbol): VALUE.Value {
-		return this.getSymbolValue(schema) ?? assert.fail(new ReferenceError(`Expected symbol \`${schema instanceof SymbolSchema ? schema.source : schema.name}\` to be registered in interpreter.`));
+		return this.getSymbolValue(schema) ?? assert.fail(new ReferenceError(`Expected symbol \`${builder_symbol_name(schema)}\` to be registered in interpreter.`));
 	}
 
 	public registerBlock(block: CfgNode): void {

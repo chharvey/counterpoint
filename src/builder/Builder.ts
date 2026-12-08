@@ -7,9 +7,10 @@ import {
 	runOnceMethod,
 } from '../lib/index.ts';
 import type {TYPE} from '../typer/index.ts';
-import type {
-	SymbolSchemaVar,
-	SymbolSchemaClass,
+import {
+	SymbolSchema,
+	type SymbolSchemaVar,
+	type SymbolSchemaClass,
 } from '../validator/index.ts';
 import {
 	OP,
@@ -33,6 +34,9 @@ export enum BuilderSymbolStatus {
 	DECLARED,
 	SET,
 }
+export function builder_symbol_name(s: BuilderSymbol): string {
+	return s instanceof SymbolSchema ? s.source : s.name;
+}
 
 
 
@@ -47,6 +51,15 @@ export class Builder {
 
 	/** A map containing local variable/temp statuses. */
 	readonly #symbols = new Map<BuilderSymbol, BuilderSymbolStatus>();
+
+	/** Stack of variable schemata and upvalue pairs, corresponding to copy-captures of the function. */
+	public readonly captures: Array<readonly [BuilderSymbol, OP.Value]> = [];
+
+	/** Stack of variable schemata corresponding to the function’s positional & named parameters (all arranged linearly). */
+	public readonly params: BuilderSymbol[] = [];
+
+	/** Stack of variable schemata corresponding to the function’s internal locals. */
+	public readonly locals: BuilderSymbol[] = [];
 
 	/**
 	 * Declared function overloads, stored in Temps.
@@ -149,6 +162,12 @@ export class Builder {
 		this.currentBlock.pushInstruction(instr);
 	}
 
+	/** Utility method for pushing an `OP.Decl` instruction and pushing the target to locals. */
+	public declareLocal(target: OP.Decl['target']): void {
+		this.pushInstruction(new OP.Decl(OP.VarScope.LOCAL, target)); // first rethrows error
+		this.locals.push(target);
+	}
+
 	@runOnceMethod
 	public validate(): void {
 		assert.ok(!this.currentBlock, 'Should not validate Builder with active block set. Try calling `Builder#terminateBlock` first.');
@@ -164,9 +183,15 @@ export class Builder {
 	@memoizeMethod
 	public codegen(cg: CodeGenerator): binaryen.ExpressionRef /* void */ {
 		assert.ok(!this.currentBlock, 'Should not codegen Builder with active block set. Try calling `Builder#terminateBlock` first.');
-		const relooper     = new binaryen.Relooper(cg.mod);
-		const term_visitor = new OP.TermVisitorCodegen(cg, relooper);
-		this.#blocks.forEach((block) => cg.registerBlockRef(block.label, block.codegen(cg, relooper))); // code-gen & register all blocks before code-genning terminators
+		const relooper      = new binaryen.Relooper(cg.mod);
+		const instr_visitor = new OP.InstrVisitorCodegen(cg);
+		const term_visitor  = new OP.TermVisitorCodegen(cg, relooper);
+
+		// code-gen & register all blocks before code-genning terminators
+		this.#blocks.forEach((block) => cg.registerBlockRef(block.label, relooper.addBlock(cg.wasm.block(
+			block.label,
+			block.instructions.map((instr) => instr_visitor.visit(instr)),
+		))));
 		this.#blocks.forEach((block) => term_visitor.visit(block.terminator!));
 		return relooper.renderAndDispose(cg.getBlockRef('block-0'), cg.getAllLocals().length);
 	}

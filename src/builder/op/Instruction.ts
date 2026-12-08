@@ -17,7 +17,7 @@ export abstract class InstrVisitor<T> {
 	public visitSet                   (instr: OpSet):                 T { return this.defaultVisit(instr); }
 	public visitCollectionDynamicSet  (instr: CollectionDynamicSet):  T { return this.defaultVisit(instr); }
 	public visitCollectionDynamicCopy (instr: CollectionDynamicCopy): T { return this.defaultVisit(instr); }
-	public visitReturn                (term: Return):                 T { return this.defaultVisit(term); }
+	public visitReturn                (instr: Return):                T { return this.defaultVisit(instr); }
 	/* eslint-enable @stylistic/space-before-function-paren */
 
 	public abstract defaultVisit(instr: Instruction): T;

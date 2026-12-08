@@ -89,7 +89,11 @@
 
 
 
-(func $Dict.adjust-capacity (export "Dict#adjustCapacity") (param $dict (ref $Dict)) (param $capacity i32)
+;; Reallocate a Dict’s internal array as needed, adjusting for size.
+;; Only the Dict’s “live” (non-tombstone) properties are copied over to the new array,
+;; according to the usual key hashing and linear probing technique, and its size and count are updated.
+;; There is no guarantee the entries’ positioning and/or order will be preserved.
+(func $!Dict.adjust-capacity (param $dict (ref $Dict)) (param $capacity i32)
 	;; the given Dict’s original internal array.
 	(local $orig (ref $DictArray))
 	;; copy of the Dict’s entries, to be used as the Dict’s new internal array.
@@ -101,8 +105,6 @@
 
 	(local.set $orig (struct.get $Dict $array (local.get $dict)))
 	(local.set $copy (array.new_default $DictArray (local.get $capacity)))
-
-	(struct.set $Dict $array (local.get $dict) (local.get $copy))
 
 	;; we can’t perform a simple `(array.copy)` because hashing could be different
 	;; reset the size, incrementing on iteration
@@ -131,6 +133,8 @@
 			(br $repeat)
 		)
 	)
+
+	(struct.set $Dict $array (local.get $dict) (local.get $copy))
 )
 
 
@@ -169,27 +173,30 @@
 	(local $index i32)
 	;; property at the specified key.
 	(local $prop (ref null $Property))
+	;; new size of the Dict.
+	(local $new-size i32)
 	;; capacity needed for adjustment.
 	(local $new-capacity i32)
 
 	(local.set $index (local.set $prop (call $Dict.find (local.get $dict) (local.get $key))))
+	(local.set $new-size (i32.add (struct.get $Dict $size (local.get $dict)) (i32.const 1)))
 
 	;; if prop is null, we’re adding a new entry. update the capacity, reallocate if necessary, then increment the size.
 	;; else if prop is a tombstone or alive, just replace it without incrementing the size.
 	(if
 		(ref.is_null (local.get $prop))
 		(then
-			(local.set $new-capacity (call $util:capacity-needed (i32.add (struct.get $Dict $size (local.get $dict)) (i32.const 1))))
+			(local.set $new-capacity (call $util:capacity-needed (local.get $new-size)))
 			(if
 				(i32.lt_u (array.len (struct.get $Dict $array (local.get $dict))) (local.get $new-capacity))
 				(then
-					(call $Dict.adjust-capacity (local.get $dict) (local.get $new-capacity))
+					(call $!Dict.adjust-capacity (local.get $dict) (local.get $new-capacity))
 					;; if adjusting the array, local index pointer needs to be reset
 					(local.set $index (drop (call $Dict.find (local.get $dict) (local.get $key))))
 				)
 			)
 			;; set this after adjusting, as it was reset in the adjustment
-			(struct.set $Dict $size (local.get $dict) (i32.add (struct.get $Dict $size (local.get $dict)) (i32.const 1)))
+			(struct.set $Dict $size (local.get $dict) (local.get $new-size))
 		)
 	)
 	(array.set $DictArray
@@ -226,7 +233,7 @@
 		(local.get $index)
 		(global.get $Property.TOMBSTONE)
 	)
-	;; capacity adjustment does not occur here. only on insertion.
+	;; resize and capacity adjustment do not occur here. only on insertion.
 
 	(struct.get $Property $val (local.get $prop))
 )
@@ -238,7 +245,7 @@
 
 	(local.set $dest-internal (struct.get $Dict $array (local.get $dest)))
 
-	(call $Dict.adjust-capacity (local.get $dest) (call $util:capacity-needed (array.len (local.get $src))))
+	(call $!Dict.adjust-capacity (local.get $dest) (call $util:capacity-needed (array.len (local.get $src))))
 	(array.copy $DictArray $Record
 		(local.get $dest-internal)
 		(i32.const 0)
@@ -254,7 +261,7 @@
 	(local.set $dest-internal (struct.get $Dict $array (local.get $dest)))
 	(local.set $src-internal  (struct.get $Dict $array (local.get $src)))
 
-	(call $Dict.adjust-capacity (local.get $dest) (array.len (local.get $src-internal)))
+	(call $!Dict.adjust-capacity (local.get $dest) (array.len (local.get $src-internal)))
 	(array.copy $DictArray $DictArray
 		(local.get $dest-internal)
 		(i32.const 0)

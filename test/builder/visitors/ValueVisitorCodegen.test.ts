@@ -9,7 +9,6 @@ import {
 	VALUE,
 	TYPE,
 	CORE_LIB_NAMES,
-	Builder,
 	OP,
 	CodeGenerator,
 } from '../../../src/index.ts';
@@ -25,7 +24,7 @@ test.suite('ValueVisitorCodegen#visit', () => {
 	test.test('NoValue returns (unreachable) or (global.get $Value.VOID).', () => {
 		const cg = new CodeGenerator();
 		const VISITOR = new OP.ValueVisitorCodegen(cg);
-		assertEqualBins(VISITOR.visit(new OP.NoValue()), cg.mod.wasm.unreachable());
+		assertEqualBins(VISITOR.visit(new OP.NoValue()), cg.wasm.unreachable());
 		assertEqualBins(VISITOR.visit(new OP.NoValue(true)), cg.vm.Value.VOID);
 	});
 
@@ -73,6 +72,55 @@ test.suite('ValueVisitorCodegen#visit', () => {
 			return assertEqualBins(
 				stmts.slice(6).map((stmt) => VISITOR.visit(visitors.build.expr.visit((stmt as AST.STMT.StatementExpression).expr!))),
 				Array.from(new Array(6), (_, i) => wasm.local.get(i, cg.vm.reftype.Value)),
+			);
+		});
+		test.suite('getting captures.', () => {
+			let actuals:   readonly binaryen.ExpressionRef[];
+			let expecteds: readonly binaryen.ExpressionRef[];
+			test.before(() => {
+				const {stmts, cg: {vm: {reftype}}, wasm, visitors: {codegen: {value: VISITOR}}} = setupScript(`{
+					val x: int = 42;
+					val mut y: float = 4.2;
+					func f() with (x, ref y): void {
+						x + 10;
+						y + 5.2;
+						return;
+					}
+				}`, {codegen: false});
+				actuals = (stmts[2] as AST.STMT.DeclarationFunction).builder.instructions.slice(0, 2)
+					.map((instr) => VISITOR.visit(((instr as OP.Drop).value as OP.Binop).operand0));
+				expecteds = [
+					wasm.array.get(
+						wasm.local.get(0, reftype.Tuple),
+						wasm.i32.const(0),
+						reftype.Value,
+					),
+					wasm.global.get('y', reftype.Value),
+				];
+			});
+			test.test('copy-captures return (array.get (local.get 0) (i32.const)).', () => {
+				assertEqualBins(actuals[0], expecteds[0]);
+			});
+			test.test('ref-captures return (global.get).', () => {
+				assertEqualBins(actuals[1], expecteds[1]);
+			});
+		});
+		test.test('parameters return (array.get (local.get 1) (i32.const)).', () => {
+			const {stmts, cg: {vm: {reftype}}, wasm, visitors: {codegen: {value: VISITOR}}} = setupScript(`{
+				func f(foo: int, bar?: int = 41, qux?: int): void {
+					foo;
+					bar;
+					qux;
+					return;
+				}
+			}`, {codegen: false});
+			return assertEqualBins(
+				(stmts[0] as AST.STMT.DeclarationFunction).builder.instructions.slice(0, 3).map((instr) => VISITOR.visit((instr as OP.Drop).value)),
+				[0, 1, 2].map((i) => wasm.array.get(
+					wasm.local.get(1, reftype.Params),
+					wasm.i32.const(i),
+					reftype.Value,
+				)),
 			);
 		});
 		test.test('core lib classes return (global.get).', () => {
@@ -249,7 +297,7 @@ test.suite('ValueVisitorCodegen#visit', () => {
 					wasm.local.get(0, cg.vm.reftype.Value),
 					genConst(cg, 4.2),
 					wasm.local.get(1, cg.vm.reftype.Value),
-					wasm.local.get(2, cg.vm.reftype.Value), // from TAC (local.set $2 (INT.DIV (GET x) (INT.CONST 2)))
+					wasm.local.get(2, cg.vm.reftype.Value), // from TAC (local.set $2 (INT.DIV (LOCAL.GET x) (INT.CONST 2)))
 					genConst(cg, 'e', 'sym'),
 				]))).replaceAll('$4', '$3'),
 			);
@@ -282,7 +330,7 @@ test.suite('ValueVisitorCodegen#visit', () => {
 					[id_a, cg.newProperty(id_a, wasm.local.get(0, cg.vm.reftype.Value))],
 					[id_b, cg.newProperty(id_b, genConst(cg, 4.2))],
 					[id_c, cg.newProperty(id_c, wasm.local.get(1, cg.vm.reftype.Value))],
-					[id_d, cg.newProperty(id_d, wasm.local.get(2, cg.vm.reftype.Value))], // from TAC (local.set $2 (INT.DIV (GET x) (INT.CONST 2)))
+					[id_d, cg.newProperty(id_d, wasm.local.get(2, cg.vm.reftype.Value))], // from TAC (local.set $2 (INT.DIV (LOCAL.GET x) (INT.CONST 2)))
 					[id_e, cg.newProperty(id_e, genConst(cg, Symbol(id_e.toString())))],
 				]))),
 			);
@@ -400,7 +448,7 @@ test.suite('ValueVisitorCodegen#visit', () => {
 					[genConst(cg, 1.1), wasm.local.get(0, cg.vm.reftype.Value)],
 					[genConst(cg, 2.2), genConst(cg, 4.2)],
 					[genConst(cg, 3.3), wasm.local.get(1, cg.vm.reftype.Value)],
-					[genConst(cg, 4.4), wasm.local.get(2, cg.vm.reftype.Value)], // from TAC (local.set $2 (INT.DIV (GET x) (INT.CONST 2)))
+					[genConst(cg, 4.4), wasm.local.get(2, cg.vm.reftype.Value)], // from TAC (local.set $2 (INT.DIV (LOCAL.GET x) (INT.CONST 2)))
 					[genConst(cg, 5.5), genConst(cg, 'e', 'sym')],
 				])))).replaceAll('$4', '$3'),
 			);
@@ -409,24 +457,31 @@ test.suite('ValueVisitorCodegen#visit', () => {
 
 
 	test.test('FuncNew', () => {
-		const {stmts, cg, visitors, visitors: {codegen: {value: VISITOR}}} = setupScript(`{
-			\\(x: int, $y: int, zulu= z: int): void {
+		const {stmts, cg: {vm: {reftype, Value}}, wasm, visitors, visitors: {codegen: {value: VISITOR}}} = setupScript(`{
+			val u: int = 42;
+			val v: int = u;
+			\\(x: int, $y: int, zulu= z: int) with (v): void {
 				x * y + z;
+				v;
 				return;
 			};
-		}`, {codegen: false});
-		const op_fn: OP.Value = visitors.build.expr.visit((stmts[0] as AST.STMT.StatementExpression).expr!);
+		}`);
+		const op_fn: OP.Value = visitors.build.expr.visit((stmts[2] as AST.STMT.StatementExpression).expr!);
 		assert_instanceof(op_fn, OP.FuncNew);
 		return assertEqualBins(
 			VISITOR.visit(op_fn),
-			cg.vm.Value.fromClosure(new CodeGenerator().codegenClosure(3n, op_fn.builder)), // new CodeGenerator resets the count
+			Value.fromClosure(new CodeGenerator().codegenClosure( // new CodeGenerator resets the count
+				3n,
+				[wasm.local.get(1, reftype.Value)],
+				op_fn.builder,
+			)),
 		);
 	});
 
 
 	test.test('ObjectNew', () => {
 		const cg = new CodeGenerator();
-		const {vm: {heaptype, reftype, Object: VmObject, Class: VmClass}, mod: {wasm}} = cg;
+		const {wasm, vm: {heaptype, reftype, Object: VmObject, Class: VmClass}} = cg;
 		const VISITOR = new OP.ValueVisitorCodegen(cg);
 
 		/** The class named `Class` — it has a null `class_` field. */
@@ -460,7 +515,7 @@ test.suite('ValueVisitorCodegen#visit', () => {
 
 	test.test('ExcpNew', () => {
 		const cg = new CodeGenerator();
-		const {vm: {reftype}, mod: {wasm}} = cg;
+		const {wasm, vm: {reftype}} = cg;
 		const VISITOR = new OP.ValueVisitorCodegen(cg);
 		const actual = new OP.ExcpNew(new OP.Const(new VALUE.String('hello')));
 		const expected: binaryen.ExpressionRef /* (ref $Exception) */ = cg.codegenException(wasm.ref.cast(genConst(cg, 'hello'), reftype.CplString));
@@ -492,7 +547,7 @@ test.suite('ValueVisitorCodegen#visit', () => {
 
 	test.test('ResultNew', () => {
 		const cg = new CodeGenerator();
-		const {vm: {reftype}, mod: {wasm}} = cg;
+		const {wasm, vm: {reftype}} = cg;
 		const VISITOR = new OP.ValueVisitorCodegen(cg);
 		const excp = new OP.ExcpNew(new OP.Const(new VALUE.String('message')));
 		const value = new OP.Const(new VALUE.Integer(42n));
@@ -508,9 +563,9 @@ test.suite('ValueVisitorCodegen#visit', () => {
 
 	test.test('TupleHas', () => {
 		// there exists no syntax for Tuple has, so constructing it manually
-		const tuple = new AST.ExprVisitorBuild(new Builder()).visit(AST.EXPR.Tuple.fromSource('(10, 20)'));
-		const cg    = new CodeGenerator();
-		const {vm: {Value}, mod: {wasm}} = cg;
+		const tuple: OP.Value = new AST.ExprVisitorBuild().visit(AST.EXPR.Tuple.fromSource('(10, 20)'));
+		const cg              = new CodeGenerator();
+		const {wasm, vm: {Value}} = cg;
 		const VISITOR = new OP.ValueVisitorCodegen(cg);
 		xjs.Array.forEachAggregated([1n, 2n], (idx) => assertEqualBins(
 			VISITOR.visit(new OP.TupleHas(tuple, idx)),
@@ -524,9 +579,9 @@ test.suite('ValueVisitorCodegen#visit', () => {
 
 	test.test('RecordHas', () => {
 		// there exists no syntax for Record has, so constructing it manually
-		const record = new AST.ExprVisitorBuild(new Builder()).visit(AST.EXPR.Record.fromSource('(a= 10, c= 20)'));
-		const cg     = new CodeGenerator();
-		const {vm: {Value, Record}, mod: {wasm}} = cg;
+		const record: OP.Value = new AST.ExprVisitorBuild().visit(AST.EXPR.Record.fromSource('(a= 10, c= 20)'));
+		const cg               = new CodeGenerator();
+		const {wasm, vm: {Value, Record}} = cg;
 		const VISITOR = new OP.ValueVisitorCodegen(cg);
 		return xjs.Array.forEachAggregated(['a', 'b'], (keysrc) => {
 			const keyid: bigint = Validator.keyId(keysrc);

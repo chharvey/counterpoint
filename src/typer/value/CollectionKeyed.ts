@@ -20,7 +20,7 @@ export abstract class CollectionKeyed<T extends Value = Value> extends Collectio
 		return (
 			a.#properties === b.#properties ||
 			a.#properties.size === b.#properties.size &&
-			[...b.#properties].every(([thatkey, thatvalue]) => a.#properties.has(thatkey) && comparator(a.#properties.get(thatkey)!, thatvalue))
+			b.#properties.entries().every(([thatkey, thatvalue]) => a.#properties.has(thatkey) && comparator(a.#properties.get(thatkey)!, thatvalue))
 		);
 	}
 
@@ -30,7 +30,7 @@ export abstract class CollectionKeyed<T extends Value = Value> extends Collectio
 
 	public constructor(properties: ReadonlyMap<bigint, T> = new Map()) {
 		super();
-		this.#properties = new Map<bigint, T>([...properties]);
+		this.#properties = new Map<bigint, T>(properties);
 	}
 
 	/**
@@ -50,11 +50,11 @@ export abstract class CollectionKeyed<T extends Value = Value> extends Collectio
 	}
 
 	public get properties(): Map<bigint, T> {
-		return new Map([...this.#properties]);
+		return new Map(this.#properties);
 	}
 
 	public override toString(): string {
-		return [...this.#properties].map(([key, value]) => `${Validator.unhashIdentifierId(key) || key}= ${value}`).join(', ');
+		return this.#properties.entries().map(([key, value]) => `${Validator.unhashIdentifierId(key) || key}= ${value}`).toArray().join(', ');
 	}
 
 	/** @final */

@@ -35,49 +35,83 @@ test.suite('InstrVisitorCodegen#visit', () => {
 	});
 
 
-	test.test('Decl & Set both return (local.set).', () => {
-		const {builder, cg, wasm, visitors: {codegen: {instr: VISITOR}}} = setupScript(`{
-			val mut a: null  = null;
-			val mut b: bool  = false;
-			val mut c: sym   = @hello;
-			val mut d: int   = 42;
-			val mut e: float = 4.2;
-			val mut f?: str;
+	test.suite('Decl & Set', () => {
+		test.test('locals: both return (local.set).', () => {
+			const {builder, cg, wasm, visitors: {codegen: {instr: VISITOR}}} = setupScript(`{
+				val mut a: null  = null;
+				val mut b: bool  = false;
+				val mut c: sym   = @hello;
+				val mut d: int   = 42;
+				val mut e: float = 4.2;
+				val mut f?: str;
 
-			set a = null;
-			set b = true;
-			set c = @world;
-			set d = 43;
-			set e = 4.3;
-			set f = "hello";
-			delete f;
-		}`, {codegen: false});
-		const value_default: binaryen.ExpressionRef /* (ref $Value) */ = wasm.struct.new_default(cg.vm.heaptype.Value);
-		return assertEqualBins(
-			builder.instructions.map((instr) => VISITOR.visit(instr)),
-			[
-				wasm.local.set(0, value_default),
-				wasm.local.set(0, genConst(cg)),
-				wasm.local.set(1, value_default),
-				wasm.local.set(1, genConst(cg, false)),
-				wasm.local.set(2, value_default),
-				wasm.local.set(2, genConst(cg, 'hello', 'sym')),
-				wasm.local.set(3, value_default),
-				wasm.local.set(3, genConst(cg, 42n)),
-				wasm.local.set(4, value_default),
-				wasm.local.set(4, genConst(cg, 4.2)),
-				wasm.local.set(5, value_default),
-				wasm.local.set(5, cg.codegenMaybe()),
+				set a = null;
+				set b = true;
+				set c = @world;
+				set d = 43;
+				set e = 4.3;
+				set f = "hello";
+				delete f;
+			}`, {codegen: false});
+			const value_default: binaryen.ExpressionRef /* (ref $Value) */ = wasm.struct.new_default(cg.vm.heaptype.Value);
+			return assertEqualBins(
+				builder.instructions.map((instr) => VISITOR.visit(instr)),
+				[
+					wasm.local.set(0, value_default),
+					wasm.local.set(0, genConst(cg)),
+					wasm.local.set(1, value_default),
+					wasm.local.set(1, genConst(cg, false)),
+					wasm.local.set(2, value_default),
+					wasm.local.set(2, genConst(cg, 'hello', 'sym')),
+					wasm.local.set(3, value_default),
+					wasm.local.set(3, genConst(cg, 42n)),
+					wasm.local.set(4, value_default),
+					wasm.local.set(4, genConst(cg, 4.2)),
+					wasm.local.set(5, value_default),
+					wasm.local.set(5, cg.codegenMaybe()),
 
-				wasm.local.set(0, genConst(cg)),
-				wasm.local.set(1, genConst(cg, true)),
-				wasm.local.set(2, genConst(cg, 'world', 'sym')),
-				wasm.local.set(3, genConst(cg, 43n)),
-				wasm.local.set(4, genConst(cg, 4.3)),
-				wasm.local.set(5, cg.codegenMaybe(genConst(cg, 'hello'))),
-				wasm.local.set(5, cg.codegenMaybe()),
-			],
-		);
+					wasm.local.set(0, genConst(cg)),
+					wasm.local.set(1, genConst(cg, true)),
+					wasm.local.set(2, genConst(cg, 'world', 'sym')),
+					wasm.local.set(3, genConst(cg, 43n)),
+					wasm.local.set(4, genConst(cg, 4.3)),
+					wasm.local.set(5, cg.codegenMaybe(genConst(cg, 'hello'))),
+					wasm.local.set(5, cg.codegenMaybe()),
+				],
+			);
+		});
+		test.test('setting ref-captures returns (global.set).', () => {
+			const {stmts, cg, wasm, visitors: {codegen: {instr: VISITOR}}} = setupScript(`{
+				val x: int = 42;
+				val mut y: float = 4.2;
+				func f() with (x, ref y): void {
+					x + 10;
+					set y = 5.2;
+					return;
+				}
+			}`, {codegen: false});
+			return assertEqualBins(
+				VISITOR.visit((stmts[2] as AST.STMT.DeclarationFunction).builder.instructions[1]),
+				wasm.global.set('y', genConst(cg, 5.2)),
+			);
+		});
+		test.test('writable parameters return (array.set (local.get 1) (i32.const)).', () => {
+			const {stmts, cg, cg: {vm: {reftype}}, wasm, visitors: {codegen: {instr: VISITOR}}} = setupScript(`{
+				func f(mut foo: int, mut bar?: int = 41): void {
+					set foo = 43;
+					set bar = 43;
+					return;
+				}
+			}`, {codegen: false});
+			return assertEqualBins(
+				(stmts[0] as AST.STMT.DeclarationFunction).builder.instructions.slice(0, 2).map((instr) => VISITOR.visit(instr)),
+				[0, 1].map((i) => wasm.array.set(
+					wasm.local.get(1, reftype.Params),
+					wasm.i32.const(i),
+					genConst(cg, 43n),
+				)),
+			);
+		});
 	});
 
 
@@ -425,7 +459,7 @@ test.suite('InstrVisitorCodegen#visit', () => {
 
 
 	test.test('Return returns (return).', () => {
-		const {stmts, builder, cg, wasm, visitors, visitors: {codegen: {instr: VISITOR}}} = setupScript(`{
+		const {builder, cg, wasm, visitors, visitors: {codegen: {instr: VISITOR}}} = setupScript(`{
 			\\(): anything => null;
 			\\(): anything => false;
 			\\(): anything => @hello;
@@ -433,27 +467,24 @@ test.suite('InstrVisitorCodegen#visit', () => {
 			\\(): anything => 4.2;
 			\\(): void { return; };
 			panic Exception.("hello");
-		}`, {build: false});
+		}`);
 		const {heaptype, reftype, Value} = cg.vm;
-		stmts.slice(0, 6).forEach((stmt) => visitors.build.node.visit(((stmt as AST.STMT.StatementExpression).expr as AST.EXPR.Function).block.children[0]));
-		visitors.build.node.visit(stmts[6]);
-		builder.instructions.map((instr) => VISITOR.visit(instr));
 		const ref_null_Value:     binaryen.ExpressionRef /* (ref null $Value) */      = wasm.ref.null(heaptype.Value);
 		const ref_null_Exception: binaryen.ExpressionRef /* (ref null $Expression) */ = wasm.ref.null(heaptype.Exception);
-		return assertEqualBins(
-			builder.instructions.filter((instr) => instr instanceof OP.Return).map((instr) => VISITOR.visit(instr)),
-			[
-				wasm.return(wasm.tuple.make([genConst(cg),                 ref_null_Exception])),
-				wasm.return(wasm.tuple.make([genConst(cg, false),          ref_null_Exception])),
-				wasm.return(wasm.tuple.make([genConst(cg, 'hello', 'sym'), ref_null_Exception])),
-				wasm.return(wasm.tuple.make([genConst(cg, 42n),            ref_null_Exception])),
-				wasm.return(wasm.tuple.make([genConst(cg, 4.2),            ref_null_Exception])),
-				wasm.return(wasm.tuple.make([Value.VOID,                   ref_null_Exception])),
-				wasm.return(wasm.tuple.make([ref_null_Value,               wasm.ref.cast(
-					visitors.codegen.value.visit((builder.instructions.at(-1) as OP.Return).value), // the exact expression is needed from the ‘actual’ side; cannot be mocked with a new `local.get`
-					reftype.Exception,
-				)])),
-			],
-		);
+		return assertEqualBins([
+			...builder.instructions.filter((instr) => instr instanceof OP.Drop).map((instr) => (instr.value as OP.FuncNew).builder.instructions[0]),
+			builder.instructions.at(-1) as OP.Return,
+		].map((instr) => VISITOR.visit(instr)), [
+			wasm.return(wasm.tuple.make([genConst(cg),                 ref_null_Exception])),
+			wasm.return(wasm.tuple.make([genConst(cg, false),          ref_null_Exception])),
+			wasm.return(wasm.tuple.make([genConst(cg, 'hello', 'sym'), ref_null_Exception])),
+			wasm.return(wasm.tuple.make([genConst(cg, 42n),            ref_null_Exception])),
+			wasm.return(wasm.tuple.make([genConst(cg, 4.2),            ref_null_Exception])),
+			wasm.return(wasm.tuple.make([Value.VOID,                   ref_null_Exception])),
+			wasm.return(wasm.tuple.make([ref_null_Value,               wasm.ref.cast(
+				visitors.codegen.value.visit((builder.instructions.at(-1) as OP.Return).value), // the exact expression is needed from the ‘actual’ side; cannot be mocked with a new `local.get`
+				reftype.Exception,
+			)])),
+		]);
 	});
 });

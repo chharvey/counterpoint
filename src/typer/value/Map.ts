@@ -44,11 +44,11 @@ class ValueMap<K extends Value = Value, V extends Value = Value> extends Collect
 	}
 
 	public get cases(): Map<K, V> {
-		return new Map([...this.#cases]);
+		return new Map(this.#cases);
 	}
 
 	public override toString(): string {
-		return `{${[...this.#cases].map(([ant, con]) => `${ant} -> ${con}`).join(', ')}}`;
+		return `{${this.#cases.entries().map(([ant, con]) => `${ant} -> ${con}`).toArray().join(', ')}}`;
 	}
 
 	@strictEqual
@@ -58,7 +58,7 @@ class ValueMap<K extends Value = Value, V extends Value = Value> extends Collect
 	public override equal(value: Value): boolean {
 		return (
 			this.#cases.size === (value as ValueMap).#cases.size &&
-			[...(value as ValueMap).#cases].every(([thatant, thatcon]) => !!xjs.Map.get<Value, Value>(this.#cases, thatant, language_values_equal)?.equal(thatcon))
+			(value as ValueMap).#cases.entries().every(([thatant, thatcon]) => !!xjs.Map.get<Value, Value>(this.#cases, thatant, language_values_equal)?.equal(thatcon))
 		);
 	}
 

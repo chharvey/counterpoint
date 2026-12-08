@@ -658,11 +658,25 @@ set x = ("hello", 42, true);
 The symbol `?:` in the type signature indicates that the item is optional.
 In a tuple type, all optional items *must* come after all required items.
 
-Use the [maybe access operator](./expressions-operators.md#maybe-access) `?.` to access optional tuple entries.
+When an optional item of a tuple is accessed, a new `Maybe` object is produced each time,
+even if the underlying value is the same (assuming it exists).
+If the value is there, the access will be a `Some` containing that value, otherwise it will be a `None`.
+```cpl
+val mut x: (str, ?: [bool], ?: int) = ("hello", [true]);
+
+val item1: [bool]? = x.1;
+assert item1 is Some;
+val item1_value: [bool] = item1~?;
+assert item1_value == [true];
+
+assert item1       !== x.1;   % the access produces a new object,
+assert item1_value === x.1~?; % but the underlying value is identical
+
+val item2: int? = x.2;
+assert item2 is None;
+assert item2 !== x.2;
 ```
-val x2: bool? = x?.2;
-```
-If `x.2` exists, the expression `x?.2` produces that value; otherwise it produces `null`.
+See [Property Access](./expressions-operators.md#property-access) for details.
 
 
 ### Records
@@ -814,11 +828,25 @@ set y = (
 The symbol `?:` in the type signature indicates that the property is optional.
 In a record type, required and optional properties may be intermixed (order isn’t enforced).
 
-Use the [maybe access operator](./expressions-operators.md#maybe-access) `?.` to access optional record entries.
+When an optional property of a record is accessed, a new `Maybe` object is produced each time,
+even if the underlying value is the same (assuming it exists).
+If the value is there, the access will be a `Some` containing that value, otherwise it will be a `None`.
+```cpl
+val mut x: (a: str, b?: [bool], c?: int) = (a= "hello", b= [true]);
+
+val item_b: [bool]? = x.b;
+assert item_b is Some;
+val item_b_value: [bool] = item_b~?;
+assert item_b_value == [true];
+
+assert item_b       !== x.b;   % the access produces a new object,
+assert item_b_value === x.b~?; % but the underlying value is identical
+
+val item_c: int? = x.c;
+assert item_c is None;
+assert item_c !== x.c;
 ```
-val ym: str? = y?.middlename;
-```
-If `y.middlename` exists, the expression `y?.middlename` produces that value; otherwise it produces `null`.
+See [Property Access](./expressions-operators.md#property-access) for details.
 
 
 ### Lists

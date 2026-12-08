@@ -114,21 +114,21 @@ export class ValueVisitorInterpret extends ValueVisitor<VALUE.Value> {
 	}
 
 	public override visitRecordNew(val: RecordNew): VALUE.Value {
-		return new VALUE.Record(new Map<bigint, VALUE.Value>([...val.props].map(([id, value]) => [
+		return new VALUE.Record(new Map<bigint, VALUE.Value>(val.props.entries().map(([id, value]) => [
 			id,
 			this.visit(value),
 		])));
 	}
 
 	public override visitDictNew(val: DictNew): VALUE.Value {
-		return new VALUE.Dict(new Map<bigint, VALUE.Value>([...val.props].map(([id, value]) => [
+		return new VALUE.Dict(new Map<bigint, VALUE.Value>(val.props.entries().map(([id, value]) => [
 			id,
 			this.visit(value),
 		])));
 	}
 
 	public override visitMapNew(val: MapNew): VALUE.Value {
-		return new VALUE.Map(new Map<VALUE.Value, VALUE.Value>([...val.cases].map(([ant, con]) => [
+		return new VALUE.Map(new Map<VALUE.Value, VALUE.Value>(val.cases.entries().map(([ant, con]) => [
 			this.visit(ant),
 			this.visit(con),
 		])));

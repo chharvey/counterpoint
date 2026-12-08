@@ -107,7 +107,7 @@ test.suite('ValueVisitorInterpret#visit', () => {
 					CoreLibName.FUNCTION,
 					CoreLibName.CLASS,
 				].join(';')};
-			}`), [...new Map<TYPE.Type, VALUE.Class['nativeClass']>([
+			}`), new Map<TYPE.Type, VALUE.Class['nativeClass']>([
 				[TYPE.NULL,                                  VALUE.Null],
 				[TYPE.BOOL,                                  VALUE.Boolean],
 				[TYPE.SYM,                                   VALUE.Symbol],
@@ -129,7 +129,7 @@ test.suite('ValueVisitorInterpret#visit', () => {
 				[new TYPE.Ok(TYPE.ANYTHING),                 VALUE.Ok],
 				[TYPE.FUNCTION,                              VALUE.Function],
 				[TYPE.CLASS,                                 VALUE.Class],
-			])].map(([t, c]) => new VALUE.Class(t, c)));
+			]).entries().map(([t, c]) => new VALUE.Class(t, c)).toArray());
 		});
 	});
 
@@ -189,19 +189,22 @@ test.suite('ValueVisitorInterpret#visit', () => {
 
 
 	test.test('FuncNew', () => {
-		const {stmts, builder} = setupScript(`{
-			\\(x: int): void {
-				x;
+		const {stmts, visitors} = setupScript(`{
+			val u: int = 42;
+			val v: int = u;
+			\\(x: int, $y: int, zulu= z: int) with (v): void {
+				x * y + z;
+				v;
 				return;
 			};
 		}`, {codegen: false});
-		const typ: TYPE.Type | null = (stmts[0] as AST.STMT.StatementExpression).expr!.type;
-		const fn:  OP.Value         = (builder.instructions[0] as OP.Drop).value;
+		const typ: TYPE.Type | null = (stmts[2] as AST.STMT.StatementExpression).expr!.type;
+		const fn:  OP.Value         = visitors.build.expr.visit((stmts[2] as AST.STMT.StatementExpression).expr!);
 		assert_instanceof(typ, TYPE.Function);
-		assert_instanceof(fn,  OP.FuncNew);
+		assert_instanceof(fn, OP.FuncNew);
 		return assert.deepStrictEqual(
 			new OP.ValueVisitorInterpret(new Interpreter()).visit(fn),
-			new VALUE.Function(typ, '\\(x: int): void { x; return; }', fn.builder),
+			new VALUE.Function(typ, '\\(x: int, $y: int, zulu= z: int) with (v): void { x * y + z; v; return; }', fn.builder),
 		);
 	});
 
@@ -272,7 +275,7 @@ test.suite('ValueVisitorInterpret#visit', () => {
 
 	test.test('TupleHas', () => {
 		// there exists no syntax for Tuple has, so constructing it manually
-		const tuple: OP.Value = new AST.ExprVisitorBuild(new Builder()).visit(AST.EXPR.Tuple.fromSource('(10, 20)'));
+		const tuple: OP.Value = new AST.ExprVisitorBuild().visit(AST.EXPR.Tuple.fromSource('(10, 20)'));
 		const VISITOR         = new OP.ValueVisitorInterpret(new Interpreter());
 		return assert_equal_values(new Map<VALUE.Value, VALUE.Boolean>([
 			[VISITOR.visit(new OP.TupleHas(tuple, 1n)), VALUE.TRUE],
@@ -283,7 +286,7 @@ test.suite('ValueVisitorInterpret#visit', () => {
 
 	test.test('RecordHas', () => {
 		// there exists no syntax for Record has, so constructing it manually
-		const record: OP.Value = new AST.ExprVisitorBuild(new Builder()).visit(AST.EXPR.Record.fromSource('(a= 10, c= 20)'));
+		const record: OP.Value = new AST.ExprVisitorBuild().visit(AST.EXPR.Record.fromSource('(a= 10, c= 20)'));
 		const VISITOR          = new OP.ValueVisitorInterpret(new Interpreter());
 		return assert_equal_values(new Map<VALUE.Value, VALUE.Boolean>([
 			[VISITOR.visit(new OP.RecordHas(record, Validator.keyId('a'))), VALUE.TRUE],
@@ -1069,12 +1072,9 @@ test.suite('ValueVisitorInterpret#visit', () => {
 			`;
 			let expecteds: readonly VALUE.Value[];
 			test.before(() => {
-				const builder      = new Builder();
 				const interp       = new Interpreter();
-				const expr_visitor = new AST.ExprVisitorBuild(builder);
 				const code_visitor = new OP.OpcodeVisitorInterpret(interp);
-				srcs.forEach((src) => builder.pushInstruction(new OP.Drop(expr_visitor.visit(AST.EXPR.Expression.fromSource(src)).asTac(builder))));
-				builder.instructions.forEach((instr) => code_visitor.visit(instr));
+				setupScript(`{ ${srcs.join(';\n')}; }`).builder.instructions.forEach((instr) => code_visitor.visit(instr));
 				expecteds = interp.drops;
 			});
 			test.suite('returns native `instanceof`.', () => {

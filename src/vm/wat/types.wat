@@ -24,6 +24,7 @@
 	(type $String (array (mut i32))) ;; mutable to allow construction of templates
 	(type $Tuple  (array (ref $Value)))
 	(type $Record (array (ref $Property)))
+	(type $Params (array (mut (ref $Value))))
 
 	;; mutable to allow reassigning array entries, nullable because array can be sparse
 	(type $ListArray (array (mut (ref null $Value))))
@@ -31,7 +32,7 @@
 	(type $MapArray  (array (mut (ref null $Case))))
 
 	;; type signature of any author-defined function in CPL source
-	(type $Signature (func (param $env (ref $Tuple)) (param $params (ref null $Tuple)) (result (ref null $Value) (ref null $Exception))))
+	(type $Signature (func (param $captures (ref null $Tuple)) (param $params (ref null $Params)) (result (ref null $Value) (ref null $Exception))))
 
 	(type $List (struct
 		;; number of items currently in the array (for total capacity, get its `(array.len)`); mutable to allow array mutation
@@ -55,7 +56,7 @@
 		;; number of functional parameters
 		(field $arity i32)
 		;; captured variables
-		(field $upvalues (ref $Tuple))
+		(field $captures (ref null $Tuple))
 		;; the callable function
 		(field $func (ref $Signature))
 	))
@@ -182,7 +183,7 @@
 		;; the stored value
 		(field $map (ref $Map))
 	)))
-	;; ;; precursor to the Counterpoint `Function` class
+	;; precursor to the Counterpoint `Function` class
 	(type $Cpl-Function (sub final $Object (struct
 		;; --- inherited ---
 		(field $class (ref null $Class))
