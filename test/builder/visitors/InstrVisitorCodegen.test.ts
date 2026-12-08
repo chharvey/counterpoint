@@ -4,6 +4,7 @@ import * as xjs from 'extrajs';
 import {
 	type AST,
 	OP,
+	CodeGenerator,
 } from '../../../src/index.ts';
 import {
 	assertEqualBins,
@@ -79,6 +80,27 @@ test.suite('InstrVisitorCodegen#visit', () => {
 					wasm.local.set(5, cg.codegenMaybe()),
 				],
 			);
+		});
+		test.test('declaring functions (and hoisting) returns (global.set).', () => {
+			const {stmts, builder, cg: {vm: {heaptype, Value}}, wasm, visitors: {codegen: {instr: VISITOR}}} = setupScript(`{
+				func f(): void { return; }
+				func f(x: int): void { return; }
+			}`, {codegen: false});
+			const cg = new CodeGenerator(); // new CodeGenerator resets the count
+			return assertEqualBins(builder.instructions.map((instr) => VISITOR.visit(instr)), [
+				wasm.global.set('$0', wasm.struct.new_default(heaptype.Value)),
+				wasm.global.set('$1', wasm.struct.new_default(heaptype.Value)),
+				wasm.global.set('$0', Value.fromClosure(cg.codegenClosure(
+					0n,
+					[],
+					(stmts[0] as AST.STMT.DeclarationFunction).builder,
+				))),
+				wasm.global.set('$1', Value.fromClosure(cg.codegenClosure(
+					1n,
+					[],
+					(stmts[0] as AST.STMT.DeclarationFunction).builder,
+				))),
+			]);
 		});
 		test.test('setting ref-captures returns (global.set).', () => {
 			const {stmts, cg, wasm, visitors: {codegen: {instr: VISITOR}}} = setupScript(`{

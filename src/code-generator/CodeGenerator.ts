@@ -133,11 +133,11 @@ export class CodeGenerator {
 	 * If a variable with that schema has already been added, this CodeGenerator’s state is not changed.
 	 * @param schema the compiler’s internal data for a declared variable or a Builder temporary
 	 * @param value  the binaryen value of the variable to set
-	 * @param type   the type of the value; if not supplied, the Local will compute its type using `binaryen.getExpressionType`
+	 * @param typ    the type of the value; if not supplied, the Local will compute its type using `binaryen.getExpressionType`
 	 * @return       the local variable set (or retrieved)
 	 */
-	public teeLocal(schema: BuilderSymbol, value: binaryen.ExpressionRef, type?: binaryen.Type): Local {
-		this.setLocal(schema, value, type);
+	public teeLocal(schema: BuilderSymbol, value: binaryen.ExpressionRef, typ?: binaryen.Type): Local {
+		this.setLocal(schema, value, typ);
 		return this.getLocal(schema)!;
 	}
 
