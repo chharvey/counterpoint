@@ -309,7 +309,6 @@ Codegen((GLOBAL.DECL `id` `type`)) := (global.set ‹index› `id` (struct.new_d
 
 Codegen((LOCAL.SET  `id` `v`)) := (local.set `id` `Codegen(v)`);
 Codegen((PARAM.SET  `id` `v`)) := (array.set $Params (local.get $params)   ‹index› `Codegen(v)`);
-Codegen((CAPT.SET   `id` `v`)) := (array.set $Tuple  (local.get $captures) ‹index› `Codegen(v)`); // FIXME: captures should not be writable
 Codegen((GLOBAL.SET `id` `v`)) := (global.set `id` `Codegen(v)`);
 
 Codegen((LIST.SET `obj` `accessor` `v`)) := (call $List.set

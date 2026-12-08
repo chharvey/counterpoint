@@ -72,14 +72,6 @@ export class InstrVisitorCodegen extends InstrVisitor<binaryen.ExpressionRef /* 
 					value,
 				);
 			}
-			// FIXME: captures should not be writable
-			case VarScope.CAPT: {
-				return this.wasm.array.set(
-					this.wasm.local.get(0, this.reftype.Tuple),
-					this.wasm.i32.const(Number(instr.index)),
-					value,
-				);
-			}
 			case VarScope.GLOBAL: {
 				return this.wasm.global.set(builder_symbol_name(instr.target), value);
 			}

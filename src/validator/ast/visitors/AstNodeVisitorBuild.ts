@@ -152,7 +152,7 @@ export class AstNodeVisitorBuild extends AstNodeVisitor<void> {
 			const op_set: OP.Set = (
 				local_idx !== undefined ? new OP.Set(OP.VarScope.LOCAL, symbol, value) :
 				param_idx !== undefined ? new OP.Set(OP.VarScope.PARAM, symbol, value, BigInt(param_idx)) :
-				capt_idx  !== undefined ? new OP.Set(OP.VarScope.CAPT,  symbol, value, BigInt(capt_idx)) :
+				capt_idx  !== undefined ? assert.fail('Copy-captures are not writable.') :
 				new OP.Set(OP.VarScope.GLOBAL, symbol, value)
 			);
 			return stmt.builder.pushInstruction(op_set);
