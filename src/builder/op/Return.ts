@@ -9,13 +9,13 @@ export class Return extends Instruction {
 	public constructor(
 		/** Whether this return completes normally or abruptly (a panic). */
 		public readonly isReturn: boolean,
-		public readonly value?:   Value,
+		public readonly value:    Value,
 	) {
 		super(OpCode.RETURN);
 	}
 
 	public override toString(): string {
-		const return_str: string = this.value?.toString() ?? 'void';
+		const return_str: string = this.value.toString();
 		return super.toString(...(this.isReturn ? [return_str, 'nil'] : ['nil', return_str]));
 	}
 }

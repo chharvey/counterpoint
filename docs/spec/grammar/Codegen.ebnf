@@ -240,7 +240,7 @@ Codegen((CALL `callable`)) := (block (result (ref $Value))
 Codegen((CALL `callable` `args`)) := (block (result (ref $Value))
 	(local.set $v-returned (local.set $v-panicked (call $Closure.call
 		(call $Value.as-closure `Codegen(callable)`)
-		(array.new_fixed $Params `args.map(Codegen)`)
+		(array.new_fixed $Params `args.map(Or(Codegen, "(ref.null $Value)"))`)
 	)))
 	(if (result (ref $Value))
 		(ref.is_null (local.get $v-panicked))
@@ -437,6 +437,6 @@ Codegen((MAP.COPY `dest` `src:Map`)) := (call $Map.copy-from-map
 	(call $value.as-map `Codegen(src)`)
 );
 
-Codegen((RETURN "void"  nil))    := (return (global.get $Value.VOID) (ref.null $Exception));
+Codegen((RETURN (VOID)  nil))    := (return (global.get $Value.VOID) (ref.null $Exception));
 Codegen((RETURN `value` nil))    := (return `Codegen(value)`         (ref.null $Exception));
 Codegen((RETURN nil     `excp`)) := (return (ref.null $Value)        (ref.cast (ref $Exception) `Codegen(excp)`));

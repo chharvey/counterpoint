@@ -84,7 +84,7 @@ export class ExprVisitorType extends EXPR.ExprVisitor<TYPE.Type | null> {
 		if (symbol instanceof SymbolSchemaVar) {
 			return symbol.isUninitialized ? new TYPE.Maybe(symbol.type) : symbol.type;
 		} else if (symbol instanceof SymbolSchemaFunc) {
-			return TYPE.NOTHING; // not used in `this.visitCall`
+			return TYPE.NOTHING; // called in `AstNodeVisitorTypeCheck#visitVariable`, but not in `this.visitCall`
 		} else {
 			assert_instanceof(symbol, SymbolSchemaClass);
 			return TYPE.CLASS;
@@ -609,7 +609,7 @@ export class ExprVisitorType extends EXPR.ExprVisitor<TYPE.Type | null> {
 					optional: param.optional,
 				},
 			]))),
-			node.returnType ? this.#typeVisitorTypevalue.visit(node.returnType) : undefined,
+			node.returnType && this.#typeVisitorTypevalue.visit(node.returnType),
 		);
 	}
 

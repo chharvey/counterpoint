@@ -22,7 +22,7 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 					(DROP (CALL (GLOBAL.GET $0)))
 					(GLOBAL.SET $0 (FUNC.NEW f {${xjs.String.dedent`
 						"block-0":
-							(RETURN void nil)
+							(RETURN (VOID) nil)
 							(ENDPROGRAM)
 					`}}))
 					(ENDPROGRAM)
@@ -129,7 +129,7 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 							(LOCAL.DECL <int> $0)
 							(LOCAL.SET $0 (INT.ADD (INT.CONST 1) (INT.CONST 2)))
 							(DROP (ID (LOCAL.GET $0) (INT.CONST 3)))
-							(RETURN void nil)
+							(RETURN (VOID) nil)
 							(ENDPROGRAM)
 					`}}))
 					(ENDPROGRAM)
@@ -172,7 +172,7 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 						"block-0":
 							(DROP (INT.ADD (CAPT.GET x) (INT.CONST 10)))
 							(GLOBAL.SET y (FLOAT.CONST 5.2))
-							(RETURN void nil)
+							(RETURN (VOID) nil)
 							(ENDPROGRAM)
 					`}}))
 					(ENDPROGRAM)
@@ -271,7 +271,7 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 					(GLOBAL.SET $0 (FUNC.NEW z {${xjs.String.dedent`
 						"block-0":
 							(DROP (CALL (GLOBAL.GET $1)))
-							(RETURN void nil)
+							(RETURN (VOID) nil)
 							(ENDPROGRAM)
 					`}}))
 					(LOCAL.DECL <int> y)
@@ -302,7 +302,7 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 							(DROP (PARAM.GET foo))
 							(DROP (PARAM.GET bar))
 							(DROP (PARAM.GET qux))
-							(RETURN void nil)
+							(RETURN (VOID) nil)
 							(DROP (INT.CONST 42))
 							(ENDPROGRAM)
 					`}}))
@@ -329,7 +329,7 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 							(LOCAL.DECL <int> $1)
 							(LOCAL.SET $1 (INT.ADD (LOCAL.GET $0) (INT.CONST 1)))
 							(PARAM.SET qux (MAYBE.NEW (LOCAL.GET $1)))
-							(RETURN void nil)
+							(RETURN (VOID) nil)
 							(ENDPROGRAM)
 					`}}))
 					(ENDPROGRAM)

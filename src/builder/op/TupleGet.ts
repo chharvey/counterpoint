@@ -8,11 +8,11 @@ import type {ValueTac} from './ValueTac.ts';
 /** Read an entry of a tuple. */
 export class TupleGet extends Value {
 	public constructor(
-		public readonly tuple:    ValueTac,
-		public readonly accessor: bigint,
-		entry_type: TYPE.Type,
+		public          readonly tuple:    ValueTac,
+		public          readonly accessor: bigint,
+		public override readonly type:     TYPE.Type,
 	) {
-		super(OpCode.TUPLE_GET, entry_type);
+		super(OpCode.TUPLE_GET, type);
 	}
 
 	public override toString(): string {

@@ -9,10 +9,10 @@ import type {ValueTac} from './ValueTac.ts';
 /** Create a record. */
 export class RecordNew extends Value {
 	public constructor(
-		public readonly props: ReadonlyMap<bigint, ValueTac>,
-		typ: TYPE.Type,
+		public          readonly props: ReadonlyMap<bigint, ValueTac>,
+		public override readonly type:  TYPE.Type,
 	) {
-		super(OpCode.RECORD_NEW, typ);
+		super(OpCode.RECORD_NEW, type);
 	}
 
 	public override toString(): string {

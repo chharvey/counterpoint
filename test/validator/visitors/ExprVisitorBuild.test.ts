@@ -1617,6 +1617,26 @@ test.suite('ExprVisitorBuild#visit', () => {
 					(ENDPROGRAM)
 			`.trim());
 		});
+		test.test('optional arguments.', () => {
+			assert.strictEqual(setupScript(`{
+				func add(a: int, b?: int = 1, $c?: int = 2, $d: int): int => a + b + c + d;
+				add.(100, d= 104);
+			}`, {codegen: false}).builder.print(), xjs.String.dedent`
+				"block-0":
+					(GLOBAL.DECL <Function> $0)
+					(GLOBAL.SET $0 (FUNC.NEW add (PARAMETERS a b c d) {${xjs.String.dedent`
+						"block-0":
+							(LOCAL.DECL <int> $0)
+							(LOCAL.SET $0 (INT.ADD (PARAM.GET a) (PARAM.GET b)))
+							(LOCAL.DECL <int> $1)
+							(LOCAL.SET $1 (INT.ADD (LOCAL.GET $0) (PARAM.GET c)))
+							(RETURN (INT.ADD (LOCAL.GET $1) (PARAM.GET d)) nil)
+							(ENDPROGRAM)
+					`}}))
+					(DROP (CALL (GLOBAL.GET $0) (INT.CONST 100) nil nil (INT.CONST 104)))
+					(ENDPROGRAM)
+			`.trim());
+		});
 		test.test('compound base.', () => {
 			assert.strictEqual(setupScript(`{
 				val inc1: \\(int) => int = \\(x: int): int => x + 1;
@@ -2231,14 +2251,14 @@ test.suite('ExprVisitorBuild#visit', () => {
 					(DROP (FUNC.NEW (PARAMETERS x) {${xjs.String.dedent`
 						"block-0":
 							(DROP (PARAM.GET x))
-							(RETURN void nil)
+							(RETURN (VOID) nil)
 							(ENDPROGRAM)
 					`}}))
 					(DROP (FUNC.NEW (CAPTURES z) (PARAMETERS x y) {${xjs.String.dedent`
 						"block-0":
 							(DROP (FLOAT.ADD (PARAM.GET x) (PARAM.GET y)))
 							(DROP (INT.ADD (CAPT.GET z) (INT.CONST 10)))
-							(RETURN void nil)
+							(RETURN (VOID) nil)
 							(ENDPROGRAM)
 					`}}))
 					(ENDPROGRAM)

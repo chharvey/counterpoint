@@ -147,7 +147,7 @@ export class TypeVisitorTypevalue extends AST_TYPE.TypeVisitor<TYPE.Type> {
 					optional: c.optional,
 				},
 			]))),
-			typenode.returnType ? this.visit(typenode.returnType) : undefined,
+			typenode.returnType && this.visit(typenode.returnType),
 		);
 	}
 

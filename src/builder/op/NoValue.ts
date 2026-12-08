@@ -8,7 +8,7 @@ import {ValueTac} from './ValueTac.ts';
 export class NoValue extends ValueTac {
 	public constructor(public readonly isVoid: boolean = false) {
 		isVoid
-			? super(OpCode.VOID, TYPE.NOTHING) // TODO: type native `null`
+			? super(OpCode.VOID, null)
 			: super(OpCode.TRAP, TYPE.NOTHING);
 	}
 

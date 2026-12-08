@@ -26,12 +26,12 @@ class TypeFunction extends ReferenceType {
 	 * Construct a new TypeFunction object.
 	 * @param typeargParamsPosit the types of the positional parameters
 	 * @param typeargParamsNamed the types of the named parameters
-	 * @param typeargReturn      the return type; `undefined` means a void function
+	 * @param typeargReturn      the return type; `null` means a void function
 	 */
 	public constructor(
-		public readonly typeargParamsPosit: TypeTuple  = new TypeTuple(),
-		public readonly typeargParamsNamed: TypeRecord = new TypeRecord(),
-		public readonly typeargReturn?:     Type,
+		public readonly typeargParamsPosit: TypeTuple   = new TypeTuple(),
+		public readonly typeargParamsNamed: TypeRecord  = new TypeRecord(),
+		public readonly typeargReturn:      Type | null = null,
 	) {
 		super();
 	}
@@ -71,8 +71,8 @@ class TypeFunction extends ReferenceType {
 	public override isSubtypeOf(t: Type): boolean {
 		// Contravariance for parameter types: `A >: B --> \(A) => R <: \(B) => R`.
 		// Covariance     for return type:     `A <: B --> \(P) => A <: \(P) => B`.
-		const this_return: Type | undefined = this.typeargReturn;
-		const that_return: Type | undefined = (t as TypeFunction).typeargReturn;
+		const this_return: Type | null = this.typeargReturn;
+		const that_return: Type | null = (t as TypeFunction).typeargReturn;
 		return (
 			(t as TypeFunction).isMoreSpecificThan(this) &&
 			(

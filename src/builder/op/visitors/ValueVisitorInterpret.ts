@@ -164,12 +164,12 @@ export class ValueVisitorInterpret extends ValueVisitor<VALUE.Value> {
 	public override visitMaybeNew(val: MaybeNew): VALUE.Value {
 		return val.value
 			? new VALUE.Some(this.visit(val.value))
-			: new VALUE.None((val.type as TYPE.Maybe).typearg);
+			: new VALUE.None(val.type.typearg);
 	}
 
 	public override visitResultNew(val: ResultNew): VALUE.Value {
 		const argument: VALUE.Value = this.visit(val.argument);
-		const {typeargFailure, typeargSuccess} = val.type as TYPE.Result;
+		const {typeargFailure, typeargSuccess} = val.type;
 		return val.isOk ? new VALUE.Ok(argument, typeargFailure) : new VALUE.Fail(typeargSuccess, argument as VALUE.Exception);
 	}
 

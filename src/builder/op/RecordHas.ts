@@ -8,6 +8,9 @@ import type {ValueTac} from './ValueTac.ts';
 
 /** Determine whether a record has an entry. */
 export class RecordHas extends Value {
+	declare public readonly type: typeof TYPE.BOOL;
+
+
 	public constructor(
 		public readonly record:   ValueTac,
 		public readonly accessor: bigint,

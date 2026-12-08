@@ -162,7 +162,7 @@ const TYPES: {
 	/* (type $Params ...) */
 	tb.setArrayType(
 		i_params,
-		tb.getTempRefType(tb.getTempHeapType(i_value), false),
+		tb.getTempRefType(tb.getTempHeapType(i_value), true),
 		binaryen.PackedType.notPacked,
 		true,
 	);
