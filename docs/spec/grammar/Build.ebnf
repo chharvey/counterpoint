@@ -357,7 +357,7 @@ Build(SemanticExpressionCall ::= SemanticExpression__0 SemanticType* SemanticPro
 	(CALL [
 		`Build(SemanticExpression__0)`
 		`...SemanticExpression__1*.map(Build)`
-		`...(SemanticProperty ::= SemanticKey SemanticExpression__2)*.map(Build(SemanticExpression__2))`
+		`...(SemanticProperty ::= SemanticKey SemanticExpression__2)*.map(Build(SemanticExpression__2)).sort()`
 	])
 ;
 

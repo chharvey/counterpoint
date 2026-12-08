@@ -906,6 +906,36 @@ test.suite('ValueVisitorCodegen#visit', () => {
 				], reftype.Value)),
 			]);
 		});
+		test.test('named arguments.', () => {
+			const {builder, cg, wasm, visitors} = setupScript(`{
+				func sub($x: int, $y: int): int => x - y;
+				sub.(y= 42 * 10, x= 420 / 10);
+			}`);
+			const {heaptype, reftype, reftypeNull, Closure, Value, op} = cg.vm;
+
+			const fn_return_v_get: binaryen.ExpressionRef /* (ref null $Value) (ref null $Exception) */ = wasm.local.get(3, binaryen.createType([reftypeNull.Value, reftypeNull.Exception]));
+			const v_returned_get:  binaryen.ExpressionRef /* (ref null $Value) */                       = wasm.tuple.extract(fn_return_v_get, 0);
+			const v_panicked_get:  binaryen.ExpressionRef /* (ref null $Value) */                       = wasm.tuple.extract(fn_return_v_get, 1);
+
+			const default_value: binaryen.ExpressionRef /* (ref $Value) */ = wasm.struct.new_default(heaptype.Value);
+			return assertEqualBins(builder.instructions.slice(2).map((instr) => visitors.codegen.instr.visit(instr)), [
+				wasm.local.set(1, default_value),
+				wasm.local.set(1, op.intMul(genConst(cg, 42n), genConst(cg, 10n))),
+				wasm.local.set(2, default_value),
+				wasm.local.set(2, op.intDiv(genConst(cg, 420n), genConst(cg, 10n))),
+				wasm.drop(wasm.block(null, [
+					wasm.local.set(3, Closure.call(
+						Value.asClosure(wasm.global.get('$0', reftype.Value)),
+						cg.codegenTuple([wasm.local.get(2, reftype.Value), wasm.local.get(1, reftype.Value)]),
+					)),
+					wasm.if(
+						wasm.ref.is_null(v_panicked_get),
+						wasm.ref.as_non_null(v_returned_get),
+						wasm.return(fn_return_v_get),
+					),
+				], reftype.Value)),
+			]);
+		});
 	});
 
 
