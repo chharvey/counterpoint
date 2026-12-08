@@ -5,10 +5,11 @@ import {AstNode} from './AstNode.ts';
 
 
 export class Key extends AstNode {
-	public readonly id: bigint = Validator.wordNodeId(this.start_node as SyntaxNodeType<'word'>);
+	public readonly id: bigint;
 
 
 	public constructor(start_node: SyntaxNodeType<'word'>) {
 		super(start_node);
+		this.id = Validator.wordNodeId(start_node);
 	}
 }

@@ -268,9 +268,9 @@ export class AstNode implements Serializable {
 	 * @param children   The set of child inputs that creates this AstNode.
 	 */
 	public constructor(
-		protected readonly start_node: SyntaxNode,
-		private   readonly attributes: Record<string, unknown> = {},
-		public    readonly children:   readonly AstNode[] = [],
+		start_node: SyntaxNode,
+		private readonly attributes: Record<string, unknown> = {},
+		public  readonly children:   readonly AstNode[] = [],
 	) {
 		const start: Serializable = to_serializable(start_node);
 
