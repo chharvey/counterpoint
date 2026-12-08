@@ -327,7 +327,7 @@ export class ValueVisitorCodegen extends ValueVisitor<binaryen.ExpressionRef /* 
 
 		const result: Local = this.cg.newLocal(Closure.call(
 			VmValue.asClosure(this.visit(val.callable)),
-			args.length ? this.cg.codegenTuple(args) : wasm.ref.null(heaptype.Tuple),
+			args.length ? this.wasm.array.new_fixed(heaptype.Params, args) : wasm.ref.null(heaptype.Params),
 		));
 
 		return wasm.block(null, [

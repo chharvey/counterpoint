@@ -801,12 +801,12 @@ test.suite('ValueVisitorCodegen#visit', () => {
 			const v2_returned_get:  binaryen.ExpressionRef /* (ref null $Value) */                       = wasm.tuple.extract(fn2_return_v_get, 0);
 			const v2_panicked_get:  binaryen.ExpressionRef /* (ref null $Value) */                       = wasm.tuple.extract(fn2_return_v_get, 1);
 
-			const null_tuple = wasm.ref.null(heaptype.Tuple);
+			const null_params: binaryen.ExpressionRef /* (ref null $Params) */ = wasm.ref.null(heaptype.Params);
 			return assertEqualBins([7, 9, 11].map((i) => visitors.codegen.instr.visit(builder.instructions[i])), [
 				wasm.local.set(3, wasm.block(null, [
 					wasm.local.set(4, Closure.call(
 						Value.asClosure(wasm.global.get('$0', reftype.Value)),
-						cg.codegenTuple([genConst(cg, 42n)]),
+						wasm.array.new_fixed(heaptype.Params, [genConst(cg, 42n)]),
 					)),
 					wasm.if(
 						wasm.ref.is_null(v0_panicked_get),
@@ -817,7 +817,7 @@ test.suite('ValueVisitorCodegen#visit', () => {
 				wasm.local.set(5, wasm.block(null, [
 					wasm.local.set(6, Closure.call(
 						Value.asClosure(wasm.global.get('$1', reftype.Value)),
-						null_tuple,
+						null_params,
 					)),
 					wasm.if(
 						wasm.ref.is_null(v1_panicked_get),
@@ -828,7 +828,7 @@ test.suite('ValueVisitorCodegen#visit', () => {
 				wasm.drop(wasm.block(null, [
 					wasm.local.set(7, Closure.call(
 						Value.asClosure(wasm.global.get('$2', reftype.Value)),
-						null_tuple,
+						null_params,
 					)),
 					wasm.if(
 						wasm.ref.is_null(v2_panicked_get),
@@ -851,11 +851,11 @@ test.suite('ValueVisitorCodegen#visit', () => {
 			const v_returned_get:  binaryen.ExpressionRef /* (ref null $Value) */                       = wasm.tuple.extract(fn_return_v_get, 0);
 			const v_panicked_get:  binaryen.ExpressionRef /* (ref null $Value) */                       = wasm.tuple.extract(fn_return_v_get, 1);
 
-			const null_tuple = wasm.ref.null(heaptype.Tuple);
+			const null_params: binaryen.ExpressionRef /* (ref null $Params) */ = wasm.ref.null(heaptype.Params);
 			return assertEqualBins(visitors.codegen.instr.visit(builder.instructions[1]), wasm.drop(wasm.block(null, [
 				wasm.local.set(1, Closure.call(
 					Value.asClosure(wasm.global.get('$0', reftype.Value)),
-					null_tuple,
+					null_params,
 				)),
 				wasm.if(
 					wasm.ref.is_null(v_panicked_get),
@@ -871,7 +871,7 @@ test.suite('ValueVisitorCodegen#visit', () => {
 				func dub(x: int): int => x * 2;
 				func dub(y: float): float => y * 2.0;
 			}`);
-			const {reftype, reftypeNull, Closure, Value} = cg.vm;
+			const {heaptype, reftype, reftypeNull, Closure, Value} = cg.vm;
 
 			const fn0_return_v_get: binaryen.ExpressionRef /* (ref null $Value) (ref null $Exception) */ = wasm.local.get(2, binaryen.createType([reftypeNull.Value, reftypeNull.Exception]));
 			const v0_returned_get:  binaryen.ExpressionRef /* (ref null $Value) */                       = wasm.tuple.extract(fn0_return_v_get, 0);
@@ -885,7 +885,7 @@ test.suite('ValueVisitorCodegen#visit', () => {
 				wasm.drop(wasm.block(null, [
 					wasm.local.set(2, Closure.call(
 						Value.asClosure(wasm.global.get('$0', reftype.Value)),
-						cg.codegenTuple([genConst(cg, 42n)]),
+						wasm.array.new_fixed(heaptype.Params, [genConst(cg, 42n)]),
 					)),
 					wasm.if(
 						wasm.ref.is_null(v0_panicked_get),
@@ -896,7 +896,7 @@ test.suite('ValueVisitorCodegen#visit', () => {
 				wasm.drop(wasm.block(null, [
 					wasm.local.set(3, Closure.call(
 						Value.asClosure(wasm.global.get('$1', reftype.Value)),
-						cg.codegenTuple([genConst(cg, 4.2)]),
+						wasm.array.new_fixed(heaptype.Params, [genConst(cg, 4.2)]),
 					)),
 					wasm.if(
 						wasm.ref.is_null(v1_panicked_get),
@@ -926,7 +926,7 @@ test.suite('ValueVisitorCodegen#visit', () => {
 				wasm.drop(wasm.block(null, [
 					wasm.local.set(3, Closure.call(
 						Value.asClosure(wasm.global.get('$0', reftype.Value)),
-						cg.codegenTuple([wasm.local.get(2, reftype.Value), wasm.local.get(1, reftype.Value)]),
+						wasm.array.new_fixed(heaptype.Params, [wasm.local.get(2, reftype.Value), wasm.local.get(1, reftype.Value)]),
 					)),
 					wasm.if(
 						wasm.ref.is_null(v_panicked_get),
