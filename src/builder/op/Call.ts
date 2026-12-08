@@ -8,9 +8,9 @@ import type {ValueTac} from './ValueTac.ts';
 /** Call a function or constructor. */
 export class Call extends Value {
 	public constructor(
-		public readonly callable:  ValueTac,
-		public readonly args:      readonly ValueTac[],
-		return_type: TYPE.Type,
+		public readonly callable: ValueTac,
+		public readonly args:     readonly ValueTac[],
+		return_type: TYPE.Type | null,
 	) {
 		super(OpCode.CALL, return_type);
 	}

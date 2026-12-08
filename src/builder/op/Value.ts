@@ -77,7 +77,7 @@ export abstract class ValueVisitor<T> {
 			case FuncNew:              { return this.visitFuncNew              (val as FuncNew); }
 			case ObjectNew:            { return this.visitObjectNew            (val as ObjectNew); }
 			case ExcpNew:              { return this.visitExcpNew              (val as ExcpNew); }
-			case MaybeNew:             { return this.visitMaybeNew             (val as MaybeNew); } // eslint-disable-line @typescript-eslint/no-unnecessary-type-assertion
+			case MaybeNew:             { return this.visitMaybeNew             (val as MaybeNew); }
 			case ResultNew:            { return this.visitResultNew            (val as ResultNew); }
 			case TupleHas:             { return this.visitTupleHas             (val as TupleHas); }
 			case RecordHas:            { return this.visitRecordHas            (val as RecordHas); }
@@ -103,7 +103,7 @@ export abstract class ValueVisitor<T> {
  * - RecordNew
  * - DictNew
  * - MapNew
- * - OpFunction
+ * - FuncNew
  * - ObjectNew
  * - ExcpNew
  * - MaybeNew
@@ -120,11 +120,11 @@ export abstract class ValueVisitor<T> {
  */
 export abstract class Value extends Opcode {
 	/**
-	 * @param type The type of the Opcode expression.
+	 * @param type The type of the Opcode expression. `null` means a void expression.
 	 */
 	public constructor(
 		op_code: OpCode,
-		public readonly type: TYPE.Type,
+		public readonly type: TYPE.Type | null,
 	) {
 		super(op_code);
 	}
@@ -156,7 +156,7 @@ export abstract class Value extends Opcode {
 	 * @see https://en.wikipedia.org/wiki/Three-address_code
 	 */
 	public asTac(builder: Builder): ValueTac {
-		const temp: Temp = builder.newTemp(this.type);
+		const temp: Temp = builder.newTemp(this.type!);
 		builder.declareLocal(temp);
 		builder.pushInstruction(new OpSet(VarScope.LOCAL, temp, this));
 		return new Get(VarScope.LOCAL, temp);

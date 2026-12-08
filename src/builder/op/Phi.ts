@@ -22,7 +22,7 @@ class Phi extends Value {
 		[then_label, then_value]: readonly [string, ValueTac],
 		[else_label, else_value]: readonly [string, ValueTac],
 	) {
-		super(OpCode.PHI, then_value.type.union(else_value.type));
+		super(OpCode.PHI, then_value.type!.union(else_value.type!));
 		this.labelThen = then_label;
 		this.labelElse = else_label;
 		this.valueThen = then_value;

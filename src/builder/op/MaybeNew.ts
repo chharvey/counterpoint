@@ -7,6 +7,9 @@ import type {ValueTac} from './ValueTac.ts';
 
 /** Create a Maybe. */
 export class MaybeNew extends Value {
+	declare public readonly type: TYPE.Maybe;
+
+
 	public constructor(
 		typ: TYPE.Type,
 		public readonly value?: ValueTac,

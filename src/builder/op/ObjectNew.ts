@@ -10,6 +10,9 @@ import type {ValueTac} from './ValueTac.ts';
  * @deprecated
  */
 export class ObjectNew extends Value {
+	declare public readonly type: typeof TYPE.OBJ | typeof TYPE.CLASS;
+
+
 	/**
 	 * Construct a new ObjectNew object.
 	 *

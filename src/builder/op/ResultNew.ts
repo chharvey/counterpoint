@@ -7,6 +7,9 @@ import type {ValueTac} from './ValueTac.ts';
 
 /** Create a Result. */
 export class ResultNew extends Value {
+	declare public readonly type: TYPE.Result;
+
+
 	public constructor(
 		public readonly isOk: boolean,
 		success_type: TYPE.Type,

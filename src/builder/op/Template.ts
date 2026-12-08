@@ -7,6 +7,9 @@ import type {ValueTac} from './ValueTac.ts';
 
 /** Create a string template. */
 export class Template extends Value {
+	declare public readonly type: typeof TYPE.STR;
+
+
 	public constructor(public readonly items: readonly ValueTac[]) {
 		super(OpCode.STR_TEMPLATE, TYPE.STR);
 	}

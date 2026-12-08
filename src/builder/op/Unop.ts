@@ -38,9 +38,9 @@ export class Unop extends Value {
 	public constructor(
 		public readonly operator: OpCodeUn,
 		public readonly operand:  ValueTac,
-		typ: TYPE.Type,
+		public override readonly type: TYPE.Type,
 	) {
-		super(operator, typ);
+		super(operator, type);
 	}
 
 	public override toString(): string {

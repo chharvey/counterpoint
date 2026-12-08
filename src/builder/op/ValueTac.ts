@@ -14,7 +14,7 @@ import type {OpCode} from './Opcode.ts';
  * - Get
  */
 export abstract class ValueTac extends Value {
-	public constructor(op_code: OpCode, type: TYPE.Type) {
+	public constructor(op_code: OpCode, type: TYPE.Type | null) {
 		super(op_code, type);
 	}
 }
