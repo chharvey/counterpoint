@@ -580,7 +580,7 @@ export class Decorator {
 					node.namedChildren.filter((c) => isSyntaxNodeFamily(c, 'capture',            ['ref']))               .map((c) => this.decorate(c)),
 					type_0 && this.decorateTypeNode(type_0),
 					expression_0
-						? AST.Block.fromFunctionSource(`{ return ${expression_0.text}; }`)
+						? this.decorateDirectReturn(expression_0)
 						: this.decorateBlockNode(node.childForFieldName('block_0') as SyntaxNodeFamily<'block', ['return']>),
 				);
 			}],
@@ -728,7 +728,7 @@ export class Decorator {
 					node.namedChildren.filter((c) => isSyntaxNodeFamily(c, 'capture',            ['ref']))               .map((c) => this.decorate(c)),
 					type_0 && this.decorateTypeNode(type_0),
 					expression_0
-						? AST.Block.fromFunctionSource(`{ return ${expression_0.text}; }`)
+						? this.decorateDirectReturn(expression_0)
 						: this.decorateBlockNode(node.childForFieldName('block_0') as SyntaxNodeFamily<'block', ['return']>),
 				);
 			}],
@@ -762,6 +762,20 @@ export class Decorator {
 		return new AST.Block(
 			blocknode,
 			blocknode.namedChildren.map((c) => this.decorate(c as SyntaxNodeSupertype<'statement'>)) as NonemptyArray<AST.STMT.Statement>,
+			this.config,
+		);
+	}
+
+	public decorateDirectReturn(expression_node: SyntaxNodeSupertype<'expression'>): AST.Block {
+		return new AST.Block(
+			// @ts-expect-error --- no block node in a direct return (not used anyway)
+			expression_node,
+			[new AST.STMT.StatementReturn(
+				// @ts-expect-error --- no return statement in a direct return (not used anyway)
+				expression_node,
+				false,
+				this.decorateExprNode(expression_node),
+			)],
 			this.config,
 		);
 	}
