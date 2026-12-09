@@ -271,21 +271,17 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 		});
 		test.test('parameters and return statement.', () => {
 			assert.strictEqual(setupScript(`{
-				func f(foo: int, bar?: int = 41, qux?: int): void {
+				func f(foo: int): void {
 					foo;
-					bar;
-					qux;
 					return;
 					42;
 				}
 			}`, {codegen: false}).builder.print(), xjs.String.dedent`
 				"block-0":
 					(GLOBAL.DECL <Function> $0)
-					(GLOBAL.SET $0 (FUNC.NEW f (PARAMETERS foo bar qux) {${xjs.String.dedent`
+					(GLOBAL.SET $0 (FUNC.NEW f (PARAMETERS foo) {${xjs.String.dedent`
 						"block-0":
 							(DROP (PARAM.GET foo))
-							(DROP (PARAM.GET bar))
-							(DROP (PARAM.GET qux))
 							(RETURN void nil)
 							(DROP (INT.CONST 42))
 							(ENDPROGRAM)
@@ -295,24 +291,22 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 		});
 		test.test('writable parameters.', () => {
 			assert.strictEqual(setupScript(`{
-				func f(mut foo: int, mut bar?: int = 41, mut qux?: int): void {
+				func f(mut foo: int, mut bar: int?): void {
 					set foo = foo + 1;
-					set bar = bar + 1;
-					set qux = qux~? + 1;
+					set bar = Some.<int>(bar~? + 1);
 					return;
 				}
 			}`, {codegen: false}).builder.print(), xjs.String.dedent`
 				"block-0":
 					(GLOBAL.DECL <Function> $0)
-					(GLOBAL.SET $0 (FUNC.NEW f (PARAMETERS foo bar qux) {${xjs.String.dedent`
+					(GLOBAL.SET $0 (FUNC.NEW f (PARAMETERS foo bar) {${xjs.String.dedent`
 						"block-0":
 							(PARAM.SET foo (INT.ADD (PARAM.GET foo) (INT.CONST 1)))
-							(PARAM.SET bar (INT.ADD (PARAM.GET bar) (INT.CONST 1)))
 							(LOCAL.DECL <int> $0)
-							(LOCAL.SET $0 (MAYBE.UNWRAP (PARAM.GET qux)))
+							(LOCAL.SET $0 (MAYBE.UNWRAP (PARAM.GET bar)))
 							(LOCAL.DECL <int> $1)
 							(LOCAL.SET $1 (INT.ADD (LOCAL.GET $0) (INT.CONST 1)))
-							(PARAM.SET qux (MAYBE.NEW (LOCAL.GET $1)))
+							(PARAM.SET bar (MAYBE.NEW (LOCAL.GET $1)))
 							(RETURN void nil)
 							(ENDPROGRAM)
 					`}}))
@@ -321,20 +315,14 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 		});
 		test.test('named parameters.', () => {
 			assert.strictEqual(setupScript(`{
-				func f($foo: int, bravo= mut bar?: int = 41, mut $qux?: int): void {
-					set bar = 42;
-					set qux = 43;
-					foo;
+				func f($foo: int, bravo= bar: int, mut $qux: int, delta= mut diz: int): void {
 					return;
 				}
 			}`, {codegen: false}).builder.print(), xjs.String.dedent`
 				"block-0":
 					(GLOBAL.DECL <Function> $0)
-					(GLOBAL.SET $0 (FUNC.NEW f (PARAMETERS foo bar qux) {${xjs.String.dedent`
+					(GLOBAL.SET $0 (FUNC.NEW f (PARAMETERS foo bar qux diz) {${xjs.String.dedent`
 						"block-0":
-							(PARAM.SET bar (INT.CONST 42))
-							(PARAM.SET qux (MAYBE.NEW (INT.CONST 43)))
-							(DROP (PARAM.GET foo))
 							(RETURN void nil)
 							(ENDPROGRAM)
 					`}}))
@@ -350,6 +338,16 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 						(GLOBAL.DECL <Function> $0)
 						(GLOBAL.SET $0 (FUNC.NEW add (PARAMETERS a b c d) {${xjs.String.dedent`
 							"block-0":
+								(GOTO.IF (PARAM.ABSENT b) "block-1" "block-2")
+							"block-1":
+								(PARAM.SET b (INT.CONST 1))
+								(GOTO "block-2")
+							"block-2":
+								(GOTO.IF (PARAM.ABSENT c) "block-3" "block-4")
+							"block-3":
+								(PARAM.SET c (INT.CONST 2))
+								(GOTO "block-4")
+							"block-4":
 								(LOCAL.DECL <int> $0)
 								(LOCAL.SET $0 (INT.ADD (PARAM.GET a) (PARAM.GET b)))
 								(LOCAL.DECL <int> $1)
@@ -368,6 +366,22 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 						(GLOBAL.DECL <Function> $0)
 						(GLOBAL.SET $0 (FUNC.NEW add (PARAMETERS a b c d) {${xjs.String.dedent`
 							"block-0":
+								(GOTO.IF (PARAM.ABSENT b) "block-1" "block-2")
+							"block-1":
+								(PARAM.SET b (MAYBE.NEW))
+								(GOTO "block-3")
+							"block-2":
+								(PARAM.SET b (MAYBE.NEW (PARAM.GET b)))
+								(GOTO "block-3")
+							"block-3":
+								(GOTO.IF (PARAM.ABSENT c) "block-4" "block-5")
+							"block-4":
+								(PARAM.SET c (MAYBE.NEW))
+								(GOTO "block-6")
+							"block-5":
+								(PARAM.SET c (MAYBE.NEW (PARAM.GET c)))
+								(GOTO "block-6")
+							"block-6":
 								(LOCAL.DECL <int> $0)
 								(LOCAL.SET $0 (MAYBE.UNWRAP (PARAM.GET b)))
 								(LOCAL.DECL <int> $1)
@@ -377,6 +391,86 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 								(LOCAL.DECL <int> $3)
 								(LOCAL.SET $3 (INT.ADD (LOCAL.GET $1) (LOCAL.GET $2)))
 								(RETURN (INT.ADD (LOCAL.GET $3) (PARAM.GET d)) nil)
+								(ENDPROGRAM)
+						`}}))
+						(ENDPROGRAM)
+				`.trim());
+			});
+			test.test('writable.', () => {
+				assert.strictEqual(setupScript(`{
+					func add(
+						mut a?: int = 1,
+						mut b?: int,
+						mut $c?: int = 2,
+						mut $d?: int,
+						echo=    mut e?: int = 3,
+						foxtrot= mut f?: int,
+					): void {
+						set a = 4;
+						set b = 5;
+						set c = 6;
+						set d = 7;
+						set e = 8;
+						set f = 9;
+						delete b;
+						delete d;
+						delete f;
+						return;
+					}
+				}`, {codegen: false}).builder.print(), xjs.String.dedent`
+					"block-0":
+						(GLOBAL.DECL <Function> $0)
+						(GLOBAL.SET $0 (FUNC.NEW add (PARAMETERS a b c d e f) {${xjs.String.dedent`
+							"block-0":
+								(GOTO.IF (PARAM.ABSENT a) "block-1" "block-2")
+							"block-1":
+								(PARAM.SET a (INT.CONST 1))
+								(GOTO "block-2")
+							"block-2":
+								(GOTO.IF (PARAM.ABSENT b) "block-3" "block-4")
+							"block-3":
+								(PARAM.SET b (MAYBE.NEW))
+								(GOTO "block-5")
+							"block-4":
+								(PARAM.SET b (MAYBE.NEW (PARAM.GET b)))
+								(GOTO "block-5")
+							"block-5":
+								(GOTO.IF (PARAM.ABSENT c) "block-6" "block-7")
+							"block-6":
+								(PARAM.SET c (INT.CONST 2))
+								(GOTO "block-7")
+							"block-7":
+								(GOTO.IF (PARAM.ABSENT d) "block-8" "block-9")
+							"block-8":
+								(PARAM.SET d (MAYBE.NEW))
+								(GOTO "block-10")
+							"block-9":
+								(PARAM.SET d (MAYBE.NEW (PARAM.GET d)))
+								(GOTO "block-10")
+							"block-10":
+								(GOTO.IF (PARAM.ABSENT e) "block-11" "block-12")
+							"block-11":
+								(PARAM.SET e (INT.CONST 3))
+								(GOTO "block-12")
+							"block-12":
+								(GOTO.IF (PARAM.ABSENT f) "block-13" "block-14")
+							"block-13":
+								(PARAM.SET f (MAYBE.NEW))
+								(GOTO "block-15")
+							"block-14":
+								(PARAM.SET f (MAYBE.NEW (PARAM.GET f)))
+								(GOTO "block-15")
+							"block-15":
+								(PARAM.SET a (INT.CONST 4))
+								(PARAM.SET b (MAYBE.NEW (INT.CONST 5)))
+								(PARAM.SET c (INT.CONST 6))
+								(PARAM.SET d (MAYBE.NEW (INT.CONST 7)))
+								(PARAM.SET e (INT.CONST 8))
+								(PARAM.SET f (MAYBE.NEW (INT.CONST 9)))
+								(PARAM.SET b (MAYBE.NEW))
+								(PARAM.SET d (MAYBE.NEW))
+								(PARAM.SET f (MAYBE.NEW))
+								(RETURN void nil)
 								(ENDPROGRAM)
 						`}}))
 						(ENDPROGRAM)

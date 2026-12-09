@@ -13,10 +13,12 @@ Codegen((STR.CONST `v`)) := (call $Value.from-string
 	(array.new_fixed $String `v.data.map("(i32.const `v.data[i]`)")`)
 );
 
-Codegen((LOCAL.GET  `id`)) := (local.get `id`);
-Codegen((PARAM.GET  `id`)) := (array.get $Params (local.get $params)   ‹index›);
-Codegen((CAPT.GET   `id`)) := (array.get $Tuple  (local.get $captures) ‹index›);
-Codegen((GLOBAL.GET `id`)) := (global.get `id`);
+Codegen((LOCAL.GET  `id`))     := (local.get `id`);
+Codegen((PARAM.GET  `id` `i`)) := (array.get $Params (local.get $params)   (i32.const `i`));
+Codegen((CAPT.GET   `id` `i`)) := (array.get $Tuple  (local.get $captures) (i32.const `i`));
+Codegen((GLOBAL.GET `id`))     := (global.get `id`);
+
+Codegen((PARAM.ABSENT `id` `i`)) := (call $Value.bool-from-i32 (ref.is_null (array.get $Params (local.get $params) (i32.const `i`))));
 
 Codegen((STR.TEMPLATE `strings`)) := (block (result (ref $Value))
 	`strings.map("(local.set $str_`i` (call $Value.as-string `Codegen(strings[i])`))")`
@@ -301,34 +303,15 @@ Codegen((FUNC.NEW `source` `instructions`)) := [
 		(ref.func $func-‹counter›)
 	))
 ];
-Codegen((FUNC.NEW `default_values` `source` `instructions`)) := [
-	(func $func-‹counter› (param (ref null $Tuple) (ref null $Params)) (result (ref null $Value) (ref null $Exception))
-		(if
-			(i32.eqz (ref.is_null (local.get $1)))
-			(then
-				`default_values`.map("(if
-					(ref.is_null (array.get $Params (local.get 1) (i32.const `i`)))
-					(array.set $Params (local.get 1) (i32.const `i`) `Codegen(default_value)`)
-				)")
-			)
-		)
-		...`Codegen(instructions)`
-	)
-	return (call $Value.from-closure (struct.new $Closure
-		(i32.const ‹arity›)
-		(array.new_fixed $Tuple 0)
-		(ref.func $func-‹counter›)
-	))
-];
 
 Codegen((DROP `v`)) := (drop `Codegen(v)`);
 
 Codegen((LOCAL.DECL  `id` `type`)) := (local.set  ‹index› `id` (struct.new_default $Value));
 Codegen((GLOBAL.DECL `id` `type`)) := (global.set ‹index› `id` (struct.new_default $Value));
 
-Codegen((LOCAL.SET  `id` `v`)) := (local.set `id` `Codegen(v)`);
-Codegen((PARAM.SET  `id` `v`)) := (array.set $Params (local.get $params)   ‹index› `Codegen(v)`);
-Codegen((GLOBAL.SET `id` `v`)) := (global.set `id` `Codegen(v)`);
+Codegen((LOCAL.SET  `id` `v`))     := (local.set `id` `Codegen(v)`);
+Codegen((PARAM.SET  `id` `v` `i`)) := (array.set $Params (local.get $params) (i32.const `i`) `Codegen(v)`);
+Codegen((GLOBAL.SET `id` `v`))     := (global.set `id` `Codegen(v)`);
 
 Codegen((LIST.SET `obj` `accessor` `v`)) := (call $List.set
 	(call $Value.as-list `Codegen(obj)`)

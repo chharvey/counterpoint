@@ -109,11 +109,12 @@ export class ValueVisitorCodegen extends ValueVisitor<binaryen.ExpressionRef /* 
 				return this.cg.getLocalOrThrow(val.target).get();
 			}
 			case VarScope.PARAM: {
-				return this.wasm.array.get(
+				const code: binaryen.ExpressionRef /* (ref $Value) */ = this.wasm.array.get(
 					this.wasm.local.get(1, this.reftype.Params),
 					this.wasm.i32.const(Number(val.index)),
 					this.reftype.Value,
 				);
+				return val.checkIfAbsent ? this.cg.vm.Value.boolFromI32(this.cg.wasm.ref.is_null(code)) : code;
 			}
 			case VarScope.CAPT: {
 				return this.wasm.array.get(
@@ -193,7 +194,6 @@ export class ValueVisitorCodegen extends ValueVisitor<binaryen.ExpressionRef /* 
 		return this.cg.vm.Value.fromClosure(this.cg.codegenClosure(
 			val.type.maxArity,
 			val.builder.captures.map(([_, upvalue]) => this.visit(upvalue)),
-			val.builder.params.map(([_, defval]) => defval),
 			val.builder,
 		));
 	}

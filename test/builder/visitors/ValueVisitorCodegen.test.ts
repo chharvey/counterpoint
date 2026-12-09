@@ -115,13 +115,28 @@ test.suite('ValueVisitorCodegen#visit', () => {
 				}
 			}`, {codegen: false});
 			return assertEqualBins(
-				(stmts[0] as AST.STMT.DeclarationFunction).builder.instructions.slice(0, 4).map((instr) => VISITOR.visit((instr as OP.Drop).value)),
+				(stmts[0] as AST.STMT.DeclarationFunction).builder.instructions.filter((instr) => instr instanceof OP.Drop).map((instr) => VISITOR.visit(instr.value)),
 				[0, 1, 2, 3].map((i) => wasm.array.get(
 					wasm.local.get(1, reftype.Params),
 					wasm.i32.const(i),
 					reftype.Value,
 				)),
 			);
+		});
+		test.test('#checkIfAbsent', () => {
+			const {stmts, cg} = setupScript(`{
+				func add(x: int, y?: int = 42, z?: int): int
+					=> x + y + z~?;
+			}`, {codegen: false});
+			const fn_builder: Builder = (stmts[0] as AST.STMT.DeclarationFunction).builder;
+
+			const fn_cg = new CodeGenerator(cg.mod, 2);
+			const {wasm, vm: {Value}} = fn_cg;
+			const VISITOR = new OP.ValueVisitorCodegen(fn_cg);
+			return xjs.Array.forEachAggregated(fn_builder.params, (schema) => assertEqualBins(
+				VISITOR.visit(new OP.Get(OP.VarScope.PARAM, schema, 0n, true)),
+				Value.boolFromI32(wasm.ref.is_null(VISITOR.visit(new OP.Get(OP.VarScope.PARAM, schema, 0n)))),
+			));
 		});
 		test.test('core lib classes return (global.get).', () => {
 			const {stmts, cg, visitors, visitors: {codegen: {value: VISITOR}}} = setupScript(`{
@@ -473,7 +488,6 @@ test.suite('ValueVisitorCodegen#visit', () => {
 			Value.fromClosure(new CodeGenerator().codegenClosure( // new CodeGenerator resets the count
 				3n,
 				[wasm.local.get(1, reftype.Value)],
-				[new OP.Const(new VALUE.Integer(42n))],
 				op_fn.builder,
 			)),
 		);
