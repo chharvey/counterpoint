@@ -38,9 +38,9 @@ export class Unop extends Value {
 	public constructor(
 		public readonly operator: OpCodeUn,
 		public readonly operand:  ValueTac,
-		typ: TYPE.Type,
+		public override readonly type: TYPE.Type,
 	) {
-		super(operator, typ);
+		super(operator, type);
 	}
 
 	public override toString(): string {
@@ -49,7 +49,7 @@ export class Unop extends Value {
 
 	/* eslint-disable */
 	#optimizationStrategy(this: any, cg: CodeGenerator, Operator: any, t0: any, arg0: any): number {
-		const {vm: {Vect}, mod: {wasm}} = cg;
+		const {wasm} = cg;
 		if (this.type().isSubtypeOf(TYPE.TRUE)) {
 			return drop_then(cg, [arg0], true);
 		} else if (this.type().isSubtypeOf(TYPE.FALSE)) {

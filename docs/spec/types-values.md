@@ -159,6 +159,7 @@ Property            | Read-Only? | Description
 \`isWritable\`      | yes        | a Boolean, whether the variable may be reassigned
 \`isUninitialized\` | yes        | a Boolean, whether the variable was declared without an initial value
 \`type\`            | no         | the Counterpoint Language Type of the variable
+\`inEnv\`           | no         | a Boolean, whether the variable is stored in the global environment
 
 ##### SymbolSchemaFunc
 A **SymbolSchemaFunc** represents the name of a declared function.
@@ -166,7 +167,7 @@ A **SymbolSchemaFunc** represents the name of a declared function.
 Property  | Read-Only? | Description
 --------- | ---------- | -----------
 \`id\`    | yes        | the unique identifier of the declared function
-\`types\` | yes        | a mutable Sequence of Counterpoint Language Types for the function’s overloads
+\`types\` | yes        | a mutable Schema of Counterpoint Language Types for the function’s overloads
 
 ##### SymbolSchemaClass
 A **SymbolSchemaClass** represents the name of a declared interface or class.

@@ -109,14 +109,6 @@ test.suite('AstNodeVisitorRefCheck#visit', () => {
 			}`, {refCheck: false});
 			return assert.throws(() => VISITOR.visit((stmts[0] as AST.STMT.StatementExpression).expr as AST.EXPR.Function), AssignmentErrorDuplicateDeclaration);
 		});
-		test.test('default values may not reference each other.', () => {
-			const {stmts, visitors: {refCheck: VISITOR}} = setupScript(`{
-				\\(a: int, b?: int = a): int => a + b;
-				\\($a?: int = b, $b: int): int => a + b;
-				\\(alpha= a?: int = b, bravo= b: int): int => a + b;
-			}`, {refCheck: false});
-			return xjs.Array.forEachAggregated(stmts, (stmt) => assert.throws(() => VISITOR.visit(stmt), ReferenceErrorUndeclared));
-		});
 		test.test('parameters do not shadow outside scope.', () => {
 			setupScript(`{
 				val x: int = 42;
@@ -147,6 +139,50 @@ test.suite('AstNodeVisitorRefCheck#visit', () => {
 			const fn = (stmts[1] as AST.STMT.StatementExpression).expr as AST.EXPR.Function;
 			VISITOR.visit(fn.parameters[0]); // assert does not throw
 			return assert.throws(() => VISITOR.visit(fn.block), AssignmentErrorDuplicateDeclaration);
+		});
+
+		test.suite('default values.', () => {
+			test.test('may reference captures.', () => {
+				setupScript(`{
+					val x: int = 42;
+					func f(a?: int = x) with (x): int => a;
+					func g(b?: int = x) with (ref x): int => b;
+				}`, {typeCheck: false}); // assert does not throw
+			});
+			test.test('throws when referencing non-captures.', () => {
+				const {stmts, visitors: {refCheck: VISITOR}} = setupScript(`{
+					val x: int = 42;
+					func f(a?: int = x): int => a;
+				}`, {refCheck: false});
+				VISITOR.visit(stmts[0]);
+				return assert.throws(() => VISITOR.visit(stmts[1]), ReferenceErrorUndeclared);
+			});
+			test.test('may not self-reference.', () => {
+				const {stmts, visitors: {refCheck: VISITOR}} = setupScript(`{
+					func f(a?: int = a): int => a;
+					func g($b?: int = b): int => b;
+					func h(charlie= c?: int = c): int => c;
+				}`, {refCheck: false});
+				return xjs.Array.forEachAggregated(stmts, (stmt) => assert.throws(() => VISITOR.visit(stmt), ReferenceErrorUndeclared));
+			});
+			test.test('positional param default values may reference previous params.', () => {
+				setupScript(`{
+					func f(a: int, b?: int = a): int => a + b;
+				}`, {typeCheck: false}); // assert does not throw
+			});
+			test.test('named param default values may reference previous params in source order.', () => {
+				setupScript(`{
+					\\($a: int, $b?: int = a): int => a + b;
+					\\(alpha= a: int, bravo= b?: int = a): int => a + b;
+				}`, {typeCheck: false}); // assert does not throw
+			});
+			test.test('named param default values may not reference future params in source order.', () => {
+				const {stmts, visitors: {refCheck: VISITOR}} = setupScript(`{
+					\\($a?: int = b, $b: int): int => a + b;
+					\\(alpha= a?: int = b, bravo= b: int): int => a + b;
+				}`, {refCheck: false});
+				return xjs.Array.forEachAggregated(stmts, (stmt) => assert.throws(() => VISITOR.visit(stmt), ReferenceErrorUndeclared));
+			});
 		});
 	});
 
@@ -190,7 +226,7 @@ test.suite('AstNodeVisitorRefCheck#visit', () => {
 				VISITOR.visit(stmts[4]);
 				return assert.throws(() => VISITOR.visit(stmts[5]), errmsg);
 			});
-			test.test('allows function declaration backreferences.', () => {
+			test.test('allows function declaration forward references.', () => {
 				setupScript(`{
 					f.();
 					func f(): void { return; };
@@ -198,6 +234,17 @@ test.suite('AstNodeVisitorRefCheck#visit', () => {
 				setupScript(`{
 					func f(): void { g.(); return; };
 					func g(): void { f.(); return; };
+				}`, {typeCheck: false});
+			});
+			test.test('forward references within function bodies.', () => {
+				setupScript(`{
+					func z(): void {
+						x.();
+						return;
+					}
+					val y: int = 42;
+					func x() with (y): int => y + 1;
+					z.();
 				}`, {typeCheck: false});
 			});
 		});
@@ -702,6 +749,20 @@ test.suite('AstNodeVisitorRefCheck#visit', () => {
 				\\() with (x): void { return; };
 			}`, {refCheck: false});
 			return assert.throws(() => VISITOR.visit(stmts[0]), ReferenceErrorUndeclared);
+		});
+		test.test('throws when capture is declared later.', {expectFailure: false}, () => {
+			const {stmts, visitors: {refCheck: VISITOR}} = setupScript(`{
+				\\() with (x): void { return; };
+				val x: int = 42;
+			}`, {refCheck: false});
+			return assert.throws(() => VISITOR.visit(stmts[0]), ReferenceErrorUndeclared);
+		});
+		test.test('forward-referencing capture creates temporal dead zone.', {expectFailure: true}, () => {
+			const {stmts, visitors: {refCheck: VISITOR}} = setupScript(`{
+				\\() with (x): void { return; };
+				val x: int = 42;
+			}`, {refCheck: false});
+			return assert.throws(() => VISITOR.visit(stmts[0]), ReferenceErrorDeadZone);
 		});
 		test.test('disallows duplicate captures.', () => {
 			const {stmts, visitors: {refCheck: VISITOR}} = setupScript(`{

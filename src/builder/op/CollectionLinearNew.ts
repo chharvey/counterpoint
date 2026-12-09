@@ -9,15 +9,15 @@ import type {ValueTac} from './ValueTac.ts';
 /** Create a linear collection (tuple/List/Set). */
 export class CollectionLinearNew extends Value {
 	public constructor(
-		public readonly name:  TypeName.TUPLE | TypeName.LIST | TypeName.SET,
-		public readonly items: readonly ValueTac[],
-		typ: TYPE.Type,
+		public          readonly name:  TypeName.TUPLE | TypeName.LIST | TypeName.SET,
+		public          readonly items: readonly ValueTac[],
+		public override readonly type:  TYPE.Type,
 	) {
 		super(new Map<TypeName, OpCode>([
 			[TypeName.TUPLE, OpCode.TUPLE_NEW],
 			[TypeName.LIST,  OpCode.LIST_NEW],
 			[TypeName.SET,   OpCode.SET_NEW],
-		]).get(name)!, typ);
+		]).get(name)!, type);
 	}
 
 	public override toString(): string {

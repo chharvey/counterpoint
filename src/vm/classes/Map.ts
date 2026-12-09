@@ -8,7 +8,7 @@ import type {
 
 
 
-/** Precursor to the Counterpoint `Map` class. */
+/** Namespace for fields and methods of `$Map`. */
 class VmMap implements HasFuncData {
 	public constructor(private readonly vm: VirtualMachine) {}
 
@@ -23,11 +23,6 @@ class VmMap implements HasFuncData {
 				name:   'Map.find',
 				param:  binaryen.createType([reftype.Map, reftype.Value]),
 				result: binaryen.createType([binaryen.Type.i32, reftypeNull.Case]),
-			}],
-			['Map#adjustCapacity', {
-				name:   'Map.adjust-capacity',
-				param:  binaryen.createType([reftype.Map, binaryen.Type.i32]),
-				result: binaryen.Type.none,
 			}],
 			['Map#get', {
 				name:   'Map.get',
@@ -83,7 +78,7 @@ class VmMap implements HasFuncData {
 	 * “Live” elements are non-null, non-tombstone cases.
 	 */
 	public count(map: binaryen.ExpressionRef /* (ref $Map) */): binaryen.ExpressionRef /* i32 */ {
-		return this.vm.mod.wasm.call('Map.count', [map], binaryen.Type.i32);
+		return this.vm.wasm.call('Map.count', [map], binaryen.Type.i32);
 	}
 
 	/**
@@ -103,17 +98,7 @@ class VmMap implements HasFuncData {
 	 *  	- if a non-null, “live” Case is returned, it was deleted from the Map and replaced with a tombstone; *do not* change the Map’s size (as tombstones are still counted)
 	 */
 	public find(map: binaryen.ExpressionRef /* (ref $Map) */, ant: binaryen.ExpressionRef /* (ref $Value) */): binaryen.ExpressionRef /* i32 (ref null $Case) */ {
-		return this.vm.mod.wasm.call('Map.find', [map, ant], binaryen.createType([binaryen.Type.i32, this.vm.reftypeNull.Case]));
-	}
-
-	/**
-	 * Reallocate a Map’s internal array as needed, adjusting for size.
-	 * Only the Map’s “live” (non-tombstone) cases are copied over to the new array,
-	 * according to the usual key hashing and linear probing technique, and its size and count are updated.
-	 * There is no guarantee the entries’ positioning and/or order will be preserved.
-	 */
-	public adjustCapacity(map: binaryen.ExpressionRef /* (ref $Map) */, capacity: binaryen.ExpressionRef /* i32 */): binaryen.ExpressionRef /* void */ {
-		return this.vm.mod.wasm.call('Map.adjust-capacity', [map, capacity], binaryen.Type.none);
+		return this.vm.wasm.call('Map.find', [map, ant], binaryen.createType([binaryen.Type.i32, this.vm.reftypeNull.Case]));
 	}
 
 	/**
@@ -121,7 +106,7 @@ class VmMap implements HasFuncData {
 	 * If there is no consequent at the given antecedent, a trap occurs.
 	 */
 	public get(map: binaryen.ExpressionRef /* (ref $Map) */, ant: binaryen.ExpressionRef /* (ref $Value) */): binaryen.ExpressionRef /* (ref $Value) */ {
-		return this.vm.mod.wasm.call('Map.get', [map, ant], this.vm.reftype.Value);
+		return this.vm.wasm.call('Map.get', [map, ant], this.vm.reftype.Value);
 	}
 
 	/**
@@ -129,7 +114,7 @@ class VmMap implements HasFuncData {
 	 * This method first reallocates if necessary, then adds the consequent.
 	 */
 	public set(map: binaryen.ExpressionRef /* (ref $Map) */, ant: binaryen.ExpressionRef /* (ref $Value) */, con: binaryen.ExpressionRef /* (ref $Value) */): binaryen.ExpressionRef /* void */ {
-		return this.vm.mod.wasm.call('Map.set', [map, ant, con], binaryen.Type.none);
+		return this.vm.wasm.call('Map.set', [map, ant, con], binaryen.Type.none);
 	}
 
 	/**
@@ -139,49 +124,49 @@ class VmMap implements HasFuncData {
 	 * This method removes the Case first (if found), then reallocates if necessary.
 	 */
 	public delete(map: binaryen.ExpressionRef /* (ref $Map) */, ant: binaryen.ExpressionRef /* (ref $Value) */): binaryen.ExpressionRef /* (ref null $Value) */ {
-		return this.vm.mod.wasm.call('Map.delete', [map, ant], this.vm.reftypeNull.Value);
+		return this.vm.wasm.call('Map.delete', [map, ant], this.vm.reftypeNull.Value);
 	}
 
 	/**
 	 * Copy the cases from a given source Map into the destination Map.
 	 */
 	public copyFromMap(dest: binaryen.ExpressionRef /* (ref $Map) */, src: binaryen.ExpressionRef /* (ref $Map) */): binaryen.ExpressionRef /* void */ {
-		return this.vm.mod.wasm.call('Map.copy-from-map', [dest, src], binaryen.Type.none);
+		return this.vm.wasm.call('Map.copy-from-map', [dest, src], binaryen.Type.none);
 	}
 
 	/**
 	 * Fill the destination Map (as a Set) with items from the source Tuple.
 	 */
 	public fillSetFromTuple(dest: binaryen.ExpressionRef /* (ref $Map) */, src: binaryen.ExpressionRef /* (ref $Tuple) */): binaryen.ExpressionRef /* void */ {
-		return this.vm.mod.wasm.call('Map.fill-set-from-tuple', [dest, src], binaryen.Type.none);
+		return this.vm.wasm.call('Map.fill-set-from-tuple', [dest, src], binaryen.Type.none);
 	}
 
 	/**
 	 * Fill the destination Map (as a Set) with items from the source List.
 	 */
 	public fillSetFromList(dest: binaryen.ExpressionRef /* (ref $Map) */, src: binaryen.ExpressionRef /* (ref $List) */): binaryen.ExpressionRef /* void */ {
-		return this.vm.mod.wasm.call('Map.fill-set-from-list', [dest, src], binaryen.Type.none);
+		return this.vm.wasm.call('Map.fill-set-from-list', [dest, src], binaryen.Type.none);
 	}
 
 	/**
 	 * Fill the destination Map with cases from the source Tuple.
 	 */
 	public fillFromTuple(dest: binaryen.ExpressionRef /* (ref $Map) */, src: binaryen.ExpressionRef /* (ref $Tuple) */): binaryen.ExpressionRef /* void */ {
-		return this.vm.mod.wasm.call('Map.fill-from-tuple', [dest, src], binaryen.Type.none);
+		return this.vm.wasm.call('Map.fill-from-tuple', [dest, src], binaryen.Type.none);
 	}
 
 	/**
 	 * Fill the destination Map with cases from the source List.
 	 */
 	public fillFromList(dest: binaryen.ExpressionRef /* (ref $Map) */, src: binaryen.ExpressionRef /* (ref $List) */): binaryen.ExpressionRef /* void */ {
-		return this.vm.mod.wasm.call('Map.fill-from-list', [dest, src], binaryen.Type.none);
+		return this.vm.wasm.call('Map.fill-from-list', [dest, src], binaryen.Type.none);
 	}
 
 	/**
 	 * Fill the destination Map with cases from the source Map (as a Set).
 	 */
 	public fillFromSet(dest: binaryen.ExpressionRef /* (ref $Map) */, src: binaryen.ExpressionRef /* (ref $Map) */): binaryen.ExpressionRef /* void */ {
-		return this.vm.mod.wasm.call('Map.fill-from-set', [dest, src], binaryen.Type.none);
+		return this.vm.wasm.call('Map.fill-from-set', [dest, src], binaryen.Type.none);
 	}
 }
 export {VmMap as Map};

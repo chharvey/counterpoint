@@ -11,13 +11,13 @@ import type {ValueTac} from './ValueTac.ts';
 /** Create a Dict. */
 export class DictNew extends Value {
 	public constructor(
-		public readonly props: ReadonlyMap<bigint, ValueTac>,
-		typ: TYPE.Type,
+		public          readonly props: ReadonlyMap<bigint, ValueTac>,
+		public override readonly type:  TYPE.Type,
 	) {
-		super(OpCode.DICT_NEW, typ);
+		super(OpCode.DICT_NEW, type);
 	}
 
 	public override toString(): string {
-		return super.toString(...[...this.props].map(([keyid, value]) => `@${Validator.unhashIdentifierId(keyid)}->${value}`));
+		return super.toString(...this.props.entries().map(([keyid, value]) => `@${Validator.unhashIdentifierId(keyid)}->${value}`));
 	}
 }

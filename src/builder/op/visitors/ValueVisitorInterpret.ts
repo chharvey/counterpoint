@@ -18,7 +18,7 @@ import {
 	ValueVisitor,
 	type Value,
 } from '../Value.ts';
-import type {Trap} from '../Trap.ts';
+import type {NoValue} from '../NoValue.ts';
 import type {Const} from '../Const.ts';
 import type {Get} from '../Get.ts';
 import type {Template} from '../Template.ts';
@@ -26,6 +26,7 @@ import type {CollectionLinearNew} from '../CollectionLinearNew.ts';
 import type {RecordNew} from '../RecordNew.ts';
 import type {DictNew} from '../DictNew.ts';
 import type {MapNew} from '../MapNew.ts';
+import type {FuncNew} from '../FuncNew.ts';
 import type {ObjectNew} from '../ObjectNew.ts';
 import type {ExcpNew} from '../ExcpNew.ts';
 import type {MaybeNew} from '../MaybeNew.ts';
@@ -38,7 +39,6 @@ import type {CollectionDynamicGet} from '../CollectionDynamicGet.ts';
 import type {Call} from '../Call.ts';
 import type {Unop} from '../Unop.ts';
 import type {Binop} from '../Binop.ts';
-import type {Function as OpFunction} from '../Function.ts';
 
 
 
@@ -49,8 +49,16 @@ export class ValueVisitorInterpret extends ValueVisitor<VALUE.Value> {
 	}
 
 
-	public override visitTrap(_val: Trap): VALUE.Value {
-		throw new ErrorCode('Trap.');
+	public override visitNoValue(val: NoValue): VALUE.Value {
+		/*
+		 * If value is void, assert a failure — we shouldn’t have reached this point.
+		 * If value is trap, throw an actual error — it was by design.
+		 */
+		if (val.isVoid) {
+			assert.fail(new ErrorCode('Expression of type `void` is not a value.')); // TODO: new class of ErrorCode
+		} else {
+			throw new ErrorCode('Trap.');
+		}
 	}
 
 	public override visitConst(val: Const): VALUE.Value {
@@ -88,7 +96,7 @@ export class ValueVisitorInterpret extends ValueVisitor<VALUE.Value> {
 			}
 			return new VALUE.Class(val.target.classSignature.instanceType, native_class);
 		} else {
-			return this.interp.getLocalValue(val.target) ?? assert.fail(new ReferenceError(`Local variable \`${val.targetName}\` must be set first!`));
+			return val.checkIfAbsent ? VALUE.FALSE : this.interp.getSymbolValueOrThrow(val.target);
 		}
 	}
 
@@ -106,24 +114,28 @@ export class ValueVisitorInterpret extends ValueVisitor<VALUE.Value> {
 	}
 
 	public override visitRecordNew(val: RecordNew): VALUE.Value {
-		return new VALUE.Record(new Map<bigint, VALUE.Value>([...val.props].map(([id, value]) => [
+		return new VALUE.Record(new Map<bigint, VALUE.Value>(val.props.entries().map(([id, value]) => [
 			id,
 			this.visit(value),
 		])));
 	}
 
 	public override visitDictNew(val: DictNew): VALUE.Value {
-		return new VALUE.Dict(new Map<bigint, VALUE.Value>([...val.props].map(([id, value]) => [
+		return new VALUE.Dict(new Map<bigint, VALUE.Value>(val.props.entries().map(([id, value]) => [
 			id,
 			this.visit(value),
 		])));
 	}
 
 	public override visitMapNew(val: MapNew): VALUE.Value {
-		return new VALUE.Map(new Map<VALUE.Value, VALUE.Value>([...val.cases].map(([ant, con]) => [
+		return new VALUE.Map(new Map<VALUE.Value, VALUE.Value>(val.cases.entries().map(([ant, con]) => [
 			this.visit(ant),
 			this.visit(con),
 		])));
+	}
+
+	public override visitFuncNew(val: FuncNew): VALUE.Value {
+		return new VALUE.Function(val.type, val.source, val.builder);
 	}
 
 	public override visitObjectNew(val: ObjectNew): VALUE.Value {
@@ -152,12 +164,12 @@ export class ValueVisitorInterpret extends ValueVisitor<VALUE.Value> {
 	public override visitMaybeNew(val: MaybeNew): VALUE.Value {
 		return val.value
 			? new VALUE.Some(this.visit(val.value))
-			: new VALUE.None((val.type as TYPE.Maybe).typearg);
+			: new VALUE.None(val.type.typearg);
 	}
 
 	public override visitResultNew(val: ResultNew): VALUE.Value {
 		const argument: VALUE.Value = this.visit(val.argument);
-		const {typeargFailure, typeargSuccess} = val.type as TYPE.Result;
+		const {typeargFailure, typeargSuccess} = val.type;
 		return val.isOk ? new VALUE.Ok(argument, typeargFailure) : new VALUE.Fail(typeargSuccess, argument as VALUE.Exception);
 	}
 
@@ -283,10 +295,6 @@ export class ValueVisitorInterpret extends ValueVisitor<VALUE.Value> {
 				return VALUE.Boolean.fromBoolean(operand0 instanceof operand1.nativeClass);
 			}
 		}
-	}
-
-	public override visitFunction(val: OpFunction): VALUE.Value {
-		return new VALUE.Function(val.type, val.source, val.builder);
 	}
 
 	public override defaultVisit(val: Value): VALUE.Value {

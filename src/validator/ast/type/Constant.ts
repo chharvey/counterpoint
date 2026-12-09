@@ -47,20 +47,23 @@ export class Constant extends Type {
 	}
 
 
-	public constructor(start_node: (
-		| SyntaxNodeType<'keyword_type'>
-		| SyntaxNodeType<'primitive_literal'>
-	)) {
-		super(start_node);
+	public constructor(
+		/** The node in the parse tree to which this Constant corresponds. */
+		private readonly startNode: (
+			| SyntaxNodeType<'keyword_type'>
+			| SyntaxNodeType<'primitive_literal'>
+		),
+	) {
+		super(startNode);
 	}
 
 	@memoizeGetter
 	public get typerTypevalue(): TYPE.Type {
-		if (isSyntaxNodeType(this.start_node, 'keyword_type')) {
-			return Constant.keywordType(this.start_node.children[0].text);
+		if (isSyntaxNodeType(this.startNode, 'keyword_type')) {
+			return Constant.keywordType(this.startNode.children[0].text);
 		}
-		assert.ok(isSyntaxNodeType(this.start_node, 'primitive_literal'), `Expected ${this.start_node} to be a primitive.`);
-		const node: SyntaxNode = this.start_node.namedChild(0)!;
+		assert.ok(isSyntaxNodeType(this.startNode, 'primitive_literal'), `Expected ${this.startNode} to be a primitive.`);
+		const node: SyntaxNode = this.startNode.namedChild(0)!;
 		switch (true) {
 			case isSyntaxNodeType(node, /^(integer|natural|float)$/): {
 				return valueOfTokenNumber(node.text).toType();
@@ -72,7 +75,7 @@ export class Constant extends Type {
 				return Constant.keywordType(node.children[0].text);
 			}
 			default: {
-				assert.strictEqual(this.start_node.children.length, 2, `Expected ${this.start_node} to be a symbol.`);
+				assert.strictEqual(this.startNode.children.length, 2, `Expected ${this.startNode} to be a symbol.`);
 				assert.ok(isSyntaxNodeType(node, 'word'));
 				return new VALUE.Symbol(Validator.wordNodeId(node), node.text).toType();
 			}

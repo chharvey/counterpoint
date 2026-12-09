@@ -13,6 +13,9 @@ import {ValueTac} from './ValueTac.ts';
 
 /** A constant primitive value. */
 export class Const extends ValueTac {
+	declare public readonly type: TYPE.Type;
+
+
 	public constructor(public readonly interpreterValue: VALUE.Primitive) {
 		const typ: TYPE.Unit = interpreterValue.toType();
 		super(new Map<TypeName, OpCode>([

@@ -9,12 +9,12 @@ import type {OpCode} from './Opcode.ts';
  * See {@link Value.asTac} for details.
  *
  * Known subclasses:
- * - Trap
+ * - NoValue
  * - Const
  * - Get
  */
 export abstract class ValueTac extends Value {
-	public constructor(op_code: OpCode, type: TYPE.Type) {
+	public constructor(op_code: OpCode, type: TYPE.Type | null) {
 		super(op_code, type);
 	}
 }

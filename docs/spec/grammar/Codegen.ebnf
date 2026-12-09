@@ -1,4 +1,5 @@
 Codegen((TRAP)) := (unreachable);
+Codegen((VOID)) := (global.get $Value.VOID);
 
 Codegen((NULL.CONST null))  := (global.get $Value.NULL);
 Codegen((BOOL.CONST false)) := (global.get $Value.FALSE);
@@ -13,8 +14,12 @@ Codegen((STR.CONST `v`)) := (call $Value.from-string
 	(array.new_fixed $String `v.data.map("(i32.const `v.data[i]`)")`)
 );
 
-Codegen((GET `id ::= CoreLibName`)) := (global.get ‹index›);
-Codegen((GET `id`)) := (local.get ‹index›);
+Codegen((LOCAL.GET  `id`))     := (local.get `id`);
+Codegen((PARAM.GET  `id` `i`)) := (ref.as_non_null (array.get $Params (local.get $params) (i32.const `i`)));
+Codegen((CAPT.GET   `id` `i`)) := (array.get $Tuple (local.get $captures) (i32.const `i`));
+Codegen((GLOBAL.GET `id`))     := (global.get `id`);
+
+Codegen((PARAM.ABSENT `id` `i`)) := (call $Value.bool-from-i32 (ref.is_null (array.get $Params (local.get $params) (i32.const `i`))));
 
 Codegen((STR.TEMPLATE `strings`)) := (block (result (ref $Value))
 	`strings.map("(local.set $str_`i` (call $Value.as-string `Codegen(strings[i])`))")`
@@ -127,11 +132,7 @@ Codegen((OBJECT.NEW `true` `class`)) := (struct.new $Class
 	(ref.null $Dict)
 	(call $Object.ctr-plus-plus)
 );
-Codegen((OBJECT.NEW `true`)) := (struct.new $Class
-	(ref.null $Class)
-	(ref.null $Dict)
-	(call $Object.ctr-plus-plus)
-);
+Codegen((OBJECT.NEW `true`)) := (global.get $Class.CLASS);
 
 Codegen((EXCP.NEW `message`)) := (struct.new $Exception
 	(global.get $Class.EXCEPTION)
@@ -227,7 +228,28 @@ Codegen((MAP.GET `obj` `accessor`)) := (call $Map.get
 	`Codegen(accessor)`
 );
 
-// Codegen((CALL `callable` `args`));
+Codegen((CALL `callable`)) := (block (result (ref $Value))
+	(local.set $v-returned (local.set $v-panicked (call $Closure.call
+		(call $Value.as-closure `Codegen(callable)`)
+		(ref.null $Params)
+	)))
+	(if (result (ref $Value))
+		(ref.is_null (local.get $v-panicked))
+		(then (ref.as_non_null (local.get $v-returned)))
+		(else (return (local.get $v-returned) (local.get $v-panicked)))
+	)
+);
+Codegen((CALL `callable` `args`)) := (block (result (ref $Value))
+	(local.set $v-returned (local.set $v-panicked (call $Closure.call
+		(call $Value.as-closure `Codegen(callable)`)
+		(array.new_fixed $Params `args.map(Or(Codegen, "(ref.null $Value)"))`)
+	)))
+	(if (result (ref $Value))
+		(ref.is_null (local.get $v-panicked))
+		(then (ref.as_non_null (local.get $v-returned)))
+		(else (return (local.get $v-returned) (local.get $v-panicked)))
+	)
+);
 
 Codegen((BOOL.FROM  `v`)) := (call $op:not (call $op:not `Codegen(v)`));
 Codegen((INT.FROM   `v`)) := (call $op:to-int   `Codegen(v)`);
@@ -293,24 +315,25 @@ Codegen((ID `v0` `v1`)) := (call $op:id `Codegen(v0)` `Codegen(v1)`);
 Codegen((EQ `v0` `v1`)) := (call $op:eq `Codegen(v0)` `Codegen(v1)`);
 Codegen((IS `v0` `v1`)) := (call $op:is `Codegen(v0)` `Codegen(v1)`);
 
-Codegen((FUNCTION `name` `source` `instructions`)) := [
-	(func $func-`name` (param `Repeat("(ref $Value)", ‹arity›)`) (result (ref null $Value) (ref null $Exception))
+Codegen((FUNC.NEW `source` `instructions`)) := [
+	(func $func-‹counter› (param (ref null $Tuple) (ref null $Params)) (result (ref null $Value) (ref null $Exception))
 		...`Codegen(instructions)`
 	)
-	return (struct.new $Function
-		(global.get $Class.FUNCTION)
-		(ref.null $Dict)
-		(call $Object.ctr-plus-plus)
+	return (call $Value.from-closure (struct.new $Closure
 		(i32.const ‹arity›)
-		(ref.func $func-`name`)
-	)
+		(array.new_fixed $Tuple 0)
+		(ref.func $func-‹counter›)
+	))
 ];
 
 Codegen((DROP `v`)) := (drop `Codegen(v)`);
 
-Codegen((DECL `id` `type` `v`)) := (local.set ‹index› `id` `Codegen(v)`);
-Codegen((DECL `id` `type`))     := (local.set ‹index› `id` (struct.new_default $Value));
-Codegen((SET  `id` `v`))        := (local.set ‹index› `id` `Codegen(v)`);
+Codegen((LOCAL.DECL  `id` `type`)) := (local.set  ‹index› `id` (struct.new_default $Value));
+Codegen((GLOBAL.DECL `id` `type`)) := (global.set ‹index› `id` (struct.new_default $Value));
+
+Codegen((LOCAL.SET  `id` `v`))     := (local.set `id` `Codegen(v)`);
+Codegen((PARAM.SET  `id` `v` `i`)) := (array.set $Params (local.get $params) (i32.const `i`) `Codegen(v)`);
+Codegen((GLOBAL.SET `id` `v`))     := (global.set `id` `Codegen(v)`);
 
 Codegen((LIST.SET `obj` `accessor` `v`)) := (call $List.set
 	(call $Value.as-list `Codegen(obj)`)
@@ -415,6 +438,6 @@ Codegen((MAP.COPY `dest` `src:Map`)) := (call $Map.copy-from-map
 	(call $value.as-map `Codegen(src)`)
 );
 
-Codegen((RETURN "nop"   nil))    := (return (ref.null $Value) (ref.null $Exception));
-Codegen((RETURN `value` nil))    := (return `Codegen(value)`  (ref.null $Exception));
-Codegen((RETURN nil     `excp`)) := (return (ref.null $Value) (ref.cast (ref $Exception) `Codegen(excp)`));
+Codegen((RETURN (VOID)  nil))    := (return (global.get $Value.VOID) (ref.null $Exception));
+Codegen((RETURN `value` nil))    := (return `Codegen(value)`         (ref.null $Exception));
+Codegen((RETURN nil     `excp`)) := (return (ref.null $Value)        (ref.cast (ref $Exception) `Codegen(excp)`));

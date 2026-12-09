@@ -1,4 +1,3 @@
-import * as assert from 'node:assert';
 import type * as binaryen from 'binaryen.ts';
 import type {
 	CodeGenerator,
@@ -11,13 +10,17 @@ import {
 	CORE_LIB_NAMES,
 } from '../../../parser/index.ts';
 import {SymbolSchemaClass} from '../../../validator/index.ts';
-import {TypeName} from '../utils-public.ts';
+import {builder_symbol_name} from '../../Builder.ts';
+import {
+	TypeName,
+	VarScope,
+} from '../utils-public.ts';
 import {OpCode} from '../Opcode.ts';
 import {
 	ValueVisitor,
 	type Value,
 } from '../Value.ts';
-import type {Trap} from '../Trap.ts';
+import type {NoValue} from '../NoValue.ts';
 import type {Const} from '../Const.ts';
 import type {Get} from '../Get.ts';
 import type {Template} from '../Template.ts';
@@ -25,6 +28,7 @@ import type {CollectionLinearNew} from '../CollectionLinearNew.ts';
 import type {RecordNew} from '../RecordNew.ts';
 import type {DictNew} from '../DictNew.ts';
 import type {MapNew} from '../MapNew.ts';
+import type {FuncNew} from '../FuncNew.ts';
 import type {ObjectNew} from '../ObjectNew.ts';
 import type {ExcpNew} from '../ExcpNew.ts';
 import type {MaybeNew} from '../MaybeNew.ts';
@@ -37,7 +41,6 @@ import type {CollectionDynamicGet} from '../CollectionDynamicGet.ts';
 import type {Call} from '../Call.ts';
 import type {Unop} from '../Unop.ts';
 import type {Binop} from '../Binop.ts';
-import type {Function as OpFunction} from '../Function.ts';
 import {memoizePerCode} from './decorators.ts';
 
 
@@ -48,22 +51,24 @@ import {memoizePerCode} from './decorators.ts';
  * Returns a Binaryen expression of type `(ref $Value)`.
  */
 export class ValueVisitorCodegen extends ValueVisitor<binaryen.ExpressionRef /* (ref $Value) */> {
-	private readonly wasm:     binaryen.ExpressionBuilder;
-	private readonly heaptype: VirtualMachine['heaptype'];
-	private readonly reftype:  VirtualMachine['reftype'];
+	private readonly wasm:        binaryen.ExpressionBuilder;
+	private readonly heaptype:    VirtualMachine['heaptype'];
+	private readonly reftype:     VirtualMachine['reftype'];
+	private readonly reftypeNull: VirtualMachine['reftypeNull'];
 
 
 	public constructor(private readonly cg: CodeGenerator) {
 		super();
-		this.wasm        = cg.mod.wasm;
+		this.wasm        = cg.wasm;
 		this.heaptype    = cg.vm.heaptype;
 		this.reftype     = cg.vm.reftype;
+		this.reftypeNull = cg.vm.reftypeNull;
 	}
 
 
 	@noopMethod(memoizePerCode)
-	public override visitTrap(_val: Trap): binaryen.ExpressionRef /* (ref $Value) */ {
-		return this.cg.mod.wasm.unreachable();
+	public override visitNoValue(val: NoValue): binaryen.ExpressionRef /* (ref $Value) */ {
+		return val.isVoid ? this.cg.vm.Value.VOID : this.wasm.unreachable();
 	}
 
 	@memoizePerCode
@@ -77,7 +82,7 @@ export class ValueVisitorCodegen extends ValueVisitor<binaryen.ExpressionRef /* 
 			val.target instanceof SymbolSchemaClass &&
 			CORE_LIB_NAMES.includes(val.target.source as CoreLibName)
 		) {
-			switch (val.target.source) {
+			switch (val.target.source as CoreLibName) {
 				case CoreLibName.NULL:      { return this.cg.vm.Class.NULL; }
 				case CoreLibName.BOOLEAN:   { return this.cg.vm.Class.BOOLEAN; }
 				case CoreLibName.SYMBOL:    { return this.cg.vm.Class.SYMBOL; }
@@ -99,12 +104,35 @@ export class ValueVisitorCodegen extends ValueVisitor<binaryen.ExpressionRef /* 
 				case CoreLibName.OK:        { return this.cg.vm.Class.OK; }
 				case CoreLibName.FUNCTION:  { return this.cg.vm.Class.FUNCTION; }
 				case CoreLibName.CLASS:     { return this.cg.vm.Class.CLASS; }
-				default: {
-					return this.cg.codegenClass(this.cg.vm.Class.CLASS); // returns a new class who is an instance of `Class`
-				}
 			}
 		}
-		return this.cg.getLocal(val.target)?.get() ?? assert.fail(new ReferenceError(`Local variable \`${val.targetName}\` must be set first!`));
+		switch (val.scope) {
+			case VarScope.LOCAL: {
+				return this.cg.getLocalOrThrow(val.target).get();
+			}
+			case VarScope.PARAM: {
+				const code: binaryen.ExpressionRef /* (ref null $Value) */ = this.wasm.array.get(
+					this.wasm.local.get(1, this.reftype.Params),
+					this.wasm.i32.const(Number(val.index)),
+					this.reftypeNull.Value,
+				);
+				return val.checkIfAbsent
+					? this.cg.vm.Value.boolFromI32(this.cg.wasm.ref.is_null(code))
+					// We can cast to non-null because by the time this `(PARAM.GET)` is used,
+					// the null entry will have been populated by the parameter’s default value.
+					: this.wasm.ref.as_non_null(code);
+			}
+			case VarScope.CAPT: {
+				return this.wasm.array.get(
+					this.wasm.local.get(0, this.reftype.Tuple),
+					this.wasm.i32.const(Number(val.index)),
+					this.reftype.Value,
+				);
+			}
+			case VarScope.GLOBAL: {
+				return this.wasm.global.get(builder_symbol_name(val.target), this.reftype.Value);
+			}
+		}
 	}
 
 	@memoizePerCode
@@ -145,7 +173,7 @@ export class ValueVisitorCodegen extends ValueVisitor<binaryen.ExpressionRef /* 
 
 	@memoizePerCode
 	public override visitRecordNew(val: RecordNew): binaryen.ExpressionRef /* (ref $Value) */ {
-		return this.cg.vm.Value.fromRecord(this.cg.codegenRecord(new Map<bigint, binaryen.ExpressionRef>([...val.props].map(([id, value]) => [
+		return this.cg.vm.Value.fromRecord(this.cg.codegenRecord(new Map<bigint, binaryen.ExpressionRef>(val.props.entries().map(([id, value]) => [
 			id,
 			this.cg.newProperty(id, this.visit(value)),
 		]))));
@@ -153,7 +181,7 @@ export class ValueVisitorCodegen extends ValueVisitor<binaryen.ExpressionRef /* 
 
 	@memoizePerCode
 	public override visitDictNew(val: DictNew): binaryen.ExpressionRef /* (ref $Value) */ {
-		return this.cg.vm.Value.fromDict(this.cg.codegenDict(new Map<bigint, binaryen.ExpressionRef>([...val.props].map(([id, value]) => [
+		return this.cg.vm.Value.fromDict(this.cg.codegenDict(new Map<bigint, binaryen.ExpressionRef>(val.props.entries().map(([id, value]) => [
 			id,
 			this.cg.newProperty(id, this.visit(value)),
 		]))));
@@ -161,16 +189,35 @@ export class ValueVisitorCodegen extends ValueVisitor<binaryen.ExpressionRef /* 
 
 	@memoizePerCode
 	public override visitMapNew(val: MapNew): binaryen.ExpressionRef /* (ref $Value) */ {
-		return this.cg.vm.Value.fromMap(this.cg.codegenMap(new Map([...val.cases].map(([ant, con]) => [
+		return this.cg.vm.Value.fromMap(this.cg.codegenMap(new Map(val.cases.entries().map(([ant, con]) => [
 			this.visit(ant),
 			this.visit(con),
 		]))));
 	}
 
 	@memoizePerCode
+	public override visitFuncNew(val: FuncNew): binaryen.ExpressionRef /* (ref $Value) */ {
+		return this.cg.vm.Value.fromClosure(this.cg.codegenClosure(
+			val.type.maxArity,
+			val.builder.captures.map(([_, upvalue]) => this.visit(upvalue)),
+			val.builder,
+		));
+	}
+
+	@memoizePerCode
 	public override visitObjectNew(val: ObjectNew): binaryen.ExpressionRef /* (ref $Value) */ {
 		const class_: binaryen.ExpressionRef /* (ref $Class) */ | undefined = val.class_ && this.wasm.ref.cast(this.visit(val.class_), this.reftype.Class);
-		return val.isClass ? this.cg.codegenClass(class_) : this.cg.codegenObject(class_!);
+		return val.isClass
+			? class_ ? this.wasm.struct.new([
+				class_,
+				this.wasm.ref.null(this.heaptype.Dict),
+				this.cg.vm.Object.ctrPlusPlus(),
+			], this.heaptype.Class) : this.cg.vm.Class.CLASS
+			: this.wasm.struct.new([
+				class_!,
+				this.wasm.ref.null(this.heaptype.Dict),
+				this.cg.vm.Object.ctrPlusPlus(),
+			], this.heaptype.Object);
 	}
 
 	@memoizePerCode
@@ -281,8 +328,23 @@ export class ValueVisitorCodegen extends ValueVisitor<binaryen.ExpressionRef /* 
 
 	@memoizePerCode
 	public override visitCall(val: Call): binaryen.ExpressionRef /* (ref $Value) */ {
-		val;
-		throw new Error('`ValueVisitorCodegen#visitCall` is not yet supported.');
+		const {wasm, vm: {heaptype, reftype, Closure, Value: VmValue}} = this.cg;
+
+		const args: (binaryen.ExpressionRef /* (ref null $Value) */)[] = val.args.map((arg) => arg ? this.visit(arg) : wasm.ref.null(heaptype.Value));
+
+		const result: Local = this.cg.newLocal(Closure.call(
+			VmValue.asClosure(this.visit(val.callable)),
+			args.length ? this.wasm.array.new_fixed(heaptype.Params, args) : wasm.ref.null(heaptype.Params),
+		));
+
+		return wasm.block(null, [
+			result.set(),
+			wasm.if(
+				wasm.ref.is_null(wasm.tuple.extract(result.get(), 1)),
+				wasm.ref.as_non_null(wasm.tuple.extract(result.get(), 0)),
+				wasm.return(result.get()),
+			),
+		], reftype.Value);
 	}
 
 	@memoizePerCode
@@ -345,11 +407,6 @@ export class ValueVisitorCodegen extends ValueVisitor<binaryen.ExpressionRef /* 
 			case OpCode.EQ: { return op.eq(code0, code1); }
 			case OpCode.IS: { return op.is(code0, code1); }
 		}
-	}
-
-	@memoizePerCode
-	public override visitFunction(val: OpFunction): binaryen.ExpressionRef /* (ref $Value) */ {
-		return this.cg.codegenFunction(val.tempName, val.type.maxArity, val.builder);
 	}
 
 	public override defaultVisit(val: Value): binaryen.ExpressionRef /* (ref $Value) */ {

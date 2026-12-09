@@ -8,7 +8,7 @@ import {
 	AST,
 	VALUE,
 	TYPE,
-	Builder,
+	type Builder,
 	OP,
 	CodeGenerator,
 } from '../src/index.ts';
@@ -312,7 +312,7 @@ export function assertEqualTypes(
 	arg1?: NullishType | readonly NullishType[],
 ): void {
 	if (arg0 instanceof Map) {
-		return assertEqualTypes([...arg0.keys()], [...arg0.values()]);
+		return assertEqualTypes(arg0.keys().toArray(), arg0.values().toArray());
 	} else if (Array.isArray(arg0)) {
 		assert.strictEqual(arg0.length, (arg1 as readonly NullishType[]).length, 'Expected arrays to have the same length.');
 		return xjs.Array.forEachAggregated(arg0, (act, i) => assertEqualTypes(act as NullishType, (arg1 as readonly NullishType[])[i]));
@@ -354,7 +354,7 @@ export function assert_equal_values(actual: readonly VALUE.Value[], expected: re
 export function assert_equal_values(types: ReadonlyMap<VALUE.Value, VALUE.Value>): void;
 export function assert_equal_values(arg0: VALUE.Value | readonly VALUE.Value[] | ReadonlyMap<VALUE.Value, VALUE.Value>, arg1?: VALUE.Value | readonly VALUE.Value[]): void {
 	if (arg0 instanceof Map) {
-		return assert_equal_values([...arg0.keys()], [...arg0.values()]);
+		return assert_equal_values(arg0.keys().toArray(), arg0.values().toArray());
 	} else if (Array.isArray(arg0)) {
 		assert.strictEqual(arg0.length, (arg1 as VALUE.Value[]).length, 'Expected arrays to have the same length.');
 		return xjs.Array.forEachAggregated(arg0, (act, i) => assert_equal_values(act as VALUE.Value, (arg1 as VALUE.Value[])[i]));
@@ -368,7 +368,7 @@ export function assertEqualBins<Ref extends binaryen.ExpressionRef>(actual: read
 export function assertEqualBins<Ref extends binaryen.ExpressionRef>(bins: ReadonlyMap<Ref, Ref>): void;
 export function assertEqualBins<Ref extends binaryen.ExpressionRef>(arg0: Ref | readonly Ref[] | ReadonlyMap<Ref, Ref>, arg1?: Ref | readonly Ref[], message?: Parameters<typeof assert.strictEqual>[2]): void {
 	if (arg0 instanceof Map) {
-		return assertEqualBins([...arg0.keys()], [...arg0.values()]);
+		return assertEqualBins(arg0.keys().toArray(), arg0.values().toArray());
 	} else if (Array.isArray(arg0)) {
 		try {
 			return assert.deepStrictEqual(arg0, arg1);
@@ -498,11 +498,10 @@ export function setupScript(
 	},
 } {
 	const goal: AST.Goal     = AST.Goal.fromSource(source);
-	const builder            = new Builder();
 	const cg                 = new CodeGenerator();
 	const visitor_ref_check  = new AST.AstNodeVisitorRefCheck();
 	const visitor_type_check = new AST.AstNodeVisitorTypeCheck();
-	const visitor_build      = new AST.AstNodeVisitorBuild(builder);
+	const visitor_build      = new AST.AstNodeVisitorBuild();
 	assert.ok(goal.block, 'Expected AST.Goal to contain a block.');
 	opts.refCheck  ??= true;
 	opts.typeCheck ??= true;
@@ -511,13 +510,13 @@ export function setupScript(
 	opts.refCheck &&                                                 visitor_ref_check.visit(goal);
 	opts.refCheck && opts.typeCheck &&                               visitor_type_check.visit(goal);
 	opts.refCheck && opts.typeCheck && opts.build &&                 visitor_build.visit(goal);
-	opts.refCheck && opts.typeCheck && opts.build && opts.codegen && builder.codegen(cg);
+	opts.refCheck && opts.typeCheck && opts.build && opts.codegen && goal.builder.codegen(cg);
 	return {
 		goal,
-		builder,
 		cg,
-		stmts: goal.block.children,
-		wasm:  cg.mod.wasm,
+		stmts:   goal.block.children,
+		builder: goal.builder,
+		wasm:    cg.wasm,
 
 		visitors: {
 			refCheck:  visitor_ref_check,
@@ -525,7 +524,7 @@ export function setupScript(
 
 			build: {
 				node: visitor_build,
-				expr: new AST.ExprVisitorBuild(builder),
+				expr: new AST.ExprVisitorBuild(),
 			},
 			codegen: {
 				value: new OP.ValueVisitorCodegen(cg),

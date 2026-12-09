@@ -7,6 +7,9 @@ import type {ValueTac} from './ValueTac.ts';
 
 /** Determine whether a tuple has an entry. */
 export class TupleHas extends Value {
+	declare public readonly type: typeof TYPE.BOOL;
+
+
 	public constructor(
 		public readonly tuple:    ValueTac,
 		public readonly accessor: bigint,

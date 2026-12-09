@@ -9,9 +9,11 @@ import type {
 
 
 /**
- * A Binaryen vector (`v128`) representing one of the following:
+ * Namespace for fields and methods of `$Vect`.
+ *
+ * `$Vect` is a `v128` that boxes a value:
  * - one of three primitive special constants, the Counterpoint values `null`, `false`, or `true`, as a value on the stack
- * - a numeric value of Counterpoint type `int`, `nat`, `dec`, or `float`, as a value on the stack
+ * - a numeric value of Counterpoint type `sym`, `int`, `nat`, `dec`, or `float`, as a value on the stack
  *
  * # Layout
  * The 128-bit vector has 8 lanes (indexed 0–7, left-to-right), 16 bits each.
@@ -123,17 +125,17 @@ export class Vect implements HasFuncData {
 
 	/** Returns a v128 encoding the given i64 as signed. */
 	public newInt(int: binaryen.ExpressionRef /* i64 */): binaryen.ExpressionRef /* v128 */ {
-		return this.vm.mod.wasm.call('Vect.new-int', [int], binaryen.Type.v128);
+		return this.vm.wasm.call('Vect.new-int', [int], binaryen.Type.v128);
 	}
 
 	/** Returns a v128 encoding the given i64 as unsigned. */
 	public newNat(nat: binaryen.ExpressionRef /* i64 */): binaryen.ExpressionRef /* v128 */ {
-		return this.vm.mod.wasm.call('Vect.new-nat', [nat], binaryen.Type.v128);
+		return this.vm.wasm.call('Vect.new-nat', [nat], binaryen.Type.v128);
 	}
 
 	/** Returns a v128 encoding the given f64. */
 	public newFloat(float: binaryen.ExpressionRef /* f64 */): binaryen.ExpressionRef /* v128 */ {
-		return this.vm.mod.wasm.call('Vect.new-float', [float], binaryen.Type.v128);
+		return this.vm.wasm.call('Vect.new-float', [float], binaryen.Type.v128);
 	}
 
 	/**
@@ -143,36 +145,36 @@ export class Vect implements HasFuncData {
 	 * @returns      the result of calling `$Vect.is-{null,false,true}` based on the given tag
 	 */
 	public isConst(vect: binaryen.ExpressionRef /* v128 */, tag: boolean | null): binaryen.ExpressionRef /* i32 */ {
-		return this.vm.mod.wasm.call(`Vect.is-${tag}`, [vect], binaryen.Type.i32);
+		return this.vm.wasm.call(`Vect.is-${tag}`, [vect], binaryen.Type.i32);
 	}
 
 	/** Whether the value is intended to be interpreted as a signed integer. @deprecated */
 	public isInt(vect: binaryen.ExpressionRef /* v128 */): binaryen.ExpressionRef /* i32 */ {
-		return this.vm.mod.wasm.call('Vect.is-int', [vect], binaryen.Type.i32);
+		return this.vm.wasm.call('Vect.is-int', [vect], binaryen.Type.i32);
 	}
 
 	/** Whether the value is intended to be interpreted as an unsigned integer. @deprecated */
 	public isNat(vect: binaryen.ExpressionRef /* v128 */): binaryen.ExpressionRef /* i32 */ {
-		return this.vm.mod.wasm.call('Vect.is-nat', [vect], binaryen.Type.i32);
+		return this.vm.wasm.call('Vect.is-nat', [vect], binaryen.Type.i32);
 	}
 
 	/** Whether the value is intended to be interpreted as a float. @deprecated */
 	public isFloat(vect: binaryen.ExpressionRef /* v128 */): binaryen.ExpressionRef /* i32 */ {
-		return this.vm.mod.wasm.call('Vect.is-float', [vect], binaryen.Type.i32);
+		return this.vm.wasm.call('Vect.is-float', [vect], binaryen.Type.i32);
 	}
 
 	/** The value as interpreted as a signed integer. */
 	public asInt(vect: binaryen.ExpressionRef /* v128 */): binaryen.ExpressionRef /* i64 */ {
-		return this.vm.mod.wasm.call('Vect.as-int', [vect], binaryen.Type.i64);
+		return this.vm.wasm.call('Vect.as-int', [vect], binaryen.Type.i64);
 	}
 
 	/** The value as interpreted as an unsigned integer. */
 	public asNat(vect: binaryen.ExpressionRef /* v128 */): binaryen.ExpressionRef /* i64 */ {
-		return this.vm.mod.wasm.call('Vect.as-nat', [vect], binaryen.Type.i64);
+		return this.vm.wasm.call('Vect.as-nat', [vect], binaryen.Type.i64);
 	}
 
 	/** The value as interpreted as a float. @deprecated */
 	public asFloat(vect: binaryen.ExpressionRef /* v128 */): binaryen.ExpressionRef /* f64 */ {
-		return this.vm.mod.wasm.call('Vect.as-float', [vect], binaryen.Type.f64);
+		return this.vm.wasm.call('Vect.as-float', [vect], binaryen.Type.f64);
 	}
 }

@@ -1,8 +1,5 @@
-import * as fs from 'node:fs';
-import * as path from 'node:path';
 import * as binaryen from 'binaryen.ts';
 import {utils} from './ad-hoc/utils.ts';
-import {ops} from './ad-hoc/ops.ts';
 import {Vect} from './classes/Vect.ts';
 import {Property} from './classes/Property.ts';
 import {Case} from './classes/Case.ts';
@@ -10,9 +7,11 @@ import {Record as VmRecord} from './classes/Record.ts';
 import {List} from './classes/List.ts';
 import {Dict} from './classes/Dict.ts';
 import {Map as VmMap} from './classes/Map.ts';
+import {Closure} from './classes/Closure.ts';
 import {Value} from './classes/Value.ts';
 import {Object as VmObject} from './classes/Object.ts';
 import {Class as VmClass} from './classes/Class.ts';
+import {ops} from './ad-hoc/ops.ts';
 
 
 
@@ -22,12 +21,15 @@ type TypeKey = (
 	| 'String'
 	| 'Tuple'
 	| 'Record'
+	| 'Params'
 	| 'ListArray'
 	| 'DictArray'
 	| 'MapArray'
+	| 'Signature'
 	| 'List'
 	| 'Dict'
 	| 'Map'
+	| 'Closure'
 	| 'Value'
 	| 'Data'
 	| 'Object'
@@ -39,10 +41,10 @@ type TypeKey = (
 	| 'CplList'
 	| 'CplDict'
 	| 'CplMap'
+	| 'CplFunction'
 	| 'Exception'
 	| 'Maybe'
 	| 'Result'
-	| 'Function'
 );
 
 
@@ -50,7 +52,7 @@ type TypeKey = (
 type HeaptypeRegistry = Readonly<Record<TypeKey, binaryen.HeapType>>;
 type ReftypeRegistry  = Readonly<Record<TypeKey, binaryen.Type>>;
 
-type ReftypeNullRegistry = Readonly<Record<TypeKey & ('Property' | 'Case' | 'Value' | 'Class' | 'Exception'), binaryen.Type>>;
+type ReftypeNullRegistry = Readonly<Record<TypeKey & ('Property' | 'Case' | 'Tuple' | 'Params' | 'Value' | 'Class' | 'Exception'), binaryen.Type>>;
 
 
 
@@ -78,18 +80,6 @@ function make_struct_field(
 
 
 
-const WASM_MODULE = binaryen.parseText(
-	await fs.promises.readFile(path.join(import.meta.dirname, '../../dist/vm/module.wat'), 'utf8'),
-	(0
-		| binaryen.Feature.NontrappingFPToInt
-		| binaryen.Feature.SIMD128
-		| binaryen.Feature.TailCall
-		| binaryen.Feature.ReferenceTypes
-		| binaryen.Feature.Multivalue
-		| binaryen.Feature.GC
-	),
-);
-
 /**
  * An object of registries for all the common types.
  * We’ve defined these in a static `types.wat` file,
@@ -108,12 +98,15 @@ const TYPES: {
 	const i_string:        number = tb.getSize(); tb.grow(1);
 	const i_tuple:         number = tb.getSize(); tb.grow(1);
 	const i_record:        number = tb.getSize(); tb.grow(1);
+	const i_params:        number = tb.getSize(); tb.grow(1);
 	const i_list_array:    number = tb.getSize(); tb.grow(1);
 	const i_dict_array:    number = tb.getSize(); tb.grow(1);
 	const i_map_array:     number = tb.getSize(); tb.grow(1);
+	const i_signature:     number = tb.getSize(); tb.grow(1);
 	const i_list:          number = tb.getSize(); tb.grow(1);
 	const i_dict:          number = tb.getSize(); tb.grow(1);
 	const i_map:           number = tb.getSize(); tb.grow(1);
+	const i_closure:       number = tb.getSize(); tb.grow(1);
 	const i_value:         number = tb.getSize(); tb.grow(1);
 	const i_data:          number = tb.getSize(); tb.grow(1);
 	const i_object:        number = tb.getSize(); tb.grow(1);
@@ -125,10 +118,10 @@ const TYPES: {
 	const i_cpl_list:      number = tb.getSize(); tb.grow(1);
 	const i_cpl_dict:      number = tb.getSize(); tb.grow(1);
 	const i_cpl_map:       number = tb.getSize(); tb.grow(1);
+	const i_cpl_function:  number = tb.getSize(); tb.grow(1);
 	const i_exception:     number = tb.getSize(); tb.grow(1);
 	const i_maybe:         number = tb.getSize(); tb.grow(1);
 	const i_result:        number = tb.getSize(); tb.grow(1);
-	const i_function:      number = tb.getSize(); tb.grow(1);
 
 	/* (type $Property ...) */
 	tb.setStructType(i_property, [
@@ -166,6 +159,14 @@ const TYPES: {
 		false,
 	);
 
+	/* (type $Params ...) */
+	tb.setArrayType(
+		i_params,
+		tb.getTempRefType(tb.getTempHeapType(i_value), true),
+		binaryen.PackedType.notPacked,
+		true,
+	);
+
 	/* (type $ListArray ...) */
 	tb.setArrayType(
 		i_list_array,
@@ -190,6 +191,19 @@ const TYPES: {
 		true,
 	);
 
+	/* (type $Signature ...) */
+	tb.setSignatureType(
+		i_signature,
+		binaryen.createType([
+			/* $captures */ tb.getTempRefType(tb.getTempHeapType(i_tuple),  true),
+			/* $params */   tb.getTempRefType(tb.getTempHeapType(i_params), true),
+		]),
+		binaryen.createType([
+			tb.getTempRefType(tb.getTempHeapType(i_value),     true),
+			tb.getTempRefType(tb.getTempHeapType(i_exception), true),
+		]),
+	);
+
 	/* (type $List ...) */
 	tb.setStructType(i_list, [
 		/* $size */  make_struct_field(binaryen.Type.i32, true),
@@ -206,6 +220,13 @@ const TYPES: {
 	tb.setStructType(i_map, [
 		/* $size */  make_struct_field(binaryen.Type.i32, true),
 		/* $array */ make_struct_field(tb.getTempRefType(tb.getTempHeapType(i_map_array), false), true),
+	]);
+
+	/* (type $Closure ...) */
+	tb.setStructType(i_closure, [
+		/* $arity */    make_struct_field(binaryen.Type.i32),
+		/* $captures */ make_struct_field(tb.getTempRefType(tb.getTempHeapType(i_tuple),     true)),
+		/* $func */     make_struct_field(tb.getTempRefType(tb.getTempHeapType(i_signature), false)),
 	]);
 
 	/** The fields of the `$Value` struct type. */
@@ -294,6 +315,13 @@ const TYPES: {
 	]);
 	tb.setSubType(i_cpl_map, tb.getTempHeapType(i_object));
 
+	/* (type $Cpl-Function ...) */
+	tb.setStructType(i_cpl_function, [
+		...fields_object,
+		/* $closure */ make_struct_field(tb.getTempRefType(tb.getTempHeapType(i_closure), false)),
+	]);
+	tb.setSubType(i_cpl_function, tb.getTempHeapType(i_object));
+
 	/* (type $Exception ...) */
 	tb.setStructType(i_exception, [
 		...fields_object,
@@ -317,13 +345,6 @@ const TYPES: {
 	]);
 	tb.setSubType(i_result, tb.getTempHeapType(i_object));
 
-	/* (type $Function ...) */
-	tb.setStructType(i_function, [
-		...fields_object,
-		/* $arity */ make_struct_field(binaryen.Type.i32, true),
-	]);
-	tb.setSubType(i_function, tb.getTempHeapType(i_object));
-
 	tb.createRecGroup(0, tb.getSize());
 	const heaptypes: readonly binaryen.HeapType[] = tb.buildAndDispose();
 
@@ -334,12 +355,15 @@ const TYPES: {
 			String:       heaptypes[i_string],
 			Tuple:        heaptypes[i_tuple],
 			Record:       heaptypes[i_record],
+			Params:       heaptypes[i_params],
 			ListArray:    heaptypes[i_list_array],
 			DictArray:    heaptypes[i_dict_array],
 			MapArray:     heaptypes[i_map_array],
+			Signature:    heaptypes[i_signature],
 			List:         heaptypes[i_list],
 			Dict:         heaptypes[i_dict],
 			Map:          heaptypes[i_map],
+			Closure:      heaptypes[i_closure],
 			Value:        heaptypes[i_value],
 			Data:         heaptypes[i_data],
 			Object:       heaptypes[i_object],
@@ -351,10 +375,10 @@ const TYPES: {
 			CplList:      heaptypes[i_cpl_list],
 			CplDict:      heaptypes[i_cpl_dict],
 			CplMap:       heaptypes[i_cpl_map],
+			CplFunction:  heaptypes[i_cpl_function],
 			Exception:    heaptypes[i_exception],
 			Maybe:        heaptypes[i_maybe],
 			Result:       heaptypes[i_result],
-			Function:     heaptypes[i_function],
 		},
 
 		reftypeRegistry: {
@@ -363,12 +387,15 @@ const TYPES: {
 			String:       binaryen.getTypeFromHeapType(heaptypes[i_string],        false),
 			Tuple:        binaryen.getTypeFromHeapType(heaptypes[i_tuple],         false),
 			Record:       binaryen.getTypeFromHeapType(heaptypes[i_record],        false),
+			Params:       binaryen.getTypeFromHeapType(heaptypes[i_params],        false),
 			ListArray:    binaryen.getTypeFromHeapType(heaptypes[i_list_array],    false),
 			DictArray:    binaryen.getTypeFromHeapType(heaptypes[i_dict_array],    false),
 			MapArray:     binaryen.getTypeFromHeapType(heaptypes[i_map_array],     false),
+			Signature:    binaryen.getTypeFromHeapType(heaptypes[i_signature],     false),
 			List:         binaryen.getTypeFromHeapType(heaptypes[i_list],          false),
 			Dict:         binaryen.getTypeFromHeapType(heaptypes[i_dict],          false),
 			Map:          binaryen.getTypeFromHeapType(heaptypes[i_map],           false),
+			Closure:      binaryen.getTypeFromHeapType(heaptypes[i_closure],       false),
 			Value:        binaryen.getTypeFromHeapType(heaptypes[i_value],         false),
 			Data:         binaryen.getTypeFromHeapType(heaptypes[i_data],          false),
 			Object:       binaryen.getTypeFromHeapType(heaptypes[i_object],        false),
@@ -380,28 +407,30 @@ const TYPES: {
 			CplList:      binaryen.getTypeFromHeapType(heaptypes[i_cpl_list],      false),
 			CplDict:      binaryen.getTypeFromHeapType(heaptypes[i_cpl_dict],      false),
 			CplMap:       binaryen.getTypeFromHeapType(heaptypes[i_cpl_map],       false),
+			CplFunction:  binaryen.getTypeFromHeapType(heaptypes[i_cpl_function],  false),
 			Exception:    binaryen.getTypeFromHeapType(heaptypes[i_exception],     false),
 			Maybe:        binaryen.getTypeFromHeapType(heaptypes[i_maybe],         false),
 			Result:       binaryen.getTypeFromHeapType(heaptypes[i_result],        false),
-			Function:     binaryen.getTypeFromHeapType(heaptypes[i_function],      false),
 		},
 
 		reftypeNullRegistry: {
 			Property:  binaryen.getTypeFromHeapType(heaptypes[i_property],  true), // only used as the fields of `$DictArray`
 			Case:      binaryen.getTypeFromHeapType(heaptypes[i_case],      true), // only used as the fields of `$MapArray`
-			Value:     binaryen.getTypeFromHeapType(heaptypes[i_value],     true), // only used as the fields of `$ListArray` and `$Maybe`
+			Tuple:     binaryen.getTypeFromHeapType(heaptypes[i_tuple],     true), // only used as the fields of `$Signature` and `$Closure`
+			Params:    binaryen.getTypeFromHeapType(heaptypes[i_params],    true), // only used as the fields of `$Signature`
+			Value:     binaryen.getTypeFromHeapType(heaptypes[i_value],     true), // only used as the fields of `$Params`, `$ListArray`, `$Signature`, and `$Maybe`
 			Class:     binaryen.getTypeFromHeapType(heaptypes[i_class],     true), // only used as the fields of `$Class`
-			Exception: binaryen.getTypeFromHeapType(heaptypes[i_exception], true), // only used as the fields of `$Exception` and `$Result`
+			Exception: binaryen.getTypeFromHeapType(heaptypes[i_exception], true), // only used as the fields of `$Signature`, `$Exception`, and `$Result`
 		},
 	};
 })();
 
 
 
+/**
+ * Provides an interface to the WASM module written for Counterpoint.
+ */
 export class VirtualMachine {
-	/** The Binaryen module that holds static types and functions, independent of any source program. */
-	public readonly mod: binaryen.Module = WASM_MODULE;
-
 	/** A lookup table for heap types created by a Binaryen TypeBuilder. */
 	public readonly heaptype: HeaptypeRegistry;
 
@@ -411,11 +440,12 @@ export class VirtualMachine {
 	/** A registry of reference-null types. */
 	public readonly reftypeNull: ReftypeNullRegistry;
 
+	/** An expression-builder for generating WASM expressions. */
+	public readonly wasm: binaryen.ExpressionBuilder;
+
 	public readonly globalImportDataMap: ReadonlyMap<string, {readonly name: string, readonly type: binaryen.Type}>;
 
-	public readonly util = utils(this);
-	public readonly op   = ops(this);
-
+	public readonly util     = utils(this);
 	public readonly Vect     = new Vect(this);
 	public readonly Property = new Property(this);
 	public readonly Case     = new Case(this);
@@ -423,29 +453,30 @@ export class VirtualMachine {
 	public readonly List     = new List(this);
 	public readonly Dict     = new Dict(this);
 	public readonly Map      = new VmMap(this);
+	public readonly Closure  = new Closure(this);
 	public readonly Value    = new Value(this);
 	public readonly Object   = new VmObject(this);
 	public readonly Class    = new VmClass(this);
+	public readonly op       = ops(this);
 
 
-	public constructor() {
-		if (!this.mod.validate()) {
-			throw new Error('Invalid WebAssembly module in VirtualMachine.');
-		}
-
+	public constructor(mod: binaryen.Module) {
 		({
 			heaptypeRegistry:    this.heaptype,
 			reftypeRegistry:     this.reftype,
 			reftypeNullRegistry: this.reftypeNull,
 		} = TYPES);
 
+		this.wasm = mod.wasm;
+
 		this.globalImportDataMap = new Map([
 			['Property#TOMBSTONE', {name: 'Property.TOMBSTONE', type: this.reftype.Property}],
 			['Case#TOMBSTONE',     {name: 'Case.TOMBSTONE',     type: this.reftype.Case}],
 
-			['Value#NULL',  {name: 'Value.NULL',  type: this.reftype.Value}],
-			['Value#FALSE', {name: 'Value.FALSE', type: this.reftype.Value}],
-			['Value#TRUE',  {name: 'Value.TRUE',  type: this.reftype.Value}],
+			['Value#VOID',  {name: 'Value.VOID',  type: this.reftype.Value}],
+			['Value#NULL',  {name: 'Value.NULL',  type: this.reftype.CplPrimitive}],
+			['Value#FALSE', {name: 'Value.FALSE', type: this.reftype.CplPrimitive}],
+			['Value#TRUE',  {name: 'Value.TRUE',  type: this.reftype.CplPrimitive}],
 
 			['Class#CLASS',     {name: 'Class.CLASS',     type: this.reftype.Class}],
 			['Class#NULL',      {name: 'Class.NULL',      type: this.reftype.Class}],

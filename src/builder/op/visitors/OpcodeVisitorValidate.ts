@@ -5,9 +5,11 @@ import {
 	assert_instanceof,
 } from '../../../lib/index.ts';
 import {TYPE} from '../../../typer/index.ts';
-import {SymbolSchemaVar} from '../../../validator/index.ts';
-import type {Builder} from '../../Builder.ts';
-import {TypeName} from '../utils-public.ts';
+import {BuilderSymbolStatus, type Builder} from '../../Builder.ts';
+import {
+	TypeName,
+	VarScope,
+} from '../utils-public.ts';
 import {
 	OpCode,
 	OpcodeVisitor,
@@ -57,8 +59,8 @@ export class OpcodeVisitorValidate extends OpcodeVisitor<void> {
 
 	@runOncePerCode
 	public override visitGet(val: Get): void {
-		if (this.builder.getLocalStatus(val.target) !== 'set') {
-			throw new ReferenceError(`Local variable \`${val.targetName}\` must be set before getting!`);
+		if (val.scope !== VarScope.GLOBAL && this.builder.getSymbolStatus(val.target) !== BuilderSymbolStatus.SET) {
+			throw new ReferenceError(`Invalid IR: Symbol \`${val.targetName}\` must be set before getting.`);
 		}
 	}
 
@@ -98,13 +100,13 @@ export class OpcodeVisitorValidate extends OpcodeVisitor<void> {
 	@runOncePerCode
 	public override visitObjectNew(val: ObjectNew): void {
 		assert.ok(!!val.class_ || val.isClass);
-		assert.ok(val.class_?.type.isSubtypeOf(TYPE.CLASS) ?? true);
+		assert.ok(val.class_?.type!.isSubtypeOf(TYPE.CLASS) ?? true);
 		return val.class_ && this.visit(val.class_);
 	}
 
 	@runOncePerCode
 	public override visitExcpNew(val: ExcpNew): void {
-		assert.ok(val.message.type.isSubtypeOf(TYPE.STR));
+		assert.ok(val.message.type!.isSubtypeOf(TYPE.STR));
 		this.visit(val.message);
 		return val.cause && this.visit(val.cause);
 	}
@@ -119,7 +121,7 @@ export class OpcodeVisitorValidate extends OpcodeVisitor<void> {
 	public override visitResultNew(val: ResultNew): void {
 		assert_instanceof(val.type, TYPE.Result);
 		if (!val.isOk) {
-			assert.ok(val.argument.type.isSubtypeOf(TYPE.EXCP));
+			assert.ok(val.argument.type!.isSubtypeOf(TYPE.EXCP));
 		}
 		return this.visit(val.argument);
 	}
@@ -154,11 +156,11 @@ export class OpcodeVisitorValidate extends OpcodeVisitor<void> {
 		switch (val.name) {
 			case TypeName.LIST: {
 				assert_instanceof(val.collection.type, TYPE.List);
-				return assert.ok(val.accessor.type.isSubtypeOf(TYPE.INT.union(TYPE.NAT)));
+				return assert.ok(val.accessor.type!.isSubtypeOf(TYPE.INT.union(TYPE.NAT)));
 			}
 			case TypeName.DICT: {
 				assert_instanceof(val.collection.type, TYPE.Dict);
-				return assert.ok(val.accessor.type.isSubtypeOf(TYPE.SYM.union(TYPE.STR)));
+				return assert.ok(val.accessor.type!.isSubtypeOf(TYPE.SYM.union(TYPE.STR)));
 			}
 			case TypeName.SET: {
 				assert_instanceof(val.collection.type, TYPE.Set);
@@ -173,7 +175,7 @@ export class OpcodeVisitorValidate extends OpcodeVisitor<void> {
 
 	@runOncePerCode
 	public override visitCall(val: Call): void {
-		return xjs.Array.forEachAggregated([val.callable, ...val.argsPosit, ...val.argsNamed.values()], (value) => this.visit(value));
+		return xjs.Array.forEachAggregated([val.callable, ...val.args], (value) => value && this.visit(value));
 	}
 
 	@runOncePerCode
@@ -183,7 +185,7 @@ export class OpcodeVisitorValidate extends OpcodeVisitor<void> {
 			case OpCode.INT_FROM:
 			case OpCode.NAT_FROM:
 			case OpCode.FLOAT_FROM:
-			case OpCode.NEG: { return assert.ok(val.operand.type.isSubtypeOf(TYPE.NUMBER)); }
+			case OpCode.NEG: { return assert.ok(val.operand.type!.isSubtypeOf(TYPE.NUMBER)); }
 
 			case OpCode.LIST_COUNT: {
 				assert_instanceof(val.operand.type, TYPE.List);
@@ -223,32 +225,32 @@ export class OpcodeVisitorValidate extends OpcodeVisitor<void> {
 		xjs.Array.forEachAggregated(operands, (arg) => {
 			this.visit(arg);
 			switch (val.operator) {
-				case OpCode.INT_ADD: { return assert.ok(arg.type.isSubtypeOf(TYPE.INT)); }
-				case OpCode.INT_SUB: { return assert.ok(arg.type.isSubtypeOf(TYPE.INT)); }
-				case OpCode.INT_MUL: { return assert.ok(arg.type.isSubtypeOf(TYPE.INT)); }
-				case OpCode.INT_DIV: { return assert.ok(arg.type.isSubtypeOf(TYPE.INT)); }
-				case OpCode.INT_EXP: { return assert.ok(arg.type.isSubtypeOf(TYPE.INT)); }
+				case OpCode.INT_ADD: { return assert.ok(arg.type!.isSubtypeOf(TYPE.INT)); }
+				case OpCode.INT_SUB: { return assert.ok(arg.type!.isSubtypeOf(TYPE.INT)); }
+				case OpCode.INT_MUL: { return assert.ok(arg.type!.isSubtypeOf(TYPE.INT)); }
+				case OpCode.INT_DIV: { return assert.ok(arg.type!.isSubtypeOf(TYPE.INT)); }
+				case OpCode.INT_EXP: { return assert.ok(arg.type!.isSubtypeOf(TYPE.INT)); }
 
-				case OpCode.NAT_ADD: { return assert.ok(arg.type.isSubtypeOf(TYPE.NAT)); }
-				case OpCode.NAT_SUB: { return assert.ok(arg.type.isSubtypeOf(TYPE.NAT)); }
-				case OpCode.NAT_MUL: { return assert.ok(arg.type.isSubtypeOf(TYPE.NAT)); }
-				case OpCode.NAT_DIV: { return assert.ok(arg.type.isSubtypeOf(TYPE.NAT)); }
-				case OpCode.NAT_EXP: { return assert.ok(arg.type.isSubtypeOf(TYPE.NAT)); }
+				case OpCode.NAT_ADD: { return assert.ok(arg.type!.isSubtypeOf(TYPE.NAT)); }
+				case OpCode.NAT_SUB: { return assert.ok(arg.type!.isSubtypeOf(TYPE.NAT)); }
+				case OpCode.NAT_MUL: { return assert.ok(arg.type!.isSubtypeOf(TYPE.NAT)); }
+				case OpCode.NAT_DIV: { return assert.ok(arg.type!.isSubtypeOf(TYPE.NAT)); }
+				case OpCode.NAT_EXP: { return assert.ok(arg.type!.isSubtypeOf(TYPE.NAT)); }
 
-				case OpCode.FLOAT_ADD: { return assert.ok(arg.type.isSubtypeOf(TYPE.FLOAT)); }
-				case OpCode.FLOAT_SUB: { return assert.ok(arg.type.isSubtypeOf(TYPE.FLOAT)); }
-				case OpCode.FLOAT_MUL: { return assert.ok(arg.type.isSubtypeOf(TYPE.FLOAT)); }
-				case OpCode.FLOAT_DIV: { return assert.ok(arg.type.isSubtypeOf(TYPE.FLOAT)); }
-				case OpCode.FLOAT_EXP: { return assert.ok(arg.type.isSubtypeOf(TYPE.FLOAT)); }
+				case OpCode.FLOAT_ADD: { return assert.ok(arg.type!.isSubtypeOf(TYPE.FLOAT)); }
+				case OpCode.FLOAT_SUB: { return assert.ok(arg.type!.isSubtypeOf(TYPE.FLOAT)); }
+				case OpCode.FLOAT_MUL: { return assert.ok(arg.type!.isSubtypeOf(TYPE.FLOAT)); }
+				case OpCode.FLOAT_DIV: { return assert.ok(arg.type!.isSubtypeOf(TYPE.FLOAT)); }
+				case OpCode.FLOAT_EXP: { return assert.ok(arg.type!.isSubtypeOf(TYPE.FLOAT)); }
 
-				case OpCode.LT: { return assert.ok(arg.type.isSubtypeOf(TYPE.NUMBER)); }
-				case OpCode.GT: { return assert.ok(arg.type.isSubtypeOf(TYPE.NUMBER)); }
-				case OpCode.LE: { return assert.ok(arg.type.isSubtypeOf(TYPE.NUMBER)); }
-				case OpCode.GE: { return assert.ok(arg.type.isSubtypeOf(TYPE.NUMBER)); }
+				case OpCode.LT: { return assert.ok(arg.type!.isSubtypeOf(TYPE.NUMBER)); }
+				case OpCode.GT: { return assert.ok(arg.type!.isSubtypeOf(TYPE.NUMBER)); }
+				case OpCode.LE: { return assert.ok(arg.type!.isSubtypeOf(TYPE.NUMBER)); }
+				case OpCode.GE: { return assert.ok(arg.type!.isSubtypeOf(TYPE.NUMBER)); }
 			}
 		});
 		if (val.operator === OpCode.IS) {
-			assert.ok(val.operand1.type.isSubtypeOf(TYPE.CLASS));
+			assert.ok(val.operand1.type!.isSubtypeOf(TYPE.CLASS));
 		}
 	}
 
@@ -259,21 +261,21 @@ export class OpcodeVisitorValidate extends OpcodeVisitor<void> {
 
 	@runOncePerCode
 	public override visitDecl(instr: Decl): void {
-		// Use 'declared' only for declared, unset temps. Enforces setting before getting.
-		// Uninitialized variables and parameters can use 'set' becuase they always have a `Maybe` value.
-		this.builder.setLocalStatus(instr.target, instr.target instanceof SymbolSchemaVar || instr.value ? 'set' : 'declared');
-		instr.value && this.visit(instr.value);
-		return instr.value && assert.ok(instr.value.type.isSubtypeOf(instr.targetType), `${instr.value.type} must be a subtype of ${instr.targetType}.`);
+		// Use `DECLARED` only for declared, unset temps. Enforces setting before getting.
+		// Uninitialized variables and parameters can use `SET` becuase they always have a `Maybe` value.
+		if (this.builder.getSymbolStatus(instr.target) === undefined) {
+			this.builder.setSymbolStatus(instr.target, BuilderSymbolStatus.DECLARED);
+		}
 	}
 
 	@runOncePerCode
 	public override visitSet(instr: OpSet): void {
-		if (this.builder.getLocalStatus(instr.target) === undefined) {
-			throw new ReferenceError(`Local variable \`${instr.targetName}\` must be declared before setting!`);
+		if (this.builder.getSymbolStatus(instr.target) === undefined) {
+			throw new ReferenceError(`Invalid IR: Symbol \`${instr.targetName}\` must be declared before setting.`);
 		}
-		this.builder.setLocalStatus(instr.target, 'set');
+		this.builder.setSymbolStatus(instr.target, BuilderSymbolStatus.SET);
 		this.visit(instr.value);
-		return assert.ok(instr.value.type.isSubtypeOf(instr.targetType), `${instr.value.type} must be a subtype of ${instr.targetType}.`);
+		return assert.ok(instr.value.type!.isSubtypeOf(instr.targetType), `${instr.value.type} must be a subtype of ${instr.targetType}.`);
 	}
 
 	@runOncePerCode
@@ -282,11 +284,11 @@ export class OpcodeVisitorValidate extends OpcodeVisitor<void> {
 		switch (instr.name) {
 			case TypeName.LIST: {
 				assert_instanceof(instr.collection.type, TYPE.List);
-				return assert.ok(instr.accessor.type.isSubtypeOf(TYPE.INT.union(TYPE.NAT)));
+				return assert.ok(instr.accessor.type!.isSubtypeOf(TYPE.INT.union(TYPE.NAT)));
 			}
 			case TypeName.DICT: {
 				assert_instanceof(instr.collection.type, TYPE.Dict);
-				return assert.ok(instr.accessor.type.isSubtypeOf(TYPE.SYM.union(TYPE.STR)));
+				return assert.ok(instr.accessor.type!.isSubtypeOf(TYPE.SYM.union(TYPE.STR)));
 			}
 			case TypeName.SET: {
 				assert_instanceof(instr.collection.type, TYPE.Set);
@@ -323,15 +325,15 @@ export class OpcodeVisitorValidate extends OpcodeVisitor<void> {
 	}
 
 	public override visitReturn(instr: Return): void {
-		instr.value && this.visit(instr.value);
+		this.visit(instr.value);
 		if (!instr.isReturn) {
-			assert.ok(instr.value!.type.isSubtypeOf(TYPE.EXCP));
+			assert.ok(instr.value.type!.isSubtypeOf(TYPE.EXCP));
 		}
 	}
 
 	public override visitGotoConditional(term: GotoConditional): void {
 		this.visit(term.condition);
-		return assert.ok(term.condition.type.isSubtypeOf(TYPE.BOOL));
+		return assert.ok(term.condition.type!.isSubtypeOf(TYPE.BOOL));
 	}
 
 	public override defaultVisit(_op: Opcode): void {

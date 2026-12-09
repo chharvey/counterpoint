@@ -55,17 +55,19 @@ export class AstNodeVisitorRefCheck extends AstNodeVisitor<void> {
 	public override visitParameterFunction(node: ParameterFunction): void {
 		this.defaultVisit(node);
 		if (node.identifier) {
-			const block: Block = (node.parent as Functionlike).block;
-			if (block.validator.hasSymbol(node.id!)) {
+			if (node.validator.hasSymbol(node.id!)) {
 				throw new AssignmentErrorDuplicateDeclaration(node.identifier);
 			}
-			block.validator.addSymbol(new SymbolSchemaVar(node.id!, node.identifier, node.writable, node.optional && !node.expr));
+			node.validator.addSymbol(new SymbolSchemaVar(node.id!, node.identifier, node.writable, node.optional && !node.expr));
 		}
 	}
 
 	public override visitCapture(node: Capture): void {
 		this.defaultVisit(node);
 		const schema = node.validator.getSymbol(node.variable.id) as SymbolSchemaVar;
+		if (node.ref) {
+			schema.inEnv = true;
+		}
 		(node.parent as Functionlike).block.validator.addSymbol(node.ref ? schema : new SymbolSchemaVar(
 			schema.id,
 			node.variable,

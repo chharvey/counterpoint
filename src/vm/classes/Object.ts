@@ -8,7 +8,7 @@ import type {
 
 
 
-/** WASM representation of a Counterpoint object. */
+/** Namespace for fields and methods of `$Object`. */
 class VmObject implements HasFuncData {
 	public constructor(private readonly vm: VirtualMachine) {}
 
@@ -49,12 +49,12 @@ class VmObject implements HasFuncData {
 	 * Equivalent to `ctr++` in most imperative languages.
 	 */
 	public ctrPlusPlus(): binaryen.ExpressionRef /* i64 */ {
-		return this.vm.mod.wasm.call('Object.ctr-plus-plus', [], binaryen.Type.i64);
+		return this.vm.wasm.call('Object.ctr-plus-plus', [], binaryen.Type.i64);
 	}
 
 	/** Return whether the Object has the given field. */
 	public hasField(obj: binaryen.ExpressionRef /* (ref $Object) */, field_id: binaryen.ExpressionRef /* i64 */): binaryen.ExpressionRef /* i32 */ {
-		return this.vm.mod.wasm.call('$Object.has-field', [obj, field_id], binaryen.Type.i32);
+		return this.vm.wasm.call('$Object.has-field', [obj, field_id], binaryen.Type.i32);
 	}
 
 	/**
@@ -62,14 +62,14 @@ class VmObject implements HasFuncData {
 	 * If there is no value at the given key, a trap occurs.
 	 */
 	public getField(obj: binaryen.ExpressionRef /* (ref $Object) */, field_id: binaryen.ExpressionRef /* i64 */): binaryen.ExpressionRef /* (ref $Value) */ {
-		return this.vm.mod.wasm.call('$Object.get-field', [obj, field_id], this.vm.reftype.Value);
+		return this.vm.wasm.call('$Object.get-field', [obj, field_id], this.vm.reftype.Value);
 	}
 
 	/**
 	 * Set the value of a field on the Object.
 	 */
 	public setField(obj: binaryen.ExpressionRef /* (ref $Object) */, field_id: binaryen.ExpressionRef /* i64 */, value: binaryen.ExpressionRef /* (ref $Value) */): binaryen.ExpressionRef /* void */ {
-		return this.vm.mod.wasm.call('$Object.set-field', [obj, field_id, value], binaryen.Type.none);
+		return this.vm.wasm.call('$Object.set-field', [obj, field_id, value], binaryen.Type.none);
 	}
 
 	/**
@@ -78,7 +78,7 @@ class VmObject implements HasFuncData {
 	 * otherwise `(ref.null $Value)` is returned and the Object’s fields are not mutated.
 	 */
 	public delete(obj: binaryen.ExpressionRef /* (ref $Object) */, field_id: binaryen.ExpressionRef /* i64 */): binaryen.ExpressionRef /* (ref null $Value) */ {
-		return this.vm.mod.wasm.call('Object.delete-field', [obj, field_id], this.vm.reftypeNull.Value);
+		return this.vm.wasm.call('Object.delete-field', [obj, field_id], this.vm.reftypeNull.Value);
 	}
 }
 export {VmObject as Object};
