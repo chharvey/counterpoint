@@ -711,7 +711,7 @@ test.suite('ValueVisitorCodegen#visit', () => {
 			return assertEqualBins(builder.instructions.slice(8).map((instr) => visitors.codegen.instr.visit(instr)), [
 				wasm.drop(List.get(
 					Value.asList(wasm.local.get(2, reftype.Value)),
-					wasm.i32.wrap(Vect.asInt(Value.asPrimitive(wasm.local.get(3, reftype.Value)))),
+					wasm.i32.wrap_i64(Vect.asInt(Value.asPrimitive(wasm.local.get(3, reftype.Value)))),
 				)),
 				wasm.drop(List.get(
 					list_cast,
