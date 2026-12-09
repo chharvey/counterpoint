@@ -18,9 +18,9 @@ class OpSet extends Instruction {
 
 
 	public constructor(scope: VarScope.LOCAL | VarScope.GLOBAL, target: SymbolSchemaVar | Temp, value: Value);
-	public constructor(scope: VarScope.PARAM | VarScope.CAPT, target: SymbolSchemaVar | Temp, value: Value, index: bigint);
+	public constructor(scope: VarScope.PARAM, target: SymbolSchemaVar | Temp, value: Value, index: bigint);
 	public constructor(
-		public readonly scope:  VarScope,
+		public readonly scope:  VarScope.LOCAL | VarScope.PARAM | VarScope.GLOBAL,
 		public readonly target: SymbolSchemaVar | Temp,
 		public readonly value:  Value,
 		public readonly index?: bigint,
@@ -28,7 +28,6 @@ class OpSet extends Instruction {
 		super(new Map<typeof scope, OpCode>([
 			[VarScope.LOCAL,  OpCode.LOCAL_SET],
 			[VarScope.PARAM,  OpCode.PARAM_SET],
-			[VarScope.CAPT,   OpCode.CAPT_SET],
 			[VarScope.GLOBAL, OpCode.GLOBAL_SET],
 		]).get(scope)!);
 		this.targetName = builder_symbol_name(target);

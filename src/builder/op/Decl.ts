@@ -49,7 +49,10 @@ export class Decl extends Instruction {
 	private readonly targetName: string;
 	public  readonly targetType: TYPE.Type;
 
-	public constructor(scope: VarScope.LOCAL | VarScope.GLOBAL, public readonly target: SymbolSchemaVar | Temp) {
+	public constructor(
+		public readonly scope:  VarScope.LOCAL | VarScope.GLOBAL,
+		public readonly target: SymbolSchemaVar | Temp,
+	) {
 		super(new Map<typeof scope, OpCode>([
 			[VarScope.LOCAL,  OpCode.LOCAL_DECL],
 			[VarScope.GLOBAL, OpCode.GLOBAL_DECL],

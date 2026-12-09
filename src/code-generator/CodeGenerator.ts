@@ -5,6 +5,7 @@ import {
 	type BuilderSymbol,
 	builder_symbol_name,
 	type Builder,
+	OP,
 } from '../builder/index.ts';
 import {
 	Local,
@@ -133,11 +134,11 @@ export class CodeGenerator {
 	 * If a variable with that schema has already been added, this CodeGenerator’s state is not changed.
 	 * @param schema the compiler’s internal data for a declared variable or a Builder temporary
 	 * @param value  the binaryen value of the variable to set
-	 * @param type   the type of the value; if not supplied, the Local will compute its type using `binaryen.getExpressionType`
+	 * @param typ    the type of the value; if not supplied, the Local will compute its type using `binaryen.getExpressionType`
 	 * @return       the local variable set (or retrieved)
 	 */
-	public teeLocal(schema: BuilderSymbol, value: binaryen.ExpressionRef, type?: binaryen.Type): Local {
-		this.setLocal(schema, value, type);
+	public teeLocal(schema: BuilderSymbol, value: binaryen.ExpressionRef, typ?: binaryen.Type): Local {
+		this.setLocal(schema, value, typ);
 		return this.getLocal(schema)!;
 	}
 
@@ -429,17 +430,43 @@ export class CodeGenerator {
 	 * @param builder  the function’s executable code stored in a Builder
 	 * @return         `(struct.new $Closure ...)`
 	 */
-	public codegenClosure(arity: bigint, upvalues: readonly (binaryen.ExpressionRef /* (ref $Value) */)[], builder: Builder): binaryen.ExpressionRef /* (ref $Closure) */ {
+	public codegenClosure(
+		arity:     bigint,
+		upvalues:  readonly (binaryen.ExpressionRef /* (ref $Value) */)[],
+		defvalues: readonly (OP.Value | undefined)[],
+		builder:   Builder,
+	): binaryen.ExpressionRef /* (ref $Closure) */ {
 		const {wasm, vm: {heaptype, reftypeNull}} = this;
+		const cg            = new CodeGenerator(this.mod, 2);
+		const value_visitor = new OP.ValueVisitorCodegen(cg);
+
 		const fn_name: string = `func-${this.#funcCounter++}`;
-		const cg = new CodeGenerator(this.mod, 2);
-		const body: binaryen.ExpressionRef /* void */ = builder.codegen(cg); // need to code-gen first before getting all locals below
+		const fn_code: binaryen.ExpressionRef /* void */ = builder.codegen(cg);
+
+		const params: binaryen.ExpressionRef /* (ref null $Params) */ = wasm.local.get(1, reftypeNull.Params);
 		this.mod.functions.add(
 			fn_name,
 			binaryen.createType([reftypeNull.Tuple, reftypeNull.Params]),
 			binaryen.createType([reftypeNull.Value, reftypeNull.Exception]),
 			cg.getAllLocals().map((local) => local.type),
-			body,
+			defvalues.length ? wasm.block(null, [
+				wasm.if(
+					wasm.i32.eqz(wasm.ref.is_null(params)),
+					wasm.block(null, defvalues.map((dv, i) => dv && wasm.if(
+						wasm.ref.is_null(wasm.array.get(
+							params,
+							wasm.i32.const(i),
+							reftypeNull.Value,
+						)),
+						wasm.array.set(
+							params,
+							wasm.i32.const(i),
+							value_visitor.visit(dv),
+						),
+					)).filter((it) => it !== undefined)), // filter after map to retain index
+				),
+				fn_code,
+			]) : fn_code,
 		);
 		return wasm.struct.new([
 			wasm.i32.const(Number(arity)),

@@ -55,7 +55,7 @@ export class AstNodeVisitorBuild extends AstNodeVisitor<void> {
 		if (node.identifier) {
 			const symbol = (node.parent as Functionlike).block.validator.getSymbol(node.id!) as SymbolSchemaVar;
 			symbol.irType = symbol.isUninitialized ? new TYPE.Maybe(symbol.type) : symbol.type;
-			node.builder.params.push(symbol);
+			node.builder.params.push([symbol, node.expr ? this.#exprVisitorBuild.visit(node.expr).asTac(node.builder) : undefined]);
 			return node.builder.setSymbolStatus(symbol, BuilderSymbolStatus.SET);
 		}
 	}
@@ -65,7 +65,7 @@ export class AstNodeVisitorBuild extends AstNodeVisitor<void> {
 		const symbol = (node.parent as Functionlike).block.validator.getSymbol(node.variable.id) as SymbolSchemaVar;
 		symbol.irType = symbol.isUninitialized ? new TYPE.Maybe(symbol.type) : symbol.type;
 		if (!node.ref) {
-			node.builder.captures.push([symbol, this.#exprVisitorBuild.visit(node.variable)]);
+			node.builder.captures.push([symbol, this.#exprVisitorBuild.visit(node.variable).asTac(node.builder)]);
 		}
 		return node.builder.setSymbolStatus(symbol, BuilderSymbolStatus.SET);
 	}
@@ -146,13 +146,13 @@ export class AstNodeVisitorBuild extends AstNodeVisitor<void> {
 			symbol.irType = value.type;
 
 			const local_idx: number | undefined = stmt.builder.locals  .entries().toArray().toReversed().find(([_, schema])   => schema === symbol)?.[0];
-			const param_idx: number | undefined = stmt.builder.params  .entries().toArray().toReversed().find(([_, schema])   => schema === symbol)?.[0];
+			const param_idx: number | undefined = stmt.builder.params  .entries().toArray().toReversed().find(([_, [schema]]) => schema === symbol)?.[0];
 			const capt_idx:  number | undefined = stmt.builder.captures.entries().toArray().toReversed().find(([_, [schema]]) => schema === symbol)?.[0];
 
 			const op_set: OP.Set = (
 				local_idx !== undefined ? new OP.Set(OP.VarScope.LOCAL, symbol, value) :
 				param_idx !== undefined ? new OP.Set(OP.VarScope.PARAM, symbol, value, BigInt(param_idx)) :
-				capt_idx  !== undefined ? new OP.Set(OP.VarScope.CAPT,  symbol, value, BigInt(capt_idx)) :
+				capt_idx  !== undefined ? assert.fail('Copy-captures are not writable.') :
 				new OP.Set(OP.VarScope.GLOBAL, symbol, value)
 			);
 			return stmt.builder.pushInstruction(op_set);

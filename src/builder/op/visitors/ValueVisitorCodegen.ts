@@ -193,6 +193,7 @@ export class ValueVisitorCodegen extends ValueVisitor<binaryen.ExpressionRef /* 
 		return this.cg.vm.Value.fromClosure(this.cg.codegenClosure(
 			val.type.maxArity,
 			val.builder.captures.map(([_, upvalue]) => this.visit(upvalue)),
+			val.builder.params.map(([_, defval]) => defval),
 			val.builder,
 		));
 	}

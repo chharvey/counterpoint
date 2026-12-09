@@ -55,7 +55,18 @@ export class InstrVisitorCodegen extends InstrVisitor<binaryen.ExpressionRef /* 
 
 	@memoizePerCode
 	public override visitDecl(instr: Decl): binaryen.ExpressionRef /* void */ {
-		return this.cg.teeLocal(instr.target, this.wasm.struct.new_default(this.heaptype.Value), this.reftype.Value).set(); // need non-exact type so it can be reassigned
+		const default_value: binaryen.ExpressionRef /* (ref $Value) */ = this.wasm.struct.new_default(this.heaptype.Value);
+		switch (instr.scope) {
+			case VarScope.LOCAL: {
+				return this.cg.teeLocal(instr.target, default_value, this.reftype.Value).set(); // need non-exact type so it can be reassigned
+			}
+			case VarScope.GLOBAL: {
+				return this.wasm.global.set(builder_symbol_name(instr.target), default_value);
+			}
+			default: {
+				assert.fail('Parameters/Captures are not declarable.');
+			}
+		}
 	}
 
 	@memoizePerCode
@@ -68,14 +79,6 @@ export class InstrVisitorCodegen extends InstrVisitor<binaryen.ExpressionRef /* 
 			case VarScope.PARAM: {
 				return this.wasm.array.set(
 					this.wasm.local.get(1, this.reftype.Params),
-					this.wasm.i32.const(Number(instr.index)),
-					value,
-				);
-			}
-			// FIXME: captures should not be writable
-			case VarScope.CAPT: {
-				return this.wasm.array.set(
-					this.wasm.local.get(0, this.reftype.Tuple),
 					this.wasm.i32.const(Number(instr.index)),
 					value,
 				);
