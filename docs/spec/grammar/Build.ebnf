@@ -118,7 +118,7 @@ LOCAL.DECL (SymbolSchemaVar|native-string Type);
 GLOBAL.DECL(SymbolSchemaVar|native-string Type)
 
 LOCAL.SET (SymbolSchemaVar|native-string [Value]);
-PARAM.SET (SymbolSchemaVar|native-string [Value] native-bigint);
+PARAM.SET (SymbolSchemaVar               [Value] native-bigint);
 GLOBAL.SET(SymbolSchemaVar|native-string [Value]);
 
 LIST.SET([Value Value Value]);
