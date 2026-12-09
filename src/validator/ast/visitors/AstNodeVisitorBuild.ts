@@ -77,7 +77,7 @@ export class AstNodeVisitorBuild extends AstNodeVisitor<void> {
 		)).forEach((schema) => this.builder.setLocalStatus(schema, 'set'));
 
 		node.block && this.visit(node.block);
-		this.builder.terminateBlock(new OP.EndProgram());
+		this.builder.endProgram();
 		return this.builder.validate();
 	}
 
@@ -105,7 +105,7 @@ export class AstNodeVisitorBuild extends AstNodeVisitor<void> {
 			stmt.parameters .forEach((param) => this.visit(param));
 			this.visit(stmt.block);
 			this.builder.pushInstruction(new OP.Drop(new OP.Trap()));
-			this.builder.terminateBlock(new OP.EndProgram());
+			this.builder.endProgram();
 			return this.builder.initiateBlock(label_endfunc);
 		}
 	}
@@ -149,7 +149,7 @@ export class AstNodeVisitorBuild extends AstNodeVisitor<void> {
 				this.#exprVisitorBuild.visit(stmt.assigned)          .asTac(this.builder),
 			));
 		}
-		return assert.fail('Expected `StatementReassignment#typeCheck` to throw by now.');
+		return assert.fail('Expected `TypeCheck(SemanticStatementReassignment)` to throw by now.');
 	}
 
 	@runOncePerNode

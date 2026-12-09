@@ -377,10 +377,30 @@ such as an operation of expressions, e.g., `map.[expr]`.
 The expression in the brackets evaluates to an index, key, element, or antecedent
 of the binding object and must be of the correct type.
 
-When an optional entry is accessed, a `Maybe` object is returned.
+When an optional entry is accessed, a new `Maybe` object is returned.
 For example, given a record `record` of type `(a: bool, b?: int)`, with an optional property `b`,
-the expression `record.b` will produce a `Some` containing the value at `record.b` if it exists,
+the expression `record.b` will produce a `Some` containing the value at property `.b` if it exists,
 but otherwise will produce a `None`. The type of `record.b` is `Maybe[int]`.
+
+A new Maybe object is constructed each time the access is performed
+since there’s no actual object stored on the value at runtime.
+This is illustrated by “upcasting” a compound value to one with more optional entries.
+```cpl
+val record: (a: bool, b?: int) = (true, 42);
+val record_with_float: (a: bol, b?: int, c?: float) = record;
+val record_with_bool:  (a: bol, b?: int, c?: bool)  = record;
+
+val maybe_float: float? = record_with_float.c;
+val maybe_bool;  bool?  = record_with_bool.c;
+
+if maybe_float is Some && maybe_bool is Some then {
+	val f: float = maybe_float~?;
+	val b: bool  = maybe_bool~?;
+	% should we expect `f === b`? no.
+};
+
+assert maybe_float !== maybe_bool;
+```
 
 More information about property access when used on collections
 can be found in the [Types](./types.md) chapter.

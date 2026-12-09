@@ -19,11 +19,6 @@ export class List implements HasFuncData {
 		const {reftype} = this.vm;
 		return new Map<string, FuncImportData>([
 			['List#count', {name: 'List.count', param: reftype.List, result: binaryen.Type.i32}],
-			['List#adjustCapacity', {
-				name:   'List.adjust-capacity',
-				param:  binaryen.createType([reftype.List, binaryen.Type.i32]),
-				result: binaryen.Type.none,
-			}],
 			['List#get', {
 				name:   'List.get',
 				param:  binaryen.createType([reftype.List, binaryen.Type.i32]),
@@ -65,14 +60,6 @@ export class List implements HasFuncData {
 	 */
 	public count(list: binaryen.ExpressionRef /* (ref $List) */): binaryen.ExpressionRef /* i32 */ {
 		return this.vm.mod.wasm.call('List.count', [list], binaryen.Type.i32);
-	}
-
-	/**
-	 * Reallocates a List’s internal array as needed, adjusting for size.
-	 * The List’s items are copied over to the new array, preserving the order from the original array.
-	 */
-	public adjustCapacity(list: binaryen.ExpressionRef /* (ref $List) */, capacity: binaryen.ExpressionRef /* i32 */): binaryen.ExpressionRef /* void */ {
-		return this.vm.mod.wasm.call('List.adjust-capacity', [list, capacity], binaryen.Type.none);
 	}
 
 	/**
