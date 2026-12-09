@@ -89,7 +89,7 @@ test.suite('ValueVisitorInterpret#visit', () => {
 			const interp  = new Interpreter();
 			const VISITOR = new OP.ValueVisitorInterpret(interp);
 			return assert_equal_values(
-				fn_builder.params.map(([schema]) => VISITOR.visit(new OP.Get(OP.VarScope.PARAM, schema, 0n, true))),
+				fn_builder.params.map((schema) => VISITOR.visit(new OP.Get(OP.VarScope.PARAM, schema, 0n, true))),
 				repeat(VALUE.FALSE, fn_builder.params.length),
 			);
 		});

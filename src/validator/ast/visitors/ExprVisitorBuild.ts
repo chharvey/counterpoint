@@ -76,7 +76,7 @@ export class ExprVisitorBuild extends EXPR.ExprVisitor<OP.Value> {
 		}
 
 		const local_idx: number | undefined = builder.locals  .entries().toArray().toReversed().find(([_, schema])   => schema === symbol)?.[0];
-		const param_idx: number | undefined = builder.params  .entries().toArray().toReversed().find(([_, [schema]]) => schema === symbol)?.[0];
+		const param_idx: number | undefined = builder.params  .entries().toArray().toReversed().find(([_, schema])   => schema === symbol)?.[0];
 		const capt_idx:  number | undefined = builder.captures.entries().toArray().toReversed().find(([_, [schema]]) => schema === symbol)?.[0];
 
 		return (

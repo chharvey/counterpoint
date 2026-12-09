@@ -133,7 +133,7 @@ test.suite('ValueVisitorCodegen#visit', () => {
 			const fn_cg = new CodeGenerator(cg.mod, 2);
 			const {wasm, vm: {Value}} = fn_cg;
 			const VISITOR = new OP.ValueVisitorCodegen(fn_cg);
-			return xjs.Array.forEachAggregated(fn_builder.params, ([schema]) => assertEqualBins(
+			return xjs.Array.forEachAggregated(fn_builder.params, (schema) => assertEqualBins(
 				VISITOR.visit(new OP.Get(OP.VarScope.PARAM, schema, 0n, true)),
 				Value.boolFromI32(wasm.ref.is_null(VISITOR.visit(new OP.Get(OP.VarScope.PARAM, schema, 0n)))),
 			));
