@@ -471,7 +471,6 @@ export class CodeGenerator {
 		return wasm.struct.new([
 			wasm.i32.const(Number(arity)),
 			upvalues.length ? this.codegenTuple(upvalues) : wasm.ref.null(heaptype.Tuple),
-			// @ts-expect-error --- `binaren.Module.Function#type` needs updating
 			wasm.ref.func(fn_name, new binaryen.Module.Function(this.mod.functions.get(fn_name)).type),
 		], heaptype.Closure);
 	}

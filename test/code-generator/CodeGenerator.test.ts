@@ -266,7 +266,6 @@ test.suite('CodeGenerator', () => {
 					wasm.struct.new([
 						wasm.i32.const(3),
 						wasm.ref.null(cg.vm.heaptype.Tuple),
-						// @ts-expect-error --- `binaren.Module.Function#type` needs updating
 						wasm.ref.func('func-0', wasm_func.type),
 					], cg.vm.heaptype.Closure),
 				);
@@ -299,7 +298,6 @@ test.suite('CodeGenerator', () => {
 					wasm.struct.new([
 						wasm.i32.const(4),
 						cg.codegenTuple([genConst(cg, 5n)]),
-						// @ts-expect-error --- `binaren.Module.Function#type` needs updating
 						wasm.ref.func('func-0', wasm_func.type),
 					], cg.vm.heaptype.Closure),
 				);
