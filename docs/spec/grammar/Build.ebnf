@@ -35,6 +35,8 @@ PARAM.GET (SymbolSchemaVar                                 native-bigint) -> Val
 CAPT.GET  (SymbolSchemaVar                                 native-bigint) -> Value;
 GLOBAL.GET(SymbolSchemaVar|SymbolSchemaFunc|native-string)                -> Value;
 
+PARAM.ABSENT(SymbolSchemaVar native-bigint) -> Boolean;
+
 STR.TEMPLATE([Value*]) -> String;
 
 TUPLE.NEW([Value*])                                  -> Tuple;
@@ -119,7 +121,7 @@ LOCAL.DECL (SymbolSchemaVar|native-string Type);
 GLOBAL.DECL(SymbolSchemaVar|native-string Type)
 
 LOCAL.SET (SymbolSchemaVar|native-string [Value]);
-PARAM.SET (SymbolSchemaVar|native-string [Value] native-bigint);
+PARAM.SET (SymbolSchemaVar               [Value] native-bigint);
 GLOBAL.SET(SymbolSchemaVar|native-string [Value]);
 
 LIST.SET([Value Value Value]);
@@ -153,12 +155,24 @@ Build(SemanticProperty prop) := Sequence [`Symbol(prop.0)`, `Build(prop.1)`];
 Build(SemanticCase     case) := Sequence [`Build(case.0)`, `Build(case.1)`];
 
 Build(SemanticParameterFunction[id=*nil*]) := ();
-Build(SemanticParameterFunction[id: RealNumber][optional=false] ::= SemanticKey? SemanticType)
-	:= (LOCAL.DECL ‹type› `GetSymbolSchema(id)`);
-Build(SemanticParameterFunction[id: RealNumber][optional=true] ::= SemanticKey? SemanticType)
-	:= (LOCAL.DECL <Maybe> `GetSymbolSchema(id)`);
-Build(SemanticParameterFunction[id: RealNumber][optional=true] ::= SemanticKey? SemanticType SemanticExpression)
-	:= (LOCAL.DECL ‹type› `GetSymbolSchema(id)`);
+Build(SemanticParameterFunction[id: RealNumber][optional=false] ::= SemanticKey? SemanticType) := ();
+Build(SemanticParameterFunction[id: RealNumber][optional=true] ::= SemanticKey? SemanticType) := [
+	(GOTO.IF (PARAM.ABSENT `GetSymbolSchema(id)`) "then" "else")
+	"then":
+	(PARAM.SET `GetSymbolSchema(id)` (MAYBE.NEW) ‹index›)
+	(GOTO "endif")
+	"else":
+	(PARAM.SET `GetSymbolSchema(id)` (MAYBE.NEW (PARAM.GET `GetSymbolSchema(id)`)) ‹index›)
+	(GOTO "endif")
+	"endif":
+];
+Build(SemanticParameterFunction[id: RealNumber][optional=true] ::= SemanticKey? SemanticType SemanticExpression) := [
+	(GOTO.IF (PARAM.ABSENT `GetSymbolSchema(id)`) "then" "endif")
+	"then":
+	(PARAM.SET `GetSymbolSchema(id)` `Build(SemanticExpression)` ‹index›)
+	(GOTO "endif")
+	"endif":
+];
 
 Build(SemanticCapture[ref: true]) := ();
 Build(SemanticCapture[ref: false] ::= SemanticExpressionVariable[id: RealNumber])

@@ -141,6 +141,29 @@ test.suite('AstNodeVisitorRefCheck#visit', () => {
 		});
 
 		test.suite('default values.', () => {
+			test.test('may reference captures.', () => {
+				setupScript(`{
+					val x: int = 42;
+					func f(a?: int = x) with (x): int => a;
+					func g(b?: int = x) with (ref x): int => b;
+				}`, {typeCheck: false}); // assert does not throw
+			});
+			test.test('throws when referencing non-captures.', () => {
+				const {stmts, visitors: {refCheck: VISITOR}} = setupScript(`{
+					val x: int = 42;
+					func f(a?: int = x): int => a;
+				}`, {refCheck: false});
+				VISITOR.visit(stmts[0]);
+				return assert.throws(() => VISITOR.visit(stmts[1]), ReferenceErrorUndeclared);
+			});
+			test.test('may not self-reference.', () => {
+				const {stmts, visitors: {refCheck: VISITOR}} = setupScript(`{
+					func f(a?: int = a): int => a;
+					func g($b?: int = b): int => b;
+					func h(charlie= c?: int = c): int => c;
+				}`, {refCheck: false});
+				return xjs.Array.forEachAggregated(stmts, (stmt) => assert.throws(() => VISITOR.visit(stmt), ReferenceErrorUndeclared));
+			});
 			test.test('positional param default values may reference previous params.', () => {
 				setupScript(`{
 					func f(a: int, b?: int = a): int => a + b;

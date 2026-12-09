@@ -111,13 +111,16 @@ export class ValueVisitorCodegen extends ValueVisitor<binaryen.ExpressionRef /* 
 				return this.cg.getLocalOrThrow(val.target).get();
 			}
 			case VarScope.PARAM: {
-				// We can cast to non-null because by the time `(PARAM.GET)` is used,
-				// the null entry will have been populated by the parameter’s default value.
-				return this.wasm.ref.as_non_null(this.wasm.array.get(
+				const code: binaryen.ExpressionRef /* (ref null $Value) */ = this.wasm.array.get(
 					this.wasm.local.get(1, this.reftype.Params),
 					this.wasm.i32.const(Number(val.index)),
-					this.reftype.Value,
-				));
+					this.reftypeNull.Value,
+				);
+				return val.checkIfAbsent
+					? this.cg.vm.Value.boolFromI32(this.cg.wasm.ref.is_null(code))
+					// We can cast to non-null because by the time this `(PARAM.GET)` is used,
+					// the null entry will have been populated by the parameter’s default value.
+					: this.wasm.ref.as_non_null(code);
 			}
 			case VarScope.CAPT: {
 				return this.wasm.array.get(
@@ -197,7 +200,6 @@ export class ValueVisitorCodegen extends ValueVisitor<binaryen.ExpressionRef /* 
 		return this.cg.vm.Value.fromClosure(this.cg.codegenClosure(
 			val.type.maxArity,
 			val.builder.captures.map(([_, upvalue]) => this.visit(upvalue)),
-			val.builder.params.map(([_, defval]) => defval),
 			val.builder,
 		));
 	}

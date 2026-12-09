@@ -1626,6 +1626,16 @@ test.suite('ExprVisitorBuild#visit', () => {
 					(GLOBAL.DECL <Function> $0)
 					(GLOBAL.SET $0 (FUNC.NEW add (PARAMETERS a b c d) {${xjs.String.dedent`
 						"block-0":
+							(GOTO.IF (PARAM.ABSENT b) "block-1" "block-2")
+						"block-1":
+							(PARAM.SET b (INT.CONST 1))
+							(GOTO "block-2")
+						"block-2":
+							(GOTO.IF (PARAM.ABSENT c) "block-3" "block-4")
+						"block-3":
+							(PARAM.SET c (INT.CONST 2))
+							(GOTO "block-4")
+						"block-4":
 							(LOCAL.DECL <int> $0)
 							(LOCAL.SET $0 (INT.ADD (PARAM.GET a) (PARAM.GET b)))
 							(LOCAL.DECL <int> $1)

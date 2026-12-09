@@ -55,7 +55,49 @@ export class AstNodeVisitorBuild extends AstNodeVisitor<void> {
 		if (node.identifier) {
 			const symbol = (node.parent as Functionlike).block.validator.getSymbol(node.id!) as SymbolSchemaVar;
 			symbol.irType = symbol.isUninitialized ? new TYPE.Maybe(symbol.type) : symbol.type;
-			node.builder.params.push([symbol, node.expr ? this.#exprVisitorBuild.visit(node.expr).asTac(node.builder) : undefined]);
+			node.builder.params.push(symbol);
+
+			if (node.optional) {
+				const param_index: bigint = BigInt(node.builder.params.length - 1);
+
+				const label_then:  string = node.builder.newLabel();
+				const label_else:  string = node.builder.newLabel();
+				const label_endif: string = symbol.isUninitialized ? node.builder.newLabel() : label_else;
+
+				// if param value was not supplied by caller, use default value (if present), else `None`;
+				// else if param is uninitialized, use `Some` of supplied value;
+				// else, do nothing
+				node.builder.terminateBlock(new OP.GotoConditional(
+					new OP.Get(OP.VarScope.PARAM, symbol, param_index, true),
+					label_then,
+					symbol.isUninitialized ? label_else : label_endif,
+				));
+
+				node.builder.initiateBlock(label_then);
+				node.builder.pushInstruction(new OP.Set(
+					OP.VarScope.PARAM,
+					symbol,
+					symbol.isUninitialized
+						? new OP.MaybeNew(symbol.type)
+						: this.#exprVisitorBuild.visit(node.expr!).asTac(node.builder),
+					param_index,
+				));
+				node.builder.terminateBlock(new OP.Goto(label_endif));
+
+				if (symbol.isUninitialized) {
+					node.builder.initiateBlock(label_else);
+					node.builder.pushInstruction(new OP.Set(
+						OP.VarScope.PARAM,
+						symbol,
+						new OP.MaybeNew(symbol.type, new OP.Get(OP.VarScope.PARAM, symbol, param_index)),
+						param_index,
+					));
+					node.builder.terminateBlock(new OP.Goto(label_endif));
+				}
+
+				node.builder.initiateBlock(label_endif);
+			}
+
 			return node.builder.setSymbolStatus(symbol, BuilderSymbolStatus.SET);
 		}
 	}
@@ -146,7 +188,7 @@ export class AstNodeVisitorBuild extends AstNodeVisitor<void> {
 			symbol.irType = value.type!;
 
 			const local_idx: number | undefined = stmt.builder.locals  .entries().toArray().toReversed().find(([_, schema])   => schema === symbol)?.[0];
-			const param_idx: number | undefined = stmt.builder.params  .entries().toArray().toReversed().find(([_, [schema]]) => schema === symbol)?.[0];
+			const param_idx: number | undefined = stmt.builder.params  .entries().toArray().toReversed().find(([_, schema])   => schema === symbol)?.[0];
 			const capt_idx:  number | undefined = stmt.builder.captures.entries().toArray().toReversed().find(([_, [schema]]) => schema === symbol)?.[0];
 
 			const op_set: OP.Set = (
