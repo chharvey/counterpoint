@@ -34,6 +34,8 @@ PARAM.GET (SymbolSchemaVar                                 native-bigint) -> Val
 CAPT.GET  (SymbolSchemaVar                                 native-bigint) -> Value;
 GLOBAL.GET(SymbolSchemaVar|SymbolSchemaFunc|native-string)                -> Value;
 
+PARAM.ABSENT(SymbolSchemaVar native-bigint) -> Boolean;
+
 STR.TEMPLATE([Value*]) -> String;
 
 TUPLE.NEW([Value*])                                  -> Tuple;

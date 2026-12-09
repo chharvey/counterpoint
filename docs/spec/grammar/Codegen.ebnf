@@ -18,6 +18,8 @@ Codegen((PARAM.GET  `id` `i`)) := (array.get $Params (local.get $params)   (i32.
 Codegen((CAPT.GET   `id` `i`)) := (array.get $Tuple  (local.get $captures) (i32.const `i`));
 Codegen((GLOBAL.GET `id`))     := (global.get `id`);
 
+Codegen((PARAM.ABSENT `id` `i`)) := (call $Value.bool-from-i32 (ref.is_null (array.get $Params (local.get $params) (i32.const `i`))));
+
 Codegen((STR.TEMPLATE `strings`)) := (block (result (ref $Value))
 	`strings.map("(local.set $str_`i` (call $Value.as-string `Codegen(strings[i])`))")`
 	(local.set $internal

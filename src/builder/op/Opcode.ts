@@ -58,6 +58,8 @@ export enum OpCode {
 	CAPT_GET,
 	GLOBAL_GET,
 
+	PARAM_ABSENT,
+
 	TUPLE_NEW,
 	RECORD_NEW,
 	LIST_NEW,

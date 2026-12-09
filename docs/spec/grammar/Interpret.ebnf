@@ -35,6 +35,10 @@ Value! Interpret(({LOCAL,PARAM,CAPT,GLOBAL}.GET `id`)) :=
 		1. *Throw:* a new ReferenceError.
 ;
 
+Interpret((PARAM.ABSENT `id`)) :=
+	1. *Return:* `false`.
+;
+
 String! Interpret((STR.TEMPLATE `values`)) :=
 	1. *Let* `values` be a mapping for each `value` in `values` to *Unwrap:* `Interpret(value)`.
 	2. *Let* `strings` be a mapping for each `value` in `values` to `String(value)`.

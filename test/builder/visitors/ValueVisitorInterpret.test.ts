@@ -80,6 +80,19 @@ test.suite('ValueVisitorInterpret#visit', () => {
 				new VALUE.None(TYPE.STR),
 			]);
 		});
+		test.test('#checkIfAbsent', () => {
+			const fn_builder: Builder = (setupScript(`{
+				func add(x: int, y?: int = 42, z?: int): int
+					=> x + y + z~?;
+			}`, {codegen: false}).stmts[0] as AST.STMT.DeclarationFunction).builder;
+
+			const interp  = new Interpreter();
+			const VISITOR = new OP.ValueVisitorInterpret(interp);
+			return assert_equal_values(
+				fn_builder.params.map(([schema]) => VISITOR.visit(new OP.Get(OP.VarScope.PARAM, schema, 0n, true))),
+				repeat(VALUE.FALSE, fn_builder.params.length),
+			);
+		});
 		test.test('core lib classes return native class wrappers.', () => {
 			assert_equal_values(interpret_extracted_drops(`{
 				${[

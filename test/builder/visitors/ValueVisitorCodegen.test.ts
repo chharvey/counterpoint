@@ -123,6 +123,21 @@ test.suite('ValueVisitorCodegen#visit', () => {
 				)),
 			);
 		});
+		test.test('#checkIfAbsent', () => {
+			const {stmts, cg} = setupScript(`{
+				func add(x: int, y?: int = 42, z?: int): int
+					=> x + y + z~?;
+			}`, {codegen: false});
+			const fn_builder: Builder = (stmts[0] as AST.STMT.DeclarationFunction).builder;
+
+			const fn_cg = new CodeGenerator(cg.mod, 2);
+			const {wasm, vm: {Value}} = fn_cg;
+			const VISITOR = new OP.ValueVisitorCodegen(fn_cg);
+			return xjs.Array.forEachAggregated(fn_builder.params, ([schema]) => assertEqualBins(
+				VISITOR.visit(new OP.Get(OP.VarScope.PARAM, schema, 0n, true)),
+				Value.boolFromI32(wasm.ref.is_null(VISITOR.visit(new OP.Get(OP.VarScope.PARAM, schema, 0n)))),
+			));
+		});
 		test.test('core lib classes return (global.get).', () => {
 			const {stmts, cg, visitors, visitors: {codegen: {value: VISITOR}}} = setupScript(`{
 				${CORE_LIB_NAMES.join(';')};
