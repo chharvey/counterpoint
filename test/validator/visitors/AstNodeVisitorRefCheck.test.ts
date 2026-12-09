@@ -108,14 +108,6 @@ test.suite('AstNodeVisitorRefCheck#visit', () => {
 			}`, {refCheck: false});
 			return assert.throws(() => VISITOR.visit((stmts[0] as AST.STMT.StatementExpression).expr as AST.EXPR.Function), AssignmentErrorDuplicateDeclaration);
 		});
-		test.test('default values may not reference each other.', () => {
-			const {stmts, visitors: {refCheck: VISITOR}} = setupScript(`{
-				\\(a: int, b?: int = a): int => a + b;
-				\\($a?: int = b, $b: int): int => a + b;
-				\\(alpha= a?: int = b, bravo= b: int): int => a + b;
-			}`, {refCheck: false});
-			return xjs.Array.forEachAggregated(stmts, (stmt) => assert.throws(() => VISITOR.visit(stmt), ReferenceErrorUndeclared));
-		});
 		test.test('parameters do not shadow outside scope.', () => {
 			setupScript(`{
 				val x: int = 42;
@@ -146,6 +138,27 @@ test.suite('AstNodeVisitorRefCheck#visit', () => {
 			const fn = (stmts[1] as AST.STMT.StatementExpression).expr as AST.EXPR.Function;
 			VISITOR.visit(fn.parameters[0]); // assert does not throw
 			return assert.throws(() => VISITOR.visit(fn.block), AssignmentErrorDuplicateDeclaration);
+		});
+
+		test.suite('default values.', () => {
+			test.test('positional param default values may reference previous params.', () => {
+				setupScript(`{
+					func f(a: int, b?: int = a): int => a + b;
+				}`, {typeCheck: false}); // assert does not throw
+			});
+			test.test('named param default values may reference previous params in source order.', () => {
+				setupScript(`{
+					\\($a: int, $b?: int = a): int => a + b;
+					\\(alpha= a: int, bravo= b?: int = a): int => a + b;
+				}`, {typeCheck: false}); // assert does not throw
+			});
+			test.test('named param default values may not reference future params in source order.', () => {
+				const {stmts, visitors: {refCheck: VISITOR}} = setupScript(`{
+					\\($a?: int = b, $b: int): int => a + b;
+					\\(alpha= a?: int = b, bravo= b: int): int => a + b;
+				}`, {refCheck: false});
+				return xjs.Array.forEachAggregated(stmts, (stmt) => assert.throws(() => VISITOR.visit(stmt), ReferenceErrorUndeclared));
+			});
 		});
 	});
 

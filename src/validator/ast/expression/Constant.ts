@@ -36,23 +36,26 @@ export class Constant extends Expression {
 	}
 
 
-	public constructor(start_node: (
-		| SyntaxNodeType<'template_full'>
-		| SyntaxNodeType<'template_head'>
-		| SyntaxNodeType<'template_middle'>
-		| SyntaxNodeType<'template_tail'>
-		| SyntaxNodeType<'primitive_literal'>
-	)) {
-		super(start_node);
+	public constructor(
+		/** The node in the parse tree to which this Constant corresponds. */
+		private readonly startNode: (
+			| SyntaxNodeType<'template_full'>
+			| SyntaxNodeType<'template_head'>
+			| SyntaxNodeType<'template_middle'>
+			| SyntaxNodeType<'template_tail'>
+			| SyntaxNodeType<'primitive_literal'>
+		),
+	) {
+		super(startNode);
 	}
 
 	@memoizeGetter
 	public get interpreterValue(): VALUE.Primitive {
-		if (isSyntaxNodeType(this.start_node, /^template_(full|head|middle|tail)$/)) {
-			return new VALUE.String(Validator.cookTokenTemplate(this.start_node.text));
+		if (isSyntaxNodeType(this.startNode, /^template_(full|head|middle|tail)$/)) {
+			return new VALUE.String(Validator.cookTokenTemplate(this.startNode.text));
 		}
-		assert.ok(isSyntaxNodeType(this.start_node, 'primitive_literal'), `Expected ${this.start_node} to be a primitive.`);
-		const node: SyntaxNode = this.start_node.namedChild(0)!;
+		assert.ok(isSyntaxNodeType(this.startNode, 'primitive_literal'), `Expected ${this.startNode} to be a primitive.`);
+		const node: SyntaxNode = this.startNode.namedChild(0)!;
 		switch (true) {
 			case isSyntaxNodeType(node, /^(integer|natural|float)$/): {
 				return valueOfTokenNumber(node.text);
@@ -64,7 +67,7 @@ export class Constant extends Expression {
 				return Constant.keywordValue(node.children[0].text);
 			}
 			default: {
-				assert.strictEqual(this.start_node.children.length, 2, `Expected ${this.start_node} to be a symbol.`);
+				assert.strictEqual(this.startNode.children.length, 2, `Expected ${this.startNode} to be a symbol.`);
 				assert.ok(isSyntaxNodeType(node, 'word'));
 				return new VALUE.Symbol(Validator.wordNodeId(node), node.text);
 			}

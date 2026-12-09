@@ -141,7 +141,6 @@ export enum OpCode {
 
 	LOCAL_SET,
 	PARAM_SET,
-	CAPT_SET,
 	GLOBAL_SET,
 
 	LIST_SET,

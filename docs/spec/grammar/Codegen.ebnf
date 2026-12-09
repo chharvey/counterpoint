@@ -293,7 +293,26 @@ Codegen((EQ `v0` `v1`)) := (call $op:eq `Codegen(v0)` `Codegen(v1)`);
 Codegen((IS `v0` `v1`)) := (call $op:is `Codegen(v0)` `Codegen(v1)`);
 
 Codegen((FUNC.NEW `source` `instructions`)) := [
-	(func $func-‹counter› (param (ref $List) (ref null $List)) (result (ref null $Value) (ref null $Exception))
+	(func $func-‹counter› (param (ref null $Tuple) (ref null $Params)) (result (ref null $Value) (ref null $Exception))
+		...`Codegen(instructions)`
+	)
+	return (call $Value.from-closure (struct.new $Closure
+		(i32.const ‹arity›)
+		(array.new_fixed $Tuple 0)
+		(ref.func $func-‹counter›)
+	))
+];
+Codegen((FUNC.NEW `default_values` `source` `instructions`)) := [
+	(func $func-‹counter› (param (ref null $Tuple) (ref null $Params)) (result (ref null $Value) (ref null $Exception))
+		(if
+			(i32.eqz (ref.is_null (local.get $1)))
+			(then
+				`default_values`.map("(if
+					(ref.is_null (array.get $Params (local.get 1) (i32.const `i`)))
+					(array.set $Params (local.get 1) (i32.const `i`) `Codegen(default_value)`)
+				)")
+			)
+		)
 		...`Codegen(instructions)`
 	)
 	return (call $Value.from-closure (struct.new $Closure
@@ -310,7 +329,6 @@ Codegen((GLOBAL.DECL `id` `type`)) := (global.set ‹index› `id` (struct.new_d
 
 Codegen((LOCAL.SET  `id` `v`)) := (local.set `id` `Codegen(v)`);
 Codegen((PARAM.SET  `id` `v`)) := (array.set $Params (local.get $params)   ‹index› `Codegen(v)`);
-Codegen((CAPT.SET   `id` `v`)) := (array.set $Tuple  (local.get $captures) ‹index› `Codegen(v)`); // FIXME: captures should not be writable
 Codegen((GLOBAL.SET `id` `v`)) := (global.set `id` `Codegen(v)`);
 
 Codegen((LIST.SET `obj` `accessor` `v`)) := (call $List.set

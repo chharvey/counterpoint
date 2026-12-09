@@ -9,6 +9,7 @@ import {
 	VALUE,
 	TYPE,
 	CORE_LIB_NAMES,
+	Builder,
 	OP,
 	CodeGenerator,
 } from '../../../src/index.ts';
@@ -107,16 +108,17 @@ test.suite('ValueVisitorCodegen#visit', () => {
 		});
 		test.test('parameters return (array.get (local.get 1) (i32.const)).', () => {
 			const {stmts, cg: {vm: {reftype}}, wasm, visitors: {codegen: {value: VISITOR}}} = setupScript(`{
-				func f(foo: int, bar?: int = 41, qux?: int): void {
+				func f(foo: int, bar?: int = 41, $qux?: int, delta= diz?: int = 42): void {
 					foo;
 					bar;
 					qux;
+					diz;
 					return;
 				}
 			}`, {codegen: false});
 			return assertEqualBins(
-				(stmts[0] as AST.STMT.DeclarationFunction).builder.instructions.slice(0, 3).map((instr) => VISITOR.visit((instr as OP.Drop).value)),
-				[0, 1, 2].map((i) => wasm.array.get(
+				(stmts[0] as AST.STMT.DeclarationFunction).builder.instructions.slice(0, 4).map((instr) => VISITOR.visit((instr as OP.Drop).value)),
+				[0, 1, 2, 3].map((i) => wasm.array.get(
 					wasm.local.get(1, reftype.Params),
 					wasm.i32.const(i),
 					reftype.Value,
@@ -460,7 +462,7 @@ test.suite('ValueVisitorCodegen#visit', () => {
 		const {stmts, cg: {vm: {reftype, Value}}, wasm, visitors, visitors: {codegen: {value: VISITOR}}} = setupScript(`{
 			val u: int = 42;
 			val v: int = u;
-			\\(x: int, $y: int, zulu= z: int) with (v): void {
+			\\(x: int, $y: int, zulu= z?: int = 42) with (v): void {
 				x * y + z;
 				v;
 				return;
@@ -473,6 +475,7 @@ test.suite('ValueVisitorCodegen#visit', () => {
 			Value.fromClosure(new CodeGenerator().codegenClosure( // new CodeGenerator resets the count
 				3n,
 				[wasm.local.get(1, reftype.Value)],
+				[new OP.Const(new VALUE.Integer(42n))],
 				op_fn.builder,
 			)),
 		);
@@ -480,32 +483,34 @@ test.suite('ValueVisitorCodegen#visit', () => {
 
 
 	test.test('ObjectNew', () => {
-		const cg = new CodeGenerator();
-		const {wasm, vm: {heaptype, reftype, Object: VmObject, Class: VmClass}} = cg;
+		const builder = new Builder();
+		const cg      = new CodeGenerator();
 		const VISITOR = new OP.ValueVisitorCodegen(cg);
 
 		/** The class named `Class` — it has a null `class_` field. */
 		const the_class_class = new OP.ObjectNew(true);
 		/** The class named `Object` — its `class_` field points to the class named `Class`. */
-		const the_object_class = new OP.ObjectNew(true, the_class_class);
+		const the_object_class = new OP.ObjectNew(true, the_class_class.asTac(builder));
 		/** A new Object instance — its `class_` field points to the class named `Object`. */
-		const new_object = new OP.ObjectNew(false, the_object_class);
+		const new_object = new OP.ObjectNew(false, the_object_class.asTac(builder));
 
-		const expected1: binaryen.ExpressionRef /* (ref $Class) */ = wasm.struct.new([
-			wasm.ref.cast(VmClass.CLASS, reftype.Class),
-			wasm.ref.null(heaptype.Dict),
-			VmObject.ctrPlusPlus(),
-		], heaptype.Class);
+		builder.endProgram();
+		builder.codegen(cg);
 
+		const {wasm, vm: {heaptype, reftype, Object: VmObject, Class: VmClass}} = cg;
 		return assertEqualBins([
 			the_class_class,
 			the_object_class,
 			new_object,
 		].map((opcode) => VISITOR.visit(opcode)), [
 			VmClass.CLASS,
-			expected1,
 			wasm.struct.new([
-				wasm.ref.cast(expected1, reftype.Class),
+				wasm.ref.cast(wasm.local.get(0, reftype.Class), reftype.Class),
+				wasm.ref.null(heaptype.Dict),
+				VmObject.ctrPlusPlus(),
+			], heaptype.Class),
+			wasm.struct.new([
+				wasm.ref.cast(wasm.local.get(1, reftype.Class), reftype.Class),
 				wasm.ref.null(heaptype.Dict),
 				VmObject.ctrPlusPlus(),
 			], heaptype.Object),
@@ -514,19 +519,25 @@ test.suite('ValueVisitorCodegen#visit', () => {
 
 
 	test.test('ExcpNew', () => {
-		const cg = new CodeGenerator();
-		const {wasm, vm: {reftype}} = cg;
+		const builder = new Builder();
+		const cg      = new CodeGenerator();
 		const VISITOR = new OP.ValueVisitorCodegen(cg);
-		const actual = new OP.ExcpNew(new OP.Const(new VALUE.String('hello')));
-		const expected: binaryen.ExpressionRef /* (ref $Exception) */ = cg.codegenException(wasm.ref.cast(genConst(cg, 'hello'), reftype.CplString));
+
+		const actual0 = new OP.ExcpNew(new OP.Const(new VALUE.String('hello')));
+		const actual1 = new OP.ExcpNew(new OP.Const(new VALUE.String('world')), actual0.asTac(builder));
+
+		builder.endProgram();
+		builder.codegen(cg);
+
+		const {wasm, vm: {reftype}} = cg;
 		return assertEqualBins([
-			actual,
-			new OP.ExcpNew(new OP.Const(new VALUE.String('world')), actual),
+			actual0,
+			actual1,
 		].map((opcode) => VISITOR.visit(opcode)), [
-			expected,
+			cg.codegenException(wasm.ref.cast(genConst(cg, 'hello'), reftype.CplString)),
 			cg.codegenException(
 				wasm.ref.cast(genConst(cg, 'world'), reftype.CplString),
-				wasm.ref.cast(expected, reftype.Exception),
+				wasm.ref.cast(wasm.local.get(0, reftype.Exception), reftype.Exception),
 			),
 		]);
 	});
@@ -546,32 +557,47 @@ test.suite('ValueVisitorCodegen#visit', () => {
 
 
 	test.test('ResultNew', () => {
-		const cg = new CodeGenerator();
-		const {wasm, vm: {reftype}} = cg;
+		const builder = new Builder();
+		const cg      = new CodeGenerator();
 		const VISITOR = new OP.ValueVisitorCodegen(cg);
 		const excp = new OP.ExcpNew(new OP.Const(new VALUE.String('message')));
 		const value = new OP.Const(new VALUE.Integer(42n));
+
+		const actual0 = new OP.ResultNew(false, TYPE.INT, TYPE.EXCP, excp.asTac(builder));
+		const actual1 = new OP.ResultNew(true,  TYPE.INT, TYPE.EXCP, value);
+
+		builder.endProgram();
+		builder.codegen(cg);
+
+		const {wasm, vm: {reftype}} = cg;
 		return assertEqualBins([
-			new OP.ResultNew(false, TYPE.INT, TYPE.EXCP, excp),
-			new OP.ResultNew(true,  TYPE.INT, TYPE.EXCP, value),
+			actual0,
+			actual1,
 		].map((opcode) => VISITOR.visit(opcode)), [
-			cg.codegenResult(false, wasm.ref.cast(VISITOR.visit(excp), reftype.Exception)),
-			cg.codegenResult(true, VISITOR.visit(value)),
+			cg.codegenResult(false, wasm.ref.cast(wasm.local.get(0, reftype.Exception), reftype.Exception)),
+			cg.codegenResult(true, genConst(cg, 42n)),
 		]);
 	});
 
 
 	test.test('TupleHas', () => {
 		// there exists no syntax for Tuple has, so constructing it manually
-		const tuple: OP.Value = new AST.ExprVisitorBuild().visit(AST.EXPR.Tuple.fromSource('(10, 20)'));
-		const cg              = new CodeGenerator();
-		const {wasm, vm: {Value}} = cg;
+		const builder = new Builder();
+		const cg      = new CodeGenerator();
 		const VISITOR = new OP.ValueVisitorCodegen(cg);
-		xjs.Array.forEachAggregated([1n, 2n], (idx) => assertEqualBins(
-			VISITOR.visit(new OP.TupleHas(tuple, idx)),
+
+		const tuple: OP.ValueTac = new AST.ExprVisitorBuild().visit(AST.EXPR.Tuple.fromSource('(10, 20)')).asTac(builder);
+		const actuals: readonly OP.TupleHas[] = [1n, 2n].map((idx) => new OP.TupleHas(tuple, idx));
+
+		builder.endProgram();
+		builder.codegen(cg);
+
+		const {wasm, vm: {reftype, Value}} = cg;
+		xjs.Array.forEachAggregated([1n, 2n], (idx, i) => assertEqualBins(
+			VISITOR.visit(actuals[i]),
 			Value.boolFromI32(wasm.i32.lt_u(
 				wasm.i32.const(Number(idx)),
-				wasm.array.len(Value.asTuple(VISITOR.visit(tuple))),
+				wasm.array.len(Value.asTuple(wasm.local.get(0, reftype.CplTuple))),
 			)),
 		));
 	});
@@ -579,20 +605,24 @@ test.suite('ValueVisitorCodegen#visit', () => {
 
 	test.test('RecordHas', () => {
 		// there exists no syntax for Record has, so constructing it manually
-		const record: OP.Value = new AST.ExprVisitorBuild().visit(AST.EXPR.Record.fromSource('(a= 10, c= 20)'));
-		const cg               = new CodeGenerator();
-		const {wasm, vm: {Value, Record}} = cg;
+		const builder = new Builder();
+		const cg      = new CodeGenerator();
 		const VISITOR = new OP.ValueVisitorCodegen(cg);
-		return xjs.Array.forEachAggregated(['a', 'b'], (keysrc) => {
-			const keyid: bigint = Validator.keyId(keysrc);
-			return assertEqualBins(
-				VISITOR.visit(new OP.RecordHas(record, keyid)),
-				Value.boolFromI32(Record.hasKey(
-					Value.asRecord(VISITOR.visit(record)),
-					wasm.i64.const(keyid),
-				)),
-			);
-		});
+
+		const record: OP.ValueTac = new AST.ExprVisitorBuild().visit(AST.EXPR.Record.fromSource('(a= 10, c= 20)')).asTac(builder);
+		const actuals: readonly OP.RecordHas[] = ['a', 'b'].map((keysrc) => new OP.RecordHas(record, Validator.keyId(keysrc)));
+
+		builder.endProgram();
+		builder.codegen(cg);
+
+		const {wasm, vm: {reftype, Value, Record}} = cg;
+		return xjs.Array.forEachAggregated(['a', 'b'], (keysrc, i) => assertEqualBins(
+			VISITOR.visit(actuals[i]),
+			Value.boolFromI32(Record.hasKey(
+				Value.asRecord(wasm.local.get(0, reftype.CplRecord)),
+				wasm.i64.const(Validator.keyId(keysrc)),
+			)),
+		));
 	});
 
 

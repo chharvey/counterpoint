@@ -56,9 +56,12 @@ test.suite('AstNodeVisitorTypeCheck#visit', () => {
 			);
 		});
 		test.test('throws when param default value is not assignable to declared type.', () => {
-			const param: AST.ParameterFunction = AST.EXPR.Function.fromSource('\\(a?: float = 42): void { return; }').parameters[0];
-			const VISITOR = new AST.AstNodeVisitorTypeCheck();
-			return assert.throws(() => VISITOR.visit(param), TypeErrorNotAssignable);
+			const {stmts, visitors: {typeCheck: VISITOR}} = setupScript(`{
+				func f(a: int, b?: float = a): void { return; }
+			}`, {typeCheck: false});
+			const {parameters} = stmts[0] as AST.STMT.DeclarationFunction;
+			VISITOR.visit(parameters[0]);
+			return assert.throws(() => VISITOR.visit(parameters[1]), TypeErrorNotAssignable);
 		});
 	});
 

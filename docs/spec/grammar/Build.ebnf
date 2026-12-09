@@ -120,7 +120,6 @@ GLOBAL.DECL(SymbolSchemaVar|native-string Type)
 
 LOCAL.SET (SymbolSchemaVar|native-string [Value]);
 PARAM.SET (SymbolSchemaVar|native-string [Value] native-bigint);
-CAPT.SET  (SymbolSchemaVar|native-string [Value] native-bigint);
 GLOBAL.SET(SymbolSchemaVar|native-string [Value]);
 
 LIST.SET([Value Value Value]);
@@ -537,13 +536,11 @@ Build(SemanticStatementClaim stmt) := [
 Build(SemanticStatementReassignment ::= SemanticExpressionVariable:of(SymbolSchemaVar[isUninitialized=false]) SemanticExpression) := [
 	| (LOCAL.SET  `GetSymbolSchema(SemanticExpressionVariable)` `Build(SemanticExpression)`)
 	| (PARAM.SET  `GetSymbolSchema(SemanticExpressionVariable)` `Build(SemanticExpression)` ‹index›)
-	| (CAPT.SET   `GetSymbolSchema(SemanticExpressionVariable)` `Build(SemanticExpression)` ‹index›)
 	| (GLOBAL.SET `GetSymbolSchema(SemanticExpressionVariable)` `Build(SemanticExpression)`)
 ];
 Build(SemanticStatementReassignment ::= SemanticExpressionVariable:of(SymbolSchemaVar[isUninitialized=true]) SemanticExpression) := [
 	| (LOCAL.SET  `GetSymbolSchema(SemanticExpressionVariable)` (MAYBE.NEW `Build(SemanticExpression)`))
 	| (PARAM.SET  `GetSymbolSchema(SemanticExpressionVariable)` (MAYBE.NEW `Build(SemanticExpression)`) ‹index›)
-	| (CAPT.SET   `GetSymbolSchema(SemanticExpressionVariable)` (MAYBE.NEW `Build(SemanticExpression)`) ‹index›)
 	| (GLOBAL.SET `GetSymbolSchema(SemanticExpressionVariable)` (MAYBE.NEW `Build(SemanticExpression)`))
 ];
 Build(SemanticStatementReassignment ::= (SemanticExpressionAccess ::= SemanticExpression[type: TYPE.List] SemanticExpression) SemanticExpression) := (LIST.SET [`Build(SemanticExpressionAccess.0)` `Build(SemanticExpressionAccess.1)` `Build(SemanticExpression)`]);
@@ -553,7 +550,6 @@ Build(SemanticStatementReassignment ::= (SemanticExpressionAccess ::= SemanticEx
 Build(SemanticStatementReassignment ::= SemanticExpressionVariable) := [
 	| (LOCAL.SET  `GetSymbolSchema(SemanticExpressionVariable)` (MAYBE.NEW))
 	| (PARAM.SET  `GetSymbolSchema(SemanticExpressionVariable)` (MAYBE.NEW) ‹index›)
-	| (CAPT.SET   `GetSymbolSchema(SemanticExpressionVariable)` (MAYBE.NEW) ‹index›)
 	| (GLOBAL.SET `GetSymbolSchema(SemanticExpressionVariable)` (MAYBE.NEW))
 ];
 Build(SemanticStatementReassignment ::= SemanticExpressionAccess); // TODO: object/interface support
