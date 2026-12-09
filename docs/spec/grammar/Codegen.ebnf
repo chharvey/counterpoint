@@ -15,8 +15,8 @@ Codegen((STR.CONST `v`)) := (call $Value.from-string
 );
 
 Codegen((LOCAL.GET  `id`)) := (local.get `id`);
-Codegen((PARAM.GET  `id`)) := (array.get $Params (local.get $params)   ‹index›);
-Codegen((CAPT.GET   `id`)) := (array.get $Tuple  (local.get $captures) ‹index›);
+Codegen((PARAM.GET  `id`)) := (ref.as_non_null (array.get $Params (local.get $params) ‹index›));
+Codegen((CAPT.GET   `id`)) := (array.get $Tuple (local.get $captures) ‹index›);
 Codegen((GLOBAL.GET `id`)) := (global.get `id`);
 
 Codegen((STR.TEMPLATE `strings`)) := (block (result (ref $Value))

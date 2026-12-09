@@ -105,7 +105,7 @@ test.suite('ValueVisitorCodegen#visit', () => {
 				assertEqualBins(actuals[1], expecteds[1]);
 			});
 		});
-		test.test('parameters return (array.get (local.get 1) (i32.const)).', () => {
+		test.test('parameters return (ref.as_non_null (array.get (local.get 1) (i32.const))).', () => {
 			const {stmts, cg: {vm: {reftype}}, wasm, visitors: {codegen: {value: VISITOR}}} = setupScript(`{
 				func f(foo: int, bar?: int = 41, qux?: int): void {
 					foo;
@@ -116,11 +116,11 @@ test.suite('ValueVisitorCodegen#visit', () => {
 			}`, {codegen: false});
 			return assertEqualBins(
 				(stmts[0] as AST.STMT.DeclarationFunction).builder.instructions.slice(0, 3).map((instr) => VISITOR.visit((instr as OP.Drop).value)),
-				[0, 1, 2].map((i) => wasm.array.get(
+				[0, 1, 2].map((i) => wasm.ref.as_non_null(wasm.array.get(
 					wasm.local.get(1, reftype.Params),
 					wasm.i32.const(i),
 					reftype.Value,
-				)),
+				))),
 			);
 		});
 		test.test('core lib classes return (global.get).', () => {
