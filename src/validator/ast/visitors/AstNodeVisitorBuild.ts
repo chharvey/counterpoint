@@ -77,7 +77,7 @@ export class AstNodeVisitorBuild extends AstNodeVisitor<void> {
 		)).forEach((schema) => this.builder.setLocalStatus(schema, 'set'));
 
 		node.block && this.visit(node.block);
-		this.builder.terminateBlock(new OP.EndProgram());
+		this.builder.endProgram();
 		return this.builder.validate();
 	}
 
@@ -105,7 +105,7 @@ export class AstNodeVisitorBuild extends AstNodeVisitor<void> {
 			stmt.parameters .forEach((param) => this.visit(param));
 			this.visit(stmt.block);
 			this.builder.pushInstruction(new OP.Drop(new OP.Trap()));
-			this.builder.terminateBlock(new OP.EndProgram());
+			this.builder.endProgram();
 			return this.builder.initiateBlock(label_endfunc);
 		}
 	}

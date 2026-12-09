@@ -105,6 +105,10 @@ export class Builder {
 		delete this.currentBlock;
 	}
 
+	/** Utility method for terminating current block with `(ENDPROGRAM)`. */
+	public endProgram(): void {
+		return this.terminateBlock(new OP.EndProgram());
+	}
 
 	public pushInstruction(instr: OP.Instruction): void {
 		if (!this.currentBlock) {
