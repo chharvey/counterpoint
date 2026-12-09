@@ -283,6 +283,16 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 					(GLOBAL.DECL <Function> $0)
 					(GLOBAL.SET $0 (FUNC.NEW f (PARAMETERS foo bar qux) {${xjs.String.dedent`
 						"block-0":
+							(GOTO.IF (PARAM.ABSENT bar) "block-1" "block-2")
+						"block-1":
+							(PARAM.SET bar (INT.CONST 41))
+							(GOTO "block-2")
+						"block-2":
+							(GOTO.IF (PARAM.ABSENT qux) "block-3" "block-4")
+						"block-3":
+							(PARAM.SET qux (MAYBE.NEW))
+							(GOTO "block-4")
+						"block-4":
 							(DROP (PARAM.GET foo))
 							(DROP (PARAM.GET bar))
 							(DROP (PARAM.GET qux))
@@ -306,6 +316,16 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 					(GLOBAL.DECL <Function> $0)
 					(GLOBAL.SET $0 (FUNC.NEW f (PARAMETERS foo bar qux) {${xjs.String.dedent`
 						"block-0":
+							(GOTO.IF (PARAM.ABSENT bar) "block-1" "block-2")
+						"block-1":
+							(PARAM.SET bar (INT.CONST 41))
+							(GOTO "block-2")
+						"block-2":
+							(GOTO.IF (PARAM.ABSENT qux) "block-3" "block-4")
+						"block-3":
+							(PARAM.SET qux (MAYBE.NEW))
+							(GOTO "block-4")
+						"block-4":
 							(PARAM.SET foo (INT.ADD (PARAM.GET foo) (INT.CONST 1)))
 							(PARAM.SET bar (INT.ADD (PARAM.GET bar) (INT.CONST 1)))
 							(LOCAL.DECL <int> $0)
@@ -332,6 +352,16 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 					(GLOBAL.DECL <Function> $0)
 					(GLOBAL.SET $0 (FUNC.NEW f (PARAMETERS foo bar qux) {${xjs.String.dedent`
 						"block-0":
+							(GOTO.IF (PARAM.ABSENT bar) "block-1" "block-2")
+						"block-1":
+							(PARAM.SET bar (INT.CONST 41))
+							(GOTO "block-2")
+						"block-2":
+							(GOTO.IF (PARAM.ABSENT qux) "block-3" "block-4")
+						"block-3":
+							(PARAM.SET qux (MAYBE.NEW))
+							(GOTO "block-4")
+						"block-4":
 							(PARAM.SET bar (INT.CONST 42))
 							(PARAM.SET qux (MAYBE.NEW (INT.CONST 43)))
 							(DROP (PARAM.GET foo))
@@ -350,6 +380,16 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 						(GLOBAL.DECL <Function> $0)
 						(GLOBAL.SET $0 (FUNC.NEW add (PARAMETERS a b c d) {${xjs.String.dedent`
 							"block-0":
+								(GOTO.IF (PARAM.ABSENT b) "block-1" "block-2")
+							"block-1":
+								(PARAM.SET b (INT.CONST 1))
+								(GOTO "block-2")
+							"block-2":
+								(GOTO.IF (PARAM.ABSENT c) "block-3" "block-4")
+							"block-3":
+								(PARAM.SET c (INT.CONST 2))
+								(GOTO "block-4")
+							"block-4":
 								(LOCAL.DECL <int> $0)
 								(LOCAL.SET $0 (INT.ADD (PARAM.GET a) (PARAM.GET b)))
 								(LOCAL.DECL <int> $1)
@@ -368,6 +408,16 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 						(GLOBAL.DECL <Function> $0)
 						(GLOBAL.SET $0 (FUNC.NEW add (PARAMETERS a b c d) {${xjs.String.dedent`
 							"block-0":
+								(GOTO.IF (PARAM.ABSENT b) "block-1" "block-2")
+							"block-1":
+								(PARAM.SET b (MAYBE.NEW))
+								(GOTO "block-2")
+							"block-2":
+								(GOTO.IF (PARAM.ABSENT c) "block-3" "block-4")
+							"block-3":
+								(PARAM.SET c (MAYBE.NEW))
+								(GOTO "block-4")
+							"block-4":
 								(LOCAL.DECL <int> $0)
 								(LOCAL.SET $0 (MAYBE.UNWRAP (PARAM.GET b)))
 								(LOCAL.DECL <int> $1)

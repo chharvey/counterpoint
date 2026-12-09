@@ -56,6 +56,31 @@ export class AstNodeVisitorBuild extends AstNodeVisitor<void> {
 			const symbol = (node.parent as Functionlike).block.validator.getSymbol(node.id!) as SymbolSchemaVar;
 			symbol.irType = symbol.isUninitialized ? new TYPE.Maybe(symbol.type) : symbol.type;
 			node.builder.params.push([symbol, node.expr ? this.#exprVisitorBuild.visit(node.expr).asTac(node.builder) : undefined]);
+
+			if (node.optional) {
+				const param_index: bigint = BigInt(node.builder.params.length - 1);
+
+				const label_then:  string = node.builder.newLabel();
+				const label_endif: string = node.builder.newLabel();
+
+				node.builder.terminateBlock(new OP.GotoConditional(
+					new OP.Get(OP.VarScope.PARAM, symbol, param_index, true),
+					label_then,
+					label_endif,
+				));
+				node.builder.initiateBlock(label_then);
+				node.builder.pushInstruction(new OP.Set(
+					OP.VarScope.PARAM,
+					symbol,
+					symbol.isUninitialized
+						? new OP.MaybeNew(symbol.type)
+						: node.builder.params[Number(param_index)][1]!,
+					param_index,
+				));
+				node.builder.terminateBlock(new OP.Goto(label_endif));
+				node.builder.initiateBlock(label_endif);
+			}
+
 			return node.builder.setSymbolStatus(symbol, BuilderSymbolStatus.SET);
 		}
 	}

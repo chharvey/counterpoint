@@ -128,7 +128,7 @@ test.suite('InstrVisitorCodegen#visit', () => {
 				}
 			}`, {codegen: false});
 			return assertEqualBins(
-				(stmts[0] as AST.STMT.DeclarationFunction).builder.instructions.slice(0, 2).map((instr) => VISITOR.visit(instr)),
+				(stmts[0] as AST.STMT.DeclarationFunction).builder.instructions.slice(1, 3).map((instr) => VISITOR.visit(instr)),
 				[0, 1].map((i) => wasm.array.set(
 					wasm.local.get(1, reftype.Params),
 					wasm.i32.const(i),
