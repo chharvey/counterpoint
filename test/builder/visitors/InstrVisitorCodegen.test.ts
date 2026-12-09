@@ -93,10 +93,12 @@ test.suite('InstrVisitorCodegen#visit', () => {
 				wasm.global.set('$0', Value.fromClosure(cg.codegenClosure(
 					0n,
 					[],
+					[],
 					(stmts[0] as AST.STMT.DeclarationFunction).builder,
 				))),
 				wasm.global.set('$1', Value.fromClosure(cg.codegenClosure(
 					1n,
+					[],
 					[],
 					(stmts[0] as AST.STMT.DeclarationFunction).builder,
 				))),
