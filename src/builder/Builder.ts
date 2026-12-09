@@ -53,10 +53,10 @@ export class Builder {
 	readonly #symbols = new Map<BuilderSymbol, BuilderSymbolStatus>();
 
 	/** Stack of variable schemata and upvalue pairs, corresponding to copy-captures of the function. */
-	public readonly captures: Array<readonly [BuilderSymbol, OP.Value]> = [];
+	public readonly captures: Array<readonly [BuilderSymbol, OP.ValueTac]> = [];
 
 	/** Stack of variable schemata and default value pairs, corresponding to the function’s positional & named parameters (all arranged linearly). */
-	public readonly params: Array<readonly [BuilderSymbol, OP.Value | undefined]> = [];
+	public readonly params: Array<readonly [BuilderSymbol, OP.ValueTac | undefined]> = [];
 
 	/** Stack of variable schemata corresponding to the function’s internal locals. */
 	public readonly locals: BuilderSymbol[] = [];
