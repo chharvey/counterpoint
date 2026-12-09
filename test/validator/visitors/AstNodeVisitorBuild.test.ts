@@ -291,8 +291,11 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 							(GOTO.IF (PARAM.ABSENT qux) "block-3" "block-4")
 						"block-3":
 							(PARAM.SET qux (MAYBE.NEW))
-							(GOTO "block-4")
+							(GOTO "block-5")
 						"block-4":
+							(PARAM.SET qux (MAYBE.NEW (PARAM.GET qux)))
+							(GOTO "block-5")
+						"block-5":
 							(DROP (PARAM.GET foo))
 							(DROP (PARAM.GET bar))
 							(DROP (PARAM.GET qux))
@@ -324,8 +327,11 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 							(GOTO.IF (PARAM.ABSENT qux) "block-3" "block-4")
 						"block-3":
 							(PARAM.SET qux (MAYBE.NEW))
-							(GOTO "block-4")
+							(GOTO "block-5")
 						"block-4":
+							(PARAM.SET qux (MAYBE.NEW (PARAM.GET qux)))
+							(GOTO "block-5")
+						"block-5":
 							(PARAM.SET foo (INT.ADD (PARAM.GET foo) (INT.CONST 1)))
 							(PARAM.SET bar (INT.ADD (PARAM.GET bar) (INT.CONST 1)))
 							(LOCAL.DECL <int> $0)
@@ -360,8 +366,11 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 							(GOTO.IF (PARAM.ABSENT qux) "block-3" "block-4")
 						"block-3":
 							(PARAM.SET qux (MAYBE.NEW))
-							(GOTO "block-4")
+							(GOTO "block-5")
 						"block-4":
+							(PARAM.SET qux (MAYBE.NEW (PARAM.GET qux)))
+							(GOTO "block-5")
+						"block-5":
 							(PARAM.SET bar (INT.CONST 42))
 							(PARAM.SET qux (MAYBE.NEW (INT.CONST 43)))
 							(DROP (PARAM.GET foo))
@@ -411,13 +420,19 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 								(GOTO.IF (PARAM.ABSENT b) "block-1" "block-2")
 							"block-1":
 								(PARAM.SET b (MAYBE.NEW))
-								(GOTO "block-2")
+								(GOTO "block-3")
 							"block-2":
-								(GOTO.IF (PARAM.ABSENT c) "block-3" "block-4")
+								(PARAM.SET b (MAYBE.NEW (PARAM.GET b)))
+								(GOTO "block-3")
 							"block-3":
-								(PARAM.SET c (MAYBE.NEW))
-								(GOTO "block-4")
+								(GOTO.IF (PARAM.ABSENT c) "block-4" "block-5")
 							"block-4":
+								(PARAM.SET c (MAYBE.NEW))
+								(GOTO "block-6")
+							"block-5":
+								(PARAM.SET c (MAYBE.NEW (PARAM.GET c)))
+								(GOTO "block-6")
+							"block-6":
 								(LOCAL.DECL <int> $0)
 								(LOCAL.SET $0 (MAYBE.UNWRAP (PARAM.GET b)))
 								(LOCAL.DECL <int> $1)

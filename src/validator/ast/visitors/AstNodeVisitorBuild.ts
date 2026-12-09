@@ -61,13 +61,18 @@ export class AstNodeVisitorBuild extends AstNodeVisitor<void> {
 				const param_index: bigint = BigInt(node.builder.params.length - 1);
 
 				const label_then:  string = node.builder.newLabel();
-				const label_endif: string = node.builder.newLabel();
+				const label_else:  string = node.builder.newLabel();
+				const label_endif: string = symbol.isUninitialized ? node.builder.newLabel() : label_else;
 
+				// if param value was not supplied by caller, use default value (if present), else `None`;
+				// else if param is uninitialized, use `Some` of supplied value;
+				// else, do nothing
 				node.builder.terminateBlock(new OP.GotoConditional(
 					new OP.Get(OP.VarScope.PARAM, symbol, param_index, true),
 					label_then,
-					label_endif,
+					symbol.isUninitialized ? label_else : label_endif,
 				));
+
 				node.builder.initiateBlock(label_then);
 				node.builder.pushInstruction(new OP.Set(
 					OP.VarScope.PARAM,
@@ -78,6 +83,18 @@ export class AstNodeVisitorBuild extends AstNodeVisitor<void> {
 					param_index,
 				));
 				node.builder.terminateBlock(new OP.Goto(label_endif));
+
+				if (symbol.isUninitialized) {
+					node.builder.initiateBlock(label_else);
+					node.builder.pushInstruction(new OP.Set(
+						OP.VarScope.PARAM,
+						symbol,
+						new OP.MaybeNew(symbol.type, new OP.Get(OP.VarScope.PARAM, symbol, param_index)),
+						param_index,
+					));
+					node.builder.terminateBlock(new OP.Goto(label_endif));
+				}
+
 				node.builder.initiateBlock(label_endif);
 			}
 

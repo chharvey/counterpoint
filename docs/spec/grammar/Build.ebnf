@@ -156,9 +156,12 @@ Build(SemanticCase     case) := Sequence [`Build(case.0)`, `Build(case.1)`];
 Build(SemanticParameterFunction[id=*nil*]) := ();
 Build(SemanticParameterFunction[id: RealNumber][optional=false] ::= SemanticKey? SemanticType) := ();
 Build(SemanticParameterFunction[id: RealNumber][optional=true] ::= SemanticKey? SemanticType) := [
-	(GOTO.IF (PARAM.ABSENT `GetSymbolSchema(id)`) "then" "endif")
+	(GOTO.IF (PARAM.ABSENT `GetSymbolSchema(id)`) "then" "else")
 	"then":
 	(PARAM.SET `GetSymbolSchema(id)` (MAYBE.NEW) ‹index›)
+	(GOTO "endif")
+	"else":
+	(PARAM.SET `GetSymbolSchema(id)` (MAYBE.NEW (PARAM.GET `GetSymbolSchema(id)`)) ‹index›)
 	(GOTO "endif")
 	"endif":
 ];
