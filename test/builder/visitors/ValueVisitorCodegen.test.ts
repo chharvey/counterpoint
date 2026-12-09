@@ -488,7 +488,6 @@ test.suite('ValueVisitorCodegen#visit', () => {
 			Value.fromClosure(new CodeGenerator().codegenClosure( // new CodeGenerator resets the count
 				3n,
 				[wasm.local.get(1, reftype.Value)],
-				[new OP.Const(new VALUE.Integer(42n))],
 				op_fn.builder,
 			)),
 		);

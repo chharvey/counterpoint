@@ -1,7 +1,6 @@
 import * as test from 'node:test';
 import * as binaryen from 'binaryen.ts';
 import {
-	VALUE,
 	Builder,
 	OP,
 	CodeGenerator,
@@ -252,21 +251,12 @@ test.suite('CodeGenerator', () => {
 				const builder = new Builder();
 				builder.terminateBlock(new OP.EndProgram());
 
-				const closure: binaryen.ExpressionRef /* (ref $Closure) */ = cg.codegenClosure(3n, [], [], builder);
-				const wasm_func = new binaryen.Module.Function(cg.mod.functions.get('func-0'));
-
-				assertEqualBins(
-					wasm_func.body,
-					wasm.block(null, [
-						wasm.block(null, []),
-					]),
-				);
 				return assertEqualBins(
-					closure,
+					cg.codegenClosure(3n, [], builder),
 					wasm.struct.new([
 						wasm.i32.const(3),
 						wasm.ref.null(cg.vm.heaptype.Tuple),
-						wasm.ref.func('func-0', wasm_func.type),
+						wasm.ref.func('func-0', new binaryen.Module.Function(cg.mod.functions.get('func-0')).type),
 					], cg.vm.heaptype.Closure),
 				);
 			});
@@ -274,31 +264,12 @@ test.suite('CodeGenerator', () => {
 				const builder = new Builder();
 				builder.terminateBlock(new OP.EndProgram());
 
-				const closure: binaryen.ExpressionRef /* (ref $Closure) */ = cg.codegenClosure(4n, [genConst(cg, 5n)], [new OP.Const(VALUE.INT_1)], builder);
-				const wasm_func = new binaryen.Module.Function(cg.mod.functions.get('func-0'));
-
-				const {reftype, reftypeNull} = cg.vm;
-				assertEqualBins(
-					wasm_func.body,
-					wasm.block(null, [
-						wasm.if(
-							wasm.i32.eqz(wasm.ref.is_null(wasm.local.get(1, reftype.Params))),
-							wasm.if(
-								wasm.ref.is_null(wasm.array.get(wasm.local.get(1, reftype.Params), wasm.i32.const(0), reftypeNull.Value)),
-								wasm.array.set(wasm.local.get(1, reftype.Params), wasm.i32.const(0), genConst(cg, 1n)),
-							),
-						),
-						wasm.block(null, [
-							wasm.block(null, []),
-						]),
-					]),
-				);
 				return assertEqualBins(
-					closure,
+					cg.codegenClosure(4n, [genConst(cg, 5n)], builder),
 					wasm.struct.new([
 						wasm.i32.const(4),
 						cg.codegenTuple([genConst(cg, 5n)]),
-						wasm.ref.func('func-0', wasm_func.type),
+						wasm.ref.func('func-0', new binaryen.Module.Function(cg.mod.functions.get('func-0')).type),
 					], cg.vm.heaptype.Closure),
 				);
 			});
