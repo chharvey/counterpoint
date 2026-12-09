@@ -97,7 +97,7 @@ export class AstNodeVisitorBuild extends AstNodeVisitor<void> {
 		const symbol: SymbolSchemaVar | undefined = stmt.assignee ? stmt.validator.getSymbol(stmt.id!) as SymbolSchemaVar : undefined;
 		const value:  OP.Value                    = stmt.assigned ? this.#exprVisitorBuild.visit(stmt.assigned) : new OP.MaybeNew(symbol!.type);
 		if (stmt.assignee) {
-			symbol!.irType = value.type;
+			symbol!.irType = value.type!;
 			if (symbol!.inEnv) {
 				stmt.builder.pushInstruction(new OP.Decl(OP.VarScope.GLOBAL, symbol!));
 				return stmt.builder.pushInstruction(new OP.Set(OP.VarScope.GLOBAL, symbol!, value));
@@ -143,7 +143,7 @@ export class AstNodeVisitorBuild extends AstNodeVisitor<void> {
 			} else {
 				value = new OP.MaybeNew(symbol.type);
 			}
-			symbol.irType = value.type;
+			symbol.irType = value.type!;
 
 			const local_idx: number | undefined = stmt.builder.locals  .entries().toArray().toReversed().find(([_, schema])   => schema === symbol)?.[0];
 			const param_idx: number | undefined = stmt.builder.params  .entries().toArray().toReversed().find(([_, [schema]]) => schema === symbol)?.[0];
@@ -159,7 +159,7 @@ export class AstNodeVisitorBuild extends AstNodeVisitor<void> {
 		} else if (stmt.assigned) {
 			assert_instanceof(stmt.assignee.accessor, EXPR.Expression);
 			const base_value:    OP.ValueTac = this.#exprVisitorBuild.visit(stmt.assignee.base).asTac(stmt.builder);
-			const base_typename: OP.TypeName = OP.ast_type_name(base_value.type);
+			const base_typename: OP.TypeName = OP.ast_type_name(base_value.type!);
 			assert.ok([OP.TypeName.LIST, OP.TypeName.DICT, OP.TypeName.SET, OP.TypeName.MAP].includes(base_typename), `Expected ${OP.TypeName[base_typename]} to be a dynamic collection.`);
 			return stmt.builder.pushInstruction(new OP.CollectionDynamicSet(
 				base_typename as OP.CollectionDynamicName,
@@ -291,7 +291,7 @@ export class AstNodeVisitorBuild extends AstNodeVisitor<void> {
 	public override visitStmtReturn(stmt: STMT.StatementReturn): void {
 		return stmt.builder.pushInstruction(new OP.Return(
 			!stmt.panic,
-			stmt.expression ? this.#exprVisitorBuild.visit(stmt.expression) : undefined,
+			stmt.expression ? this.#exprVisitorBuild.visit(stmt.expression) : new OP.NoValue(true),
 		));
 	}
 

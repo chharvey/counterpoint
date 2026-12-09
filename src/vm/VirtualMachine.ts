@@ -7,6 +7,7 @@ import {Record as VmRecord} from './classes/Record.ts';
 import {List} from './classes/List.ts';
 import {Dict} from './classes/Dict.ts';
 import {Map as VmMap} from './classes/Map.ts';
+import {Closure} from './classes/Closure.ts';
 import {Value} from './classes/Value.ts';
 import {Object as VmObject} from './classes/Object.ts';
 import {Class as VmClass} from './classes/Class.ts';
@@ -161,7 +162,7 @@ const TYPES: {
 	/* (type $Params ...) */
 	tb.setArrayType(
 		i_params,
-		tb.getTempRefType(tb.getTempHeapType(i_value), false),
+		tb.getTempRefType(tb.getTempHeapType(i_value), true),
 		binaryen.PackedType.notPacked,
 		true,
 	);
@@ -417,7 +418,7 @@ const TYPES: {
 			Case:      binaryen.getTypeFromHeapType(heaptypes[i_case],      true), // only used as the fields of `$MapArray`
 			Tuple:     binaryen.getTypeFromHeapType(heaptypes[i_tuple],     true), // only used as the fields of `$Signature` and `$Closure`
 			Params:    binaryen.getTypeFromHeapType(heaptypes[i_params],    true), // only used as the fields of `$Signature`
-			Value:     binaryen.getTypeFromHeapType(heaptypes[i_value],     true), // only used as the fields of `$ListArray`, `$Signature`, and `$Maybe`
+			Value:     binaryen.getTypeFromHeapType(heaptypes[i_value],     true), // only used as the fields of `$Params`, `$ListArray`, `$Signature`, and `$Maybe`
 			Class:     binaryen.getTypeFromHeapType(heaptypes[i_class],     true), // only used as the fields of `$Class`
 			Exception: binaryen.getTypeFromHeapType(heaptypes[i_exception], true), // only used as the fields of `$Signature`, `$Exception`, and `$Result`
 		},
@@ -452,6 +453,7 @@ export class VirtualMachine {
 	public readonly List     = new List(this);
 	public readonly Dict     = new Dict(this);
 	public readonly Map      = new VmMap(this);
+	public readonly Closure  = new Closure(this);
 	public readonly Value    = new Value(this);
 	public readonly Object   = new VmObject(this);
 	public readonly Class    = new VmClass(this);

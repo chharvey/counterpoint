@@ -24,7 +24,7 @@
 	(type $String (array (mut i32))) ;; mutable to allow construction of templates
 	(type $Tuple  (array (ref $Value)))
 	(type $Record (array (ref $Property)))
-	(type $Params (array (mut (ref $Value))))
+	(type $Params (array (mut (ref null $Value))))
 
 	;; mutable to allow reassigning array entries, nullable because array can be sparse
 	(type $ListArray (array (mut (ref null $Value))))
@@ -57,7 +57,7 @@
 		(field $arity i32)
 		;; captured variables
 		(field $captures (ref null $Tuple))
-		;; the runnable function
+		;; the callable function
 		(field $func (ref $Signature))
 	))
 

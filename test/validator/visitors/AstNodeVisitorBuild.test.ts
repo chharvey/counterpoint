@@ -11,6 +11,7 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 			assert.strictEqual(setupScript(`{
 				val e: float = 2.718;
 				e;
+				f.();
 				func f(): void { return; };
 			}`, {codegen: false}).builder.print(), xjs.String.dedent`
 				"block-0":
@@ -18,25 +19,10 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 					(LOCAL.DECL <float> e)
 					(LOCAL.SET e (FLOAT.CONST 2.718))
 					(DROP (LOCAL.GET e))
+					(DROP (CALL (GLOBAL.GET $0)))
 					(GLOBAL.SET $0 (FUNC.NEW f {${xjs.String.dedent`
 						"block-0":
-							(RETURN void nil)
-							(ENDPROGRAM)
-					`}}))
-					(ENDPROGRAM)
-			`.trim());
-		});
-		test.test('hoists function declarations.', {expectFailure: true}, () => {
-			assert.strictEqual(setupScript(`{
-				f.();
-				func f(): void { return; };
-			}`, {codegen: false}).builder.print(), xjs.String.dedent`
-				"block-0":
-					(LOCAL.DECL <Function> $0)
-					(DROP (CALL (LOCAL.GET $0)))
-					(LOCAL.SET $0 (FUNCTION f {${xjs.String.dedent`
-						"block-0":
-							(RETURN void nil)
+							(RETURN (VOID) nil)
 							(ENDPROGRAM)
 					`}}))
 					(ENDPROGRAM)
@@ -143,7 +129,7 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 							(LOCAL.DECL <int> $0)
 							(LOCAL.SET $0 (INT.ADD (INT.CONST 1) (INT.CONST 2)))
 							(DROP (ID (LOCAL.GET $0) (INT.CONST 3)))
-							(RETURN void nil)
+							(RETURN (VOID) nil)
 							(ENDPROGRAM)
 					`}}))
 					(ENDPROGRAM)
@@ -186,7 +172,7 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 						"block-0":
 							(DROP (INT.ADD (CAPT.GET x) (INT.CONST 10)))
 							(GLOBAL.SET y (FLOAT.CONST 5.2))
-							(RETURN void nil)
+							(RETURN (VOID) nil)
 							(ENDPROGRAM)
 					`}}))
 					(ENDPROGRAM)
@@ -222,7 +208,7 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 					(ENDPROGRAM)
 			`.trim());
 		});
-		test.test('nested captures.', {expectFailure: true}, () => {
+		test.test('nested captures.', () => {
 			assert.strictEqual(setupScript(`{
 				val x: str = "hello";
 				func outer() with (x): \\() => \\() => str {
@@ -235,18 +221,18 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 					return \\(): \\() => str => middle.();
 				}
 				outer.();
-			}`, {build: false}).builder.print(), xjs.String.dedent`
+			}`, {codegen: false}).builder.print(), xjs.String.dedent`
 				"block-0":
 					(GLOBAL.DECL <Function> $0)
 					(LOCAL.DECL <str> x)
 					(LOCAL.SET x (STR.CONST "hello"))
-					(GLOBAL.SET $0 (FUNC.NEW outer {${xjs.String.dedent`
+					(GLOBAL.SET $0 (FUNC.NEW outer (CAPTURES x) {${xjs.String.dedent`
 						"block-0":
 							(GLOBAL.DECL <Function> $0)
-							(GLOBAL.SET $0 (FUNC.NEW middle {${xjs.String.dedent`
+							(GLOBAL.SET $0 (FUNC.NEW middle (CAPTURES x) {${xjs.String.dedent`
 								"block-0":
 									(GLOBAL.DECL <Function> $0)
-									(GLOBAL.SET $0 (FUNC.NEW inner {${xjs.String.dedent`
+									(GLOBAL.SET $0 (FUNC.NEW inner (CAPTURES x) {${xjs.String.dedent`
 										"block-0":
 											(RETURN (CAPT.GET x) nil)
 											(ENDPROGRAM)
@@ -263,6 +249,36 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 									(RETURN (CALL (GLOBAL.GET $0)) nil)
 									(ENDPROGRAM)
 							`}}) nil)
+							(ENDPROGRAM)
+					`}}))
+					(DROP (CALL (GLOBAL.GET $0)))
+					(ENDPROGRAM)
+			`.trim());
+		});
+		test.test('forward references within function bodies.', () => {
+			assert.strictEqual(setupScript(`{
+				func z(): void {
+					x.();
+					return;
+				}
+				val y: int = 42;
+				func x() with (y): int => y + 1;
+				z.();
+			}`, {codegen: false}).builder.print(), xjs.String.dedent`
+				"block-0":
+					(GLOBAL.DECL <Function> $0)
+					(GLOBAL.DECL <Function> $1)
+					(GLOBAL.SET $0 (FUNC.NEW z {${xjs.String.dedent`
+						"block-0":
+							(DROP (CALL (GLOBAL.GET $1)))
+							(RETURN (VOID) nil)
+							(ENDPROGRAM)
+					`}}))
+					(LOCAL.DECL <int> y)
+					(LOCAL.SET y (INT.CONST 42))
+					(GLOBAL.SET $1 (FUNC.NEW x (CAPTURES y) {${xjs.String.dedent`
+						"block-0":
+							(RETURN (INT.ADD (CAPT.GET y) (INT.CONST 1)) nil)
 							(ENDPROGRAM)
 					`}}))
 					(DROP (CALL (GLOBAL.GET $0)))
@@ -286,7 +302,7 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 							(DROP (PARAM.GET foo))
 							(DROP (PARAM.GET bar))
 							(DROP (PARAM.GET qux))
-							(RETURN void nil)
+							(RETURN (VOID) nil)
 							(DROP (INT.CONST 42))
 							(ENDPROGRAM)
 					`}}))
@@ -313,7 +329,7 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 							(LOCAL.DECL <int> $1)
 							(LOCAL.SET $1 (INT.ADD (LOCAL.GET $0) (INT.CONST 1)))
 							(PARAM.SET qux (MAYBE.NEW (LOCAL.GET $1)))
-							(RETURN void nil)
+							(RETURN (VOID) nil)
 							(ENDPROGRAM)
 					`}}))
 					(ENDPROGRAM)
@@ -335,7 +351,7 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 							(PARAM.SET bar (INT.CONST 42))
 							(PARAM.SET qux (MAYBE.NEW (INT.CONST 43)))
 							(DROP (PARAM.GET foo))
-							(RETURN void nil)
+							(RETURN (VOID) nil)
 							(ENDPROGRAM)
 					`}}))
 					(ENDPROGRAM)
@@ -451,7 +467,7 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 					(ENDPROGRAM)
 			`.trim());
 		});
-		test.test('recursion.', {expectFailure: true}, () => {
+		test.test('recursion.', () => {
 			assert.strictEqual(setupScript(`{
 				func factorial(n: nat): nat {
 					return if n === +0 then +1 else n * factorial.(n - +1);

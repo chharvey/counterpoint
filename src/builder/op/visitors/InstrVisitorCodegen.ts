@@ -150,7 +150,7 @@ export class InstrVisitorCodegen extends InstrVisitor<binaryen.ExpressionRef /* 
 
 		switch (instr.name) {
 			case TypeName.LIST: {
-				switch (instr.source.type.constructor) {
+				switch (instr.source.type!.constructor) {
 					// List.<T>((t, t, t));
 					case TYPE.Tuple: {
 						return List.copyFromTuple(
@@ -180,7 +180,7 @@ export class InstrVisitorCodegen extends InstrVisitor<binaryen.ExpressionRef /* 
 				}
 			}
 			case TypeName.DICT: {
-				switch (instr.source.type.constructor) {
+				switch (instr.source.type!.constructor) {
 					// Dict.<T>(( (@a, t), (@b, t), (@c, t) ));
 					case TYPE.Tuple: {
 						return Dict.fillFromTuple(
@@ -233,7 +233,7 @@ export class InstrVisitorCodegen extends InstrVisitor<binaryen.ExpressionRef /* 
 				}
 			}
 			case TypeName.SET: {
-				switch (instr.source.type.constructor) {
+				switch (instr.source.type!.constructor) {
 					// Set.<T>((t, t, t));
 					case TYPE.Tuple: {
 						return VmMap.fillSetFromTuple(
@@ -263,7 +263,7 @@ export class InstrVisitorCodegen extends InstrVisitor<binaryen.ExpressionRef /* 
 				}
 			}
 			case TypeName.MAP: {
-				switch (instr.source.type.constructor) {
+				switch (instr.source.type!.constructor) {
 					// Map.<K, V>(( (k, v), (k, v), (k, v) ));
 					case TYPE.Tuple: {
 						return VmMap.fillFromTuple(
@@ -305,9 +305,7 @@ export class InstrVisitorCodegen extends InstrVisitor<binaryen.ExpressionRef /* 
 
 	@memoizePerCode
 	public override visitReturn(instr: Return): binaryen.ExpressionRef /* void */ {
-		const value: binaryen.ExpressionRef /* (ref $Value) */ = instr.value
-			? this.#valueVisitorCodegen.visit(instr.value)
-			: this.cg.vm.Value.VOID;
+		const value: binaryen.ExpressionRef /* (ref $Value) */ = this.#valueVisitorCodegen.visit(instr.value);
 
 		return this.wasm.return(this.wasm.tuple.make((instr.isReturn
 			? [value,                                   this.wasm.ref.null(this.heaptype.Exception)]

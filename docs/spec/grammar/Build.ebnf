@@ -60,7 +60,7 @@ DICT.GET([Value Value])           -> Value;
 SET.GET ([Value Value])           -> Value;
 MAP.GET ([Value Value])           -> Value;
 
-CALL([Value*]) -> Value;
+CALL([Value?*]) -> Value?;
 
 BOOL.FROM([Value])   -> Boolean;
 INT.FROM([Number])   -> Integer;
@@ -347,7 +347,7 @@ Build(SemanticExpressionCall ::= "Ok"   SemanticType* SemanticExpression__0 Sema
 
 Build(SemanticExpressionCall ::= (SemanticExpression__0 =:= SemanticExpressionVariable[id in SemanticDeclarationFunction[id]]) SemanticType* SemanticPropertyType* SemanticExpression__1* SemanticProperty*) :=
 	(CALL [
-		(GET ‹temp_id›)
+		(GLOBAL.GET ‹temp_id›)
 		`...SemanticExpression__1*.map(Build)`
 		`...(SemanticProperty ::= SemanticKey SemanticExpression__2)*.map(Build(SemanticExpression__2))`
 	])
@@ -355,8 +355,8 @@ Build(SemanticExpressionCall ::= (SemanticExpression__0 =:= SemanticExpressionVa
 Build(SemanticExpressionCall ::= SemanticExpression__0 SemanticType* SemanticPropertyType* SemanticExpression__1* SemanticProperty*) :=
 	(CALL [
 		`Build(SemanticExpression__0)`
-		`...SemanticExpression__1*.map(Build)`
-		`...(SemanticProperty ::= SemanticKey SemanticExpression__2)*.map(Build(SemanticExpression__2))`
+		`...SemanticExpression__1*.map(Build).padEnd(nil)`
+		`...(SemanticProperty ::= SemanticKey SemanticExpression__2)*.map(Build(SemanticExpression__2)).sort().pad(nil)`
 	])
 ;
 
@@ -661,7 +661,7 @@ Build(SemanticStatementBreak[skip=false] stmt) := [ (GOTO "endwhile") ];
 Build(SemanticStatementBreak[skip=true]  stmt) := [ (GOTO "while") ];
 
 Build(SemanticStatementReturn[panic=false] ::= ()) := [
-	(RETURN "void" nil)
+	(RETURN (VOID) nil)
 ];
 Build(SemanticStatementReturn[panic=false] ::= SemanticExpression) := [
 	(RETURN `Build(SemanticExpression)` nil)

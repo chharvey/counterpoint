@@ -51,9 +51,10 @@ import {memoizePerCode} from './decorators.ts';
  * Returns a Binaryen expression of type `(ref $Value)`.
  */
 export class ValueVisitorCodegen extends ValueVisitor<binaryen.ExpressionRef /* (ref $Value) */> {
-	private readonly wasm:     binaryen.ExpressionBuilder;
-	private readonly heaptype: VirtualMachine['heaptype'];
-	private readonly reftype:  VirtualMachine['reftype'];
+	private readonly wasm:        binaryen.ExpressionBuilder;
+	private readonly heaptype:    VirtualMachine['heaptype'];
+	private readonly reftype:     VirtualMachine['reftype'];
+	private readonly reftypeNull: VirtualMachine['reftypeNull'];
 
 
 	public constructor(private readonly cg: CodeGenerator) {
@@ -61,6 +62,7 @@ export class ValueVisitorCodegen extends ValueVisitor<binaryen.ExpressionRef /* 
 		this.wasm        = cg.wasm;
 		this.heaptype    = cg.vm.heaptype;
 		this.reftype     = cg.vm.reftype;
+		this.reftypeNull = cg.vm.reftypeNull;
 	}
 
 
@@ -109,11 +111,13 @@ export class ValueVisitorCodegen extends ValueVisitor<binaryen.ExpressionRef /* 
 				return this.cg.getLocalOrThrow(val.target).get();
 			}
 			case VarScope.PARAM: {
-				return this.wasm.array.get(
+				// We can cast to non-null because by the time `(PARAM.GET)` is used,
+				// the null entry will have been populated by the parameter’s default value.
+				return this.wasm.ref.as_non_null(this.wasm.array.get(
 					this.wasm.local.get(1, this.reftype.Params),
 					this.wasm.i32.const(Number(val.index)),
 					this.reftype.Value,
-				);
+				));
 			}
 			case VarScope.CAPT: {
 				return this.wasm.array.get(
@@ -322,8 +326,23 @@ export class ValueVisitorCodegen extends ValueVisitor<binaryen.ExpressionRef /* 
 
 	@memoizePerCode
 	public override visitCall(val: Call): binaryen.ExpressionRef /* (ref $Value) */ {
-		val;
-		throw new Error('`ValueVisitorCodegen#visitCall` is not yet supported.');
+		const {wasm, vm: {heaptype, reftype, Closure, Value: VmValue}} = this.cg;
+
+		const args: (binaryen.ExpressionRef /* (ref null $Value) */)[] = val.args.map((arg) => arg ? this.visit(arg) : wasm.ref.null(heaptype.Value));
+
+		const result: Local = this.cg.newLocal(Closure.call(
+			VmValue.asClosure(this.visit(val.callable)),
+			args.length ? this.wasm.array.new_fixed(heaptype.Params, args) : wasm.ref.null(heaptype.Params),
+		));
+
+		return wasm.block(null, [
+			result.set(),
+			wasm.if(
+				wasm.ref.is_null(wasm.tuple.extract(result.get(), 1)),
+				wasm.ref.as_non_null(wasm.tuple.extract(result.get(), 0)),
+				wasm.return(result.get()),
+			),
+		], reftype.Value);
 	}
 
 	@memoizePerCode

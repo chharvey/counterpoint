@@ -60,7 +60,7 @@ export class ExprVisitorBuild extends EXPR.ExprVisitor<OP.Value> {
 
 	@memoizePerNode
 	public override visitVariable(expr: EXPR.Variable): OP.Value {
-		const symbol = expr.validator.getSymbol(expr.id) as SymbolSchemaVar | SymbolSchemaFunc | SymbolSchemaClass;
+		const symbol = expr.validator.getSymbol(expr.id) as SymbolSchemaVar | SymbolSchemaClass; // `this.visitCall` never calls this method, so it will never be a `SymbolSchemaFunc`
 
 		if (symbol instanceof SymbolSchemaFunc) {
 			return new OP.NoValue(); // not used in `this.visitCall`
@@ -240,13 +240,23 @@ export class ExprVisitorBuild extends EXPR.ExprVisitor<OP.Value> {
 		}
 
 		const symbol: SymbolSchema | undefined = expr.base instanceof EXPR.Variable ? expr.validator.getSymbol(expr.base.id) : undefined;
+
+		// evaluates the args in source order before sending them to the call
+		const argsPosit: readonly OP.ValueTac[]           = expr.exprargsPosit.map((arg) => this.visit(arg).asTac(expr.builder));
+		const argsNamed: ReadonlyMap<bigint, OP.ValueTac> = new Map(expr.exprargsNamed.map(({key, val}) => [key.id, this.visit(val).asTac(expr.builder)]));
+
 		return new OP.Call(
 			symbol instanceof SymbolSchemaFunc
-				? new OP.Get(OP.VarScope.LOCAL, expr.builder.getFunc(symbol.id, expr.overloadMatch!)!)
+				? new OP.Get(OP.VarScope.GLOBAL, expr.builder.getFunc(symbol.id, expr.overloadMatch!)!)
 				: this.visit(expr.base).asTac(expr.builder),
-			expr.exprargsPosit.map((arg) => this.visit(arg).asTac(expr.builder)),
-			new Map(expr.exprargsNamed.map(({key, val}) => [key.id, this.visit(val).asTac(expr.builder)])),
-			expr.type ?? TYPE.ANYTHING, // FIXME: function call expression may be void; allow OP.Value to take void type
+			symbol instanceof SymbolSchemaFunc ? [
+				...expr.overloadMatch!.typeargParamsPosit.typeargs          .map((_, i)  => argsPosit.at(i)),
+				...expr.overloadMatch!.typeargParamsNamed.typeargs.entries().map(([idx]) => argsNamed.get(idx)),
+			] : [
+				...argsPosit,
+				...argsNamed.values(),
+			],
+			expr.type,
 		);
 	}
 
@@ -277,7 +287,7 @@ export class ExprVisitorBuild extends EXPR.ExprVisitor<OP.Value> {
 			case Operator.CAST: {
 				return OP.conditional_expression(
 					expr.builder,
-					expr.type!.union(v0.type), // allow invalid type-casting; in that case condition will be false anyway
+					expr.type!.union(v0.type!), // allow invalid type-casting; in that case condition will be false anyway
 					is_instance,
 					() => v0,
 					() => new OP.NoValue(),
@@ -453,7 +463,7 @@ export class ExprVisitorBuild extends EXPR.ExprVisitor<OP.Value> {
 			}
 			default: {
 				assert_instanceof(access.accessor, EXPR.Expression);
-				const base_typename: OP.TypeName = OP.ast_type_name(base_val.type);
+				const base_typename: OP.TypeName = OP.ast_type_name(base_val.type!);
 				assert.ok([OP.TypeName.LIST, OP.TypeName.DICT, OP.TypeName.SET, OP.TypeName.MAP].includes(base_typename), 'Expected base to be a List, Dict, Set, or Map.');
 				return new OP.CollectionDynamicGet(
 					base_typename as OP.CollectionDynamicName,

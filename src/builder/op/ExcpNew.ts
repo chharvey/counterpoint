@@ -7,6 +7,9 @@ import type {ValueTac} from './ValueTac.ts';
 
 /** Create an Exception. */
 export class ExcpNew extends Value {
+	declare public readonly type: typeof TYPE.EXCP;
+
+
 	public constructor(
 		public readonly message: ValueTac,
 		public readonly cause?:  ValueTac,

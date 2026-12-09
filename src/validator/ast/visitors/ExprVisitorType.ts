@@ -84,7 +84,7 @@ export class ExprVisitorType extends EXPR.ExprVisitor<TYPE.Type | null> {
 		if (symbol instanceof SymbolSchemaVar) {
 			return symbol.isUninitialized ? new TYPE.Maybe(symbol.type) : symbol.type;
 		} else if (symbol instanceof SymbolSchemaFunc) {
-			return TYPE.NOTHING; // not used in `this.visitCall`
+			return TYPE.NOTHING; // called in `AstNodeVisitorTypeCheck#visitVariable`, but not in `this.visitCall`
 		} else {
 			assert_instanceof(symbol, SymbolSchemaClass);
 			return TYPE.CLASS;
@@ -222,7 +222,7 @@ export class ExprVisitorType extends EXPR.ExprVisitor<TYPE.Type | null> {
 	public override visitCall(expr: EXPR.Call): TYPE.Type | null {
 		const symbol: SymbolSchema | undefined = expr.base instanceof EXPR.Variable ? expr.validator.getSymbol(expr.base.id) : undefined;
 		const base_types: readonly TYPE.Type[] = (
-			symbol instanceof SymbolSchemaFunc  ? [...symbol.types.values()] :
+			symbol instanceof SymbolSchemaFunc  ? symbol.types.values().toArray() :
 			symbol instanceof SymbolSchemaClass ? symbol.classSignature.overloads ? (() => {
 				const generic_args: GenericArgs = this.#typeVisitorTypevalue.checkGenericArgs(expr, symbol.classSignature.genericParams);
 				let return_type: TYPE.Type = symbol.classSignature.returnType(generic_args);
@@ -609,13 +609,13 @@ export class ExprVisitorType extends EXPR.ExprVisitor<TYPE.Type | null> {
 					optional: param.optional,
 				},
 			]))),
-			node.returnType ? this.#typeVisitorTypevalue.visit(node.returnType) : undefined,
+			node.returnType && this.#typeVisitorTypevalue.visit(node.returnType),
 		);
 	}
 
 	#typeFunctionCall(call: EXPR.Call, t: TYPE.Function): TYPE.Type | null | Error {
-		const expected_posit = {min: t.typeargParamsPosit.minCount, max: BigInt(t.typeargParamsPosit.typeargs.length)} as const;
-		const expected_named = {min: t.typeargParamsNamed.minCount, max: BigInt(t.typeargParamsNamed.typeargs.size)}   as const;
+		const expected_posit = {min: t.typeargParamsPosit.minCount, max: t.typeargParamsPosit.maxCount} as const;
+		const expected_named = {min: t.typeargParamsNamed.minCount, max: t.typeargParamsNamed.maxCount} as const;
 		const actual_posit: bigint = BigInt(call.exprargsPosit.length);
 		const actual_named: bigint = BigInt(call.exprargsNamed.length);
 

@@ -50,12 +50,12 @@ export type OpCodeBin = (
 /** A binary operation of 2 values. */
 export class Binop extends Value {
 	public constructor(
-		public readonly operator: OpCodeBin,
-		public readonly operand0: ValueTac,
-		public readonly operand1: ValueTac,
-		typ: TYPE.Type,
+		public          readonly operator: OpCodeBin,
+		public          readonly operand0: ValueTac,
+		public          readonly operand1: ValueTac,
+		public override readonly type:     TYPE.Type,
 	) {
-		super(operator, typ);
+		super(operator, type);
 	}
 
 	public override toString(): string {

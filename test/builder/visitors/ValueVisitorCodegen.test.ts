@@ -106,7 +106,7 @@ test.suite('ValueVisitorCodegen#visit', () => {
 				assertEqualBins(actuals[1], expecteds[1]);
 			});
 		});
-		test.test('parameters return (array.get (local.get 1) (i32.const)).', () => {
+		test.test('parameters return (ref.as_non_null (array.get (local.get 1) (i32.const))).', () => {
 			const {stmts, cg: {vm: {reftype}}, wasm, visitors: {codegen: {value: VISITOR}}} = setupScript(`{
 				func f(foo: int, bar?: int = 41, $qux?: int, delta= diz?: int = 42): void {
 					foo;
@@ -118,11 +118,11 @@ test.suite('ValueVisitorCodegen#visit', () => {
 			}`, {codegen: false});
 			return assertEqualBins(
 				(stmts[0] as AST.STMT.DeclarationFunction).builder.instructions.slice(0, 4).map((instr) => VISITOR.visit((instr as OP.Drop).value)),
-				[0, 1, 2, 3].map((i) => wasm.array.get(
+				[0, 1, 2, 3].map((i) => wasm.ref.as_non_null(wasm.array.get(
 					wasm.local.get(1, reftype.Params),
 					wasm.i32.const(i),
 					reftype.Value,
-				)),
+				))),
 			);
 		});
 		test.test('core lib classes return (global.get).', () => {
@@ -799,6 +799,200 @@ test.suite('ValueVisitorCodegen#visit', () => {
 					map_cast,
 					genConst(cg, 3.3),
 				)),
+			]);
+		});
+	});
+
+
+	test.suite('Call', () => {
+		test.test('produces a value or a (return) containing a value–exception pair.', () => {
+			const {builder, cg, wasm, visitors} = setupScript(`{
+				func dub(x: int): int => x * 2;
+				func crash(): nothing {
+					panic Exception.("err");
+				}
+				func noop(): void {
+					return;
+				}
+				dub.(42) + crash.();
+				noop.();
+			}`);
+			const {heaptype, reftype, reftypeNull, Closure, Value} = cg.vm;
+
+			const fn0_return_v_get: binaryen.ExpressionRef /* (ref null $Value) (ref null $Exception) */ = wasm.local.get(1, binaryen.createType([reftypeNull.Value, reftypeNull.Exception]));
+			const v0_returned_get:  binaryen.ExpressionRef /* (ref null $Value) */                       = wasm.tuple.extract(fn0_return_v_get, 0);
+			const v0_panicked_get:  binaryen.ExpressionRef /* (ref null $Value) */                       = wasm.tuple.extract(fn0_return_v_get, 1);
+
+			const fn1_return_v_get: binaryen.ExpressionRef /* (ref null $Value) (ref null $Exception) */ = wasm.local.get(3, binaryen.createType([reftypeNull.Value, reftypeNull.Exception]));
+			const v1_returned_get:  binaryen.ExpressionRef /* (ref null $Value) */                       = wasm.tuple.extract(fn1_return_v_get, 0);
+			const v1_panicked_get:  binaryen.ExpressionRef /* (ref null $Value) */                       = wasm.tuple.extract(fn1_return_v_get, 1);
+
+			const fn2_return_v_get: binaryen.ExpressionRef /* (ref null $Value) (ref null $Exception) */ = wasm.local.get(4, binaryen.createType([reftypeNull.Value, reftypeNull.Exception]));
+			const v2_returned_get:  binaryen.ExpressionRef /* (ref null $Value) */                       = wasm.tuple.extract(fn2_return_v_get, 0);
+			const v2_panicked_get:  binaryen.ExpressionRef /* (ref null $Value) */                       = wasm.tuple.extract(fn2_return_v_get, 1);
+
+			const null_params: binaryen.ExpressionRef /* (ref null $Params) */ = wasm.ref.null(heaptype.Params);
+			return assertEqualBins([7, 9, 11].map((i) => visitors.codegen.instr.visit(builder.instructions[i])), [
+				wasm.local.set(0, wasm.block(null, [
+					wasm.local.set(1, Closure.call(
+						Value.asClosure(wasm.global.get('$0', reftype.Value)),
+						wasm.array.new_fixed(heaptype.Params, [genConst(cg, 42n)]),
+					)),
+					wasm.if(
+						wasm.ref.is_null(v0_panicked_get),
+						wasm.ref.as_non_null(v0_returned_get),
+						wasm.return(fn0_return_v_get),
+					),
+				], reftype.Value)),
+				wasm.local.set(2, wasm.block(null, [
+					wasm.local.set(3, Closure.call(
+						Value.asClosure(wasm.global.get('$1', reftype.Value)),
+						null_params,
+					)),
+					wasm.if(
+						wasm.ref.is_null(v1_panicked_get),
+						wasm.ref.as_non_null(v1_returned_get),
+						wasm.return(fn1_return_v_get),
+					),
+				], reftype.Value)),
+				wasm.drop(wasm.block(null, [
+					wasm.local.set(4, Closure.call(
+						Value.asClosure(wasm.global.get('$2', reftype.Value)),
+						null_params,
+					)),
+					wasm.if(
+						wasm.ref.is_null(v2_panicked_get),
+						wasm.ref.as_non_null(v2_returned_get),
+						wasm.return(fn2_return_v_get),
+					),
+				], reftype.Value)),
+			]);
+		});
+		test.test('calls hoisted function.', () => {
+			const {builder, cg, wasm, visitors} = setupScript(`{
+				noop.();
+				func noop(): void {
+					return;
+				}
+			}`);
+			const {heaptype, reftype, reftypeNull, Closure, Value} = cg.vm;
+
+			const fn_return_v_get: binaryen.ExpressionRef /* (ref null $Value) (ref null $Exception) */ = wasm.local.get(0, binaryen.createType([reftypeNull.Value, reftypeNull.Exception]));
+			const v_returned_get:  binaryen.ExpressionRef /* (ref null $Value) */                       = wasm.tuple.extract(fn_return_v_get, 0);
+			const v_panicked_get:  binaryen.ExpressionRef /* (ref null $Value) */                       = wasm.tuple.extract(fn_return_v_get, 1);
+
+			const null_params: binaryen.ExpressionRef /* (ref null $Params) */ = wasm.ref.null(heaptype.Params);
+			return assertEqualBins(visitors.codegen.instr.visit(builder.instructions[1]), wasm.drop(wasm.block(null, [
+				wasm.local.set(0, Closure.call(
+					Value.asClosure(wasm.global.get('$0', reftype.Value)),
+					null_params,
+				)),
+				wasm.if(
+					wasm.ref.is_null(v_panicked_get),
+					wasm.ref.as_non_null(v_returned_get),
+					wasm.return(fn_return_v_get),
+				),
+			], reftype.Value)));
+		});
+		test.test('hoisted overloads.', () => {
+			const {builder, cg, wasm, visitors} = setupScript(`{
+				dub.(42);
+				dub.(4.2);
+				func dub(x: int): int => x * 2;
+				func dub(y: float): float => y * 2.0;
+			}`);
+			const {heaptype, reftype, reftypeNull, Closure, Value} = cg.vm;
+
+			const fn0_return_v_get: binaryen.ExpressionRef /* (ref null $Value) (ref null $Exception) */ = wasm.local.get(0, binaryen.createType([reftypeNull.Value, reftypeNull.Exception]));
+			const v0_returned_get:  binaryen.ExpressionRef /* (ref null $Value) */                       = wasm.tuple.extract(fn0_return_v_get, 0);
+			const v0_panicked_get:  binaryen.ExpressionRef /* (ref null $Value) */                       = wasm.tuple.extract(fn0_return_v_get, 1);
+
+			const fn1_return_v_get: binaryen.ExpressionRef /* (ref null $Value) (ref null $Exception) */ = wasm.local.get(1, binaryen.createType([reftypeNull.Value, reftypeNull.Exception]));
+			const v1_returned_get:  binaryen.ExpressionRef /* (ref null $Value) */                       = wasm.tuple.extract(fn1_return_v_get, 0);
+			const v1_panicked_get:  binaryen.ExpressionRef /* (ref null $Value) */                       = wasm.tuple.extract(fn1_return_v_get, 1);
+
+			return assertEqualBins(builder.instructions.slice(2, 4).map((instr) => visitors.codegen.instr.visit(instr)), [
+				wasm.drop(wasm.block(null, [
+					wasm.local.set(0, Closure.call(
+						Value.asClosure(wasm.global.get('$0', reftype.Value)),
+						wasm.array.new_fixed(heaptype.Params, [genConst(cg, 42n)]),
+					)),
+					wasm.if(
+						wasm.ref.is_null(v0_panicked_get),
+						wasm.ref.as_non_null(v0_returned_get),
+						wasm.return(fn0_return_v_get),
+					),
+				], reftype.Value)),
+				wasm.drop(wasm.block(null, [
+					wasm.local.set(1, Closure.call(
+						Value.asClosure(wasm.global.get('$1', reftype.Value)),
+						wasm.array.new_fixed(heaptype.Params, [genConst(cg, 4.2)]),
+					)),
+					wasm.if(
+						wasm.ref.is_null(v1_panicked_get),
+						wasm.ref.as_non_null(v1_returned_get),
+						wasm.return(fn1_return_v_get),
+					),
+				], reftype.Value)),
+			]);
+		});
+		test.test('named arguments.', () => {
+			const {builder, cg, wasm, visitors} = setupScript(`{
+				func sub($x: int, $y: int): int => x - y;
+				sub.(y= 42 * 10, x= 420 / 10);
+			}`);
+			const {heaptype, reftype, reftypeNull, Closure, Value, op} = cg.vm;
+
+			const fn_return_v_get: binaryen.ExpressionRef /* (ref null $Value) (ref null $Exception) */ = wasm.local.get(2, binaryen.createType([reftypeNull.Value, reftypeNull.Exception]));
+			const v_returned_get:  binaryen.ExpressionRef /* (ref null $Value) */                       = wasm.tuple.extract(fn_return_v_get, 0);
+			const v_panicked_get:  binaryen.ExpressionRef /* (ref null $Value) */                       = wasm.tuple.extract(fn_return_v_get, 1);
+
+			const default_value: binaryen.ExpressionRef /* (ref $Value) */ = wasm.struct.new_default(heaptype.Value);
+			return assertEqualBins(builder.instructions.slice(2).map((instr) => visitors.codegen.instr.visit(instr)), [
+				wasm.local.set(0, default_value),
+				wasm.local.set(0, op.intMul(genConst(cg, 42n), genConst(cg, 10n))),
+				wasm.local.set(1, default_value),
+				wasm.local.set(1, op.intDiv(genConst(cg, 420n), genConst(cg, 10n))),
+				wasm.drop(wasm.block(null, [
+					wasm.local.set(2, Closure.call(
+						Value.asClosure(wasm.global.get('$0', reftype.Value)),
+						wasm.array.new_fixed(heaptype.Params, [wasm.local.get(1, reftype.Value), wasm.local.get(0, reftype.Value)]),
+					)),
+					wasm.if(
+						wasm.ref.is_null(v_panicked_get),
+						wasm.ref.as_non_null(v_returned_get),
+						wasm.return(fn_return_v_get),
+					),
+				], reftype.Value)),
+			]);
+		});
+		test.test('optional arguments.', () => {
+			const {builder, cg, cg: {vm: {heaptype, reftype, reftypeNull, Closure, Value}}, wasm, visitors} = setupScript(`{
+				func add(a: int, b?: int = 1, $c?: int = 2, $d: int): int => a + b + c + d;
+				add.(100, d= 104);
+			}`);
+
+			const fn_return_v_get: binaryen.ExpressionRef /* (ref null $Value) (ref null $Exception) */ = wasm.local.get(0, binaryen.createType([reftypeNull.Value, reftypeNull.Exception]));
+			const v_returned_get:  binaryen.ExpressionRef /* (ref null $Value) */                       = wasm.tuple.extract(fn_return_v_get, 0);
+			const v_panicked_get:  binaryen.ExpressionRef /* (ref null $Value) */                       = wasm.tuple.extract(fn_return_v_get, 1);
+
+			return assertEqualBins(builder.instructions.slice(2).map((instr) => visitors.codegen.instr.visit(instr)), [
+				wasm.drop(wasm.block(null, [
+					wasm.local.set(0, Closure.call(
+						Value.asClosure(wasm.global.get('$0', reftype.Value)),
+						wasm.array.new_fixed(heaptype.Params, [
+							genConst(cg, 100n),
+							wasm.ref.null(heaptype.Value),
+							wasm.ref.null(heaptype.Value),
+							genConst(cg, 104n),
+						]),
+					)),
+					wasm.if(
+						wasm.ref.is_null(v_panicked_get),
+						wasm.ref.as_non_null(v_returned_get),
+						wasm.return(fn_return_v_get),
+					),
+				], reftype.Value)),
 			]);
 		});
 	});

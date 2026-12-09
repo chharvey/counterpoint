@@ -15,8 +15,8 @@ Codegen((STR.CONST `v`)) := (call $Value.from-string
 );
 
 Codegen((LOCAL.GET  `id`)) := (local.get `id`);
-Codegen((PARAM.GET  `id`)) := (array.get $Params (local.get $params)   ‹index›);
-Codegen((CAPT.GET   `id`)) := (array.get $Tuple  (local.get $captures) ‹index›);
+Codegen((PARAM.GET  `id`)) := (ref.as_non_null (array.get $Params (local.get $params) ‹index›));
+Codegen((CAPT.GET   `id`)) := (array.get $Tuple (local.get $captures) ‹index›);
 Codegen((GLOBAL.GET `id`)) := (global.get `id`);
 
 Codegen((STR.TEMPLATE `strings`)) := (block (result (ref $Value))
@@ -226,7 +226,28 @@ Codegen((MAP.GET `obj` `accessor`)) := (call $Map.get
 	`Codegen(accessor)`
 );
 
-// Codegen((CALL `callable` `args`));
+Codegen((CALL `callable`)) := (block (result (ref $Value))
+	(local.set $v-returned (local.set $v-panicked (call $Closure.call
+		(call $Value.as-closure `Codegen(callable)`)
+		(ref.null $Params)
+	)))
+	(if (result (ref $Value))
+		(ref.is_null (local.get $v-panicked))
+		(then (ref.as_non_null (local.get $v-returned)))
+		(else (return (local.get $v-returned) (local.get $v-panicked)))
+	)
+);
+Codegen((CALL `callable` `args`)) := (block (result (ref $Value))
+	(local.set $v-returned (local.set $v-panicked (call $Closure.call
+		(call $Value.as-closure `Codegen(callable)`)
+		(array.new_fixed $Params `args.map(Or(Codegen, "(ref.null $Value)"))`)
+	)))
+	(if (result (ref $Value))
+		(ref.is_null (local.get $v-panicked))
+		(then (ref.as_non_null (local.get $v-returned)))
+		(else (return (local.get $v-returned) (local.get $v-panicked)))
+	)
+);
 
 Codegen((BOOL.FROM  `v`)) := (call $op:not (call $op:not `Codegen(v)`));
 Codegen((INT.FROM   `v`)) := (call $op:to-int   `Codegen(v)`);
@@ -434,6 +455,6 @@ Codegen((MAP.COPY `dest` `src:Map`)) := (call $Map.copy-from-map
 	(call $value.as-map `Codegen(src)`)
 );
 
-Codegen((RETURN "void"  nil))    := (return (global.get $Value.VOID) (ref.null $Exception));
+Codegen((RETURN (VOID)  nil))    := (return (global.get $Value.VOID) (ref.null $Exception));
 Codegen((RETURN `value` nil))    := (return `Codegen(value)`         (ref.null $Exception));
 Codegen((RETURN nil     `excp`)) := (return (ref.null $Value)        (ref.cast (ref $Exception) `Codegen(excp)`));

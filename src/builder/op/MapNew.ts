@@ -8,10 +8,10 @@ import type {ValueTac} from './ValueTac.ts';
 /** Create a Map. */
 export class MapNew extends Value {
 	public constructor(
-		public readonly cases: ReadonlyMap<ValueTac, ValueTac>,
-		typ: TYPE.Type,
+		public          readonly cases: ReadonlyMap<ValueTac, ValueTac>,
+		public override readonly type:  TYPE.Type,
 	) {
-		super(OpCode.MAP_NEW, typ);
+		super(OpCode.MAP_NEW, type);
 	}
 
 	public override toString(): string {

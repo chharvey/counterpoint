@@ -9,11 +9,11 @@ import type {ValueTac} from './ValueTac.ts';
 /** Read an entry of a record. */
 export class RecordGet extends Value {
 	public constructor(
-		public readonly record:   ValueTac,
-		public readonly accessor: bigint,
-		entry_type: TYPE.Type,
+		public          readonly record:   ValueTac,
+		public          readonly accessor: bigint,
+		public override readonly type:     TYPE.Type,
 	) {
-		super(OpCode.RECORD_GET, entry_type);
+		super(OpCode.RECORD_GET, type);
 	}
 
 	public override toString(): string {

@@ -103,8 +103,10 @@ export class Program {
 			cg.vm.List     .funcImportDataMap,
 			cg.vm.Dict     .funcImportDataMap,
 			cg.vm.Map      .funcImportDataMap,
+			cg.vm.Closure  .funcImportDataMap,
 			cg.vm.Value    .funcImportDataMap,
 			cg.vm.Object   .funcImportDataMap,
+			cg.vm.Class    .funcImportDataMap,
 			cg.vm.op       .funcImportDataMap,
 		].forEach((datamap) => datamap.forEach((data, export_name) => (
 			this.#mod.imports.addFunction(data.name, extern_mod_name, export_name, data.param, data.result)
