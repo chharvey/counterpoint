@@ -215,9 +215,9 @@ test.suite('ValueVisitorInterpret#visit', () => {
 		/** The class named `Class` — it has a null `class_` field. */
 		const the_class_class = new OP.ObjectNew(true);
 		/** The class named `Object` — its `class_` field points to the class named `Class`. */
-		const the_object_class = new OP.ObjectNew(true, the_class_class);
+		const the_object_class = new OP.ObjectNew(true, the_class_class.asTac(builder));
 		/** A new Object instance — its `class_` field points to the class named `Object`. */
-		const new_object = new OP.ObjectNew(false, the_object_class);
+		const new_object = new OP.ObjectNew(false, the_object_class.asTac(builder));
 
 		builder.pushInstruction(new OP.Drop(the_class_class));
 		builder.pushInstruction(new OP.Drop(the_object_class));
@@ -260,10 +260,20 @@ test.suite('ValueVisitorInterpret#visit', () => {
 
 
 	test.test('ResultNew', () => {
-		const VISITOR = new OP.ValueVisitorInterpret(new Interpreter());
+		const builder = new Builder();
+		const interp  = new Interpreter();
+		const VISITOR = new OP.ValueVisitorInterpret(interp);
+
+		const result_arguments: readonly OP.ValueTac[] = [
+			new OP.ExcpNew(new OP.Const(new VALUE.String('message'))).asTac(builder),
+			new OP.Const(new VALUE.Integer(42n)),
+		];
+		const code_visitor = new OP.OpcodeVisitorInterpret(interp);
+		builder.instructions.forEach((instr) => code_visitor.visit(instr));
+
 		return assert_equal_values([
-			new OP.ResultNew(false, TYPE.INT, TYPE.EXCP, new OP.ExcpNew(new OP.Const(new VALUE.String('message')))),
-			new OP.ResultNew(true,  TYPE.INT, TYPE.EXCP, new OP.Const(new VALUE.Integer(42n))),
+			new OP.ResultNew(false, TYPE.INT, TYPE.EXCP, result_arguments[0]),
+			new OP.ResultNew(true,  TYPE.INT, TYPE.EXCP, result_arguments[1]),
 		].map((opcode) => VISITOR.visit(opcode)), [
 			new VALUE.Fail(TYPE.INT, new VALUE.Exception(new VALUE.String('message'))),
 			new VALUE.Ok(new VALUE.Integer(42n)),
@@ -273,8 +283,14 @@ test.suite('ValueVisitorInterpret#visit', () => {
 
 	test.test('TupleHas', () => {
 		// there exists no syntax for Tuple has, so constructing it manually
-		const tuple: OP.Value = new AST.ExprVisitorBuild().visit(AST.EXPR.Tuple.fromSource('(10, 20)'));
-		const VISITOR         = new OP.ValueVisitorInterpret(new Interpreter());
+		const builder = new Builder();
+		const interp  = new Interpreter();
+		const VISITOR = new OP.ValueVisitorInterpret(interp);
+
+		const tuple: OP.ValueTac = new AST.ExprVisitorBuild().visit(AST.EXPR.Tuple.fromSource('(10, 20)')).asTac(builder);
+		const code_visitor = new OP.OpcodeVisitorInterpret(interp);
+		builder.instructions.forEach((instr) => code_visitor.visit(instr));
+
 		return assert_equal_values(new Map<VALUE.Value, VALUE.Boolean>([
 			[VISITOR.visit(new OP.TupleHas(tuple, 1n)), VALUE.TRUE],
 			[VISITOR.visit(new OP.TupleHas(tuple, 2n)), VALUE.FALSE],
@@ -284,8 +300,14 @@ test.suite('ValueVisitorInterpret#visit', () => {
 
 	test.test('RecordHas', () => {
 		// there exists no syntax for Record has, so constructing it manually
-		const record: OP.Value = new AST.ExprVisitorBuild().visit(AST.EXPR.Record.fromSource('(a= 10, c= 20)'));
-		const VISITOR          = new OP.ValueVisitorInterpret(new Interpreter());
+		const builder = new Builder();
+		const interp  = new Interpreter();
+		const VISITOR = new OP.ValueVisitorInterpret(interp);
+
+		const record: OP.ValueTac = new AST.ExprVisitorBuild().visit(AST.EXPR.Record.fromSource('(a= 10, c= 20)')).asTac(builder);
+		const code_visitor = new OP.OpcodeVisitorInterpret(interp);
+		builder.instructions.forEach((instr) => code_visitor.visit(instr));
+
 		return assert_equal_values(new Map<VALUE.Value, VALUE.Boolean>([
 			[VISITOR.visit(new OP.RecordHas(record, {keyid: Validator.keyId('a'), keysrc: 'a'})), VALUE.TRUE],
 			[VISITOR.visit(new OP.RecordHas(record, {keyid: Validator.keyId('b'), keysrc: 'b'})), VALUE.FALSE],

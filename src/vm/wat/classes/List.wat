@@ -30,7 +30,7 @@
 
 
 ;; NOTE: will be called by the CPL `List` class’s methods.
-(func $Dict.has-index (param $list (ref $List)) (param $index i32) (result i32)
+(func $List.has-index (param $list (ref $List)) (param $index i32) (result i32)
 	(i32.lt_u (local.get $index) (call $List.count (local.get $list)))
 )
 

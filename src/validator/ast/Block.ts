@@ -12,7 +12,6 @@ import type {SyntaxNodeFamily} from '../utils-private.ts';
 import {
 	Goal,
 	type STMT,
-	EXPR,
 } from './index.ts';
 import {AstNode} from './AstNode.ts';
 import {is_Functionlike} from './Functionlike.ts';
@@ -31,18 +30,6 @@ export class Block extends AstNode {
 		const goal: Goal = Goal.fromSource(src, config);
 		assert.ok(goal.block, 'semantic goal should have 1 child');
 		return goal.block;
-	}
-
-	/**
-	 * Construct a new function Block from a source text and optionally a configuration.
-	 * The source text must parse successfully.
-	 * Useful when needing to parse `Block<?Break><+Return>`.
-	 * @param src    the source text
-	 * @param config the configuration
-	 * @returns      a new Block representing the given source
-	 */
-	public static fromFunctionSource(src: string, config: CplConfig = CONFIG_DEFAULT): Block {
-		return EXPR.Function.fromSource(`\\(): anything ${src}`, config).block;
 	}
 
 

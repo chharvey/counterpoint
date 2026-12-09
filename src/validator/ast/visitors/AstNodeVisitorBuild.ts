@@ -88,7 +88,7 @@ export class AstNodeVisitorBuild extends AstNodeVisitor<void> {
 		)).forEach((schema) => node.builder.setSymbolStatus(schema, BuilderSymbolStatus.SET));
 
 		node.block && this.visit(node.block);
-		node.builder.terminateBlock(new OP.EndProgram());
+		node.builder.endProgram();
 		return node.builder.validate();
 	}
 
@@ -303,7 +303,7 @@ export class AstNodeVisitorBuild extends AstNodeVisitor<void> {
 		fn.captures   .forEach((capt)  => this.visit(capt));
 		fn.parameters .forEach((param) => this.visit(param));
 		this.visit(fn.block);
-		fn.builder.terminateBlock(new OP.EndProgram());
+		fn.builder.endProgram();
 		return fn.builder.validate();
 	}
 
