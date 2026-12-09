@@ -896,7 +896,7 @@ test.suite('ValueVisitorCodegen#visit', () => {
 			const excp: binaryen.ExpressionRef /* (ref $Exception) */ = cg.codegenException(wasm.ref.cast(genConst(cg, '42'), reftype.CplString));
 			return assertEqualBins(builder.instructions.map((instr) => visitors.codegen.instr.visit(instr)), [
 				wasm.local.set(0, excp),
-				wasm.local.set(1, cg.codegenResult(false, wasm.ref.cast(wasm.local.get(0, binaryen.getExpressionType(excp)), reftype.Exception))), // HACK: issue with struct literals having “exact” types prevents passing `reftype.Exception` to `local.get()`
+				wasm.local.set(1, cg.codegenResult(false, wasm.ref.cast(wasm.local.get(0, reftype.Exception), reftype.Exception))),
 				wasm.local.set(2, cg.codegenResult(true, genConst(cg, 42n, 'nat'))),
 				wasm.local.set(3, cg.codegenResult(true, genConst(cg, 4.2))),
 				...[1, 2, 3].map((i) => wasm.drop(op.unwrapResult(wasm.local.get(i, reftype.Value)))),
