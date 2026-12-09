@@ -55,7 +55,7 @@ export class AstNodeVisitorBuild extends AstNodeVisitor<void> {
 		if (node.identifier) {
 			const symbol = (node.parent as Functionlike).block.validator.getSymbol(node.id!) as SymbolSchemaVar;
 			symbol.irType = symbol.isUninitialized ? new TYPE.Maybe(symbol.type) : symbol.type;
-			node.builder.params.push(symbol);
+			node.builder.params.push([symbol, node.expr ? this.#exprVisitorBuild.visit(node.expr) : undefined]);
 			return node.builder.setSymbolStatus(symbol, BuilderSymbolStatus.SET);
 		}
 	}
@@ -146,7 +146,7 @@ export class AstNodeVisitorBuild extends AstNodeVisitor<void> {
 			symbol.irType = value.type;
 
 			const local_idx: number | undefined = stmt.builder.locals  .entries().toArray().toReversed().find(([_, schema])   => schema === symbol)?.[0];
-			const param_idx: number | undefined = stmt.builder.params  .entries().toArray().toReversed().find(([_, schema])   => schema === symbol)?.[0];
+			const param_idx: number | undefined = stmt.builder.params  .entries().toArray().toReversed().find(([_, [schema]]) => schema === symbol)?.[0];
 			const capt_idx:  number | undefined = stmt.builder.captures.entries().toArray().toReversed().find(([_, [schema]]) => schema === symbol)?.[0];
 
 			const op_set: OP.Set = (
