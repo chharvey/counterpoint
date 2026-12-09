@@ -163,7 +163,10 @@ export class AstNodeVisitorBuild extends AstNodeVisitor<void> {
 	@runOncePerNode
 	public override visitStmtExpr(stmt: STMT.StatementExpression): void {
 		if (stmt.expr) {
-			return stmt.builder.pushInstruction(new OP.Drop(this.#exprVisitorBuild.visit(stmt.expr)));
+			const expr_value: OP.Value = this.#exprVisitorBuild.visit(stmt.expr);
+			if (!(expr_value instanceof OP.NoValue) || !expr_value.isVoid) {
+				return stmt.builder.pushInstruction(new OP.Drop(expr_value));
+			}
 		}
 	}
 

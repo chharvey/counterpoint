@@ -226,7 +226,7 @@ export class ExprVisitorBuild extends EXPR.ExprVisitor<OP.Value> {
 						this.visit(expr.exprargsPosit[2]).asTac(expr.builder)
 					),
 				));
-				return new OP.Const(VALUE.NULL); // TODO: return `new OP.NOOP()`
+				return new OP.NoValue(true);
 			}
 			case CoreLibName.BOOLEAN:
 			case CoreLibName.INTEGER:

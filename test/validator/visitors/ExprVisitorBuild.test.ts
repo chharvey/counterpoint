@@ -292,7 +292,7 @@ test.suite('ExprVisitorBuild#visit', () => {
 					(ENDPROGRAM)
 			`.trim());
 		});
-		test.test('returns (VOID) if the last statement is an empty expression-statement.', () => {
+		test.test('omits last instruction if the last statement is an empty expression-statement.', () => {
 			assert.strictEqual(setupScript(`{
 				val mut x: int = 42;
 				{
@@ -304,11 +304,10 @@ test.suite('ExprVisitorBuild#visit', () => {
 					(LOCAL.DECL <int> x)
 					(LOCAL.SET x (INT.CONST 42))
 					(LOCAL.SET x (INT.ADD (LOCAL.GET x) (INT.CONST 2)))
-					(DROP (VOID))
 					(ENDPROGRAM)
 			`.trim());
 		});
-		test.test('returns (VOID) if the last statement is not an expression-statement.', () => {
+		test.test('omits last instruction if the last statement is not an expression-statement.', () => {
 			assert.strictEqual(setupScript(`{
 				val mut x: int = 42;
 				{
@@ -319,7 +318,6 @@ test.suite('ExprVisitorBuild#visit', () => {
 					(LOCAL.DECL <int> x)
 					(LOCAL.SET x (INT.CONST 42))
 					(LOCAL.SET x (INT.ADD (LOCAL.GET x) (INT.CONST 2)))
-					(DROP (VOID))
 					(ENDPROGRAM)
 			`.trim());
 		});
@@ -1565,23 +1563,14 @@ test.suite('ExprVisitorBuild#visit', () => {
 					(DROP (MAP.GET (LOCAL.GET map) (STR.CONST "d")))
 					(DROP (MAP.GET (LOCAL.GET map) (SYM.CONST @a)))
 					(LIST.SET (LOCAL.GET list) (INT.CONST 0) (INT.CONST 4000))
-					(DROP (NULL.CONST null))
 					(LIST.SET (LOCAL.GET list) (INT.CONST 3) (INT.CONST 5000))
-					(DROP (NULL.CONST null))
 					(DICT.SET (LOCAL.GET dict) (SYM.CONST @a) (INT.CONST 4))
-					(DROP (NULL.CONST null))
 					(DICT.SET (LOCAL.GET dict) (SYM.CONST @d) (INT.CONST 5))
-					(DROP (NULL.CONST null))
 					(SET.SET (LOCAL.GET sett) (INT.CONST 4000) (BOOL.CONST true))
-					(DROP (NULL.CONST null))
 					(SET.SET (LOCAL.GET sett) (INT.CONST 1000) (BOOL.CONST false))
-					(DROP (NULL.CONST null))
 					(SET.SET (LOCAL.GET sett) (FLOAT.CONST 4.44) (BOOL.CONST false))
-					(DROP (NULL.CONST null))
 					(MAP.SET (LOCAL.GET map) (STR.CONST "a") (INT.CONST 4))
-					(DROP (NULL.CONST null))
 					(MAP.SET (LOCAL.GET map) (STR.CONST "d") (INT.CONST 5))
-					(DROP (NULL.CONST null))
 					(DROP (LOCAL.GET list))
 					(DROP (LOCAL.GET dict))
 					(DROP (LOCAL.GET sett))
