@@ -167,8 +167,8 @@ Solution(s): Only use operations on valid operands.
 
 #### 2302: TypeErrorNotNarrow
 Cause: One type is expected to be a subtype of another type, but is not.
-```
-{"a" -> 1, "b" -> 2}.[1]; % TypeError: Type `1` is not a subtype of `"a" | "b"`.
+```cpl
+{"a" -> 1, "b" -> 2}.get(1); % TypeError: Type `1` is not a subtype of `"a" | "b"`.
 ```
 Solution(s): Ensure the assigned type is a subtype of the assignee.
 
