@@ -198,26 +198,20 @@ export class ExprVisitorType extends EXPR.ExprVisitor<TYPE.Type | null> {
 				return entry.optional ? new TYPE.Maybe(entry.type) : entry.type;
 			}
 			case Operator.DOT_MAYBE: {
-				if (base_type instanceof TYPE.Maybe) {
-					const entry: EntryType = get_entry_info(base_type.typearg, expr);
-					expr.isEntryOptional = entry.optional;
-					return new TYPE.Maybe(entry.optional ? new TYPE.Maybe(entry.type) : entry.type);
-				} else if (expr.accessor instanceof EXPR.Expression) { // TODO: remove expression access
-					const entry: EntryType = get_entry_info(base_type, expr);
-					expr.isEntryOptional = entry.optional;
-					return entry.optional ? new TYPE.Maybe(entry.type) : entry.type;
-				} else {
+				if (!(base_type instanceof TYPE.Maybe)) {
 					throw new TypeErrorInvalidOperation(expr);
 				}
+				const entry: EntryType = get_entry_info(base_type.typearg, expr);
+				expr.isEntryOptional = entry.optional;
+				return new TYPE.Maybe(entry.optional ? new TYPE.Maybe(entry.type) : entry.type);
 			}
 			case Operator.DOT_RESULT: {
-				if (base_type instanceof TYPE.Result) {
-					const entry: EntryType = get_entry_info(base_type.typeargSuccess, expr);
-					expr.isEntryOptional = entry.optional;
-					return new TYPE.Result(entry.optional ? new TYPE.Maybe(entry.type) : entry.type, base_type.typeargFailure);
-				} else {
+				if (!(base_type instanceof TYPE.Result)) {
 					throw new TypeErrorInvalidOperation(expr);
 				}
+				const entry: EntryType = get_entry_info(base_type.typeargSuccess, expr);
+				expr.isEntryOptional = entry.optional;
+				return new TYPE.Result(entry.optional ? new TYPE.Maybe(entry.type) : entry.type, base_type.typeargFailure);
 			}
 		}
 	}
