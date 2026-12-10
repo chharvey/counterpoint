@@ -837,57 +837,127 @@ test.suite('AstNodeVisitorTypeCheck#visit', () => {
 			});
 		});
 		test.suite('for property reassignment.', () => {
-			test.test('throws when assignee’s base type is not mutable.', () => {
-				[
-					`{
-						val t: (int,) = (42,);
-						set t.0 = 43;
-					}`,
-					`{
-						val r: (i: int) = (i= 42);
-						set r.i = 43;
-					}`,
-				].forEach((src) => {
-					const {goal, visitors: {typeCheck: VISITOR}} = setupScript(src, {typeCheck: false});
-					assert.throws(() => VISITOR.visit(goal), MutabilityError01);
-				});
+			const base_src = `
+				claim obj: mut interface extends Object {
+					readonly a: int;
+					writeonly b: int;
+					writeonly c?: int;
+					mut d: int;
+					mut e?: int;
+				};
+			`;
+			test.test('allows assignment of writable properties directly on mutable interface types.', {expectFailure: true}, () => {
+				setupScript(`{
+					${base_src}
+					set obj.b = 42;
+					set obj.c = 42;
+					set obj.d = 42;
+					set obj.e = 42;
+				}`, {build: false}); // assert does not throw
 			});
-		});
-		test.suite('for property deletion.', () => {
-			test.test('throws when assignee’s base type is not mutable.', {expectFailure: true}, () => {
+			test.test('throws when assignee’s property is read-only or non-optional.', {expectFailure: true}, () => {
 				const {stmts, visitors: {typeCheck: VISITOR}} = setupScript(`{
-					claim p: interface {
-						readonly x: int;
-						y: int;
-						z?: int;
+					${base_src}
+					set obj.a = 42;
+				}`, {typeCheck: false});
+				VISITOR.visit(stmts[0]);
+				return assert.throws(() => VISITOR.visit(stmts[0]), MutabilityError01);
+			});
+			test.test('throws when assignee’s base type is not mutable (data types).', {expectFailure: false}, () => {
+				const {stmts, visitors: {typeCheck: VISITOR}} = setupScript(`{
+					val tup: (int,)   = (42,);
+					val rec: (p: int) = (p= 42);
+					set tup.0 = 43;
+					set rec.p = 43;
+				}`, {typeCheck: false});
+				xjs.Array.forEachAggregated(stmts.slice(0, 2), (stmt) => VISITOR.visit(stmt));
+				return xjs.Array.forEachAggregated(stmts.slice(2), (stmt) => assert.throws(() => VISITOR.visit(stmt), MutabilityError01));
+			});
+			test.test('throws when assignee’s base type is not mutable (interface types).', {expectFailure: true}, () => {
+				const {stmts, visitors: {typeCheck: VISITOR}} = setupScript(`{
+					claim obj: interface extends Object {
+						readonly a: int;
+						writeonly b: int;
+						writeonly c?: int;
+						mut d: int;
+						mut e?: int;
 					};
-					delete p.x;
-					delete p.y;
-					delete p.z;
+					set obj.b = 42;
+					set obj.c = 42;
+					set obj.d = 42;
+					set obj.e = 42;
+				}`, {typeCheck: false});
+				VISITOR.visit(stmts[0]);
+				return xjs.Array.forEachAggregated(stmts.slice(1), (stmt) => assert.throws(() => VISITOR.visit(stmt), MutabilityError01));
+			});
+			test.test('throws when assigned expression is not assignable.', {expectFailure: true}, () => {
+				const {stmts, visitors: {typeCheck: VISITOR}} = setupScript(`{
+					${base_src}
+					set obj.b = 4.2;
+					set obj.c = 4.2;
+					set obj.d = 4.2;
+					set obj.e = 4.2;
 				}`, {typeCheck: false});
 				VISITOR.visit(stmts[0]);
 				return xjs.Array.forEachAggregated(
 					stmts.slice(1),
-					(stmt) => assert.throws(() => VISITOR.visit(stmt), MutabilityError01),
+					(stmt) => assert.throws(() => VISITOR.visit(stmt), TypeErrorNotAssignable),
 				);
 			});
-			test.test('throws when assignee’s property is read-only or non-optional.', {expectFailure: true}, () => {
+		});
+		test.suite('for property deletion.', () => {
+			const base_src = `
+				claim obj: mut interface extends Object {
+					readonly a: int;
+					writeonly b: int;
+					writeonly c?: int;
+					mut d: int;
+					mut e?: int;
+				};
+			`;
+			test.test('allows deletion of optional properties on mutable interface types.', {expectFailure: true}, () => {
+				setupScript(`{
+					${base_src}
+					delete obj.c;
+					delete obj.e;
+				}`, {build: false}); // assert does not throw
+			});
+			test.test('throws when assignee’s property is non-optional.', {expectFailure: true}, () => {
 				const {stmts, visitors: {typeCheck: VISITOR}} = setupScript(`{
-					claim p: mut interface {
-						readonly x: int;
-						y: int | null;
-						z?: int;
-					};
-					delete p.z; % allowed
-					delete p.x; % cannot delete a read-only property
-					delete p.y; % cannot delete a non-optional property (even if type is nullish)
+					${base_src}
+					set obj.a = 42;
+					set obj.b = 42;
+					set obj.d = 42;
 				}`, {typeCheck: false});
 				VISITOR.visit(stmts[0]);
-				VISITOR.visit(stmts[1]);
-				return xjs.Array.forEachAggregated(
-					stmts.slice(2),
-					(stmt) => assert.throws(() => VISITOR.visit(stmt), MutabilityError01),
-				);
+				return xjs.Array.forEachAggregated(stmts.slice(1), (stmt) => assert.throws(() => VISITOR.visit(stmt), TypeErrorNotAssignable));
+			});
+			test.test('throws when assignee’s base type is not mutable (data types).', {expectFailure: false}, () => {
+				const {stmts, visitors: {typeCheck: VISITOR}} = setupScript(`{
+					val tup: (int,)   = (42,);
+					val rec: (p: int) = (p= 42);
+					delete tup.0;
+					delete rec.p;
+				}`, {typeCheck: false});
+				xjs.Array.forEachAggregated(stmts.slice(0, 2), (stmt) => VISITOR.visit(stmt));
+				return xjs.Array.forEachAggregated(stmts.slice(2), (stmt) => assert.throws(() => VISITOR.visit(stmt), MutabilityError01));
+			});
+			test.test('throws when assignee’s base type is not mutable (interface types).', {expectFailure: true}, () => {
+				const {stmts, visitors: {typeCheck: VISITOR}} = setupScript(`{
+					claim obj: interface extends Object {
+						readonly a: int;
+						writeonly b: int;
+						writeonly c?: int;
+						mut d: int;
+						mut e?: int;
+					};
+					delete obj.b;
+					delete obj.c;
+					delete obj.d;
+					delete obj.e;
+				}`, {typeCheck: false});
+				VISITOR.visit(stmts[0]);
+				return xjs.Array.forEachAggregated(stmts.slice(1), (stmt) => assert.throws(() => VISITOR.visit(stmt), MutabilityError01));
 			});
 		});
 	});
