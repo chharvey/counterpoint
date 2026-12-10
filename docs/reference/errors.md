@@ -253,24 +253,7 @@ as a result of some internal process.
 ### Void Errors (31xx)
 A void error is raised when an operation cannot produce a value when it is expected to do so.
 
-1.  3100                              — A general void error not covered by one of the following cases.
-1. [3301](#3301-voiderroroutofbounds) — An attempt was made to access a collection given an accessor beyond the collection’s bounds.
-
-#### 3101: VoidErrorOutOfBounds
-Cause: A list was accessed at an index greater than or equal to its length,
-or a dict or map was accessed at a key that it does not have.
-```
-["earth", "wind", "fire"].[4]; % VoidErrorOutOfBounds
-
-[
-	socrates=  "earth",
-	plato=     "wind",
-	aristotle= "fire",
-].[@pythagoras]; % VoidErrorOutOfBounds
-```
-Solution(s): Access collections only at existing indices/keys,
-iterate over them dynamically using loops or list iteration methods,
-or use the maybe access operator.
+1.  3100 — A general void error not covered by one of the following cases.
 
 
 ### Nan Errors (32xx)
