@@ -61,7 +61,7 @@ In the table below, the horizontal ellipsis character `…` represents an allowe
 			<td>Function Calls</td>
 			<td>unary postfix</td>
 			<td>left-to-right</td>
-			<td><code>… .( … )</code></td>
+			<td><code>… ( … )</code></td>
 		</tr>
 		<tr>
 			<th rowspan="4">4</th>
@@ -254,7 +254,7 @@ Block-expressions are blocks of statements that produce expressions.
 A block-expression *is* an expression — its value has a type and can be passed around and operated on like any other expression.
 ```cpl
 val blex: int = {
-	print.("evaluates to 42");
+	print("evaluates to 42");
 	42;
 };
 blex == 42; %== true
@@ -267,7 +267,7 @@ In the example above, the determinant is `42;`.
 If the last statement of a block-expression is not an expression-statement, then the expression has no value, and it has a void type.
 ```cpl
 val blex: int = {
-	print.("evaluates, but does not have a value");
+	print("evaluates, but does not have a value");
 	val value: int = 42;
 }; %> TypeError
 ```
@@ -277,9 +277,9 @@ An expression with a void type is like a void function call. These types of expr
 We run into a similar situation when block-expression *has* a determinant, but that determinant itself is void.
 ```cpl
 val blex: int = {
-	print.("evaluates, but does not have a value");
+	print("evaluates, but does not have a value");
 	val value: int = 42;
-	print.(value); % <-- determinant
+	print(value); % <-- determinant
 }; %> TypeError
 ```
 Because the `print` is a void function, the block-expression has a void type, thus can’t be assigned to the variable.
@@ -309,10 +309,10 @@ and `return`/`panic` statements will apply to the containing function.
 func f(mut i: int): str {
 	while true do {
 		set i += 1;
-		val is_threeven: bool = mod.(i, 3) == 0 && {
+		val is_threeven: bool = mod(i, 3) == 0 && {
 			skip; % restarts the `while` loop, not this block-expression
 		}; % no type error
-		val is_divisble_by_7: bool = mod.(i, 7) == 0 && {
+		val is_divisble_by_7: bool = mod(i, 7) == 0 && {
 			return "exit"; % returns from the function, not this block-expression
 		}; % no type error
 	};
@@ -1043,7 +1043,7 @@ In the table below, the horizontal ellipsis character `…` represents an allowe
 			<td>Type Function Calls</td>
 			<td>unary postfix</td>
 			<td>left-to-right</td>
-			<td><code>… .< … ></code></td>
+			<td><code>… [ … ]</code></td>
 		</tr>
 		<tr>
 			<th rowspan="2">4</th>
