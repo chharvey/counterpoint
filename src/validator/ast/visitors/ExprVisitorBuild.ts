@@ -151,6 +151,7 @@ export class ExprVisitorBuild extends EXPR.ExprVisitor<OP.Value> {
 			}
 			case Operator.DOT_MAYBE: {
 				assert_instanceof(typ, TYPE.Maybe);
+				assert_instanceof(base_value.type, TYPE.Maybe);
 				return OP.conditional_expression(
 					expr.builder,
 					typ,
@@ -158,8 +159,7 @@ export class ExprVisitorBuild extends EXPR.ExprVisitor<OP.Value> {
 					() => new OP.MaybeNew(typ.typearg),
 					() => new OP.MaybeNew(typ.typearg, this.#buildUnwrappedGet(
 						expr,
-						// TODO: `base_value.type` should always be `Maybe` once expression access is removed. put the assertion underneath `typ`
-						base_value.type instanceof TYPE.Maybe ? new OP.Unop(OP.OpCode.MAYBE_UNWRAP, base_value, base_value.type.typearg).asTac(expr.builder) : base_value,
+						new OP.Unop(OP.OpCode.MAYBE_UNWRAP, base_value, (base_value.type as TYPE.Maybe).typearg).asTac(expr.builder),
 						typ.typearg,
 					).asTac(expr.builder)),
 				);
@@ -504,14 +504,7 @@ export class ExprVisitorBuild extends EXPR.ExprVisitor<OP.Value> {
 			}
 			default: {
 				assert_instanceof(access.accessor, EXPR.Expression);
-				const base_typename: OP.TypeName = OP.ast_type_name(base_val.type!);
-				assert.ok([OP.TypeName.LIST, OP.TypeName.DICT, OP.TypeName.SET, OP.TypeName.MAP].includes(base_typename), 'Expected base to be a List, Dict, Set, or Map.');
-				return new OP.CollectionDynamicGet(
-					base_typename as OP.CollectionDynamicName,
-					base_val,
-					this.visit(access.accessor).asTac(access.builder),
-					return_type,
-				);
+				throw new Error(`Expected \`${access.accessor.source}\` to be an index or key.`); // TODO: make a new CplError class for case exhaustion
 			}
 		}
 	}

@@ -375,31 +375,31 @@ test.suite('ValueVisitorInterpret#visit', () => {
 			val mut set_unfixed:  Set .<     int | float | str> = set_fixed;
 			val mut map_unfixed:  Map .<str, int | float | str> = map_fixed;
 
-			list_fixed.[0];      % value \`1\`
-			list_fixed.[1];      % value \`2.0\`
-			list_fixed.[+2];     % value \`"three"\`
-			dict_fixed.[@a];     % value \`1\`
-			dict_fixed.[@b];     % value \`2.0\`
-			dict_fixed.[@c];     % value \`"three"\`
-			set_fixed.[1];       % value \`true\`
-			set_fixed.[2.0];     % value \`true\`
-			set_fixed.["three"]; % value \`true\`
-			map_fixed.["a"];     % value \`1\`
-			map_fixed.["b"];     % value \`2.0\`
-			map_fixed.["c"];     % value \`"three"\`
+			'List#get'.<int | float | str>(list_fixed, 0);      % value \`1\`
+			'List#get'.<int | float | str>(list_fixed, 1);      % value \`2.0\`
+			'List#get'.<int | float | str>(list_fixed,  2);     % value \`"three"\` % FIXME: allow nat-type argument
+			'Dict#get'.<int | float | str>(dict_fixed, @a);     % value \`1\`
+			'Dict#get'.<int | float | str>(dict_fixed, @b);     % value \`2.0\`
+			'Dict#get'.<int | float | str>(dict_fixed, @c);     % value \`"three"\`
+			'Set#has'.<int | float | str>(set_fixed, 1);        % value \`true\`
+			'Set#has'.<int | float | str>(set_fixed, 2.0);      % value \`true\`
+			'Set#has'.<int | float | str>(set_fixed, "three");  % value \`true\`
+			'Map#get'.<str, int | float | str>(map_fixed, "a"); % value \`1\`
+			'Map#get'.<str, int | float | str>(map_fixed, "b"); % value \`2.0\`
+			'Map#get'.<str, int | float | str>(map_fixed, "c"); % value \`"three"\`
 
-			list_unfixed.[0];      % value \`1\`
-			list_unfixed.[1];      % value \`2.0\`
-			list_unfixed.[+2];     % value \`"three"\`
-			dict_unfixed.[@a];     % value \`1\`
-			dict_unfixed.[@b];     % value \`2.0\`
-			dict_unfixed.[@c];     % value \`"three"\`
-			set_unfixed.[1];       % value \`true\`
-			set_unfixed.[2.0];     % value \`true\`
-			set_unfixed.["three"]; % value \`true\`
-			map_unfixed.["a"];     % value \`1\`
-			map_unfixed.["b"];     % value \`2.0\`
-			map_unfixed.["c"];     % value \`"three"\`
+			'List#get'.<int | float | str>(list_unfixed, 0);      % value \`1\`
+			'List#get'.<int | float | str>(list_unfixed, 1);      % value \`2.0\`
+			'List#get'.<int | float | str>(list_unfixed,  2);     % value \`"three"\` % FIXME: allow nat-type argument
+			'Dict#get'.<int | float | str>(dict_unfixed, @a);     % value \`1\`
+			'Dict#get'.<int | float | str>(dict_unfixed, @b);     % value \`2.0\`
+			'Dict#get'.<int | float | str>(dict_unfixed, @c);     % value \`"three"\`
+			'Set#has'.<int | float | str>(set_unfixed, 1);        % value \`true\`
+			'Set#has'.<int | float | str>(set_unfixed, 2.0);      % value \`true\`
+			'Set#has'.<int | float | str>(set_unfixed, "three");  % value \`true\`
+			'Map#get'.<str, int | float | str>(map_unfixed, "a"); % value \`1\`
+			'Map#get'.<str, int | float | str>(map_unfixed, "b"); % value \`2.0\`
+			'Map#get'.<str, int | float | str>(map_unfixed, "c"); % value \`"three"\`
 		}`), repeat([
 			...expected_items,
 			...expected_items,
