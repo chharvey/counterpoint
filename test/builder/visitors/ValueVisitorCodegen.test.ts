@@ -707,10 +707,10 @@ test.suite('ValueVisitorCodegen#visit', () => {
 				val mut x:    int   = 42;
 				val mut list: [int] = [42, 43];
 
-				'List#get'.<int>([x, 43, 44], 1 + 1);
-				'List#get'.<int>(list, 0);
-				'List#get'.<int>(list, 3);
-				'List#get'.<int>(list, -1);
+				'List#get'.[int]([x, 43, 44], 1 + 1);
+				'List#get'.[int](list, 0);
+				'List#get'.[int](list, 3);
+				'List#get'.[int](list, -1);
 			}`);
 			const {reftype, Vect, Value, List} = cg.vm;
 			const list_cast: binaryen.ExpressionRef = Value.asList(wasm.local.get(1, reftype.Value));
@@ -738,9 +738,9 @@ test.suite('ValueVisitorCodegen#visit', () => {
 				val mut x:    int    = 42;
 				val mut dict: [:int] = [a= 42, c= 43];
 
-				'Dict#get'.<int>([a= x, b= 43, c= 44], @b);
-				'Dict#get'.<int>(dict, @a);
-				'Dict#get'.<int>(dict, @c);
+				'Dict#get'.[int]([a= x, b= 43, c= 44], @b);
+				'Dict#get'.[int](dict, @a);
+				'Dict#get'.[int](dict, @c);
 			}`);
 			const {reftype, Vect, Value, Dict} = cg.vm;
 			const dict_cast: binaryen.ExpressionRef = Value.asDict(wasm.local.get(1, reftype.Value));
@@ -762,8 +762,8 @@ test.suite('ValueVisitorCodegen#visit', () => {
 		test.test('SET.GET', () => {
 			const {builder, cg, wasm, visitors} = setupScript(`{
 				val 'set': {float} = {4.2, 2.4};
-				'Set#has'.<float>('set', 4.2);
-				'Set#has'.<float>('set', 3.3);
+				'Set#has'.[float]('set', 4.2);
+				'Set#has'.[float]('set', 3.3);
 			}`);
 			const {reftype, reftypeNull, Value, Case, Map: VmMap} = cg.vm;
 			const base:         binaryen.ExpressionRef = wasm.local.get(0, reftype.Value);
@@ -803,8 +803,8 @@ test.suite('ValueVisitorCodegen#visit', () => {
 		test.test('MAP.GET', () => {
 			const {builder, cg, wasm, visitors} = setupScript(`{
 				val map: {float -> int} = {4.2 -> 42, 2.4 -> 24};
-				'Map#get'.<float, int>(map, 4.2);
-				'Map#get'.<float, int>(map, 3.3);
+				'Map#get'.[float, int](map, 4.2);
+				'Map#get'.[float, int](map, 3.3);
 			}`);
 			const {reftype, Value, Map: VmMap} = cg.vm;
 			const map_cast: binaryen.ExpressionRef = Value.asMap(wasm.local.get(0, reftype.Value));
@@ -1168,10 +1168,10 @@ test.suite('ValueVisitorCodegen#visit', () => {
 						val mut a?: str;
 						val mut b?: str;
 						set b = "hello";
-						val c: str? = None.<str>();
-						val d: str? = Some.<str>("world");
-						val e: int! = Fail.<int>(Exception.("message"));
-						val f: int! = Ok.<int>(42);
+						val c: str? = None.[str]();
+						val d: str? = Some.[str]("world");
+						val e: int! = Fail.[int](Exception.("message"));
+						val f: int! = Ok.[int](42);
 						a;
 						b;
 						c;
@@ -1205,9 +1205,9 @@ test.suite('ValueVisitorCodegen#visit', () => {
 		});
 		test.test('RESULT.UNWRAP', () => {
 			const {builder, cg, wasm, visitors} = setupScript(`{
-				val x: int! = Fail.<int>(Exception.("42"));
-				val y: Result.<nat> = Ok.<nat>(+42);
-				val z: Result.<float, Exception> = Ok.<float>(4.2);
+				val x: int! = Fail.[int](Exception.("42"));
+				val y: Result.[nat] = Ok.[nat](+42);
+				val z: Result.[float, Exception] = Ok.[float](4.2);
 				x~!;
 				y~!;
 				z~!;
@@ -1220,9 +1220,9 @@ test.suite('ValueVisitorCodegen#visit', () => {
 		});
 		test.test('RESULT.EXTRACT', () => {
 			const {stmts, cg, wasm, visitors, visitors: {codegen: {value: VISITOR}}} = setupScript(`{
-				val x: int! = Fail.<int>(Exception.("42"));
-				val y: Result.<nat> = Ok.<nat>(+42);
-				val z: Result.<float, Exception> = Ok.<float>(4.2);
+				val x: int! = Fail.[int](Exception.("42"));
+				val y: Result.[nat] = Ok.[nat](+42);
+				val z: Result.[float, Exception] = Ok.[float](4.2);
 				x;
 				y;
 				z;

@@ -498,8 +498,8 @@ test.suite('ExprVisitorBuild#visit', () => {
 			test.test('tuple access.', () => {
 				assert.strictEqual(setupScript(`{
 					type T = (int, int, ?:int);
-					val some_tupleA: T? = Some.<T>((41 + 1, 42 / 2, 43 ^ 3));
-					val some_tupleB: T? = Some.<T>((41 + 1, 42 / 2));
+					val some_tupleA: T? = Some.[T]((41 + 1, 42 / 2, 43 ^ 3));
+					val some_tupleB: T? = Some.[T]((41 + 1, 42 / 2));
 					some_tupleA?.1;
 					some_tupleB?.1;
 					some_tupleA?.2;
@@ -558,8 +558,8 @@ test.suite('ExprVisitorBuild#visit', () => {
 			test.test('record access.', () => {
 				assert.strictEqual(setupScript(`{
 					type R = (a: int, b?: int, c: int);
-					val some_recordX: R? = Some.<R>((a= 41 + 1, c= 42 / 2, b= 43 ^ 3));
-					val some_recordY: R? = Some.<R>((a= 41 + 1, c= 42 / 2));
+					val some_recordX: R? = Some.[R]((a= 41 + 1, c= 42 / 2, b= 43 ^ 3));
+					val some_recordY: R? = Some.[R]((a= 41 + 1, c= 42 / 2));
 					some_recordX?.a;
 					some_recordY?.a;
 					some_recordX?.b;
@@ -648,8 +648,8 @@ test.suite('ExprVisitorBuild#visit', () => {
 			test.test('tuple access.', () => {
 				assert.strictEqual(setupScript(`{
 					type T = (int, int, ?:int);
-					val ok_tupleA: T! = Ok.<T>((41 + 1, 42 / 2, 43 ^ 3));
-					val ok_tupleB: T! = Ok.<T>((41 + 1, 42 / 2));
+					val ok_tupleA: T! = Ok.[T]((41 + 1, 42 / 2, 43 ^ 3));
+					val ok_tupleB: T! = Ok.[T]((41 + 1, 42 / 2));
 					ok_tupleA!.1;
 					ok_tupleB!.1;
 					ok_tupleA!.2;
@@ -708,8 +708,8 @@ test.suite('ExprVisitorBuild#visit', () => {
 			test.test('record access.', () => {
 				assert.strictEqual(setupScript(`{
 					type R = (a: int, b?: int, c: int);
-					val ok_recordX: R! = Ok.<R>((a= 41 + 1, c= 42 / 2, b= 43 ^ 3));
-					val ok_recordY: R! = Ok.<R>((a= 41 + 1, c= 42 / 2));
+					val ok_recordX: R! = Ok.[R]((a= 41 + 1, c= 42 / 2, b= 43 ^ 3));
+					val ok_recordY: R! = Ok.[R]((a= 41 + 1, c= 42 / 2));
 					ok_recordX!.a;
 					ok_recordY!.a;
 					ok_recordX!.b;
@@ -1527,9 +1527,9 @@ test.suite('ExprVisitorBuild#visit', () => {
 		});
 		test.test('[operator=UN_RESULT]', () => {
 			assert.strictEqual(setupScript(`{
-				val x: int! = Fail.<int>(Exception.("42"));
-				val y: Result.<nat> = Ok.<nat>(+42);
-				val z: Result.<float, Exception> = Ok.<float>(4.2);
+				val x: int! = Fail.[int](Exception.("42"));
+				val y: Result.[nat] = Ok.[nat](+42);
+				val z: Result.[float, Exception] = Ok.[float](4.2);
 				x~!;
 				y~!;
 				z~!;

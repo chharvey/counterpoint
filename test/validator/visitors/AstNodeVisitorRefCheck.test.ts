@@ -560,7 +560,7 @@ test.suite('AstNodeVisitorRefCheck#visit', () => {
 
 	test.suite('TYPE.Call', () => {
 		test.test('catches ReferenceErrorKind thrown by `TypeAlias#varCheck`.', () => {
-			new AST.AstNodeVisitorRefCheck().visit(AST.TYPE.Call.fromSource('List.<int>')); // assert does not throw
+			new AST.AstNodeVisitorRefCheck().visit(AST.TYPE.Call.fromSource('List.[int]')); // assert does not throw
 			return assert.throws(() => new AST.AstNodeVisitorRefCheck().visit(AST.TYPE.Type.fromSource('List | Dict')), (err) => {
 				assertAssignable(err as Error, {
 					cons:   AggregateError,
@@ -575,8 +575,8 @@ test.suite('AstNodeVisitorRefCheck#visit', () => {
 		test.test('throws if named generic args have duplicate keys.', () => {
 			const {stmts, visitors: {refCheck: VISITOR}} = setupScript(`{
 				type Callable = int;
-				type Actual1 = Callable.<int, A= nat, B= float>; % no error
-				type Actual2 = Callable.<int, A= nat, A= float>; %> AssignmentErrorDuplicateKey
+				type Actual1 = Callable.[int, A= nat, B= float]; % no error
+				type Actual2 = Callable.[int, A= nat, A= float]; %> AssignmentErrorDuplicateKey
 			}`, {refCheck: false});
 			xjs.Array.forEachAggregated(stmts.slice(0, 1), (stmt) => VISITOR.visit(stmt));
 			return assert.throws(() => VISITOR.visit(stmts[2]), AssignmentErrorDuplicateKey);
@@ -703,12 +703,12 @@ test.suite('AstNodeVisitorRefCheck#visit', () => {
 				func callable(): int => 42;
 				callable.(42, a= +43, b= 4.4);                        % no error
 				callable.(42, a= +43, a= 4.4);                        %> AssignmentErrorDuplicateKey
-				callable.<int, A= nat, B= float>();                   % no error
-				callable.<int, A= nat, A= float>();                   %> AssignmentErrorDuplicateKey
-				callable.<int, A= nat, B= float>(42, a= +43, b= 4.4); % no error
-				callable.<int, A= nat, B= float>(42, a= +43, a= 4.4); %> AssignmentErrorDuplicateKey
-				callable.<int, A= nat, A= float>(42, a= +43, b= 4.4); %> AssignmentErrorDuplicateKey
-				callable.<int, A= nat, A= float>(42, a= +43, a= 4.4); %> AssignmentErrorDuplicateKey
+				callable.[int, A= nat, B= float]();                   % no error
+				callable.[int, A= nat, A= float]();                   %> AssignmentErrorDuplicateKey
+				callable.[int, A= nat, B= float](42, a= +43, b= 4.4); % no error
+				callable.[int, A= nat, B= float](42, a= +43, a= 4.4); %> AssignmentErrorDuplicateKey
+				callable.[int, A= nat, A= float](42, a= +43, b= 4.4); %> AssignmentErrorDuplicateKey
+				callable.[int, A= nat, A= float](42, a= +43, a= 4.4); %> AssignmentErrorDuplicateKey
 			}`, {refCheck: false});
 			xjs.Array.forEachAggregated([
 				stmts[0],
@@ -727,7 +727,7 @@ test.suite('AstNodeVisitorRefCheck#visit', () => {
 		test.test('allows named generic args and named args to share keys.', () => {
 			setupScript(`{
 				func callable(): int => 42;
-				callable.<A= nat, b= float>(b= 42, A= 4.4);
+				callable.[A= nat, b= float](b= 42, A= 4.4);
 			}`, {typeCheck: false}); // assert does not throw
 		});
 	});

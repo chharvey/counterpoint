@@ -277,8 +277,8 @@ test.suite('AstNodeVisitorTypeCheck#visit', () => {
 			});
 			test.test('infers the constructor type, mutable.', () => {
 				const {goal} = setupScript(`{
-					val     list_fixed   = List.<int>((42, 69));                 % type \`mut List.<int>\`
-					val mut dict_unfixed = Dict.<str>((a= "hello", b= "world")); % type \`mut Dict.<str>\`
+					val     list_fixed   = List.[int]((42, 69));                 % type \`mut List.[int]\`
+					val mut dict_unfixed = Dict.[str]((a= "hello", b= "world")); % type \`mut Dict.[str]\`
 				}`, {build: false});
 				return assertEqualTypes([
 					(goal.block!.validator.getSymbolBySource('list_fixed')   as SymbolSchemaVar).type,
@@ -290,8 +290,8 @@ test.suite('AstNodeVisitorTypeCheck#visit', () => {
 			});
 			test.test('applies recursively to tuple/record literals.', () => {
 				const {goal} = setupScript(`{
-					val     tup_fixed   = (   42,    (x= "hello"),    Dict.<bool>((x= false, y= true))); % type \`(   42,     (x= "hello"),    Dict.<bool>)\`
-					val mut rec_unfixed = (a= 42, b= ("hello",),   c= List.<bool>((   false,    true))); % type \`(a= int, b= (str,),       c= List.<bool>)\`
+					val     tup_fixed   = (   42,    (x= "hello"),    Dict.[bool]((x= false, y= true))); % type \`(   42,     (x= "hello"),    Dict.[bool])\`
+					val mut rec_unfixed = (a= 42, b= ("hello",),   c= List.[bool]((   false,    true))); % type \`(a= int, b= (str,),       c= List.[bool])\`
 				}`, {build: false});
 				return assertEqualTypes([
 					(goal.block!.validator.getSymbolBySource('tup_fixed')   as SymbolSchemaVar).type,
@@ -333,24 +333,24 @@ test.suite('AstNodeVisitorTypeCheck#visit', () => {
 		});
 		test.test('immutable lists/dicts/sets/maps should be covariant.', () => {
 			typeCheckGoal(extract_lines`
-				val l: List.<int | str> = List.<int>((42, 43));
-				val d: Dict.<int | str> = Dict.<int>((a= 42, b= 43));
-				val s: Set.<int | str>  = Set.<int>((42, 43));
+				val l: List.[int | str] = List.[int]((42, 43));
+				val d: Dict.[int | str] = Dict.[int]((a= 42, b= 43));
+				val s: Set.[int | str]  = Set.[int]((42, 43));
 
-				val mk: Map.<int | str, bool>       = Map.<int, bool>(((42, false), (43, true)));
-				val mv: Map.<int,       bool | str> = Map.<int, bool>(((42, false), (43, true)));
-				val m:  Map.<int | str, bool | str> = Map.<int, bool>(((42, false), (43, true)));
+				val mk: Map.[int | str, bool]       = Map.[int, bool](((42, false), (43, true)));
+				val mv: Map.[int,       bool | str] = Map.[int, bool](((42, false), (43, true)));
+				val m:  Map.[int | str, bool | str] = Map.[int, bool](((42, false), (43, true)));
 			`);
 		});
 		test.test('mutable lists/dicts/sets/maps should not be covariant.', () => {
 			typeCheckGoal(extract_lines`
-				val l: mut List.<int | str> = List.<int>((42, 43));
-				val d: mut Dict.<int | str> = Dict.<int>((a= 42, b= 43));
-				val s: mut Set.<int | str>  = Set.<int>((42, 43));
+				val l: mut List.[int | str] = List.[int]((42, 43));
+				val d: mut Dict.[int | str] = Dict.[int]((a= 42, b= 43));
+				val s: mut Set.[int | str]  = Set.[int]((42, 43));
 
-				val mk: mut Map.<int | str, bool>       = Map.<int, bool>(((42, false), (43, true)));
-				val mv: mut Map.<int,       bool | str> = Map.<int, bool>(((42, false), (43, true)));
-				val m:  mut Map.<int | str, bool | str> = Map.<int, bool>(((42, false), (43, true)));
+				val mk: mut Map.[int | str, bool]       = Map.[int, bool](((42, false), (43, true)));
+				val mv: mut Map.[int,       bool | str] = Map.[int, bool](((42, false), (43, true)));
+				val m:  mut Map.[int | str, bool | str] = Map.[int, bool](((42, false), (43, true)));
 			`, TypeErrorNotAssignable);
 		});
 		test.test('assigning collection literals.', () => {
@@ -373,22 +373,22 @@ test.suite('AstNodeVisitorTypeCheck#visit', () => {
 		test.suite('assigning a collection literal to a wider mutable type.', () => {
 			test.test('disallows assigning Tuples/Records to Lists/Dicts', () => {
 				typeCheckGoal(`
-					val t1_1: List.<42 | 4.3> = (42);
-					val t2_1: List.<int>      = (42);
+					val t1_1: List.[42 | 4.3] = (42);
+					val t2_1: List.[int]      = (42);
 
-					val t1_2: mut List.<42 | 4.3> = (43);
-					val t2_2: mut List.<int>      = (43);
+					val t1_2: mut List.[42 | 4.3] = (43);
+					val t2_2: mut List.[int]      = (43);
 
-					val r1_1: Dict.<42 | 4.3> = (a= 42);
-					val r2_1: Dict.<int>      = (a= 42);
+					val r1_1: Dict.[42 | 4.3] = (a= 42);
+					val r2_1: Dict.[int]      = (a= 42);
 
-					val r1_2: mut Dict.<42 | 4.3> = (a= 43);
-					val r2_2: mut Dict.<int>      = (a= 43);
+					val r1_2: mut Dict.[42 | 4.3] = (a= 43);
+					val r2_2: mut Dict.[int]      = (a= 43);
 
-					val t3_1: (           List.<float>,) = (       (4.3,),);
-					val t3_2: (       mut List.<float>,) = (       (4.3,),);
-					val r3_1: (inner:     List.<float>)  = (inner= (4.3,));
-					val r3_2: (inner: mut List.<float>)  = (inner= (4.3,));
+					val t3_1: (           List.[float],) = (       (4.3,),);
+					val t3_2: (       mut List.[float],) = (       (4.3,),);
+					val r3_1: (inner:     List.[float])  = (inner= (4.3,));
+					val r3_2: (inner: mut List.[float])  = (inner= (4.3,));
 				`.split('\n'), TypeErrorNotAssignable);
 			});
 			test.test('should throw when assigning combo type to union.', () => {
@@ -824,14 +824,14 @@ test.suite('AstNodeVisitorTypeCheck#visit', () => {
 			});
 			test.test('None/Some assignable to Maybe, but not to each other.', () => {
 				setupScript(`{
-					val a: Maybe.<int> = None.<int>();
-					val b: Maybe.<int> = Some.<int>(42);
+					val a: Maybe.[int] = None.[int]();
+					val b: Maybe.[int] = Some.[int](42);
 				}`, {build: false}); // assert does not throw
 				const {stmts, visitors: {typeCheck: VISITOR}} = setupScript(`{
-					val c: Maybe.<float> = None.<int>();
-					val d: Maybe.<float> = Some.<int>(42);
-					val e: Some.<int> = None.<int>();
-					val f: None.<int> = Some.<int>(42);
+					val c: Maybe.[float] = None.[int]();
+					val d: Maybe.[float] = Some.[int](42);
+					val e: Some.[int] = None.[int]();
+					val f: None.[int] = Some.[int](42);
 				}`, {typeCheck: false});
 				return xjs.Array.forEachAggregated(stmts, (stmt) => assert.throws(() => VISITOR.visit(stmt), TypeErrorNotAssignable));
 			});

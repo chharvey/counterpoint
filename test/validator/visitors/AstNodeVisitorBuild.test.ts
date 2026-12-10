@@ -309,7 +309,7 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 			assert.strictEqual(setupScript(`{
 				func f(mut foo: int, mut bar: int?): void {
 					set foo = foo + 1;
-					set bar = Some.<int>(bar~? + 1);
+					set bar = Some.[int](bar~? + 1);
 					return;
 				}
 			}`, {codegen: false}).builder.print(), xjs.String.dedent`

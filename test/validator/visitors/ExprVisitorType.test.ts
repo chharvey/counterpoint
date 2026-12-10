@@ -261,7 +261,7 @@ test.suite('ExprVisitorType#visit', () => {
 				const prop2 = new TYPE.Tuple([{type: TYPE.BOOL, optional: true}]); // (?: bool)
 				return testExprTypes(`{
 					val mut bound1: (prop?: (bool,)) = (prop= (true,));
-					val mut bound2: (prop?: (?: bool))? = Some.<(prop?: (?: bool))>((prop= ()));
+					val mut bound2: (prop?: (?: bool))? = Some.[(prop?: (?: bool))]((prop= ()));
 					bound1;
 					bound1.prop;
 					bound1.prop?.0;
@@ -280,8 +280,8 @@ test.suite('ExprVisitorType#visit', () => {
 			test.test('chained result access does not unwrap recursively.', () => {
 				const propid: bigint = Validator.keyId('prop');
 				return testExprTypes(`{
-					val bound1: (prop: (float,)!)! = Ok.<(prop: Result.<(float,)>)>((prop= Ok.<(float,)>((4.2,))));
-					val bound2: (str,)!! = Ok.<Result.<(str,)>>(Ok.<(str,)>(("hello",)));
+					val bound1: (prop: (float,)!)! = Ok.[(prop: Result.[(float,)])]((prop= Ok.[(float,)]((4.2,))));
+					val bound2: (str,)!! = Ok.[Result.[(str,)]](Ok.[(str,)](("hello",)));
 					bound1;
 					bound1!.prop;
 					bound1!.prop!.0; %> TypeErrorNoEntry
@@ -417,13 +417,13 @@ test.suite('ExprVisitorType#visit', () => {
 				});
 				test.test('base is an explicit Maybe.', () => {
 					testExprTypes(`{
-						val mut tup_a: Maybe.<(int, int, ?: int)> = None.<(int, int, ?: int)>();
-						val mut tup_b: Maybe.<(int, int, ?: int)> = None.<(int, int, ?: int)>();
-						set tup_a = Some.<(int, int, ?: int)>((10, 20));
+						val mut tup_a: Maybe.[(int, int, ?: int)] = None.[(int, int, ?: int)]();
+						val mut tup_b: Maybe.[(int, int, ?: int)] = None.[(int, int, ?: int)]();
+						set tup_a = Some.[(int, int, ?: int)]((10, 20));
 
-						val mut rec_a?: Maybe.<(x: int, y?: int, z: int)>;
-						val mut rec_b?: Maybe.<(x: int, y?: int, z: int)>;
-						set rec_a = Some.<(x: int, y?: int, z: int)>((x= 10, z= 20));
+						val mut rec_a?: Maybe.[(x: int, y?: int, z: int)];
+						val mut rec_b?: Maybe.[(x: int, y?: int, z: int)];
+						set rec_a = Some.[(x: int, y?: int, z: int)]((x= 10, z= 20));
 
 						tup_a.1;
 						tup_a.2;
@@ -455,9 +455,9 @@ test.suite('ExprVisitorType#visit', () => {
 				});
 				test.test('base is an explicit Result.', () => {
 					testExprTypes(`{
-						val mut tup_a: Result.<(int, int, ?: int)> = Fail.<(int, int, ?: int)>(Exception.("tup_a"));
-						val mut tup_b: Result.<(int, int, ?: int)> = Fail.<(int, int, ?: int)>(Exception.("tup_b"));
-						set tup_a = Ok.<(int, int, ?: int)>((10, 20));
+						val mut tup_a: Result.[(int, int, ?: int)] = Fail.[(int, int, ?: int)](Exception.("tup_a"));
+						val mut tup_b: Result.[(int, int, ?: int)] = Fail.[(int, int, ?: int)](Exception.("tup_b"));
+						set tup_a = Ok.[(int, int, ?: int)]((10, 20));
 
 						tup_a.1;
 						tup_a.2;
@@ -699,11 +699,11 @@ test.suite('ExprVisitorType#visit', () => {
 
 		test.test('bypasses invariance for generic arguments.', () => {
 			extract_lines`
-				List.<mut {int}>((   {42},))
-				Dict.<mut {int}>((a= {42}))
-				Set .<mut {int}>((   {42},))
-				Map.<float, mut {int}>(((4.2, {42}),))
-				Map.<mut {int}, float>((({42}, 4.2),))
+				List.[mut {int}]((   {42},))
+				Dict.[mut {int}]((a= {42}))
+				Set .[mut {int}]((   {42},))
+				Map.[float, mut {int}](((4.2, {42}),))
+				Map.[mut {int}, float]((({42}, 4.2),))
 			`.map((src) => VISITOR.visit(AST.EXPR.Call.fromSource(src)));
 		});
 		test.test('custom function calls.', () => {
@@ -722,7 +722,7 @@ test.suite('ExprVisitorType#visit', () => {
 		test.test('throws if base is not a function type.', () => {
 			xjs.Array.forEachAggregated(extract_lines`
 				null.()
-				(42 || 43).<bool>()
+				(42 || 43).[bool]()
 			`, (src) => assert.throws(() => VISITOR.visit(AST.EXPR.Call.fromSource(src)), TypeErrorNotCallable));
 		});
 		test.test('throws when providing incorrect number (or names) of arguments.', () => {
@@ -745,13 +745,13 @@ test.suite('ExprVisitorType#visit', () => {
 				Natural.(1, 2)
 				Float.(1, 2)
 				String.(1, 2)
-				List.<int>((), ())
-				Dict.<int>((), ())
-				Set.<int>((), ())
-				Map.<int, int>((), ())
-				None.<int>(42)
-				Some.<int>()
-				Some.<int, T= float>(42)
+				List.[int]((), ())
+				Dict.[int]((), ())
+				Set.[int]((), ())
+				Map.[int, int]((), ())
+				None.[int](42)
+				Some.[int]()
+				Some.[int, T= float](42)
 			`, (src) => assert.throws(() => VISITOR.visit(AST.EXPR.Call.fromSource(src)), TypeErrorArgCount));
 		});
 		test.suite('empty generic arg lists.', () => {
@@ -760,7 +760,7 @@ test.suite('ExprVisitorType#visit', () => {
 					const {stmts, visitors} = setupScript(`{
 						func inc(x: int): int => x + 1;
 						inc.(2); % allowed
-						inc.<>(3);
+						inc.[](3);
 					}`, {typeCheck: false});
 					xjs.Array.forEachAggregated(stmts.slice(0, 2), (stmt) => visitors.typeCheck.visit(stmt));
 					return assert.throws(
@@ -784,7 +784,7 @@ test.suite('ExprVisitorType#visit', () => {
 			test.test('throws when providing a generic argument list to a non-generic class.', () => {
 				const {stmts, visitors} = setupScript(`{
 					Float.(2); % allowed
-					Float.<>(3);
+					Float.[](3);
 				}`, {typeCheck: false});
 				visitors.typeCheck.visit(stmts[0]);
 				return assert.throws(
@@ -798,10 +798,10 @@ test.suite('ExprVisitorType#visit', () => {
 						func inc<T? = int>(x: T): T => x || 1;
 						class Box<T? narrows Object = Object> {}
 
-						inc.<float>(2);     % allowed
-						inc.<>(2);          % allowed
-						Box.<List.<int>>(); % allowed
-						Box.<>();           % allowed
+						inc.[float](2);     % allowed
+						inc.[](2);          % allowed
+						Box.[List.[int]](); % allowed
+						Box.[]();           % allowed
 
 						inc.(3);
 						Box.();
@@ -857,10 +857,10 @@ test.suite('ExprVisitorType#visit', () => {
 				return true;
 			}));
 			xjs.Map.forEachAggregated(new Map<string, readonly [string, readonly string[]]>([
-				['List.<int>(42)',     ['42', ['List.<int>', 'Set.<int>']]],
-				['Dict.<int>(42)',     ['42', ['List.<(sym, int)>', 'Dict.<int>', 'Set.<(sym, int)>', 'Map.<sym, int>']]],
-				['Set.<int>(42)',      ['42', ['List.<int>', 'Set.<int>']]],
-				['Map.<int, int>(42)', ['42', ['List.<(int, int)>', 'Set.<(int, int)>', 'Map.<int, int>']]],
+				['List.[int](42)',     ['42', ['List.[int]', 'Set.[int]']]],
+				['Dict.[int](42)',     ['42', ['List.[(sym, int)]', 'Dict.[int]', 'Set.[(sym, int)]', 'Map.[sym, int]']]],
+				['Set.[int](42)',      ['42', ['List.[int]', 'Set.[int]']]],
+				['Map.[int, int](42)', ['42', ['List.[(int, int)]', 'Set.[(int, int)]', 'Map.[int, int]']]],
 			]), ([argexpr, allowed_types], src) => assert.throws(
 				() => VISITOR.visit(AST.EXPR.Call.fromSource(src)),
 				(err) => {
@@ -882,11 +882,11 @@ test.suite('ExprVisitorType#visit', () => {
 			));
 			// if API overload checks fail, check allowed types not in API
 			return xjs.Array.forEachAggregated(extract_lines`
-				List.<int>((4.2,))
-				Dict.<int>((a= 4.2))
-				Set.<int>((42, "42"))
-				Map.<int, int>(((42, "42"),))
-				Some.<int>(4.2)
+				List.[int]((4.2,))
+				Dict.[int]((a= 4.2))
+				Set.[int]((42, "42"))
+				Map.[int, int](((42, "42"),))
+				Some.[int](4.2)
 			`, (src) => assert.throws(() => VISITOR.visit(AST.EXPR.Call.fromSource(src)), TypeErrorNotAssignable));
 		});
 		test.test('return type.', () => {
@@ -1106,9 +1106,9 @@ test.suite('ExprVisitorType#visit', () => {
 			});
 			test.test('[operator=UN_RESULT]', () => {
 				assertEqualTypes(setupScript(`{
-					val x: int! = Fail.<int>(Exception.("42"));
-					val y: Result.<nat> = Ok.<nat>(+42);
-					val z: Result.<float, Exception> = Ok.<float>(4.2);
+					val x: int! = Fail.[int](Exception.("42"));
+					val y: Result.[nat] = Ok.[nat](+42);
+					val z: Result.[float, Exception] = Ok.[float](4.2);
 					x;
 					y;
 					z;

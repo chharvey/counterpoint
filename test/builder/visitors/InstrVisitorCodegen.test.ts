@@ -143,9 +143,9 @@ test.suite('InstrVisitorCodegen#visit', () => {
 				val mut x:    int       = 42;
 				val mut list: mut [int] = [42, 43];
 
-				'List#set'.<int>([x, 43, 44], 1 + 1, 45);
-				'List#set'.<int>(list, 0, 46);
-				'List#set'.<int>(list, 2, 47);
+				'List#set'.[int]([x, 43, 44], 1 + 1, 45);
+				'List#set'.[int](list, 0, 46);
+				'List#set'.[int](list, 2, 47);
 			}`);
 			const {reftype, Vect, Value, List} = cg.vm;
 			return assertEqualBins(builder.instructions.slice(8).map((instr) => VISITOR.visit(instr)), [
@@ -171,9 +171,9 @@ test.suite('InstrVisitorCodegen#visit', () => {
 				val mut x:    int        = 42;
 				val mut dict: mut [:int] = [a= 42, c= 43];
 
-				'Dict#set'.<int>([a= x, b= 43, c= 44], @b, 45);
-				'Dict#set'.<int>(dict, @a, 46);
-				'Dict#set'.<int>(dict, @c, 47);
+				'Dict#set'.[int]([a= x, b= 43, c= 44], @b, 45);
+				'Dict#set'.[int](dict, @a, 46);
+				'Dict#set'.[int](dict, @c, 47);
 			}`);
 			const {reftype, Vect, Value, Dict} = cg.vm;
 			return assertEqualBins(builder.instructions.slice(6).map((instr) => VISITOR.visit(instr)), [
@@ -197,8 +197,8 @@ test.suite('InstrVisitorCodegen#visit', () => {
 		test.test('SET.SET', () => {
 			const {builder, cg, wasm, visitors: {codegen: {instr: VISITOR}}} = setupScript(`{
 				val 'set': mut {float} = {4.2, 2.4};
-				'Set#delete'.<float>('set', 4.2);
-				'Set#put'.<float>('set', 3.3);
+				'Set#delete'.[float]('set', 4.2);
+				'Set#put'.[float]('set', 3.3);
 			}`, {codegen: false});
 			const {reftype, Vect, Value, Map: VmMap} = cg.vm;
 			const base:           binaryen.ExpressionRef = wasm.local.get(0, reftype.Value);
@@ -231,8 +231,8 @@ test.suite('InstrVisitorCodegen#visit', () => {
 		test.test('MAP.SET', () => {
 			const {builder, cg, wasm, visitors: {codegen: {instr: VISITOR}}} = setupScript(`{
 				val map: mut {float -> int} = {4.2 -> 42, 2.4 -> 24};
-				'Map#set'.<float, int>(map, 4.2, 21);
-				'Map#set'.<float, int>(map, 3.3, 21);
+				'Map#set'.[float, int](map, 4.2, 21);
+				'Map#set'.[float, int](map, 3.3, 21);
 			}`);
 			const {reftype, Value, Map: VmMap} = cg.vm;
 			const base: binaryen.ExpressionRef = wasm.local.get(0, reftype.Value);
@@ -248,7 +248,7 @@ test.suite('InstrVisitorCodegen#visit', () => {
 		test.suite('LIST.COPY', () => {
 			test.test('tuple argument.', () => {
 				const {builder, cg, wasm, visitors: {codegen: {instr: VISITOR}}} = setupScript(`{
-					List.<int>((2, 3, 5));
+					List.[int]((2, 3, 5));
 				}`, {codegen: false});
 				const {reftype, Value, List} = cg.vm;
 				xjs.Array.forEachAggregated(builder.instructions.slice(0, 4), (instr) => VISITOR.visit(instr));
@@ -262,7 +262,7 @@ test.suite('InstrVisitorCodegen#visit', () => {
 			});
 			test.test('List argument.', () => {
 				const {builder, cg, wasm, visitors: {codegen: {instr: VISITOR}}} = setupScript(`{
-					List.<int>([2, 3, 5]);
+					List.[int]([2, 3, 5]);
 				}`, {codegen: false});
 				const {reftype, Value, List} = cg.vm;
 				xjs.Array.forEachAggregated(builder.instructions.slice(0, 4), (instr) => VISITOR.visit(instr));
@@ -276,7 +276,7 @@ test.suite('InstrVisitorCodegen#visit', () => {
 			});
 			test.test('Set argument.', () => {
 				const {builder, cg, wasm, visitors: {codegen: {instr: VISITOR}}} = setupScript(`{
-					List.<int>({2, 3, 5});
+					List.[int]({2, 3, 5});
 				}`, {codegen: false});
 				const {reftype, Value, List} = cg.vm;
 				xjs.Array.forEachAggregated(builder.instructions.slice(0, 4), (instr) => VISITOR.visit(instr));
@@ -292,7 +292,7 @@ test.suite('InstrVisitorCodegen#visit', () => {
 		test.suite('DICT.COPY', () => {
 			test.test('tuple argument.', () => {
 				const {builder, cg, wasm, visitors: {codegen: {instr: VISITOR}}} = setupScript(`{
-					Dict.<int>(( (@a, 2), (@b, 3), (@c, 5) ));
+					Dict.[int](( (@a, 2), (@b, 3), (@c, 5) ));
 				}`, {codegen: false});
 				const {reftype, Value, Dict} = cg.vm;
 				xjs.Array.forEachAggregated(builder.instructions.slice(0, 10), (instr) => VISITOR.visit(instr));
@@ -306,7 +306,7 @@ test.suite('InstrVisitorCodegen#visit', () => {
 			});
 			test.test('record argument.', () => {
 				const {builder, cg, wasm, visitors: {codegen: {instr: VISITOR}}} = setupScript(`{
-					Dict.<int>((a= 2, b= 3, c= 5));
+					Dict.[int]((a= 2, b= 3, c= 5));
 				}`, {codegen: false});
 				const {reftype, Value, Dict} = cg.vm;
 				xjs.Array.forEachAggregated(builder.instructions.slice(0, 4), (instr) => VISITOR.visit(instr));
@@ -320,7 +320,7 @@ test.suite('InstrVisitorCodegen#visit', () => {
 			});
 			test.test('List argument.', () => {
 				const {builder, cg, wasm, visitors: {codegen: {instr: VISITOR}}} = setupScript(`{
-					Dict.<int>([ (@a, 2), (@b, 3), (@c, 5) ]);
+					Dict.[int]([ (@a, 2), (@b, 3), (@c, 5) ]);
 				}`, {codegen: false});
 				const {reftype, Value, Dict} = cg.vm;
 				xjs.Array.forEachAggregated(builder.instructions.slice(0, 10), (instr) => VISITOR.visit(instr));
@@ -334,7 +334,7 @@ test.suite('InstrVisitorCodegen#visit', () => {
 			});
 			test.test('Dict argument.', () => {
 				const {builder, cg, wasm, visitors: {codegen: {instr: VISITOR}}} = setupScript(`{
-					Dict.<int>([a= 2, b= 3, c= 5]);
+					Dict.[int]([a= 2, b= 3, c= 5]);
 				}`, {codegen: false});
 				const {reftype, Value, Dict} = cg.vm;
 				xjs.Array.forEachAggregated(builder.instructions.slice(0, 4), (instr) => VISITOR.visit(instr));
@@ -348,7 +348,7 @@ test.suite('InstrVisitorCodegen#visit', () => {
 			});
 			test.test('Set argument.', () => {
 				const {builder, cg, wasm, visitors: {codegen: {instr: VISITOR}}} = setupScript(`{
-					Dict.<int>({ (@a, 2), (@b, 3), (@c, 5) });
+					Dict.[int]({ (@a, 2), (@b, 3), (@c, 5) });
 				}`, {codegen: false});
 				const {reftype, Value, Dict} = cg.vm;
 				xjs.Array.forEachAggregated(builder.instructions.slice(0, 10), (instr) => VISITOR.visit(instr));
@@ -362,7 +362,7 @@ test.suite('InstrVisitorCodegen#visit', () => {
 			});
 			test.test('Map argument.', () => {
 				const {builder, cg, wasm, visitors: {codegen: {instr: VISITOR}}} = setupScript(`{
-					Dict.<int>({@a -> 2, @b -> 3, @c -> 5});
+					Dict.[int]({@a -> 2, @b -> 3, @c -> 5});
 				}`, {codegen: false});
 				const {reftype, Value, Dict} = cg.vm;
 				xjs.Array.forEachAggregated(builder.instructions.slice(0, 4), (instr) => VISITOR.visit(instr));
@@ -378,7 +378,7 @@ test.suite('InstrVisitorCodegen#visit', () => {
 		test.suite('SET.COPY', () => {
 			test.test('tuple argument.', () => {
 				const {builder, cg, wasm, visitors: {codegen: {instr: VISITOR}}} = setupScript(`{
-					Set.<int>((2, 3, 5));
+					Set.[int]((2, 3, 5));
 				}`, {codegen: false});
 				const {reftype, Value, Map: VmMap} = cg.vm;
 				xjs.Array.forEachAggregated(builder.instructions.slice(0, 4), (instr) => VISITOR.visit(instr));
@@ -392,7 +392,7 @@ test.suite('InstrVisitorCodegen#visit', () => {
 			});
 			test.test('List argument.', () => {
 				const {builder, cg, wasm, visitors: {codegen: {instr: VISITOR}}} = setupScript(`{
-					Set.<int>([2, 3, 5]);
+					Set.[int]([2, 3, 5]);
 				}`, {codegen: false});
 				const {reftype, Value, Map: VmMap} = cg.vm;
 				xjs.Array.forEachAggregated(builder.instructions.slice(0, 4), (instr) => VISITOR.visit(instr));
@@ -406,7 +406,7 @@ test.suite('InstrVisitorCodegen#visit', () => {
 			});
 			test.test('Set argument.', () => {
 				const {builder, cg, wasm, visitors: {codegen: {instr: VISITOR}}} = setupScript(`{
-					Set.<int>({2, 3, 5});
+					Set.[int]({2, 3, 5});
 				}`, {codegen: false});
 				const {reftype, Value, Map: VmMap} = cg.vm;
 				xjs.Array.forEachAggregated(builder.instructions.slice(0, 4), (instr) => VISITOR.visit(instr));
@@ -422,7 +422,7 @@ test.suite('InstrVisitorCodegen#visit', () => {
 		test.suite('MAP.COPY', () => {
 			test.test('tuple argument.', () => {
 				const {builder, cg, wasm, visitors: {codegen: {instr: VISITOR}}} = setupScript(`{
-					Map.<float, int>(( (1.414, 2), (1.732, 3), (2.236, 5) ));
+					Map.[float, int](( (1.414, 2), (1.732, 3), (2.236, 5) ));
 				}`, {codegen: false});
 				const {reftype, Value, Map: VmMap} = cg.vm;
 				xjs.Array.forEachAggregated(builder.instructions.slice(0, 10), (instr) => VISITOR.visit(instr));
@@ -436,7 +436,7 @@ test.suite('InstrVisitorCodegen#visit', () => {
 			});
 			test.test('List argument.', () => {
 				const {builder, cg, wasm, visitors: {codegen: {instr: VISITOR}}} = setupScript(`{
-					Map.<float, int>([ (1.414, 2), (1.732, 3), (2.236, 5) ]);
+					Map.[float, int]([ (1.414, 2), (1.732, 3), (2.236, 5) ]);
 				}`, {codegen: false});
 				const {reftype, Value, Map: VmMap} = cg.vm;
 				xjs.Array.forEachAggregated(builder.instructions.slice(0, 10), (instr) => VISITOR.visit(instr));
@@ -450,7 +450,7 @@ test.suite('InstrVisitorCodegen#visit', () => {
 			});
 			test.test('Set argument.', () => {
 				const {builder, cg, wasm, visitors: {codegen: {instr: VISITOR}}} = setupScript(`{
-					Map.<float, int>({ (1.414, 2), (1.732, 3), (2.236, 5) });
+					Map.[float, int]({ (1.414, 2), (1.732, 3), (2.236, 5) });
 				}`, {codegen: false});
 				const {reftype, Value, Map: VmMap} = cg.vm;
 				xjs.Array.forEachAggregated(builder.instructions.slice(0, 10), (instr) => VISITOR.visit(instr));
@@ -464,7 +464,7 @@ test.suite('InstrVisitorCodegen#visit', () => {
 			});
 			test.test('Map argument.', () => {
 				const {builder, cg, wasm, visitors: {codegen: {instr: VISITOR}}} = setupScript(`{
-					Map.<float, int>({1.414 -> 2, 1.732 -> 3, 2.236 -> 5});
+					Map.[float, int]({1.414 -> 2, 1.732 -> 3, 2.236 -> 5});
 				}`, {codegen: false});
 				const {reftype, Value, Map: VmMap} = cg.vm;
 				xjs.Array.forEachAggregated(builder.instructions.slice(0, 4), (instr) => VISITOR.visit(instr));

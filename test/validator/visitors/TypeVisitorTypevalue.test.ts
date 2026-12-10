@@ -247,8 +247,8 @@ test.suite('TypeVisitorTypevalue#visit', () => {
 		});
 		test.test('throws when base object is of incorrect type.', () => {
 			xjs.Array.forEachAggregated(extract_lines`
-				List.<int>.1
-				Dict.<int>.b
+				List.[int].1
+				Dict.[int].b
 			`, (src) => assert.throws(() => VISITOR.visit(AST.TYPE.Access.fromSource(src)), TypeErrorNoEntry, src));
 		});
 		test.test('throws when index is out of bounds / when key is out of range.', () => {
@@ -264,19 +264,19 @@ test.suite('TypeVisitorTypevalue#visit', () => {
 		test.test('evaluates Callable Interface Names.', () => {
 			assertEqualTypes(
 				[
-					'List.<null>',
-					'Dict.<bool>',
-					'Set.<str>',
-					'Map.<int, float>',
-					'Maybe.<int>',
-					'None.<int>',
-					'Some.<int>',
-					'Result.<int>',
-					'Fail.<int>',
-					'Ok.<int>',
-					'Result.<int, Exception>',
-					'Fail.<int, Exception>',
-					'Ok.<int, Exception>',
+					'List.[null]',
+					'Dict.[bool]',
+					'Set.[str]',
+					'Map.[int, float]',
+					'Maybe.[int]',
+					'None.[int]',
+					'Some.[int]',
+					'Result.[int]',
+					'Fail.[int]',
+					'Ok.[int]',
+					'Result.[int, Exception]',
+					'Fail.[int, Exception]',
+					'Ok.[int, Exception]',
 				].map((src) => VISITOR.visit(AST.TYPE.Call.fromSource(src))),
 				[
 					new TYPE.List(TYPE.NULL),
@@ -297,18 +297,18 @@ test.suite('TypeVisitorTypevalue#visit', () => {
 		});
 		test.test('throws if base is not a TypeAlias.', () => {
 			xjs.Array.forEachAggregated(extract_lines`
-				int.<str>
-				(int | float).<bool>
+				int.[str]
+				(int | float).[bool]
 			`, (src) => assert.throws(() => VISITOR.visit(AST.TYPE.Call.fromSource(src)), TypeErrorNotCallable));
 		});
 		test.test('throws when providing incorrect number of arguments.', () => {
 			xjs.Array.forEachAggregated(extract_lines`
-				List.<null, null>
-				Dict.<bool, bool, bool>
-				Set.<str, str, str, str>
-				Map.<int, int, int, int, int>
-				None.<int, int>
-				Some.<int, int>
+				List.[null, null]
+				Dict.[bool, bool, bool]
+				Set.[str, str, str, str]
+				Map.[int, int, int, int, int]
+				None.[int, int]
+				Some.[int, int]
 			`, (src) => assert.throws(() => VISITOR.visit(AST.TYPE.Call.fromSource(src)), TypeErrorArgCount));
 		});
 	});

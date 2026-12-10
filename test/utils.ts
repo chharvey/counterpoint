@@ -16,31 +16,31 @@ import {
 
 
 export const FUNC_CALLS = `{
-	val list: mut List.<int>     = [1000, 2000, 3000];
-	val dict: mut Dict.<int>     = [a= 1, b= 2, c= 3];
-	val sett: mut Set.<int>      = {1000, 2000, 3000};
-	val map:  mut Map.<str, int> = {"a" -> 1, "b" -> 2, "c" -> 3};
+	val list: mut List.[int]     = [1000, 2000, 3000];
+	val dict: mut Dict.[int]     = [a= 1, b= 2, c= 3];
+	val sett: mut Set.[int]      = {1000, 2000, 3000};
+	val map:  mut Map.[str, int] = {"a" -> 1, "b" -> 2, "c" -> 3};
 
-	'List#get'.<int>(list, 0);      %== Some[int](1000)
-	'List#get'.<int>(list, 3);      %== None[int]()
-	'Dict#get'.<int>(dict, @a);     %== Some[int](1)
-	'Dict#get'.<int>(dict, @d);     %== None[int]()
-	'Set#has'.<int>(sett, 3000);    %== true
-	'Set#has'.<int>(sett, 4000);    %== false
-	'Set#has'.<int>(sett, 4.44);    %== false
-	'Map#get'.<str, int>(map, "a"); %== Some[int](1)
-	'Map#get'.<str, int>(map, "d"); %== None[int]()
-	'Map#get'.<str, int>(map, @a);  %== None[int]()
+	'List#get'.[int](list, 0);      %== Some[int](1000)
+	'List#get'.[int](list, 3);      %== None[int]()
+	'Dict#get'.[int](dict, @a);     %== Some[int](1)
+	'Dict#get'.[int](dict, @d);     %== None[int]()
+	'Set#has'.[int](sett, 3000);    %== true
+	'Set#has'.[int](sett, 4000);    %== false
+	'Set#has'.[int](sett, 4.44);    %== false
+	'Map#get'.[str, int](map, "a"); %== Some[int](1)
+	'Map#get'.[str, int](map, "d"); %== None[int]()
+	'Map#get'.[str, int](map, @a);  %== None[int]()
 
-	'List#set'.<int>(list, 0, 4000);   % void
-	'List#set'.<int>(list, 3, 5000);   % void
-	'Dict#set'.<int>(dict, @a, 4);     % void
-	'Dict#set'.<int>(dict, @d, 5);     % void
-	'Set#put'.<int>(sett, 4000);       % void
-	'Set#delete'.<int>(sett, 1000);    % void
-	'Set#delete'.<int>(sett, 4.44);    % void
-	'Map#set'.<str, int>(map, "a", 4); % void
-	'Map#set'.<str, int>(map, "d", 5); % void
+	'List#set'.[int](list, 0, 4000);   % void
+	'List#set'.[int](list, 3, 5000);   % void
+	'Dict#set'.[int](dict, @a, 4);     % void
+	'Dict#set'.[int](dict, @d, 5);     % void
+	'Set#put'.[int](sett, 4000);       % void
+	'Set#delete'.[int](sett, 1000);    % void
+	'Set#delete'.[int](sett, 4.44);    % void
+	'Map#set'.[str, int](map, "a", 4); % void
+	'Map#set'.[str, int](map, "d", 5); % void
 
 	list; %== [4000, 2000, 3000, 5000]
 	dict; %== [a= 4, b= 2, c= 3, d= 5]
@@ -93,119 +93,119 @@ export const CTOR_CALLS: readonly string[] = [
 	'String.({})',
 	'String.({"a" -> 1})',
 
-	'List.<int>()',
-	'List.<int>(())',
-	'List.<int>(List.<int>())',
-	'List.<int>([])',
-	'List.<int>(Set.<int>())',
-	'List.<int>({})',
-	'List.<int>((1, 2, 3))',
-	'List.<int>(List.<int>((1, 2, 3)))',
-	'List.<int>([1, 2, 3])',
-	'List.<int>(Set.<int>((1, 2, 3)))',
-	'List.<int>({1, 2, 3})',
+	'List.[int]()',
+	'List.[int](())',
+	'List.[int](List.[int]())',
+	'List.[int]([])',
+	'List.[int](Set.[int]())',
+	'List.[int]({})',
+	'List.[int]((1, 2, 3))',
+	'List.[int](List.[int]((1, 2, 3)))',
+	'List.[int]([1, 2, 3])',
+	'List.[int](Set.[int]((1, 2, 3)))',
+	'List.[int]({1, 2, 3})',
 
-	'Dict.<int>()',
-	'Dict.<int>(())',
-	// 'Dict.<int>((=))', // empty record is impossible
-	'Dict.<int>(List.<(sym, int)>())',
-	'Dict.<int>([])',
-	'Dict.<int>(Dict.<int>())',
-	// 'Dict.<int>([=])', // empty dict literal is impossible
-	'Dict.<int>(Set.<(sym, int)>())',
-	'Dict.<int>({})',
-	'Dict.<int>(Map.<sym, int>())',
-	// 'Dict.<int>({->})', // empty map literal is impossible
-	`Dict.<int>((
+	'Dict.[int]()',
+	'Dict.[int](())',
+	// 'Dict.[int]((=))', // empty record is impossible
+	'Dict.[int](List.[(sym, int)]())',
+	'Dict.[int]([])',
+	'Dict.[int](Dict.[int]())',
+	// 'Dict.[int]([=])', // empty dict literal is impossible
+	'Dict.[int](Set.[(sym, int)]())',
+	'Dict.[int]({})',
+	'Dict.[int](Map.[sym, int]())',
+	// 'Dict.[int]({->})', // empty map literal is impossible
+	`Dict.[int]((
 		(@a, 1),
 		(@b, 2),
 		(@c, 3),
 	))`,
-	'Dict.<int>((a= 1, b= 2, c= 3))',
-	`Dict.<int>(List.<(sym, int)>((
+	'Dict.[int]((a= 1, b= 2, c= 3))',
+	`Dict.[int](List.[(sym, int)]((
 		(@a, 1),
 		(@b, 2),
 		(@c, 3),
 	)))`,
-	`Dict.<int>([
+	`Dict.[int]([
 		(@a, 1),
 		(@b, 2),
 		(@c, 3),
 	])`,
-	'Dict.<int>(Dict.<int>((a= 1, b= 2, c= 3)))',
-	'Dict.<int>([a= 1, b= 2, c= 3])',
-	`Dict.<int>(Set.<(sym, int)>((
+	'Dict.[int](Dict.[int]((a= 1, b= 2, c= 3)))',
+	'Dict.[int]([a= 1, b= 2, c= 3])',
+	`Dict.[int](Set.[(sym, int)]((
 		(@a, 1),
 		(@b, 2),
 		(@c, 3),
 	)))`,
-	`Dict.<int>({
+	`Dict.[int]({
 		(@a, 1),
 		(@b, 2),
 		(@c, 3),
 	})`,
-	`Dict.<int>(Map.<sym, int>((
+	`Dict.[int](Map.[sym, int]((
 		(@a, 1),
 		(@b, 2),
 		(@c, 3),
 	)))`,
-	`Dict.<int>({
+	`Dict.[int]({
 		@a -> 1,
 		@b -> 2,
 		@c -> 3,
 	})`,
 
-	'Set.<int>()',
-	'Set.<int>(())',
-	'Set.<int>(List.<int>())',
-	'Set.<int>([])',
-	'Set.<int>(Set.<int>())',
-	'Set.<int>({})',
-	'Set.<int>((1, 2, 3))',
-	'Set.<int>(List.<int>((1, 2, 3)))',
-	'Set.<int>([1, 2, 3])',
-	'Set.<int>(Set.<int>((1, 2, 3)))',
-	'Set.<int>({1, 2, 3})',
+	'Set.[int]()',
+	'Set.[int](())',
+	'Set.[int](List.[int]())',
+	'Set.[int]([])',
+	'Set.[int](Set.[int]())',
+	'Set.[int]({})',
+	'Set.[int]((1, 2, 3))',
+	'Set.[int](List.[int]((1, 2, 3)))',
+	'Set.[int]([1, 2, 3])',
+	'Set.[int](Set.[int]((1, 2, 3)))',
+	'Set.[int]({1, 2, 3})',
 
-	'Map.<int, float>()',
-	'Map.<int, float>(())',
-	'Map.<int, float>(List.<(int, float)>())',
-	'Map.<int, float>([])',
-	'Map.<int, float>(Set.<(int, float)>())',
-	'Map.<int, float>({})',
-	'Map.<int, float>(Map.<int, float>())',
-	// 'Map.<int, float>({->})', // empty map literal is impossible
-	`Map.<int, float>((
+	'Map.[int, float]()',
+	'Map.[int, float](())',
+	'Map.[int, float](List.[(int, float)]())',
+	'Map.[int, float]([])',
+	'Map.[int, float](Set.[(int, float)]())',
+	'Map.[int, float]({})',
+	'Map.[int, float](Map.[int, float]())',
+	// 'Map.[int, float]({->})', // empty map literal is impossible
+	`Map.[int, float]((
 		(1, 0.1),
 		(2, 0.2),
 		(3, 0.4),
 	))`,
-	`Map.<int, float>(List.<(int, float)>((
+	`Map.[int, float](List.[(int, float)]((
 		(1, 0.1),
 		(2, 0.2),
 		(3, 0.4),
 	)))`,
-	`Map.<int, float>([
+	`Map.[int, float]([
 		(1, 0.1),
 		(2, 0.2),
 		(3, 0.4),
 	])`,
-	`Map.<int, float>(Set.<(int, float)>((
+	`Map.[int, float](Set.[(int, float)]((
 		(1, 0.1),
 		(2, 0.2),
 		(3, 0.4),
 	)))`,
-	`Map.<int, float>({
+	`Map.[int, float]({
 		(1, 0.1),
 		(2, 0.2),
 		(3, 0.4),
 	})`,
-	`Map.<int, float>(Map.<int, float>((
+	`Map.[int, float](Map.[int, float]((
 		(1, 0.1),
 		(2, 0.2),
 		(3, 0.4),
 	)))`,
-	`Map.<int, float>({
+	`Map.[int, float]({
 		1 -> 0.1,
 		2 -> 0.2,
 		3 -> 0.4,
@@ -214,13 +214,13 @@ export const CTOR_CALLS: readonly string[] = [
 	'Exception.("message")',
 	'Exception.("message", Exception.("cause"))',
 
-	'None.<int>()',
+	'None.[int]()',
 
-	'Some.<int>(42)',
+	'Some.[int](42)',
 
-	'Fail.<int>(Exception.("message"))',
+	'Fail.[int](Exception.("message"))',
 
-	'Ok.<int>(42)',
+	'Ok.[int](42)',
 ];
 
 
