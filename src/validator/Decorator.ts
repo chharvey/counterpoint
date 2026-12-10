@@ -92,10 +92,10 @@ export class Decorator {
 	public decorate(syntaxnode: SyntaxNodeType<'keyword_type'>):                                           AST.TYPE.Constant;
 	public decorate(syntaxnode: SyntaxNodeType<'word'>):                                                   AST.Key;
 	public decorate(syntaxnode: SyntaxNodeType<'primitive_literal'>):                                      AST.TYPE.Constant | AST.EXPR.Constant;
+	public decorate(syntaxnode: SyntaxNodeType<'property_accessor'>):                                      AST.Index | AST.Key;
 	public decorate(syntaxnode: SyntaxNodeFamily<'entry_type',        ['optional']>):                      AST.ItemType;
 	public decorate(syntaxnode: SyntaxNodeFamily<'entry_type__named', ['optional']>):                      AST.PropertyType;
 	public decorate(syntaxnode: SyntaxNodeType<'argument_generic_named'>):                                 AST.PropertyType;
-	public decorate(syntaxnode: SyntaxNodeType<'property_accessor_type'>):                                 AST.Index | AST.Key;
 	public decorate(syntaxnode: SyntaxNodeType<'type_grouped'>):                                           AST.TYPE.Type;
 	public decorate(syntaxnode: SyntaxNodeType<'type_tuple_literal'>):                                     AST.TYPE.Tuple;
 	public decorate(syntaxnode: SyntaxNodeType<'type_record_literal'>):                                    AST.TYPE.Record;
@@ -116,7 +116,6 @@ export class Decorator {
 	public decorate(syntaxnode: SyntaxNodeFamily<'case_switch',     ['break', 'return']>):                 AST.Case;
 	public decorate(syntaxnode: SyntaxNodeFamily<'parameter_function', ['named', 'optional']>):            AST.ParameterFunction;
 	public decorate(syntaxnode: SyntaxNodeFamily<'capture', ['ref']>):                                     AST.Capture;
-	public decorate(syntaxnode: SyntaxNodeFamily<'property_accessor',         ['break', 'return']>):       AST.Index | AST.Key | AST.EXPR.Expression;
 	public decorate(syntaxnode: SyntaxNodeFamily<'expression_grouped',        ['break', 'return']>):       AST.EXPR.Expression;
 	public decorate(syntaxnode: SyntaxNodeFamily<'expression_tuple_literal',  ['break', 'return']>):       AST.EXPR.Tuple;
 	public decorate(syntaxnode: SyntaxNodeFamily<'expression_record_literal', ['break', 'return']>):       AST.EXPR.Record;
@@ -173,6 +172,11 @@ export class Decorator {
 
 			['word', (node) => new AST.Key(node as SyntaxNodeType<'word'>)],
 
+			['property_accessor', (node) => (
+				isSyntaxNodeType(node.firstNamedChild, 'whole_digits') ? new AST.Index(node.firstNamedChild) :
+				this.decorate(node.firstNamedChild as SyntaxNodeType<'word'>)
+			)],
+
 
 			/* ## Types */
 			[/entry_type(__named)?(__optional)?/, (node) => {
@@ -196,11 +200,6 @@ export class Decorator {
 				false,
 				this.decorate(node.namedChild(0) as SyntaxNodeType<'word'>),
 				this.decorateTypeNode(node.namedChild(1) as SyntaxNodeSupertype<'type'>),
-			)],
-
-			['property_accessor_type', (node) => (
-				isSyntaxNodeType(node.firstNamedChild, 'whole_digits') ? new AST.Index(node.firstNamedChild) :
-				this.decorate(node.firstNamedChild as SyntaxNodeType<'word'>)
 			)],
 
 			['type_grouped', (node) => this.decorateTypeNode(node.firstNamedChild as SyntaxNodeSupertype<'type'>)],
@@ -237,13 +236,13 @@ export class Decorator {
 			)],
 
 			['type_compound', (node) => {
-				const type_0                   = node.childForFieldName('type_0')                   as SyntaxNodeSupertype<'type'>;
-				const property_accessor_type_0 = node.childForFieldName('property_accessor_type_0') as SyntaxNodeType<'property_accessor_type'> | null;
-				const arguments_generic_0      = node.childForFieldName('arguments_generic_0');
-				return property_accessor_type_0 ? new AST.TYPE.Access(
+				const type_0              = node.childForFieldName('type_0')              as SyntaxNodeSupertype<'type'>;
+				const property_accessor_0 = node.childForFieldName('property_accessor_0') as SyntaxNodeType<'property_accessor'> | null;
+				const arguments_generic_0 = node.childForFieldName('arguments_generic_0');
+				return property_accessor_0 ? new AST.TYPE.Access(
 					node as SyntaxNodeType<'type_compound'>,
 					this.decorateTypeNode(type_0),
-					this.decorate(property_accessor_type_0),
+					this.decorate(property_accessor_0),
 				) : new AST.TYPE.Call(
 					node as SyntaxNodeType<'type_compound'>,
 					this.decorateTypeNode(type_0),
@@ -334,12 +333,6 @@ export class Decorator {
 				!!node.childForFieldName('ref_0'),
 			)],
 
-			[/^property_accessor(__break)?(__return)?$/, (node) => (
-				isSyntaxNodeType(node.firstNamedChild, 'whole_digits') ? new AST.Index(node.firstNamedChild) :
-				isSyntaxNodeType(node.firstNamedChild, 'word')         ? this.decorate(node.firstNamedChild) :
-				this.decorateExprNode(node.firstNamedChild as SyntaxNodeSupertype<'expression'>)
-			)],
-
 			[/^expression_grouped(__break)?(__return)?$/, (node) => this.decorateExprNode(node.firstNamedChild as SyntaxNodeSupertype<'expression'>)],
 
 			[/^expression_tuple_literal(__break)?(__return)?$/, (node) => new AST.EXPR.Tuple(
@@ -381,7 +374,7 @@ export class Decorator {
 
 			['expression_compound', (node) => {
 				const expression_0         = node.childForFieldName('expression_0')        as SyntaxNodeSupertype<'expression'>;
-				const property_accessor_0  = node.childForFieldName('property_accessor_0') as SyntaxNodeFamily<'property_accessor', ['break', 'return']> | null;
+				const property_accessor_0  = node.childForFieldName('property_accessor_0') as SyntaxNodeType<'property_accessor'> | null;
 				const arguments_generic_0  = node.childForFieldName('arguments_generic_0');
 				const arguments_function_0 = node.childForFieldName('arguments_function_0');
 				const is_generic_call:  boolean = node.children[2]?.type === Punctuator.LT;                           // TODO: change to `node.children[1].type === Punctuator.BRACK_OPN` once we remove dot from function call syntax
@@ -611,7 +604,7 @@ export class Decorator {
 						node as SyntaxNodeFamily<'assignee', ['break', 'return']>,
 						Operator.DOT,
 						this.decorateExprNode(node.childForFieldName('expression_0') as SyntaxNodeSupertype<'expression'>),
-						this.decorate(node.childForFieldName('property_accessor_0') as SyntaxNodeFamily<'property_accessor', ['break', 'return']>),
+						this.decorate(node.childForFieldName('property_accessor_0') as SyntaxNodeType<'property_accessor'>),
 					);
 			}],
 

@@ -34,23 +34,15 @@ In the table below, the horizontal ellipsis character `…` represents an allowe
 			<td><code>{ … }</code></td>
 		</tr>
 		<tr>
-			<th rowspan="8">2</th>
+			<th rowspan="5">2</th>
 			<td>Property Access</td>
-			<td rowspan="8">unary postfix</td>
-			<td rowspan="8">left-to-right</td>
+			<td rowspan="5">unary postfix</td>
+			<td rowspan="5">left-to-right</td>
 			<td><code>… . …</code></td>
-		</tr>
-		<tr>
-			<td>Computed Property Access</td>
-			<td><code>… .[ … ]</code></td>
 		</tr>
 		<tr>
 			<td>Maybe Access</td>
 			<td><code>… ?. …</code></td>
-		</tr>
-		<tr>
-			<td>Computed Maybe Access</td>
-			<td><code>… ?.[ … ]</code></td>
 		</tr>
 		<tr>
 			<td>Maybe Unwrapper</td>
@@ -59,10 +51,6 @@ In the table below, the horizontal ellipsis character `…` represents an allowe
 		<tr>
 			<td>Result Access</td>
 			<td><code>… !. …</code></td>
-		</tr>
-		<tr>
-			<td>Computed Result Access</td>
-			<td><code>… !.[ … ]</code></td>
 		</tr>
 		<tr>
 			<td>Result Unwrapper</td>
@@ -353,15 +341,12 @@ This table highlights some exceptional cases.
 ```
 <Tuple>  `.` whole-digits
 <Record> `.` word
-<Object> `.` `[` <Object> `]`
 
 <Tuple>  `?.` whole-digits
 <Record> `?.` word
-<Object> `?.` `[` <Object> `]`
 
 <Tuple>  `!.` whole-digits
 <Record> `!.` word
-<Object> `!.` `[` <Object> `]`
 ```
 The **property accesss** syntax is a unary operator on an object.
 The object it operates on is called the **binding object** and
@@ -371,11 +356,6 @@ There are two flavors of the operator: literal access and computed access.
 Literal access requires a literal (integer or word) and can be used to access a literal bound property.
 Tuples take integer literal properties and records take word (key) properties.
 For example: `tuple.3` and `record.prop`.
-
-Computed access must be used when the bound property name is computed,
-such as an operation of expressions, e.g., `map.[expr]`.
-The expression in the brackets evaluates to an index, key, element, or antecedent
-of the binding object and must be of the correct type.
 
 When an optional entry is accessed, a new `Maybe` object is returned.
 For example, given a record `record` of type `(a: bool, b?: int)`, with an optional property `b`,
@@ -419,18 +399,6 @@ When the maybe access operator is chained, it should be chained down the line,
 e.g., `x?.y?.z` is equivalent to `(x?.y)?.z`.
 However, `x?.y.z` (which can be thought of as `(x?.y).z`) is not the same,
 and will result in a type-error if `z` is not a property of `Maybe`.
-
-**Type-Checking Note:**
-
-For dynamic types (e.g., lists and dicts),
-both normal and maybe access operators are allowed.
-The normal access operator treats all entries as required (does not wrap the declared type in `Maybe`), and
-the maybe access operator treats all entries as optional (wraps the property type in `Maybe`).
-```cpl
-claim dict: [:float];
-dict.[@prop];  %: float
-dict?.[@prop]; %: Maybe[float]
-```
 
 #### Maybe Unwrapper
 The **maybe unwrapping** operator `~?`, if the operand is a `Maybe[T]` type, ‘unwraps’ the value of the Maybe, returning type `T`.
@@ -1167,13 +1135,13 @@ Note that the second generic argument of `Result` defaults to `Exception`.
 The `mut` type operator allows properties in a complex type to be reassigned.
 It allows us to modify composite objects by adding, removing, and changing entries.
 It will also allow us to reassign fields and call mutating methods on class instances.
-```
-val elements: mut str{} = {"water", "earth", "fire", "wind"};
-elements.["wind"] = false;
-elements.["air"]  = true;
+```cpl
+val elements: mut {str} = {"water", "earth", "fire", "wind"};
+elements.delete("wind");
+elements.put("air");
 elements; %== {"water", "earth", "fire", "air"}
 ```
-If `elements` were just of type `str{}` (without `mut`),
+If `elements` were just of type `{str}` (without `mut`),
 then attempting to modify it would result in a [Mutability Error](./errors.md#mutability-errors-24xx).
 
 

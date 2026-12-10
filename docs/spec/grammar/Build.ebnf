@@ -273,12 +273,7 @@ Build(SemanticExpressionAccess[kind=NORMAL] ::= SemanticExpression SemanticKey) 
 		1. *Return:* `returned`.
 ;
 
-Build(SemanticExpressionAccess[kind=NORMAL] ::= SemanticExpression__0[type: TYPE.List] SemanticExpression__1) := (LIST.GET [`Build(SemanticExpression__0)` `Build(SemanticExpression__1)`]);
-Build(SemanticExpressionAccess[kind=NORMAL] ::= SemanticExpression__0[type: TYPE.Dict] SemanticExpression__1) := (DICT.GET [`Build(SemanticExpression__0)` `Build(SemanticExpression__1)`]);
-Build(SemanticExpressionAccess[kind=NORMAL] ::= SemanticExpression__0[type: TYPE.Set]  SemanticExpression__1) := (SET.GET  [`Build(SemanticExpression__0)` `Build(SemanticExpression__1)`]);
-Build(SemanticExpressionAccess[kind=NORMAL] ::= SemanticExpression__0[type: TYPE.Map]  SemanticExpression__1) := (MAP.GET  [`Build(SemanticExpression__0)` `Build(SemanticExpression__1)`]);
-
-Build(SemanticExpressionAccess[kind=MAYBE] ::= SemanticExpression__0 (SemanticIndex | SemanticKey | SemanticExpression__1)) := [
+Build(SemanticExpressionAccess[kind=MAYBE] ::= SemanticExpression__0 (SemanticIndex | SemanticKey)) := [
 	(LOCAL.DECL ‹type› $base)
 	(LOCAL.SET $base `Build(SemanticExpression__0)`)
 	(LOCAL.DECL <Maybe> $returned)
@@ -287,12 +282,12 @@ Build(SemanticExpressionAccess[kind=MAYBE] ::= SemanticExpression__0 (SemanticIn
 	(LOCAL.SET $returned (MAYBE.NEW))
 	(GOTO "endif")
 	"else":
-	(LOCAL.SET $returned (MAYBE.NEW `Build(SemanticExpressionAccess[kind=NORMAL] ::= (MAYBE.UNWRAP (LOCAL.GET $base)) (SemanticIndex | SemanticKey | SemanticExpression__1))`))
+	(LOCAL.SET $returned (MAYBE.NEW `Build(SemanticExpressionAccess[kind=NORMAL] ::= (MAYBE.UNWRAP (LOCAL.GET $base)) (SemanticIndex | SemanticKey))`))
 	(GOTO "endif")
 	"endif":
 	return (LOCAL.GET $returned).
 ];
-Build(SemanticExpressionAccess[kind=RESULT] ::= SemanticExpression__0 (SemanticIndex | SemanticKey | SemanticExpression__1)) := [
+Build(SemanticExpressionAccess[kind=RESULT] ::= SemanticExpression__0 (SemanticIndex | SemanticKey)) := [
 	(LOCAL.DECL ‹type› $base)
 	(LOCAL.SET $base `Build(SemanticExpression__0)`)
 	(LOCAL.DECL <Maybe> $returned)
@@ -301,7 +296,7 @@ Build(SemanticExpressionAccess[kind=RESULT] ::= SemanticExpression__0 (SemanticI
 	(LOCAL.SET $returned (RESULT.NEW nil (RESULT.EXTRACT (LOCAL.GET $base))))
 	(GOTO "endif")
 	"else":
-	(LOCAL.SET $returned (RESULT.NEW `Build(SemanticExpressionAccess[kind=NORMAL] ::= (RESULT.UNWRAP (LOCAL.GET $base)) (SemanticIndex | SemanticKey | SemanticExpression__1))` nil))
+	(LOCAL.SET $returned (RESULT.NEW `Build(SemanticExpressionAccess[kind=NORMAL] ::= (RESULT.UNWRAP (LOCAL.GET $base)) (SemanticIndex | SemanticKey))` nil))
 	(GOTO "endif")
 	"endif":
 	return (LOCAL.GET $returned).
@@ -568,10 +563,6 @@ Build(SemanticStatementReassignment ::= SemanticExpressionVariable:of(SymbolSche
 	| (PARAM.SET  `GetSymbolSchema(SemanticExpressionVariable)` (MAYBE.NEW `Build(SemanticExpression)`) ‹index›)
 	| (GLOBAL.SET `GetSymbolSchema(SemanticExpressionVariable)` (MAYBE.NEW `Build(SemanticExpression)`))
 ];
-Build(SemanticStatementReassignment ::= (SemanticExpressionAccess ::= SemanticExpression[type: TYPE.List] SemanticExpression) SemanticExpression) := (LIST.SET [`Build(SemanticExpressionAccess.0)` `Build(SemanticExpressionAccess.1)` `Build(SemanticExpression)`]);
-Build(SemanticStatementReassignment ::= (SemanticExpressionAccess ::= SemanticExpression[type: TYPE.Dict] SemanticExpression) SemanticExpression) := (DICT.SET [`Build(SemanticExpressionAccess.0)` `Build(SemanticExpressionAccess.1)` `Build(SemanticExpression)`]);
-Build(SemanticStatementReassignment ::= (SemanticExpressionAccess ::= SemanticExpression[type: TYPE.Set]  SemanticExpression) SemanticExpression) := (SET.SET  [`Build(SemanticExpressionAccess.0)` `Build(SemanticExpressionAccess.1)` `Build(SemanticExpression)`]);
-Build(SemanticStatementReassignment ::= (SemanticExpressionAccess ::= SemanticExpression[type: TYPE.Map]  SemanticExpression) SemanticExpression) := (MAP.SET  [`Build(SemanticExpressionAccess.0)` `Build(SemanticExpressionAccess.1)` `Build(SemanticExpression)`]);
 Build(SemanticStatementReassignment ::= SemanticExpressionVariable) := [
 	| (LOCAL.SET  `GetSymbolSchema(SemanticExpressionVariable)` (MAYBE.NEW))
 	| (PARAM.SET  `GetSymbolSchema(SemanticExpressionVariable)` (MAYBE.NEW) ‹index›)

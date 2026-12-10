@@ -707,10 +707,10 @@ test.suite('ValueVisitorCodegen#visit', () => {
 				val mut x:    int   = 42;
 				val mut list: [int] = [42, 43];
 
-				[x, 43, 44].[1 + 1];
-				list.[0];
-				list.[3];
-				list.[-1];
+				'List#get'.<int>([x, 43, 44], 1 + 1);
+				'List#get'.<int>(list, 0);
+				'List#get'.<int>(list, 3);
+				'List#get'.<int>(list, -1);
 			}`);
 			const {reftype, Vect, Value, List} = cg.vm;
 			const list_cast: binaryen.ExpressionRef = Value.asList(wasm.local.get(1, reftype.Value));
@@ -738,9 +738,9 @@ test.suite('ValueVisitorCodegen#visit', () => {
 				val mut x:    int    = 42;
 				val mut dict: [:int] = [a= 42, c= 43];
 
-				[a= x, b= 43, c= 44].[@b];
-				dict.[@a];
-				dict.[@c];
+				'Dict#get'.<int>([a= x, b= 43, c= 44], @b);
+				'Dict#get'.<int>(dict, @a);
+				'Dict#get'.<int>(dict, @c);
 			}`);
 			const {reftype, Vect, Value, Dict} = cg.vm;
 			const dict_cast: binaryen.ExpressionRef = Value.asDict(wasm.local.get(1, reftype.Value));
@@ -762,8 +762,8 @@ test.suite('ValueVisitorCodegen#visit', () => {
 		test.test('SET.GET', () => {
 			const {builder, cg, wasm, visitors} = setupScript(`{
 				val 'set': {float} = {4.2, 2.4};
-				'set'.[4.2];
-				'set'.[3.3];
+				'Set#has'.<float>('set', 4.2);
+				'Set#has'.<float>('set', 3.3);
 			}`);
 			const {reftype, reftypeNull, Value, Case, Map: VmMap} = cg.vm;
 			const base:         binaryen.ExpressionRef = wasm.local.get(0, reftype.Value);
@@ -803,8 +803,8 @@ test.suite('ValueVisitorCodegen#visit', () => {
 		test.test('MAP.GET', () => {
 			const {builder, cg, wasm, visitors} = setupScript(`{
 				val map: {float -> int} = {4.2 -> 42, 2.4 -> 24};
-				map.[4.2];
-				map.[3.3];
+				'Map#get'.<float, int>(map, 4.2);
+				'Map#get'.<float, int>(map, 3.3);
 			}`);
 			const {reftype, Value, Map: VmMap} = cg.vm;
 			const map_cast: binaryen.ExpressionRef = Value.asMap(wasm.local.get(0, reftype.Value));

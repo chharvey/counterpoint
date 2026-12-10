@@ -163,7 +163,10 @@ export class AstNodeVisitorBuild extends AstNodeVisitor<void> {
 	@runOncePerNode
 	public override visitStmtExpr(stmt: STMT.StatementExpression): void {
 		if (stmt.expr) {
-			return stmt.builder.pushInstruction(new OP.Drop(this.#exprVisitorBuild.visit(stmt.expr)));
+			const expr_value: OP.Value = this.#exprVisitorBuild.visit(stmt.expr);
+			if (!(expr_value instanceof OP.NoValue) || !expr_value.isVoid) {
+				return stmt.builder.pushInstruction(new OP.Drop(expr_value));
+			}
 		}
 	}
 
@@ -198,19 +201,9 @@ export class AstNodeVisitorBuild extends AstNodeVisitor<void> {
 				new OP.Set(OP.VarScope.GLOBAL, symbol, value)
 			);
 			return stmt.builder.pushInstruction(op_set);
-		} else if (stmt.assigned) {
-			assert_instanceof(stmt.assignee.accessor, EXPR.Expression);
-			const base_value:    OP.ValueTac = this.#exprVisitorBuild.visit(stmt.assignee.base).asTac(stmt.builder);
-			const base_typename: OP.TypeName = OP.ast_type_name(base_value.type!);
-			assert.ok([OP.TypeName.LIST, OP.TypeName.DICT, OP.TypeName.SET, OP.TypeName.MAP].includes(base_typename), `Expected ${OP.TypeName[base_typename]} to be a dynamic collection.`);
-			return stmt.builder.pushInstruction(new OP.CollectionDynamicSet(
-				base_typename as OP.CollectionDynamicName,
-				base_value,
-				this.#exprVisitorBuild.visit(stmt.assignee.accessor) .asTac(stmt.builder),
-				this.#exprVisitorBuild.visit(stmt.assigned)          .asTac(stmt.builder),
-			));
+		} else {
+			return assert.fail('Interface property reassignment not yet supported.');
 		}
-		return assert.fail('Expected `TypeCheck(SemanticStatementReassignment)` to throw by now.');
 	}
 
 	@runOncePerNode

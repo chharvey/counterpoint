@@ -687,45 +687,6 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 					(GLOBAL.SET x (MAYBE.NEW)) ;; global because \`stmts[0]\` has not been visited
 			`.replaceAll(/\x20*;;.*\n/g, '\n').trim());
 		});
-		test.test('for collections: pushes OP.CollectionDynamicSet.', () => {
-			assert.strictEqual(setupScript(`{
-				val mut my_list: mut [int]        = [41, 42];
-				val mut my_dict: mut [:int]       = [a= 41, b= 42];
-				val mut my_set:  mut {int}        = {41 + 1, 42 / 2, 43 ^ 3};
-				val mut my_map:  mut {int -> int} = {21 -> 41, 22 -> 42, 23 -> 43};
-
-				val mut accessor: int = 22;
-				set my_list.[0 + 1]   = 84;
-				set my_dict.[@b]      = 84;
-				set my_set.[accessor] = true;
-				set my_map.[accessor] = 84;
-			}`, {codegen: false}).builder.print(), xjs.String.dedent`
-				"block-0":
-					(LOCAL.DECL <List> my_list)
-					(LOCAL.SET my_list (LIST.NEW (INT.CONST 41) (INT.CONST 42)))
-					(LOCAL.DECL <Dict> my_dict)
-					(LOCAL.SET my_dict (DICT.NEW @a->(INT.CONST 41) @b->(INT.CONST 42)))
-					(LOCAL.DECL <int> $0)
-					(LOCAL.SET $0 (INT.ADD (INT.CONST 41) (INT.CONST 1)))
-					(LOCAL.DECL <int> $1)
-					(LOCAL.SET $1 (INT.DIV (INT.CONST 42) (INT.CONST 2)))
-					(LOCAL.DECL <int> $2)
-					(LOCAL.SET $2 (INT.EXP (INT.CONST 43) (INT.CONST 3)))
-					(LOCAL.DECL <Set> my_set)
-					(LOCAL.SET my_set (SET.NEW (LOCAL.GET $0) (LOCAL.GET $1) (LOCAL.GET $2)))
-					(LOCAL.DECL <Map> my_map)
-					(LOCAL.SET my_map (MAP.NEW (INT.CONST 21)->(INT.CONST 41) (INT.CONST 22)->(INT.CONST 42) (INT.CONST 23)->(INT.CONST 43)))
-					(LOCAL.DECL <int> accessor)
-					(LOCAL.SET accessor (INT.CONST 22))
-					(LOCAL.DECL <int> $3)
-					(LOCAL.SET $3 (INT.ADD (INT.CONST 0) (INT.CONST 1)))
-					(LIST.SET (LOCAL.GET my_list) (LOCAL.GET $3) (INT.CONST 84))
-					(DICT.SET (LOCAL.GET my_dict) (SYM.CONST @b) (INT.CONST 84))
-					(SET.SET (LOCAL.GET my_set) (LOCAL.GET accessor) (BOOL.CONST true))
-					(MAP.SET (LOCAL.GET my_map) (LOCAL.GET accessor) (INT.CONST 84))
-					(ENDPROGRAM)
-			`.trim());
-		});
 	});
 
 

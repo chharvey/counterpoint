@@ -870,48 +870,8 @@ We can mix item types, but the list type must be homogeneous.
 val elements: [str | bool | int] = ["earth", "wind", "fire", true, 42];
 ```
 The compiler considers all items in the list as having the same type.
-For example, the expression `elements.[0]` is of type `str | bool | int`,
+For example, the expression `elements.get(0)` is of type `str | bool | int`,
 and if the list were mutable, we could reassign that entry to an integer or boolean.
-
-#### List Access
-List items are accessed by **bracket-accessor notation**, where the expression in brackets computes the index.
-The bracketed expression must be an Integer or Natural value (of type `int` or `nat`).
-```
-val elements: [str] = ["earth", "wind", "fire"];
-elements.[0];       %== "earth"
-elements.[+3 - +2]; %== "wind"
-elements.[-3 + 2];  %== "fire"
-elements.[0.5 * 2]; %> TypeError % expected int but found float
-```
-
-Negative indices count backwards from the end of the list.
-Index `-1` represents the last item, index `-2` represents the penultimate item, etc.
-```
-elements.[-1];    %== "fire"
-elements.[-\b10]; %== "wind"
-```
-
-When the the compiler can determine if the index is out-of-bounds (for example if the list and index are foldable),
-then a VoidErrorOutOfBounds is reported at compile-time.
-(This differs from a tuple, where a TypeErrorNoEntry would be reported.)
-Indices *do not* loop around. Negative indices can not be less than the negative count.
-```
-val mut i: int = 4;
-elements.[i];   %> VoidErrorOutOfBounds
-set i = -4;
-elements.[i];   %> VoidErrorOutOfBounds
-```
-Most lists are dynamic and their count is unknown by the compiler, so we won’t always be warned when the index is out of bounds.
-In these cases, the typer will still analyze the expression, but an ExceptionIndexOutOfBounds is thrown at runtime.
-```
-val mut i: int = 4;           % writable variables are not folded
-val elem: str = elements.[i]; % no compile-time error, but results in ExceptionIndexOutOfBounds
-```
-
-The [maybe access operator](./expressions-operators.md#maybe-access) will “catch” the exception and return `null` instead.
-```
-elements?.[i]; %== null
-```
 
 
 ### Dicts
@@ -946,51 +906,6 @@ Dict literals cannot contain the same key more than once.
 ];
 ```
 > AssignmentError: Duplicate record/dict key: `fontFamily` is already set.
-
-#### Dict Access
-Dict properties are accessed by **bracket-accessor notation**, where the expression in brackets computes the key.
-The bracketed expression should be a Symbol value (of type `sym`).
-```
-val elements: [: str] = [
-	socrates=  "earth",
-	plato=     "wind",
-	aristotle= "fire",
-];
-elements.[@socrates]; %== "earth"
-
-val key: sym = if user.hasPermissions then @plato else @aristotle;
-elements.[key]; % either "wind" or "fire" depending on `user.hasPermissions`
-elements.[2];   %> TypeError % expected sym | str but found int
-```
-A string *may* be given as an argument if the symbol name is not known ahaed of time.
-This method is not recommended, but is sometimes necessary,
-e.g., if we are parsing and accessing JSON data at runtime.
-In this case, the VM will compare the given string’s value with each of the dict’s keys’ stringified values.
-```
-claim json_data: [: str];
-json_data.["aristotle"];                   % valid, but slower than giving a symbol
-json_data.["so-crates".replace.("-", "")]; % computed strings may be given
-```
-
-When the the compiler can determine if the key is out-of-range (for example if the dict and key are foldable),
-then a VoidErrorOutOfBounds is reported at compile-time.
-(This differs from a record, where a TypeErrorNoEntry would be reported.)
-```
-val s: sym = @pythagoras;
-elements.[s];             %> VoidErrorOutOfBounds
-```
-Most dicts are dynamic and their range of keys is unknown by the compiler, so we won’t always be warned when the key is out of range.
-In these cases, the typer will still analyze the expression, but an ExceptionKeyOutOfRange is thrown at runtime.
-```
-val mut s: sym = @pythagoras; % writable variables are not folded
-elements.[s];                 % no compile-time error, but results in ExceptionKeyOutOfRange
-json_data.["pythagoras"];     % no compile-time error, but results in ExceptionKeyOutOfRange
-```
-
-The [maybe access operator](./expressions-operators.md#maybe-access) will “catch” the exception and return `null` instead.
-```
-json_data?.["pythagoras"]; %== null
-```
 
 
 ### Sets
@@ -1030,27 +945,6 @@ In this example, the elements `0.0` and `-0.0` are not identical
 (even if they are equal by the floating-point definition of equality).
 Similarly, `x` and `y` are not identical, but they are equal by list composition.
 Even though `0.0 == -0.0` and `x == y`, this set has four elements.
-
-#### Set Access
-Elements of a set can be accessed via **bracket-accessor notation**,
-where the expression in the brackets is the element to get.
-The value is `true` if the element is in the set, and `false` if not.
-```
-val bases: {anything} = {
-	"who",
-	["what"],
-	{ "i" -> {"don’t" -> "know"} },
-};
-bases.["""{{"w"}}{{"h"}}{{"o"}}"""]; %== true
-bases.[["what"]];                    %== false
-bases.["idk"];                       %== false
-```
-
-A TypeError is produced when the expression is not assignable to the set’s type argument.
-```
-val a: int = 3;
-bases.[a];      %> TypeError
-```
 
 
 ### Maps
@@ -1116,37 +1010,6 @@ In this example, the antecedents `0.0` and `-0.0` are not identical
 Thus we are able to retrieve the different consequents at each of those antecedents.
 Similarly, `x` and `y` are not identical, but they are equal by Set composition.
 Even though `0.0 == -0.0` and `x == y`, this map has four entries.
-
-#### Map Access
-Consequents of a map can be accessed via **bracket-accessor notation**,
-where the expression in the brackets is the antecedent to get.
-```
-val bases: {int | str -> anything} = {
-	1     -> "who",
-	"2nd" -> ("what",),
-	1 + 2 -> { "i" -> {"don’t" -> "know"} },
-};
-bases.[-1 * -1];       %== "who"
-bases.["""{{2}}nd"""]; %== ("what",)
-bases.[3].["i"];       %== {"don’t" -> "know"}
-```
-
-A VoidErrorOutOfBounds is produced when the compiler can determine if the antecedent does not exist.
-```
-val a: str = "3rd";
-bases.[a];          %> VoidErrorOutOfBounds
-```
-If the compiler can’t compute the antecedent, it won’t error at all,
-but this means an Exception could be thrown at runtime.
-```
-val mut a: str = "3rd";
-bases.[a];              % no compile-time error, but runtime exception
-```
-We can avoid the potential crash using the
-[maybe access operator](./expressions-operators.md#maybe-access).
-```
-bases?.[a]; % produces the consequent if it exists, else `null`
-```
 
 
 

@@ -504,7 +504,7 @@ since those mutations apply to the shared object.
 ```cpl
 val arg: mut [int] = [42];
 func mutate(param: mut [int]): void {
-	set param.[0] = 43;
+	param.set(0, 43);
 	return;
 }
 mutate(arg);

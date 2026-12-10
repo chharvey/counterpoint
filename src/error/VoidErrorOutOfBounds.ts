@@ -13,6 +13,7 @@ import {VoidError} from './VoidError.ts';
  * 	plato=     "wind",
  * 	aristotle= "fire",
  * ].[@pythagoras]; % VoidErrorOutOfBounds: Key `"pythagoras"` is out of bounds on…
+ * @deprecated Bracketed expression access is no longer supported. Use methods instead.
  */
 export class VoidErrorOutOfBounds extends VoidError {
 	/**

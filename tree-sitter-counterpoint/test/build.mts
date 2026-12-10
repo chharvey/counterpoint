@@ -345,7 +345,7 @@ function sourceExpressions(...expressions: readonly string[]): string {
 							'type_0',
 							'type_compound',
 							f('type_0', 'identifier'),
-							f('property_accessor_type_0', 'property_accessor_type', s('whole_digits')),
+							f('property_accessor_0', 'property_accessor', s('whole_digits')),
 						),
 					),
 					s(
@@ -395,7 +395,7 @@ function sourceExpressions(...expressions: readonly string[]): string {
 							'type_0',
 							'type_compound',
 							f('type_0', 'identifier'),
-							f('property_accessor_type_0', 'property_accessor_type', s('whole_digits')),
+							f('property_accessor_0', 'property_accessor', s('whole_digits')),
 						),
 					),
 					s(
@@ -495,27 +495,27 @@ function sourceExpressions(...expressions: readonly string[]): string {
 				s(
 					'type_compound',
 					f('type_0', 'identifier'),
-					f('property_accessor_type_0', 'property_accessor_type', s('whole_digits')),
+					f('property_accessor_0', 'property_accessor', s('whole_digits')),
 				),
 				s(
 					'type_compound',
 					f('type_0', 'identifier'),
-					f('property_accessor_type_0', 'property_accessor_type', s('whole_digits')),
+					f('property_accessor_0', 'property_accessor', s('whole_digits')),
 				),
 				s(
 					'type_compound',
 					f('type_0', 'identifier'),
-					f('property_accessor_type_0', 'property_accessor_type', s('whole_digits')),
+					f('property_accessor_0', 'property_accessor', s('whole_digits')),
 				),
 				s(
 					'type_compound',
 					f('type_0', 'identifier'),
-					f('property_accessor_type_0', 'property_accessor_type', s('word', s('identifier'))),
+					f('property_accessor_0', 'property_accessor', s('word', s('identifier'))),
 				),
 				s(
 					'type_compound',
 					f('type_0', 'identifier'),
-					f('property_accessor_type_0', 'property_accessor_type', s('word')),
+					f('property_accessor_0', 'property_accessor', s('word')),
 				),
 				s(
 					'type_compound',
@@ -539,22 +539,22 @@ function sourceExpressions(...expressions: readonly string[]): string {
 				s(
 					'type_compound',
 					f('type_0', 'identifier'),
-					f('property_accessor_type_0', 'property_accessor_type', s('word')),
+					f('property_accessor_0', 'property_accessor', s('word')),
 				),
 				s(
 					'type_compound',
 					f('type_0', 'identifier'),
-					f('property_accessor_type_0', 'property_accessor_type', s('word', s('keyword_type'))),
+					f('property_accessor_0', 'property_accessor', s('word', s('keyword_type'))),
 				),
 				s(
 					'type_compound',
 					f('type_0', 'identifier'),
-					f('property_accessor_type_0', 'property_accessor_type', s('word', s('keyword_value'))),
+					f('property_accessor_0', 'property_accessor', s('word', s('keyword_value'))),
 				),
 				s(
 					'type_compound',
 					f('type_0', 'identifier'),
-					f('property_accessor_type_0', 'property_accessor_type', s('word', s('identifier'))),
+					f('property_accessor_0', 'property_accessor', s('word', s('identifier'))),
 				),
 			),
 		],
@@ -958,9 +958,6 @@ function sourceExpressions(...expressions: readonly string[]): string {
 					record?.prop;
 					record!.prop;
 					record._;
-					list.[index];
-					list?.[index];
-					list!.[index];
 					List.();
 					Dict.(record);
 					No.<>(x);
@@ -1034,21 +1031,6 @@ function sourceExpressions(...expressions: readonly string[]): string {
 					'expression_compound',
 					f('expression_0', 'identifier'),
 					f('property_accessor_0', 'property_accessor', s('word')),
-				),
-				s(
-					'expression_compound',
-					f('expression_0', 'identifier'),
-					f('property_accessor_0', 'property_accessor', s('identifier')),
-				),
-				s(
-					'expression_compound',
-					f('expression_0', 'identifier'),
-					f('property_accessor_0', 'property_accessor', s('identifier')),
-				),
-				s(
-					'expression_compound',
-					f('expression_0', 'identifier'),
-					f('property_accessor_0', 'property_accessor', s('identifier')),
 				),
 				s(
 					'expression_compound',
@@ -1543,7 +1525,6 @@ function sourceExpressions(...expressions: readonly string[]): string {
 					claim tuple.1:      U;
 					claim record.prop:  V;
 					claim record._:     X;
-					claim list.[index]: W;
 					claim record.type:  Y;
 					claim record.bool:  Z;
 					claim record.true:  S;
@@ -1590,15 +1571,6 @@ function sourceExpressions(...expressions: readonly string[]): string {
 					s(
 						'assignee',
 						f('expression_0', 'identifier'),
-						f('property_accessor_0', 'property_accessor', s('identifier')),
-					),
-					s('identifier'),
-				),
-				s(
-					'statement_claim',
-					s(
-						'assignee',
-						f('expression_0', 'identifier'),
 						f('property_accessor_0', 'property_accessor', s('word')),
 					),
 					s('identifier'),
@@ -1631,7 +1603,6 @@ function sourceExpressions(...expressions: readonly string[]): string {
 					set tuple.1      = b;
 					set record.prop  = c;
 					set record._     = c;
-					set list.[index] = d;
 					set record.type  = 1;
 					set record.bool  = 2;
 					set record.true  = 3;
@@ -1678,15 +1649,6 @@ function sourceExpressions(...expressions: readonly string[]): string {
 					s(
 						'assignee',
 						f('expression_0', 'identifier'),
-						f('property_accessor_0', 'property_accessor', s('identifier')),
-					),
-					s('identifier'),
-				),
-				s(
-					'statement_set',
-					s(
-						'assignee',
-						f('expression_0', 'identifier'),
 						f('property_accessor_0', 'property_accessor', s('word')),
 					),
 					s('primitive_literal', s('integer')),
@@ -1719,7 +1681,6 @@ function sourceExpressions(...expressions: readonly string[]): string {
 					delete tuple.1;
 					delete record.prop;
 					delete record._;
-					delete list.[index];
 					delete record.type;
 					delete record.bool;
 					delete record.true;
@@ -1755,14 +1716,6 @@ function sourceExpressions(...expressions: readonly string[]): string {
 						'assignee',
 						f('expression_0', 'identifier'),
 						f('property_accessor_0', 'property_accessor', s('word')),
-					),
-				),
-				s(
-					'statement_delete',
-					s(
-						'assignee',
-						f('expression_0', 'identifier'),
-						f('property_accessor_0', 'property_accessor', s('identifier')),
 					),
 				),
 				s(

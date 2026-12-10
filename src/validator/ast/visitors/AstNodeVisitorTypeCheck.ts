@@ -202,13 +202,12 @@ export class AstNodeVisitorTypeCheck extends AstNodeVisitor<void> {
 		if (stmt.assignee instanceof EXPR.Variable) {
 			write_type = (stmt.assignee.validator.getSymbol(stmt.assignee.id) as SymbolSchemaVar).type;
 		} else {
-			assert_instanceof(stmt.assignee, EXPR.Access);
 			const base_type: TYPE.Type = this.#exprVisitorType.throwIfVoid(stmt.assignee.base);
 			if (!base_type.isMutable) {
 				throw new MutabilityError01(base_type, stmt);
 			}
-			if (!stmt.assigned && !(base_type instanceof TYPE.TypeInterface)) {
-				throw new CplTypeError('The `delete` statement is only applicable to interface types.');
+			if (!(base_type instanceof TYPE.TypeInterface)) {
+				throw new CplTypeError(`The \`${stmt.assigned ? 'set' : 'delete'}\` statement is only applicable to interface types.`);
 			}
 			write_type = get_entry_info(base_type, stmt.assignee, true).type;
 		}
