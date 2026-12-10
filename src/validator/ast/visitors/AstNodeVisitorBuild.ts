@@ -201,11 +201,9 @@ export class AstNodeVisitorBuild extends AstNodeVisitor<void> {
 				new OP.Set(OP.VarScope.GLOBAL, symbol, value)
 			);
 			return stmt.builder.pushInstruction(op_set);
-		} else if (stmt.assigned) {
-			assert_instanceof(stmt.assignee.accessor, EXPR.Expression);
-			throw new Error('Computed expression access not supported.');
+		} else {
+			return assert.fail('Interface property reassignment not yet supported.');
 		}
-		return assert.fail('Expected `TypeCheck(SemanticStatementReassignment)` to throw by now.');
 	}
 
 	@runOncePerNode

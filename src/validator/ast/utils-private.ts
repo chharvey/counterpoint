@@ -4,9 +4,8 @@ import {
 	TypeErrorNotNarrow,
 	TypeErrorNoEntry,
 } from '../../index.ts';
-import {
-	type ConstructorType,
-	assert_instanceof,
+import type {
+	ConstructorType,
 } from '../../lib/index.ts';
 import {
 	type EntryType,
@@ -128,9 +127,7 @@ export function get_entry_info(base_type: TYPE.Type, access: AST_TYPE.Access | E
 			}
 		}
 		default: {
-			assert_instanceof(access, EXPR.Access);
-			assert_instanceof(access.accessor, EXPR.Expression);
-			throw new Error(`Expected \`${access.accessor.source}\` to be an index or key.`); // TODO: make a new CplError class for case exhaustion
+			return assert.fail(`Expected \`${access.accessor}\` to be an index or key.`);
 		}
 	}
 }

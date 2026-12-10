@@ -116,7 +116,7 @@ export class Decorator {
 	public decorate(syntaxnode: SyntaxNodeFamily<'case_switch',     ['break', 'return']>):                 AST.Case;
 	public decorate(syntaxnode: SyntaxNodeFamily<'parameter_function', ['named', 'optional']>):            AST.ParameterFunction;
 	public decorate(syntaxnode: SyntaxNodeFamily<'capture', ['ref']>):                                     AST.Capture;
-	public decorate(syntaxnode: SyntaxNodeFamily<'property_accessor',         ['break', 'return']>):       AST.Index | AST.Key | AST.EXPR.Expression;
+	public decorate(syntaxnode: SyntaxNodeFamily<'property_accessor',         ['break', 'return']>):       AST.Index | AST.Key;
 	public decorate(syntaxnode: SyntaxNodeFamily<'expression_grouped',        ['break', 'return']>):       AST.EXPR.Expression;
 	public decorate(syntaxnode: SyntaxNodeFamily<'expression_tuple_literal',  ['break', 'return']>):       AST.EXPR.Tuple;
 	public decorate(syntaxnode: SyntaxNodeFamily<'expression_record_literal', ['break', 'return']>):       AST.EXPR.Record;
@@ -337,7 +337,7 @@ export class Decorator {
 			[/^property_accessor(__break)?(__return)?$/, (node) => (
 				isSyntaxNodeType(node.firstNamedChild, 'whole_digits') ? new AST.Index(node.firstNamedChild) :
 				isSyntaxNodeType(node.firstNamedChild, 'word')         ? this.decorate(node.firstNamedChild) :
-				this.decorateExprNode(node.firstNamedChild as SyntaxNodeSupertype<'expression'>)
+				assert.fail('Bracket expression access no longer supported.')
 			)],
 
 			[/^expression_grouped(__break)?(__return)?$/, (node) => this.decorateExprNode(node.firstNamedChild as SyntaxNodeSupertype<'expression'>)],

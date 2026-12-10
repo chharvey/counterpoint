@@ -503,8 +503,7 @@ export class ExprVisitorBuild extends EXPR.ExprVisitor<OP.Value> {
 				}
 			}
 			default: {
-				assert_instanceof(access.accessor, EXPR.Expression);
-				throw new Error(`Expected \`${access.accessor.source}\` to be an index or key.`); // TODO: make a new CplError class for case exhaustion
+				return assert.fail(`Expected \`${access.accessor}\` to be an index or key.`);
 			}
 		}
 	}

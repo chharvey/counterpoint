@@ -547,8 +547,6 @@ Decorate(PropertyAccessor<Break, Return> ::= WHOLE_DIGITS) -> SemanticIndex
 	:= (SemanticIndex[index=TokenWorth(WHOLE_DIGITS)]);
 Decorate(PropertyAccessor<Break, Return> ::= Word) -> SemanticKey
 	:= Decorate(Word);
-Decorate(PropertyAccessor<Break, Return> ::= "[" Expression<+Block><?Break><?Return> "]") -> SemanticExpression
-	:= Decorate(Expression<+Block><-Break><?Return>);
 
 
 

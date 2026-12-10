@@ -386,12 +386,6 @@ test.suite('Decorator', () => {
 				}
 				% (property_accessor)
 			`]],
-			['Decorate(ExpressionCompound<Block, Break, Return> > PropertyAccessor<Break, Return> ::= "[" Expression<+Block><?Break><?Return> "]") -> SemanticExpression', [AST.EXPR.Expression, `
-				{
-					v.[a + b];
-				}
-				% (property_accessor)
-			`]],
 
 			['Decorate(Assignee<Break, Return> > PropertyAccessor<Break, Return> ::= WHOLE_DIGITS) -> SemanticIndex', [AST.Index, `
 				{
@@ -402,12 +396,6 @@ test.suite('Decorator', () => {
 			['Decorate(Assignee<Break, Return> > PropertyAccessor<Break, Return> ::= Word) -> SemanticKey', [AST.Key, `
 				{
 					set v.p = false;
-				}
-				% (property_accessor)
-			`]],
-			['Decorate(Assignee<Break, Return> > PropertyAccessor<Break, Return> ::= "[" Expression<+Block><?Break><?Return> "]") -> SemanticExpression', [AST.EXPR.Expression, `
-				{
-					set v.[a + b] = false;
 				}
 				% (property_accessor)
 			`]],
