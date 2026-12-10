@@ -377,8 +377,8 @@ export class Decorator {
 				const property_accessor_0  = node.childForFieldName('property_accessor_0') as SyntaxNodeType<'property_accessor'> | null;
 				const arguments_generic_0  = node.childForFieldName('arguments_generic_0');
 				const arguments_function_0 = node.childForFieldName('arguments_function_0');
-				const is_generic_call:  boolean = node.children[2]?.type === Punctuator.LT;                           // TODO: change to `node.children[1].type === Punctuator.BRACK_OPN` once we remove dot from function call syntax
-				const is_function_call: boolean = is_generic_call || node.children[2]?.type === Punctuator.PAREN_OPN; // TODO: change to `node.children[1].type === Punctuator.PAREN_OPN` once we remove dot from function call syntax
+				const is_generic_call:  boolean = node.children[1]?.type === Punctuator.BRACK_OPN;
+				const is_function_call: boolean = is_generic_call || node.children[1]?.type === Punctuator.PAREN_OPN;
 				return property_accessor_0 ? new AST.EXPR.Access(
 					node as SyntaxNodeType<'expression_compound'>,
 					Decorator.ACCESSORS.get(node.children[1].type as Punctuator)!,

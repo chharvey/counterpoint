@@ -11,7 +11,7 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 			assert.strictEqual(setupScript(`{
 				val e: float = 2.718;
 				e;
-				f.();
+				f();
 				func f(): void { return; };
 			}`, {codegen: false}).builder.print(), xjs.String.dedent`
 				"block-0":
@@ -216,11 +216,11 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 						func inner() with (x): str {
 							return x;
 						}
-						return \\(): str => inner.();
+						return \\(): str => inner();
 					}
-					return \\(): \\() => str => middle.();
+					return \\(): \\() => str => middle();
 				}
-				outer.();
+				outer();
 			}`, {codegen: false}).builder.print(), xjs.String.dedent`
 				"block-0":
 					(GLOBAL.DECL <Function> $0)
@@ -258,12 +258,12 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 		test.test('forward references within function bodies.', () => {
 			assert.strictEqual(setupScript(`{
 				func z(): void {
-					x.();
+					x();
 					return;
 				}
 				val y: int = 42;
 				func x() with (y): int => y + 1;
-				z.();
+				z();
 			}`, {codegen: false}).builder.print(), xjs.String.dedent`
 				"block-0":
 					(GLOBAL.DECL <Function> $0)
@@ -309,7 +309,7 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 			assert.strictEqual(setupScript(`{
 				func f(mut foo: int, mut bar: int?): void {
 					set foo = foo + 1;
-					set bar = Some.<int>(bar~? + 1);
+					set bar = Some[int](bar~? + 1);
 					return;
 				}
 			}`, {codegen: false}).builder.print(), xjs.String.dedent`
@@ -531,10 +531,10 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 				func f(): float {
 					if 42 < 43 then {
 						44;
-						panic Exception.("hello");
+						panic Exception("hello");
 					} else {
 						45;
-						panic Exception.("hello", Exception.("world"));
+						panic Exception("hello", Exception("world"));
 					};
 					46;
 				}
@@ -564,7 +564,7 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 		test.test('recursion.', () => {
 			assert.strictEqual(setupScript(`{
 				func factorial(n: nat): nat {
-					return if n === +0 then +1 else n * factorial.(n - +1);
+					return if n === +0 then +1 else n * factorial(n - +1);
 				}
 			}`, {codegen: false}).builder.print(), xjs.String.dedent`
 				"block-0":

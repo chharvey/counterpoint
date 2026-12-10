@@ -724,7 +724,7 @@ test.suite('Type', () => {
 					{type: TYPE.INT, optional: true},
 				])), '(int, ?:int, ?:int, ?:int, ?:int) !<: (int, int, ?:int, ?:int)');
 			});
-			test.test('Covariance for tuples: `A <: B --> Tuple.<A> <: Tuple.<B>`.', () => {
+			test.test('Covariance for tuples: `A <: B --> Tuple[A] <: Tuple[B]`.', () => {
 				assert.ok(TYPE.Tuple.fromTypes([TYPE.INT, TYPE.FLOAT]).isSubtypeOf(TYPE.Tuple.fromTypes([TYPE.INT.union(TYPE.NULL), TYPE.FLOAT.union(TYPE.NULL)])), '[int, float] <: [int?, float?]');
 			});
 			test.test('Tuple is never a subtype of List.', () => {
@@ -822,7 +822,7 @@ test.suite('Type', () => {
 					[0x102n, {type: TYPE.BOOL, optional: false}],
 				]))), '(a: str, b?: int, c: bool) !<: (a?: str, b: int, c: bool)');
 			});
-			test.test('Covariance for records: `A <: B --> Record.<A> <: Record.<B>`.', () => {
+			test.test('Covariance for records: `A <: B --> Record[A] <: Record[B]`.', () => {
 				assert.ok(TYPE.Record.fromTypes(new Map<bigint, TYPE.Type>([
 					[0x100n, TYPE.INT],
 					[0x101n, TYPE.FLOAT],
@@ -838,71 +838,71 @@ test.suite('Type', () => {
 
 		test.suite('List', () => {
 			test.test('is a subtype but not a supertype of `Object`.', () => {
-				assert.ok(new TYPE.List(TYPE.INT.union(TYPE.BOOL)).isSubtypeOf(TYPE.OBJ), 'List.<int | bool> <: Object;');
-				assert.ok(!TYPE.OBJ.isSubtypeOf(new TYPE.List(TYPE.INT.union(TYPE.BOOL))), 'Object !<: List.<int | bool>');
+				assert.ok(new TYPE.List(TYPE.INT.union(TYPE.BOOL)).isSubtypeOf(TYPE.OBJ), 'List[int | bool] <: Object;');
+				assert.ok(!TYPE.OBJ.isSubtypeOf(new TYPE.List(TYPE.INT.union(TYPE.BOOL))), 'Object !<: List[int | bool]');
 			});
-			test.test('Covariance for immutable lists: `A <: B -->     List.<A> <:     List.<B>`.', () => {
-				assert.ok(new TYPE.List(TYPE.INT).isSubtypeOf(new TYPE.List(TYPE.INT.union(TYPE.FLOAT))), 'List.<int> <: List.<int | float>');
-				assert.ok(!new TYPE.List(TYPE.INT.union(TYPE.FLOAT)).isSubtypeOf(new TYPE.List(TYPE.INT)), 'List.<int | float> !<: List.<int>');
+			test.test('Covariance for immutable lists: `A <: B -->     List[A] <:     List[B]`.', () => {
+				assert.ok(new TYPE.List(TYPE.INT).isSubtypeOf(new TYPE.List(TYPE.INT.union(TYPE.FLOAT))), 'List[int] <: List[int | float]');
+				assert.ok(!new TYPE.List(TYPE.INT.union(TYPE.FLOAT)).isSubtypeOf(new TYPE.List(TYPE.INT)), 'List[int | float] !<: List[int]');
 			});
-			test.test('Invariance for   mutable lists: `A == B --> mut List.<A> <: mut List.<B>`.', () => {
-				assert.ok(!new TYPE.List(TYPE.INT, true).isSubtypeOf(new TYPE.List(TYPE.INT.union(TYPE.FLOAT), true)), 'mut List.<int> !<: mut List.<int | float>');
+			test.test('Invariance for   mutable lists: `A == B --> mut List[A] <: mut List[B]`.', () => {
+				assert.ok(!new TYPE.List(TYPE.INT, true).isSubtypeOf(new TYPE.List(TYPE.INT.union(TYPE.FLOAT), true)), 'mut List[int] !<: mut List[int | float]');
 			});
 		});
 
 		test.suite('Dict', () => {
 			test.test('is a subtype but not a supertype of `Object`.', () => {
-				assert.ok(new TYPE.Dict(TYPE.INT.union(TYPE.BOOL)).isSubtypeOf(TYPE.OBJ), 'Dict.<int | bool> <: Object;');
-				assert.ok(!TYPE.OBJ.isSubtypeOf(new TYPE.Dict(TYPE.INT.union(TYPE.BOOL))), 'Object !<: Dict.<int | bool>');
+				assert.ok(new TYPE.Dict(TYPE.INT.union(TYPE.BOOL)).isSubtypeOf(TYPE.OBJ), 'Dict[int | bool] <: Object;');
+				assert.ok(!TYPE.OBJ.isSubtypeOf(new TYPE.Dict(TYPE.INT.union(TYPE.BOOL))), 'Object !<: Dict[int | bool]');
 			});
-			test.test('Covariance for immutable dicts: `A <: B -->     Dict.<A> <:     Dict.<B>`.', () => {
-				assert.ok(new TYPE.Dict(TYPE.INT).isSubtypeOf(new TYPE.Dict(TYPE.INT.union(TYPE.FLOAT))), 'Dict.<int> <: Dict.<int | float>');
-				assert.ok(!new TYPE.Dict(TYPE.INT.union(TYPE.FLOAT)).isSubtypeOf(new TYPE.Dict(TYPE.INT)), 'Dict.<int | float> !<: Dict.<int>');
+			test.test('Covariance for immutable dicts: `A <: B -->     Dict[A] <:     Dict[B]`.', () => {
+				assert.ok(new TYPE.Dict(TYPE.INT).isSubtypeOf(new TYPE.Dict(TYPE.INT.union(TYPE.FLOAT))), 'Dict[int] <: Dict[int | float]');
+				assert.ok(!new TYPE.Dict(TYPE.INT.union(TYPE.FLOAT)).isSubtypeOf(new TYPE.Dict(TYPE.INT)), 'Dict[int | float] !<: Dict[int]');
 			});
-			test.test('Invariance for   mutable dicts: `A == B --> mut Dict.<A> <: mut Dict.<B>`.', () => {
-				assert.ok(!new TYPE.Dict(TYPE.INT, true).isSubtypeOf(new TYPE.Dict(TYPE.INT.union(TYPE.FLOAT), true)), 'mut Dict.<int> !<: mut Dict.<int | float>');
+			test.test('Invariance for   mutable dicts: `A == B --> mut Dict[A] <: mut Dict[B]`.', () => {
+				assert.ok(!new TYPE.Dict(TYPE.INT, true).isSubtypeOf(new TYPE.Dict(TYPE.INT.union(TYPE.FLOAT), true)), 'mut Dict[int] !<: mut Dict[int | float]');
 			});
 		});
 
 		test.suite('Set', () => {
 			test.test('is a subtype but not a supertype of `Object`.', () => {
-				assert.ok(new TYPE.Set(TYPE.INT).isSubtypeOf(TYPE.OBJ), 'Set.<int> <: Object');
-				assert.ok(!TYPE.OBJ.isSubtypeOf(new TYPE.Set(TYPE.INT)), 'Object !<: Set.<int>');
+				assert.ok(new TYPE.Set(TYPE.INT).isSubtypeOf(TYPE.OBJ), 'Set[int] <: Object');
+				assert.ok(!TYPE.OBJ.isSubtypeOf(new TYPE.Set(TYPE.INT)), 'Object !<: Set[int]');
 			});
-			test.test('Covariance for immutable sets: `A <: B -->     Set.<A> <:     Set.<B>`.', () => {
-				assert.ok(new TYPE.Set(TYPE.INT).isSubtypeOf(new TYPE.Set(TYPE.INT.union(TYPE.FLOAT))), 'Set.<int> !<: Set.<int | float>');
-				assert.ok(!new TYPE.Set(TYPE.INT.union(TYPE.FLOAT)).isSubtypeOf(new TYPE.Set(TYPE.INT)), 'Set.<int | float> !<: Set.<int>');
+			test.test('Covariance for immutable sets: `A <: B -->     Set[A] <:     Set[B]`.', () => {
+				assert.ok(new TYPE.Set(TYPE.INT).isSubtypeOf(new TYPE.Set(TYPE.INT.union(TYPE.FLOAT))), 'Set[int] !<: Set[int | float]');
+				assert.ok(!new TYPE.Set(TYPE.INT.union(TYPE.FLOAT)).isSubtypeOf(new TYPE.Set(TYPE.INT)), 'Set[int | float] !<: Set[int]');
 			});
-			test.test('Invariance for   mutable sets: `A == B --> mut Set.<A> <: mut Set.<B>`.', () => {
-				assert.ok(!new TYPE.Set(TYPE.INT, true).isSubtypeOf(new TYPE.Set(TYPE.INT.union(TYPE.FLOAT), true)), 'mut Set.<int> !<: mut Set.<int | float>');
+			test.test('Invariance for   mutable sets: `A == B --> mut Set[A] <: mut Set[B]`.', () => {
+				assert.ok(!new TYPE.Set(TYPE.INT, true).isSubtypeOf(new TYPE.Set(TYPE.INT.union(TYPE.FLOAT), true)), 'mut Set[int] !<: mut Set[int | float]');
 			});
 		});
 
 		test.suite('Map', () => {
 			test.test('is a subtype but not a supertype of `Object`.', () => {
-				assert.ok(new TYPE.Map(TYPE.INT, TYPE.BOOL).isSubtypeOf(TYPE.OBJ), 'Map.<int, bool> <: Object');
-				assert.ok(!TYPE.OBJ.isSubtypeOf(new TYPE.Map(TYPE.INT, TYPE.BOOL)), 'Object !<: Map.<int, bool>');
+				assert.ok(new TYPE.Map(TYPE.INT, TYPE.BOOL).isSubtypeOf(TYPE.OBJ), 'Map[int, bool] <: Object');
+				assert.ok(!TYPE.OBJ.isSubtypeOf(new TYPE.Map(TYPE.INT, TYPE.BOOL)), 'Object !<: Map[int, bool]');
 			});
-			test.test('Covariance for immutable maps: `A <: C && B <: D -->     Map.<A, B> <:     Map.<C, D>`.', () => {
+			test.test('Covariance for immutable maps: `A <: C && B <: D -->     Map[A, B] <:     Map[C, D]`.', () => {
 				const INT_BOOL       = new TYPE.Map(TYPE.INT,                 TYPE.BOOL);
 				const INTSTR_BOOL    = new TYPE.Map(TYPE.INT.union(TYPE.STR), TYPE.BOOL);
 				const INT_BOOLSTR    = new TYPE.Map(TYPE.INT,                 TYPE.BOOL.union(TYPE.STR));
 				const INTSTR_BOOLSTR = new TYPE.Map(TYPE.INT.union(TYPE.STR), TYPE.BOOL.union(TYPE.STR));
 
-				assert.ok(INT_BOOL.isSubtypeOf(INTSTR_BOOL),    'Map.<int, bool> <: Map.<int | str, bool>');
-				assert.ok(INT_BOOL.isSubtypeOf(INT_BOOLSTR),    'Map.<int, bool> <: Map.<int,       bool | str>');
-				assert.ok(INT_BOOL.isSubtypeOf(INTSTR_BOOLSTR), 'Map.<int, bool> <: Map.<int | str, bool | str>');
+				assert.ok(INT_BOOL.isSubtypeOf(INTSTR_BOOL),    'Map[int, bool] <: Map[int | str, bool]');
+				assert.ok(INT_BOOL.isSubtypeOf(INT_BOOLSTR),    'Map[int, bool] <: Map[int,       bool | str]');
+				assert.ok(INT_BOOL.isSubtypeOf(INTSTR_BOOLSTR), 'Map[int, bool] <: Map[int | str, bool | str]');
 
-				assert.ok(!INTSTR_BOOL   .isSubtypeOf(INT_BOOL), 'Map.<int | str, bool>       !<: Map.<int, bool>');
-				assert.ok(!INT_BOOLSTR   .isSubtypeOf(INT_BOOL), 'Map.<int,       bool | str> !<: Map.<int, bool>');
-				assert.ok(!INTSTR_BOOLSTR.isSubtypeOf(INT_BOOL), 'Map.<int | str, bool | str> !<: Map.<int, bool>');
+				assert.ok(!INTSTR_BOOL   .isSubtypeOf(INT_BOOL), 'Map[int | str, bool]       !<: Map[int, bool]');
+				assert.ok(!INT_BOOLSTR   .isSubtypeOf(INT_BOOL), 'Map[int,       bool | str] !<: Map[int, bool]');
+				assert.ok(!INTSTR_BOOLSTR.isSubtypeOf(INT_BOOL), 'Map[int | str, bool | str] !<: Map[int, bool]');
 			});
-			test.test('Invariance for   mutable maps: `A == C && B == D --> mut Map.<A, B> <: mut Map.<C, D>`.', () => {
+			test.test('Invariance for   mutable maps: `A == C && B == D --> mut Map[A, B] <: mut Map[C, D]`.', () => {
 				const INT_BOOL = new TYPE.Map(TYPE.INT, TYPE.BOOL, true);
 
-				assert.ok(!INT_BOOL.isSubtypeOf(new TYPE.Map(TYPE.INT.union(TYPE.STR), TYPE.BOOL, true)),                 'mut Map.<int, bool> !<: mut Map.<int | str, bool>');
-				assert.ok(!INT_BOOL.isSubtypeOf(new TYPE.Map(TYPE.INT,                 TYPE.BOOL.union(TYPE.STR), true)), 'mut Map.<int, bool> !<: mut Map.<int,       bool | str>');
-				assert.ok(!INT_BOOL.isSubtypeOf(new TYPE.Map(TYPE.INT.union(TYPE.STR), TYPE.BOOL.union(TYPE.STR), true)), 'mut Map.<int, bool> !<: mut Map.<int | str, bool | str>');
+				assert.ok(!INT_BOOL.isSubtypeOf(new TYPE.Map(TYPE.INT.union(TYPE.STR), TYPE.BOOL, true)),                 'mut Map[int, bool] !<: mut Map[int | str, bool]');
+				assert.ok(!INT_BOOL.isSubtypeOf(new TYPE.Map(TYPE.INT,                 TYPE.BOOL.union(TYPE.STR), true)), 'mut Map[int, bool] !<: mut Map[int,       bool | str]');
+				assert.ok(!INT_BOOL.isSubtypeOf(new TYPE.Map(TYPE.INT.union(TYPE.STR), TYPE.BOOL.union(TYPE.STR), true)), 'mut Map[int, bool] !<: mut Map[int | str, bool | str]');
 			});
 		});
 

@@ -8,8 +8,8 @@ import {TypeError as CplTypeError} from './TypeError.ts';
  * A TypeErrorNotAssignable is raised when an expression is assigned to a type to which it is not assignable,
  * or when an argument is assigned to a parameter to which it is not assignable.
  * @example
- * val x: int = true;               % TypeErrorNotAssignable: Expression `true` is not assignable to type `int`.
- * (\(x: int): int => x + 1).(4.2); % TypeErrorNotAssignable: Expression `4.2` is not assignable to type `int`.
+ * val x: int = true;              % TypeErrorNotAssignable: Expression `true` is not assignable to type `int`.
+ * (\(x: int): int => x + 1)(4.2); % TypeErrorNotAssignable: Expression `4.2` is not assignable to type `int`.
  */
 export class TypeErrorNotAssignable extends CplTypeError {
 	/**

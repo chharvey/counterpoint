@@ -34,7 +34,7 @@ class TypeSet extends ReferenceType {
 	}
 
 	public override toString(): string {
-		return `${this.isMutable ? `${Keyword.MUTABLE} ` : ''}Set.<${this.typearg}>`;
+		return `${this.isMutable ? `${Keyword.MUTABLE} ` : ''}Set[${this.typearg}]`;
 	}
 
 	@instanceOf(() => VALUE.Set)
@@ -49,8 +49,8 @@ class TypeSet extends ReferenceType {
 	@instanceOf(() => TypeSet)
 	public override isSubtypeOf(t: Type): boolean {
 		return t.isMutable
-			? this.typearg.equals((t as TypeSet).typearg)       // Invariance for   mutable sets: `A == B --> mut Set.<A> <: mut Set.<B>`.
-			: this.typearg.isSubtypeOf((t as TypeSet).typearg); // Covariance for immutable sets: `A <: B -->     Set.<A> <:     Set.<B>`.
+			? this.typearg.equals((t as TypeSet).typearg)       // Invariance for   mutable sets: `A == B --> mut Set[A] <: mut Set[B]`.
+			: this.typearg.isSubtypeOf((t as TypeSet).typearg); // Covariance for immutable sets: `A <: B -->     Set[A] <:     Set[B]`.
 	}
 
 	public override mutableOf(): TypeSet {

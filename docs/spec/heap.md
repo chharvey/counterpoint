@@ -48,8 +48,8 @@ An object can have no padding (0 bytes) if its `body` length is already a multip
 
 Below are some equivalent formulae computing the number of padding bytes needed for a given `payload_length`.
 ```cpl
-func padding1(payload_length: int): int => mod.(8 - mod.(payload_length, 8), 8);
-func padding2(payload_length: int): int => 8 * ceiling.(float payload_length / 8.0) - payload_length;
+func padding1(payload_length: int): int => mod(8 - mod(payload_length, 8), 8);
+func padding2(payload_length: int): int => 8 * ceiling(float payload_length / 8.0) - payload_length;
 func padding3(payload_length: int): int => 8 * (payload_length / 8 + 1) - payload_length;
 ```
 

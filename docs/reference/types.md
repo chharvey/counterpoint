@@ -101,8 +101,8 @@ set el = 42;         %> TypeError
 set el = "a string"; %> TypeError
 set el = @my_symbol; % ok
 
-@water + @fire;        %> TypeError
-@water.toUpperCase.(); %> TypeError
+@water + @fire;       %> TypeError
+@water.toUpperCase(); %> TypeError
 
 % One may wish to use a union type (more narrow than `sym`) to enumerate allowed symbol values.
 val mut element: @water | @earth | @fire | @air = @water;
@@ -566,14 +566,14 @@ val GREETING: """Hello World!""" = "Hello World!"; %> ParseError
 ## Compound Types
 Compound types are composed of other types.
 
-Type               | Size     | Indices/Keys        | Generic Type Syntax | Explicit Type Syntax                 | Constructor Syntax                           | Literal Syntax                         | Empty Literal Syntax
------------------- | -------- | ------------        | ------------------- | ------------------------------------ | -------------------------------------------- | -------------------------------------- | --------------------
-[Tuple](#tuples)   | Fixed    | integers & naturals | *(none)*            | `(str, str, str)`<sup>&lowast;</sup> | *(none)*                                     | `("x", "y", "z")`<sup>&lowast;</sup>   | `()`
-[Record](#records) | Fixed    | symbols             | *(none)*            | `(a: str, b: str, c: str)`           | *(none)*                                     | `(a= "x", b= "y", c= "z")`             | *(none)*
-[List](#lists)     | Variable | integers & naturals | `List.<str>`        | `[str]`                              | `List.(("x", "y", "z"))`                     | `["x", "y", "z"]`                      | `[]`
-[Dict](#dicts)     | Variable | symbols             | `Dict.<str>`        | `[:str]`                             | `Dict.((a= "x", b= "y", c= "z"))`            | `[a= "x", b= "y", c= "z"]`             | *(none)*
-[Set](#sets)       | Variable | *(none)*            | `Set.<str>`         | `{str}`                              | `Set.(("x", "y", "z"))`                      | `{"x", "y", "z"}`                      | `{}`
-[Map](#maps)       | Variable | objects             | `Map.<str, str>`    | `{str -> str}`                       | `Map.((("u", "x"), ("v", "y"), ("w", "z")))` | `{"u" -> "x", "v" -> "y", "w" -> "z"}` | *(none)*
+Type               | Size     | Indices/Keys        | Generic Type Syntax | Explicit Type Syntax                 | Constructor Syntax                          | Literal Syntax                         | Empty Literal Syntax
+------------------ | -------- | ------------        | ------------------- | ------------------------------------ | ------------------------------------------- | -------------------------------------- | --------------------
+[Tuple](#tuples)   | Fixed    | integers & naturals | *(none)*            | `(str, str, str)`<sup>&lowast;</sup> | *(none)*                                    | `("x", "y", "z")`<sup>&lowast;</sup>   | `()`
+[Record](#records) | Fixed    | symbols             | *(none)*            | `(a: str, b: str, c: str)`           | *(none)*                                    | `(a= "x", b= "y", c= "z")`             | *(none)*
+[List](#lists)     | Variable | integers & naturals | `List[str]`         | `[str]`                              | `List(("x", "y", "z"))`                     | `["x", "y", "z"]`                      | `[]`
+[Dict](#dicts)     | Variable | symbols             | `Dict[str]`         | `[:str]`                             | `Dict((a= "x", b= "y", c= "z"))`            | `[a= "x", b= "y", c= "z"]`             | *(none)*
+[Set](#sets)       | Variable | *(none)*            | `Set[str]`          | `{str}`                              | `Set(("x", "y", "z"))`                      | `{"x", "y", "z"}`                      | `{}`
+[Map](#maps)       | Variable | objects             | `Map[str, str]`     | `{str -> str}`                       | `Map((("u", "x"), ("v", "y"), ("w", "z")))` | `{"u" -> "x", "v" -> "y", "w" -> "z"}` | *(none)*
 
 
 ### Tuples
@@ -856,14 +856,14 @@ The number of entries in a list is called its **count**; the count of a list is 
 Lists are homogeneous, meaning all entries in the list have the same type (or parent type).
 If a list is mutable, the entries of the list may be reassigned, and items may be added and removed from the list as well.
 
-List types are declared via the generic list type syntax: `List.<T>`
+List types are declared via the generic list type syntax: `List[T]`
 where `T` indicates the type of items in the list.
-Lists are constructed via the constructor syntax `List.<T>(arg)`,
+Lists are constructed via the constructor syntax `List[T](arg)`,
 where `arg` is a [Tuple](#tuples) object.
 ```
-val elements: List.<str> = List.<str>(("earth", "wind", "fire"));
+val elements: List[str] = List[str](("earth", "wind", "fire"));
 ```
-A shorthand for the generic syntax `List.<T>` is `[T]`,
+A shorthand for the generic syntax `List[T]` is `[T]`,
 and the list literal shorthand syntax is a sequence of comma-separated expressions within square brackets.
 We can mix item types, but the list type must be homogeneous.
 ```
@@ -881,19 +881,19 @@ The number of properties in a record is called its **count**; the count of a dic
 Dicts are homogeneous, meaning all entries in the dict have the same type (or parent type).
 If a dict is mutable, the entries of the dict may be reassigned, and properties may be added and removed from the dict as well.
 
-Dict types are declared via the generic dict type syntax: `Dict.<T>`
+Dict types are declared via the generic dict type syntax: `Dict[T]`
 where `T` indicates the type of values in the dict.
-Dicts are constructed via the constructor syntax `Dict.<T>(arg)`,
+Dicts are constructed via the constructor syntax `Dict[T](arg)`,
 where `arg` is a [Record](#records) object.
 ```
-val my_styles: Dict.<int | float | str> = Dict.<int | float | str>((
+val my_styles: Dict[int | float | str] = Dict[int | float | str]((
 	fontFamily= "sans-serif",
 	fontSize=   1.25,
 	fontStyle=  "oblique",
 	fontWeight= 400,
 ));
 ```
-A shorthand for the generic syntax `Dict.<T>` is `[:T]`,
+A shorthand for the generic syntax `Dict[T]` is `[:T]`,
 and the dict literal shorthand syntax is a sequence of comma-separated `key= value` pairs within square brackets.
 As shown above, we can mix value types, but the dict type must be homogeneous.
 
@@ -912,17 +912,17 @@ Dict literals cannot contain the same key more than once.
 Sets are variable-sized unordered lists of values.
 The values in a set are called **elements**. The number of elements in a set is called its **count**.
 
-Set types are declared via the generic set type syntax: `Set.<T>`
+Set types are declared via the generic set type syntax: `Set[T]`
 where `T` indicates the type of elements in the set.
-Sets may be constructed via the constructor syntax `Set.<T>(arg)`,
+Sets may be constructed via the constructor syntax `Set[T](arg)`,
 where `arg` is a [Tuple](#tuples) object of elements.
 ```
-val elements: Set.<str> = Set.<str>(("earth", "wind", "fire"));
+val elements: Set[str] = Set[str](("earth", "wind", "fire"));
 ```
 The set above has elements of one type.
 Typically this will be the case, but it’s possible for a set to contain a mix of different element types.
 
-A shorthand for the generic syntax `Set.<T>` is `{T}`,
+A shorthand for the generic syntax `Set[T]` is `{T}`,
 and the set literal shorthand syntax is a sequence of comma-separated expressions within curly braces.
 ```
 val elements: {str} = {"earth", "wind", "fire"};
@@ -953,12 +953,12 @@ Maps form associations (**cases**) of values (**antecedents**) to other values (
 The antecedents are unique (by identity) in that each antecedent can be associated with only one consequent.
 The number of cases in a map is called its **count**.
 
-Map types are declared via the **generic map type syntax**: `Map.<K, V>`
+Map types are declared via the **generic map type syntax**: `Map[K, V]`
 where `K` indicates the type of antecedents and `V` indicates the type of consequents in the map.
-Maps may be constructed via the constructor syntax `Map.<K, V>(arg)`,
+Maps may be constructed via the constructor syntax `Map[K, V](arg)`,
 where `arg` is a [Tuple](#tuples) object of key-value pairs (also Tuples).
 ```
-val bases: Map.<int | str, anything> = Map.<int | str, anything>((
+val bases: Map[int | str, anything] = Map[int | str, anything]((
 	(1,     "who"),
 	("2nd", ("what",)),
 	(1 + 2, { "i" -> {"don’t" -> "know"} }),
@@ -968,7 +968,7 @@ The map above has antecedents and consequents of various types.
 Typically, all the antecedents will be of one type and all the consequents will be of one type,
 but this isn’t a requirement.
 
-A shorthand for the generic syntax `Map.<K, V>` is `{K -> V}`,
+A shorthand for the generic syntax `Map[K, V]` is `{K -> V}`,
 and the map literal shorthand syntax is a sequence of comma-separated `key -> value` pairs within curly braces.
 ```
 val bases: {int | str -> anything} = {

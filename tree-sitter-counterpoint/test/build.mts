@@ -308,7 +308,7 @@ function sourceExpressions(...expressions: readonly string[]): string {
 					type E = (bool, ?: int);
 					type U = (
 						V.0,
-						W.<float>,
+						W[float],
 					);
 				}
 			`,
@@ -368,7 +368,7 @@ function sourceExpressions(...expressions: readonly string[]): string {
 					type T = (a?: bool, b:  int, _: str);
 					type U = (
 						a: V.0,
-						b: W.<float>,
+						b: W[float],
 					);
 					type V = (type: str, bool: str, true: str, foo: str);
 				}
@@ -482,9 +482,9 @@ function sourceExpressions(...expressions: readonly string[]): string {
 					type T = TupleType.\\d0;
 					type T = RecordType.prop;
 					type T = RecordType._;
-					type T = No.<>;
-					type T = Set.<T>;
-					type T = Map.<T, V= Object>;
+					type T = No[];
+					type T = Set[T];
+					type T = Map[T, V= Object];
 					type T = SomeType.type;
 					type T = SomeType.bool;
 					type T = SomeType.true;
@@ -958,11 +958,11 @@ function sourceExpressions(...expressions: readonly string[]): string {
 					record?.prop;
 					record!.prop;
 					record._;
-					List.();
-					Dict.(record);
-					No.<>(x);
-					Set.<T>();
-					call.(a, b= c);
+					List();
+					Dict(record);
+					No[](x);
+					Set[T]();
+					call(a, b= c);
 					record.type;
 					record.bool;
 					record.true;

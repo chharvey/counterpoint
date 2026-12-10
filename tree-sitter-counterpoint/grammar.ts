@@ -431,7 +431,7 @@ module.exports = grammar({
 
 		type_compound: $ => prec(5, seq(field('type_0', $._type), choice(
 			seq('.', field('property_accessor_0', $.property_accessor)),
-			seq('.', '<', optional(field('arguments_generic_0', $.arguments_generic)), '>'),
+			seq('[', optional(field('arguments_generic_0', $.arguments_generic)), ']'),
 		))),
 
 		type_unary_symbol:  $ => prec(4, seq($._type, choice('?', '!'))),
@@ -525,8 +525,7 @@ module.exports = grammar({
 			'~!',
 			seq(choice('.', '?.', '!.'), field('property_accessor_0', $.property_accessor)),
 			seq(
-				'.',
-				optional(seq('<', optional(field('arguments_generic_0', $.arguments_generic)), '>')),
+				optional(seq('[', optional(field('arguments_generic_0', $.arguments_generic)), ']')),
 				'(', optional(field('arguments_function_0', call($, 'arguments_function', {break: brk}, {return: rtn}))), ')',
 			),
 		))), 'block', 'break', 'return'),

@@ -4,9 +4,9 @@
 
 ## Numeric Conversions
 ```
-Integer.(<Number>)
-Natural.(<Number>)
-Float.(<Number>)
+Integer(<Number>)
+Natural(<Number>)
+Float(<Number>)
 ```
 The class constructors `Integer`, `Natural`, and `Float` can be used as numeric conversion operators.
 They convert their numeric operand into their respective type. If the operand is not numeric, a type error is raised.
@@ -15,10 +15,10 @@ val my_int: int   = 7;
 val my_nat: nat   = +4;
 val my_flt: float = -3.5;
 
-2 * Integer.(my_flt); % converts -3.5 to -3; result is same as `2 * -3`
-Float.(my_int) / 3.5; % converts 7 to 7.0; result is same as `7.0 / 3.5`
-2 - Integer.(my_nat); % converts +4 to 4; result is same as `2 - 4`
-Natural.(my_flt);     % negative floats are converted to `+0`
+2 * Integer(my_flt); % converts -3.5 to -3; result is same as `2 * -3`
+Float(my_int) / 3.5; % converts 7 to 7.0; result is same as `7.0 / 3.5`
+2 - Integer(my_nat); % converts +4 to 4; result is same as `2 - 4`
+Natural(my_flt);     % negative floats are converted to `+0`
 ```
 When converting floats to integers/naturals, the “round-toward-zero” (truncation) method is used.
 Both `-0.0` and `0.0` convert to `0`/`+0`.
