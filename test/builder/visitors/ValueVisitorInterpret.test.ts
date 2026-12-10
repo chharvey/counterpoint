@@ -253,8 +253,8 @@ test.suite('ValueVisitorInterpret#visit', () => {
 
 	test.test('ExcpNew', () => {
 		assert_equal_values(interpret_extracted_drops(`{
-			Exception.("message");
-			Exception.("message", Exception.("cause"));
+			Exception("message");
+			Exception("message", Exception("cause"));
 		}`), [
 			new VALUE.Exception(new VALUE.String('message')),
 			new VALUE.Exception(new VALUE.String('message'), new VALUE.Exception(new VALUE.String('cause'))),
@@ -366,40 +366,40 @@ test.suite('ValueVisitorInterpret#visit', () => {
 			new VALUE.String('three'),
 		];
 		assert_equal_values(interpret_extracted_drops(`{
-			val     list_fixed:   List.[     int | float | str] = [   1,    2.0,    "three"];
-			val     dict_fixed:   Dict.[     int | float | str] = [a= 1, b= 2.0, c= "three"];
-			val     set_fixed:    Set .[     int | float | str] = {1, 2.0, "three"};
-			val     map_fixed:    Map .[str, int | float | str] = {"a" -> 1, "b" -> 2.0, "c" -> "three"};
-			val mut list_unfixed: List.[     int | float | str] = list_fixed;
-			val mut dict_unfixed: Dict.[     int | float | str] = dict_fixed;
-			val mut set_unfixed:  Set .[     int | float | str] = set_fixed;
-			val mut map_unfixed:  Map .[str, int | float | str] = map_fixed;
+			val     list_fixed:   List[     int | float | str] = [   1,    2.0,    "three"];
+			val     dict_fixed:   Dict[     int | float | str] = [a= 1, b= 2.0, c= "three"];
+			val     set_fixed:    Set [     int | float | str] = {1, 2.0, "three"};
+			val     map_fixed:    Map [str, int | float | str] = {"a" -> 1, "b" -> 2.0, "c" -> "three"};
+			val mut list_unfixed: List[     int | float | str] = list_fixed;
+			val mut dict_unfixed: Dict[     int | float | str] = dict_fixed;
+			val mut set_unfixed:  Set [     int | float | str] = set_fixed;
+			val mut map_unfixed:  Map [str, int | float | str] = map_fixed;
 
-			'List#get'.[int | float | str](list_fixed, 0);      % value \`1\`
-			'List#get'.[int | float | str](list_fixed, 1);      % value \`2.0\`
-			'List#get'.[int | float | str](list_fixed,  2);     % value \`"three"\` % FIXME: allow nat-type argument
-			'Dict#get'.[int | float | str](dict_fixed, @a);     % value \`1\`
-			'Dict#get'.[int | float | str](dict_fixed, @b);     % value \`2.0\`
-			'Dict#get'.[int | float | str](dict_fixed, @c);     % value \`"three"\`
-			'Set#has'.[int | float | str](set_fixed, 1);        % value \`true\`
-			'Set#has'.[int | float | str](set_fixed, 2.0);      % value \`true\`
-			'Set#has'.[int | float | str](set_fixed, "three");  % value \`true\`
-			'Map#get'.[str, int | float | str](map_fixed, "a"); % value \`1\`
-			'Map#get'.[str, int | float | str](map_fixed, "b"); % value \`2.0\`
-			'Map#get'.[str, int | float | str](map_fixed, "c"); % value \`"three"\`
+			'List#get'[int | float | str](list_fixed, 0);      % value \`1\`
+			'List#get'[int | float | str](list_fixed, 1);      % value \`2.0\`
+			'List#get'[int | float | str](list_fixed,  2);     % value \`"three"\` % FIXME: allow nat-type argument
+			'Dict#get'[int | float | str](dict_fixed, @a);     % value \`1\`
+			'Dict#get'[int | float | str](dict_fixed, @b);     % value \`2.0\`
+			'Dict#get'[int | float | str](dict_fixed, @c);     % value \`"three"\`
+			'Set#has'[int | float | str](set_fixed, 1);        % value \`true\`
+			'Set#has'[int | float | str](set_fixed, 2.0);      % value \`true\`
+			'Set#has'[int | float | str](set_fixed, "three");  % value \`true\`
+			'Map#get'[str, int | float | str](map_fixed, "a"); % value \`1\`
+			'Map#get'[str, int | float | str](map_fixed, "b"); % value \`2.0\`
+			'Map#get'[str, int | float | str](map_fixed, "c"); % value \`"three"\`
 
-			'List#get'.[int | float | str](list_unfixed, 0);      % value \`1\`
-			'List#get'.[int | float | str](list_unfixed, 1);      % value \`2.0\`
-			'List#get'.[int | float | str](list_unfixed,  2);     % value \`"three"\` % FIXME: allow nat-type argument
-			'Dict#get'.[int | float | str](dict_unfixed, @a);     % value \`1\`
-			'Dict#get'.[int | float | str](dict_unfixed, @b);     % value \`2.0\`
-			'Dict#get'.[int | float | str](dict_unfixed, @c);     % value \`"three"\`
-			'Set#has'.[int | float | str](set_unfixed, 1);        % value \`true\`
-			'Set#has'.[int | float | str](set_unfixed, 2.0);      % value \`true\`
-			'Set#has'.[int | float | str](set_unfixed, "three");  % value \`true\`
-			'Map#get'.[str, int | float | str](map_unfixed, "a"); % value \`1\`
-			'Map#get'.[str, int | float | str](map_unfixed, "b"); % value \`2.0\`
-			'Map#get'.[str, int | float | str](map_unfixed, "c"); % value \`"three"\`
+			'List#get'[int | float | str](list_unfixed, 0);      % value \`1\`
+			'List#get'[int | float | str](list_unfixed, 1);      % value \`2.0\`
+			'List#get'[int | float | str](list_unfixed,  2);     % value \`"three"\` % FIXME: allow nat-type argument
+			'Dict#get'[int | float | str](dict_unfixed, @a);     % value \`1\`
+			'Dict#get'[int | float | str](dict_unfixed, @b);     % value \`2.0\`
+			'Dict#get'[int | float | str](dict_unfixed, @c);     % value \`"three"\`
+			'Set#has'[int | float | str](set_unfixed, 1);        % value \`true\`
+			'Set#has'[int | float | str](set_unfixed, 2.0);      % value \`true\`
+			'Set#has'[int | float | str](set_unfixed, "three");  % value \`true\`
+			'Map#get'[str, int | float | str](map_unfixed, "a"); % value \`1\`
+			'Map#get'[str, int | float | str](map_unfixed, "b"); % value \`2.0\`
+			'Map#get'[str, int | float | str](map_unfixed, "c"); % value \`"three"\`
 		}`), repeat([
 			...expected_items,
 			...expected_items,
@@ -443,7 +443,7 @@ test.suite('ValueVisitorInterpret#visit', () => {
 		}
 		function interpret_calls(ctor: string, tested: readonly string[] = operands): VALUE.Value[] {
 			return interpret_extracted_drops(`{
-				${tested.map((operand) => `${ctor}.(${operand});`).join('\n')}
+				${tested.map((operand) => `${ctor}(${operand});`).join('\n')}
 			}`);
 		}
 		test.test('[operator=BOOL_FROM]', () => {
@@ -572,10 +572,10 @@ test.suite('ValueVisitorInterpret#visit', () => {
 						val mut a?: str;
 						val mut b?: str;
 						set b = "hello";
-						val c: str? = None.[str]();
-						val d: str? = Some.[str]("world");
-						val e: int! = Fail.[int](Exception.("message"));
-						val f: int! = Ok.[int](42);
+						val c: str? = None[str]();
+						val d: str? = Some[str]("world");
+						val e: int! = Fail[int](Exception("message"));
+						val f: int! = Ok[int](42);
 						a;
 						b;
 						c;
@@ -620,7 +620,7 @@ test.suite('ValueVisitorInterpret#visit', () => {
 		test.suite('[operator=RESULT_UNWRAP]', () => {
 			test.test('throws when operand is a Fail.', () => {
 				const instrs: readonly OP.Instruction[] = setupScript(`{
-					val x: int! = Fail.[int](Exception.("42"));
+					val x: int! = Fail[int](Exception("42"));
 					x~!;
 				}`, {codegen: false}).builder.instructions;
 				const code_visitor = new OP.OpcodeVisitorInterpret(new Interpreter());
@@ -629,8 +629,8 @@ test.suite('ValueVisitorInterpret#visit', () => {
 			});
 			test.test('returns the value when operand is an Ok.', () => {
 				assert_equal_values(interpret_extracted_drops(`{
-					val y: Result.[nat] = Ok.[nat](+42);
-					val z: Result.[float, Exception] = Ok.[float](4.2);
+					val y: Result[nat] = Ok[nat](+42);
+					val z: Result[float, Exception] = Ok[float](4.2);
 					y~!;
 					z~!;
 				}`), [
@@ -1040,7 +1040,7 @@ test.suite('ValueVisitorInterpret#visit', () => {
 				return assert_equal_values(interpret_extracted_drops(`{
 					val mut x?: int;
 					val mut y?: float;
-					val z: Some.[int] = Some.[int](42);
+					val z: Some[int] = Some[int](42);
 					x === y;    %== false
 					x == y;     %== true
 					set x = 42;
@@ -1100,10 +1100,10 @@ test.suite('ValueVisitorInterpret#visit', () => {
 				{}
 				{42}
 				{41 -> 42}
-				None.[int]()
-				Some.[int](42)
-				Fail.[int](Exception.("err"))
-				Ok.[int](42)
+				None[int]()
+				Some[int](42)
+				Fail[int](Exception("err"))
+				Ok[int](42)
 			`;
 			let expecteds: readonly VALUE.Value[];
 			test.before(() => {

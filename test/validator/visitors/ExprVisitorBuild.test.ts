@@ -498,8 +498,8 @@ test.suite('ExprVisitorBuild#visit', () => {
 			test.test('tuple access.', () => {
 				assert.strictEqual(setupScript(`{
 					type T = (int, int, ?:int);
-					val some_tupleA: T? = Some.[T]((41 + 1, 42 / 2, 43 ^ 3));
-					val some_tupleB: T? = Some.[T]((41 + 1, 42 / 2));
+					val some_tupleA: T? = Some[T]((41 + 1, 42 / 2, 43 ^ 3));
+					val some_tupleB: T? = Some[T]((41 + 1, 42 / 2));
 					some_tupleA?.1;
 					some_tupleB?.1;
 					some_tupleA?.2;
@@ -558,8 +558,8 @@ test.suite('ExprVisitorBuild#visit', () => {
 			test.test('record access.', () => {
 				assert.strictEqual(setupScript(`{
 					type R = (a: int, b?: int, c: int);
-					val some_recordX: R? = Some.[R]((a= 41 + 1, c= 42 / 2, b= 43 ^ 3));
-					val some_recordY: R? = Some.[R]((a= 41 + 1, c= 42 / 2));
+					val some_recordX: R? = Some[R]((a= 41 + 1, c= 42 / 2, b= 43 ^ 3));
+					val some_recordY: R? = Some[R]((a= 41 + 1, c= 42 / 2));
 					some_recordX?.a;
 					some_recordY?.a;
 					some_recordX?.b;
@@ -648,8 +648,8 @@ test.suite('ExprVisitorBuild#visit', () => {
 			test.test('tuple access.', () => {
 				assert.strictEqual(setupScript(`{
 					type T = (int, int, ?:int);
-					val ok_tupleA: T! = Ok.[T]((41 + 1, 42 / 2, 43 ^ 3));
-					val ok_tupleB: T! = Ok.[T]((41 + 1, 42 / 2));
+					val ok_tupleA: T! = Ok[T]((41 + 1, 42 / 2, 43 ^ 3));
+					val ok_tupleB: T! = Ok[T]((41 + 1, 42 / 2));
 					ok_tupleA!.1;
 					ok_tupleB!.1;
 					ok_tupleA!.2;
@@ -708,8 +708,8 @@ test.suite('ExprVisitorBuild#visit', () => {
 			test.test('record access.', () => {
 				assert.strictEqual(setupScript(`{
 					type R = (a: int, b?: int, c: int);
-					val ok_recordX: R! = Ok.[R]((a= 41 + 1, c= 42 / 2, b= 43 ^ 3));
-					val ok_recordY: R! = Ok.[R]((a= 41 + 1, c= 42 / 2));
+					val ok_recordX: R! = Ok[R]((a= 41 + 1, c= 42 / 2, b= 43 ^ 3));
+					val ok_recordY: R! = Ok[R]((a= 41 + 1, c= 42 / 2));
 					ok_recordX!.a;
 					ok_recordY!.a;
 					ok_recordX!.b;
@@ -1338,7 +1338,7 @@ test.suite('ExprVisitorBuild#visit', () => {
 		test.test('custom function calls.', () => {
 			assert.strictEqual(setupScript(`{
 				func inc(x: int): int => x + 1;
-				inc.(42);
+				inc(42);
 			}`, {codegen: false}).builder.print(), xjs.String.dedent`
 				"block-0":
 					(GLOBAL.DECL <Function> $0)
@@ -1355,8 +1355,8 @@ test.suite('ExprVisitorBuild#visit', () => {
 			assert.strictEqual(setupScript(`{
 				func inc(x: int): int => x + 1;
 				func inc(x: float): float => x + 1.0;
-				inc.(4.2);
-				inc.(402);
+				inc(4.2);
+				inc(402);
 			}`, {codegen: false}).builder.print(), xjs.String.dedent`
 				"block-0":
 					(GLOBAL.DECL <Function> $0)
@@ -1380,8 +1380,8 @@ test.suite('ExprVisitorBuild#visit', () => {
 			assert.strictEqual(setupScript(`{
 				func sub($x: int, $y: int): int => x - y;
 				func sub(a= x: float, b= y: float): float => x - y;
-				sub.(y= 42 * 10, x= 420 / 10);
-				sub.(b= 4.2 * 10.0, a= 0.42 / 0.1);
+				sub(y= 42 * 10, x= 420 / 10);
+				sub(b= 4.2 * 10.0, a= 0.42 / 0.1);
 			}`, {codegen: false}).builder.print(), xjs.String.dedent`
 				"block-0":
 					(GLOBAL.DECL <Function> $0)
@@ -1412,7 +1412,7 @@ test.suite('ExprVisitorBuild#visit', () => {
 		test.test('optional arguments.', () => {
 			assert.strictEqual(setupScript(`{
 				func add(a: int, b?: int = 1, $c?: int = 2, $d: int): int => a + b + c + d;
-				add.(100, d= 104);
+				add(100, d= 104);
 			}`, {codegen: false}).builder.print(), xjs.String.dedent`
 				"block-0":
 					(GLOBAL.DECL <Function> $0)
@@ -1443,7 +1443,7 @@ test.suite('ExprVisitorBuild#visit', () => {
 			assert.strictEqual(setupScript(`{
 				val inc1: \\(int) => int = \\(x: int): int => x + 1;
 				val inc2: \\(int) => int = \\(x: int): int => x + 2;
-				(inc1 || inc2).(42);
+				(inc1 || inc2)(42);
 			}`, {codegen: false}).builder.print(), xjs.String.dedent`
 				"block-0":
 					(LOCAL.DECL <Function> inc1)
@@ -1527,9 +1527,9 @@ test.suite('ExprVisitorBuild#visit', () => {
 		});
 		test.test('[operator=UN_RESULT]', () => {
 			assert.strictEqual(setupScript(`{
-				val x: int! = Fail.[int](Exception.("42"));
-				val y: Result.[nat] = Ok.[nat](+42);
-				val z: Result.[float, Exception] = Ok.[float](4.2);
+				val x: int! = Fail[int](Exception("42"));
+				val y: Result[nat] = Ok[nat](+42);
+				val z: Result[float, Exception] = Ok[float](4.2);
 				x~!;
 				y~!;
 				z~!;

@@ -134,7 +134,7 @@ TypeCompound ::=
 	| TypeUnit
 	| TypeCompound (
 		| "." PropertyAccessor
-		| "." "[" ArgumentsGeneric? "]"
+		| "[" ArgumentsGeneric? "]"
 	)
 ;
 
@@ -217,7 +217,7 @@ ExpressionCompound<Block, Break, Return> ::=
 	| ExpressionCompound<?Block><?Break><?Return> (
 		| "~?" | "~!"
 		| ("." | "?." | "!.") PropertyAccessor
-		|  "."                ("[" ArgumentsGeneric? "]")? "(" ArgumentsFunction<?Break><?Return>? ")"
+		| ("[" ArgumentsGeneric? "]")? "(" ArgumentsFunction<?Break><?Return>? ")"
 	)
 ;
 

@@ -102,22 +102,22 @@ test.suite('Program', () => {
 				rec1.b;
 			`;
 			const calls_ctors = `
-				List.[int]((2, 3, 5));
-				List.[int]([2, 3, 5]);
-				List.[int]({2, 3, 5});
-				Dict.[int](( (@a, 2), (@b, 3), (@c, 5) ));
-				Dict.[int]((a= 2, b= 3, c= 5));
-				Dict.[int]([ (@a, 2), (@b, 3), (@c, 5) ]);
-				Dict.[int]([a= 2, b= 3, c= 5]);
-				Dict.[int]({ (@a, 2), (@b, 3), (@c, 5) });
-				Dict.[int]({@a -> 2, @b -> 3, @c -> 5});
-				Set.[int]((2, 3, 5));
-				Set.[int]([2, 3, 5]);
-				Set.[int]({2, 3, 5});
-				Map.[float, int](( (1.414, 2), (1.732, 3), (2.236, 5) ));
-				Map.[float, int]([ (1.414, 2), (1.732, 3), (2.236, 5) ]);
-				Map.[float, int]({ (1.414, 2), (1.732, 3), (2.236, 5) });
-				Map.[float, int]({1.414 -> 2, 1.732 -> 3, 2.236 -> 5});
+				List[int]((2, 3, 5));
+				List[int]([2, 3, 5]);
+				List[int]({2, 3, 5});
+				Dict[int](( (@a, 2), (@b, 3), (@c, 5) ));
+				Dict[int]((a= 2, b= 3, c= 5));
+				Dict[int]([ (@a, 2), (@b, 3), (@c, 5) ]);
+				Dict[int]([a= 2, b= 3, c= 5]);
+				Dict[int]({ (@a, 2), (@b, 3), (@c, 5) });
+				Dict[int]({@a -> 2, @b -> 3, @c -> 5});
+				Set[int]((2, 3, 5));
+				Set[int]([2, 3, 5]);
+				Set[int]({2, 3, 5});
+				Map[float, int](( (1.414, 2), (1.732, 3), (2.236, 5) ));
+				Map[float, int]([ (1.414, 2), (1.732, 3), (2.236, 5) ]);
+				Map[float, int]({ (1.414, 2), (1.732, 3), (2.236, 5) });
+				Map[float, int]({1.414 -> 2, 1.732 -> 3, 2.236 -> 5});
 			`;
 			const calls_gets = `
 				val mut list1: [int] = [42, 43];
@@ -125,20 +125,20 @@ test.suite('Program', () => {
 				val 'set1': {float} = {4.2, 2.4};
 				val map1: {float -> int} = {4.2 -> 42, 2.4 -> 24};
 
-				'List#get'.[int]([x3, 43, 44], 1 + 1);
-				'List#get'.[int](list1, 0);
-				'List#get'.[int](list1, 3);
-				'List#get'.[int](list1, -1);
+				'List#get'[int]([x3, 43, 44], 1 + 1);
+				'List#get'[int](list1, 0);
+				'List#get'[int](list1, 3);
+				'List#get'[int](list1, -1);
 
-				'Dict#get'.[int]([a= x4, b= 43, c= 44], @b);
-				'Dict#get'.[int](dict1, @a);
-				'Dict#get'.[int](dict1, @c);
+				'Dict#get'[int]([a= x4, b= 43, c= 44], @b);
+				'Dict#get'[int](dict1, @a);
+				'Dict#get'[int](dict1, @c);
 
-				'Set#has'.[float]('set1', 4.2);
-				'Set#has'.[float]('set1', 3.3);
+				'Set#has'[float]('set1', 4.2);
+				'Set#has'[float]('set1', 3.3);
 
-				'Map#get'.[float, int](map1, 4.2);
-				'Map#get'.[float, int](map1, 3.3);
+				'Map#get'[float, int](map1, 4.2);
+				'Map#get'[float, int](map1, 3.3);
 			`;
 			const calls_sets = `
 				val mut list2: mut [int] = [42, 43];
@@ -146,21 +146,21 @@ test.suite('Program', () => {
 				val 'set2': mut {float} = {4.2, 2.4};
 				val map2: mut {float -> int} = {4.2 -> 42, 2.4 -> 24};
 
-				'List#set'.[int]([x1, 43, 44], 1 + 1, 45);
-				'List#set'.[int](list2, 0, 46);
-				'List#set'.[int](list2, 2, 47);
+				'List#set'[int]([x1, 43, 44], 1 + 1, 45);
+				'List#set'[int](list2, 0, 46);
+				'List#set'[int](list2, 2, 47);
 
-				'Dict#set'.[int]([a= x2, b= 43, c= 44], @b, 45);
-				'Dict#set'.[int](dict2, @a, 46);
-				'Dict#set'.[int](dict2, @c, 47);
+				'Dict#set'[int]([a= x2, b= 43, c= 44], @b, 45);
+				'Dict#set'[int](dict2, @a, 46);
+				'Dict#set'[int](dict2, @c, 47);
 
-				'Set#delete'.[int]({x3, x4}, x3);
-				'Set#delete'.[float]('set2', 4.2);
-				'Set#put'.[float]('set2', 3.3);
+				'Set#delete'[int]({x3, x4}, x3);
+				'Set#delete'[float]('set2', 4.2);
+				'Set#put'[float]('set2', 3.3);
 
-				'Map#set'.[int, float]({x3 -> 4.2, x4 -> 2.4}, x3, 2.4);
-				'Map#set'.[float, int](map2, 4.2, 21);
-				'Map#set'.[float, int](map2, 3.3, 21);
+				'Map#set'[int, float]({x3 -> 4.2, x4 -> 2.4}, x3, 2.4);
+				'Map#set'[float, int](map2, 4.2, 21);
+				'Map#set'[float, int](map2, 3.3, 21);
 			`;
 			const operators = `
 				!null;
