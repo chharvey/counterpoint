@@ -277,8 +277,8 @@ test.suite('AstNodeVisitorTypeCheck#visit', () => {
 			});
 			test.test('infers the constructor type, mutable.', () => {
 				const {goal} = setupScript(`{
-					val     list_fixed   = List.<int>((42, 69));                 % type \`mut List.<int>\`
-					val mut dict_unfixed = Dict.<str>((a= "hello", b= "world")); % type \`mut Dict.<str>\`
+					val     list_fixed   = List[int]((42, 69));                 % type \`mut List[int]\`
+					val mut dict_unfixed = Dict[str]((a= "hello", b= "world")); % type \`mut Dict[str]\`
 				}`, {build: false});
 				return assertEqualTypes([
 					(goal.block!.validator.getSymbolBySource('list_fixed')   as SymbolSchemaVar).type,
@@ -290,8 +290,8 @@ test.suite('AstNodeVisitorTypeCheck#visit', () => {
 			});
 			test.test('applies recursively to tuple/record literals.', () => {
 				const {goal} = setupScript(`{
-					val     tup_fixed   = (   42,    (x= "hello"),    Dict.<bool>((x= false, y= true))); % type \`(   42,     (x= "hello"),    Dict.<bool>)\`
-					val mut rec_unfixed = (a= 42, b= ("hello",),   c= List.<bool>((   false,    true))); % type \`(a= int, b= (str,),       c= List.<bool>)\`
+					val     tup_fixed   = (   42,    (x= "hello"),    Dict[bool]((x= false, y= true))); % type \`(   42,     (x= "hello"),    Dict[bool])\`
+					val mut rec_unfixed = (a= 42, b= ("hello",),   c= List[bool]((   false,    true))); % type \`(a= int, b= (str,),       c= List[bool])\`
 				}`, {build: false});
 				return assertEqualTypes([
 					(goal.block!.validator.getSymbolBySource('tup_fixed')   as SymbolSchemaVar).type,
@@ -333,24 +333,24 @@ test.suite('AstNodeVisitorTypeCheck#visit', () => {
 		});
 		test.test('immutable lists/dicts/sets/maps should be covariant.', () => {
 			typeCheckGoal(extract_lines`
-				val l: List.<int | str> = List.<int>((42, 43));
-				val d: Dict.<int | str> = Dict.<int>((a= 42, b= 43));
-				val s: Set.<int | str>  = Set.<int>((42, 43));
+				val l: List[int | str] = List[int]((42, 43));
+				val d: Dict[int | str] = Dict[int]((a= 42, b= 43));
+				val s: Set [int | str] = Set [int]((42, 43));
 
-				val mk: Map.<int | str, bool>       = Map.<int, bool>(((42, false), (43, true)));
-				val mv: Map.<int,       bool | str> = Map.<int, bool>(((42, false), (43, true)));
-				val m:  Map.<int | str, bool | str> = Map.<int, bool>(((42, false), (43, true)));
+				val mk: Map[int | str, bool]       = Map[int, bool](((42, false), (43, true)));
+				val mv: Map[int,       bool | str] = Map[int, bool](((42, false), (43, true)));
+				val m:  Map[int | str, bool | str] = Map[int, bool](((42, false), (43, true)));
 			`);
 		});
 		test.test('mutable lists/dicts/sets/maps should not be covariant.', () => {
 			typeCheckGoal(extract_lines`
-				val l: mut List.<int | str> = List.<int>((42, 43));
-				val d: mut Dict.<int | str> = Dict.<int>((a= 42, b= 43));
-				val s: mut Set.<int | str>  = Set.<int>((42, 43));
+				val l: mut List[int | str] = List[int]((42, 43));
+				val d: mut Dict[int | str] = Dict[int]((a= 42, b= 43));
+				val s: mut Set [int | str] = Set [int]((42, 43));
 
-				val mk: mut Map.<int | str, bool>       = Map.<int, bool>(((42, false), (43, true)));
-				val mv: mut Map.<int,       bool | str> = Map.<int, bool>(((42, false), (43, true)));
-				val m:  mut Map.<int | str, bool | str> = Map.<int, bool>(((42, false), (43, true)));
+				val mk: mut Map[int | str, bool]       = Map[int, bool](((42, false), (43, true)));
+				val mv: mut Map[int,       bool | str] = Map[int, bool](((42, false), (43, true)));
+				val m:  mut Map[int | str, bool | str] = Map[int, bool](((42, false), (43, true)));
 			`, TypeErrorNotAssignable);
 		});
 		test.test('assigning collection literals.', () => {
@@ -373,53 +373,23 @@ test.suite('AstNodeVisitorTypeCheck#visit', () => {
 		test.suite('assigning a collection literal to a wider mutable type.', () => {
 			test.test('disallows assigning Tuples/Records to Lists/Dicts', () => {
 				typeCheckGoal(`
-					val t1_1: List.<42 | 4.3> = (42);
-					val t2_1: List.<int>      = (42);
+					val t1_1: List[42 | 4.3] = (42);
+					val t2_1: List[int]      = (42);
 
-					val t1_2: mut List.<42 | 4.3> = (43);
-					val t2_2: mut List.<int>      = (43);
+					val t1_2: mut List[42 | 4.3] = (43);
+					val t2_2: mut List[int]      = (43);
 
-					val r1_1: Dict.<42 | 4.3> = (a= 42);
-					val r2_1: Dict.<int>      = (a= 42);
+					val r1_1: Dict[42 | 4.3] = (a= 42);
+					val r2_1: Dict[int]      = (a= 42);
 
-					val r1_2: mut Dict.<42 | 4.3> = (a= 43);
-					val r2_2: mut Dict.<int>      = (a= 43);
+					val r1_2: mut Dict[42 | 4.3] = (a= 43);
+					val r2_2: mut Dict[int]      = (a= 43);
 
-					val t3_1: (           List.<float>,) = (       (4.3,),);
-					val t3_2: (       mut List.<float>,) = (       (4.3,),);
-					val r3_1: (inner:     List.<float>)  = (inner= (4.3,));
-					val r3_2: (inner: mut List.<float>)  = (inner= (4.3,));
+					val t3_1: (           List[float],) = (       (4.3,),);
+					val t3_2: (       mut List[float],) = (       (4.3,),);
+					val r3_1: (inner:     List[float])  = (inner= (4.3,));
+					val r3_2: (inner: mut List[float])  = (inner= (4.3,));
 				`.split('\n'), TypeErrorNotAssignable);
-			});
-			test.test('allows assigning Lists, Dicts, Sets, and Maps.', () => {
-				typeCheckGoal(`{
-					val l: mut [int | str]   = [   42,      "43"];
-					val d: mut [: int | str] = [a= 42,   b= "43"];
-					val s: mut {int | str}   = {   42,      "43"};
-					val m: mut {int -> str}  = {   42 ->    "43"};
-					set l.[1]    = "44";
-					set d.[@a]   = "44";
-					set s.["44"] = true;
-					set m.[44]   = "45";
-				}`);
-				return typeCheckGoal(`{
-					val tuple_of_list:  (   mut [int],)        = (   [42],);
-					val tuple_of_dict:  (   mut [:int],)       = (   [a= 42],);
-					val tuple_of_set:   (   mut {int},)        = (   {42},);
-					val tuple_of_map:   (   mut {int -> str},) = (   {42 -> "hello"},);
-					val record_of_list: (k: mut [int])         = (k= [42]);
-					val record_of_dict: (k: mut [:int])        = (k= [b= 42]);
-					val record_of_set:  (k: mut {int})         = (k= {42});
-					val record_of_map:  (k: mut {int -> str})  = (k= {42 -> "hello"});
-					set tuple_of_list.0.[0]   = 43;
-					set tuple_of_dict.0.[@a]  = 43;
-					set tuple_of_set.0.[43]   = true;
-					set tuple_of_map.0.[43]   = "world";
-					set record_of_list.k.[0]  = 43;
-					set record_of_dict.k.[@b] = 43;
-					set record_of_set.k.[43]  = true;
-					set record_of_map.k.[43]  = "world";
-				}`);
 			});
 			test.test('should throw when assigning combo type to union.', () => {
 				typeCheckGoal(`
@@ -638,7 +608,7 @@ test.suite('AstNodeVisitorTypeCheck#visit', () => {
 		});
 		test.test('hoists function type-checking.', () => {
 			assertEqualTypes((setupScript(`{
-				f.();
+				f();
 				func f(): int => 42;
 			}`, {build: false}).stmts[0] as AST.STMT.StatementExpression).expr!.type, TYPE.INT);
 		});
@@ -727,24 +697,6 @@ test.suite('AstNodeVisitorTypeCheck#visit', () => {
 					val mut tuple: (int | null, (value: int | null)) = (null, (value= 42));
 					claim tuple.0:       int;
 					claim tuple.1.value: null;
-
-					%% TODO: uncomment these
-					val mut list: [int | float] = [2.718, 6.283];
-					claim list.[0]: float;
-					claim list.[1]: float;
-
-					val mut dict: [: int | float] = [e= 2.718, tau= 6.283];
-					claim dict.[@e]:   float;
-					claim dict.[@tau]: float;
-
-					val mut 'set': {int | float} = {2.718, 6.283};
-					claim 'set'.[2.718]: true;
-					claim 'set'.[6.283]: true;
-
-					val mut map: {str -> int | float} = {"e" -> 2.718, "tau" -> 6.283};
-					claim map.["e"]:   float;
-					claim map.["tau"]: float;
-					%%
 				}`, {build: false}); // assert does not throw
 			});
 			test.test('accessing property after claim is narrowed.', () => {
@@ -764,7 +716,7 @@ test.suite('AstNodeVisitorTypeCheck#visit', () => {
 					[INT_NULL, INT_NULL, TYPE.NULL, TYPE.INT],
 				);
 			});
-			test.test('allows claim after mutation.', () => {
+			test.test.skip('allows claim after mutation.', () => { // TODO: interface types
 				xjs.Array.forEachAggregated([`{
 					val mut record: (value: int | null, tuple: (int | null,)) = (value= null, tuple= (42,));
 					set record = (value= 43, tuple= (null,));
@@ -779,7 +731,7 @@ test.suite('AstNodeVisitorTypeCheck#visit', () => {
 					i === 1 && assert.throws(() => setupScript(src, {build: false}), /not yet supported/);
 				});
 			});
-			test.test('allows mutating correct type after claim.', () => {
+			test.test.skip('allows mutating correct type after claim.', () => { // TODO: interface types
 				xjs.Array.forEachAggregated([`{
 					val mut record: (value: int | null, tuple: (int | null,)) = (value= null, tuple= (42,));
 					claim record.value:   int;
@@ -794,7 +746,7 @@ test.suite('AstNodeVisitorTypeCheck#visit', () => {
 					i === 1 && assert.throws(() => setupScript(src, {build: false}), /not yet supported/);
 				});
 			});
-			test.test('disallows mutating incorrect type after claim.', () => {
+			test.test.skip('disallows mutating incorrect type after claim.', () => { // TODO: interface types
 				xjs.Array.forEachAggregated([`{
 					val mut record: (value: int | null, tuple: (int | null,)) = (value= null, tuple= (42,));
 					claim record.value:   int;
@@ -854,150 +806,140 @@ test.suite('AstNodeVisitorTypeCheck#visit', () => {
 			});
 			test.test('None/Some assignable to Maybe, but not to each other.', () => {
 				setupScript(`{
-					val a: Maybe.<int> = None.<int>();
-					val b: Maybe.<int> = Some.<int>(42);
+					val a: Maybe[int] = None[int]();
+					val b: Maybe[int] = Some[int](42);
 				}`, {build: false}); // assert does not throw
 				const {stmts, visitors: {typeCheck: VISITOR}} = setupScript(`{
-					val c: Maybe.<float> = None.<int>();
-					val d: Maybe.<float> = Some.<int>(42);
-					val e: Some.<int> = None.<int>();
-					val f: None.<int> = Some.<int>(42);
+					val c: Maybe[float] = None[int]();
+					val d: Maybe[float] = Some[int](42);
+					val e: Some[int] = None[int]();
+					val f: None[int] = Some[int](42);
 				}`, {typeCheck: false});
 				return xjs.Array.forEachAggregated(stmts, (stmt) => assert.throws(() => VISITOR.visit(stmt), TypeErrorNotAssignable));
 			});
 		});
 		test.suite('for property reassignment.', () => {
-			test.test('allows assignment directly on objects.', () => {
+			const base_src = `
+				claim obj: mut interface extends Object {
+					readonly a: int;
+					writeonly b: int;
+					writeonly c?: int;
+					mut d: int;
+					mut e?: int;
+				};
+			`;
+			test.test('allows assignment of writable properties directly on mutable interface types.', {expectFailure: true}, () => {
 				setupScript(`{
-					set List.<int>((42,)).[0]                 = 42;
-					set Dict.<int>((i= 42)).[@i]              = 42;
-					set Set.<int>((42,)).[43]                 = false;
-					set Map.<bool, int>(((true, 42),)).[true] = 42;
+					${base_src}
+					set obj.b = 42;
+					set obj.c = 42;
+					set obj.d = 42;
+					set obj.e = 42;
 				}`, {build: false}); // assert does not throw
 			});
-			test.test('widens assignee write type for collection literals.', {expectFailure: true}, () => {
-				setupScript(`{
-					set [1.01].[1]                      = 1.02;
-					set [i= 2.03].[@j]                  = 2.04;
-					set {3.05}.[3.05]                   = false;
-					set {4.07 -> @a, 4.08 -> @b}.[4.07] = @c;
-					set {3.05}.[3.06]                   = true;
-					set {4.07 -> @a, 4.08 -> @b}.[4.09] = @a;
-				}`, {build: false}); // assert does not throw
-			});
-			test.test('throws when property assignee type is not supertype.', () => {
-				[
-					`{
-						val l: mut [int] = [42];
-						set l.[0] = 4.2;
-					}`,
-					`{
-						val d: mut [:int] = [i= 42];
-						set d.[@i] = 4.2;
-					}`,
-					`{
-						val s: mut {int} = {42};
-						set s.[42] = 4.2;
-					}`,
-					`{
-						val m: mut {bool -> int} = {true -> 42};
-						set m.[true] = 4.2;
-					}`,
-				].forEach((src) => {
-					const {goal, visitors: {typeCheck: VISITOR}} = setupScript(src, {typeCheck: false});
-					assert.throws(() => VISITOR.visit(goal), TypeErrorNotAssignable);
-				});
-			});
-			test.test('throws when Set/Map accessor expression is not a valid type.', () => {
-				xjs.Array.forEachAggregated([`{
-					val s: mut {int} = {42};
-					set s.[4.3] = true;
-				}`, `{
-					val m: mut {bool -> int} = {true -> 42};
-					set m.["true"] = 43;
-				}`], (src) => {
-					const {goal, visitors: {typeCheck: VISITOR}} = setupScript(src, {typeCheck: false});
-					assert.throws(() => VISITOR.visit(goal), TypeErrorNotNarrow);
-				});
-			});
-			test.test('throws when assignee’s base type is not mutable.', () => {
-				[
-					`{
-						val t: (int,) = (42,);
-						set t.0 = 43;
-					}`,
-					`{
-						val r: (i: int) = (i= 42);
-						set r.i = 43;
-					}`,
-					`{
-						val l: [int] = [42];
-						set l.[0] = 43;
-					}`,
-					`{
-						val d: [:int] = [i= 42];
-						set d.[@i] = 43;
-					}`,
-					`{
-						val s: {int} = {42};
-						set s.[43] = true;
-					}`,
-					`{
-						val m: {bool -> int} = {true -> 42};
-						set m.[true] = 43;
-					}`,
-				].forEach((src) => {
-					const {goal, visitors: {typeCheck: VISITOR}} = setupScript(src, {typeCheck: false});
-					assert.throws(() => VISITOR.visit(goal), MutabilityError01);
-				});
-			});
-		});
-		test.suite('for property deletion.', () => {
-			test.test('throws for deletion on non-interface objects.', () => {
-				xjs.Array.forEachAggregated(extract_lines`
-					List.<int>((42,)).[0]
-					Dict.<int>((i= 42)).[@i]
-					Set.<int>((42,)).[43]
-					Map.<bool, int>(((true, 42),)).[true]
-				`, (src) => {
-					const {goal, visitors: {typeCheck: VISITOR}} = setupScript(`{ delete ${src}; }`, {typeCheck: false});
-					assert.throws(() => VISITOR.visit(goal), /only applicable to interface types/);
-				});
-			});
-			test.test('throws when assignee’s base type is not mutable.', {expectFailure: true}, () => {
+			test.test('throws when assignee’s property is read-only or non-optional.', {expectFailure: true}, () => {
 				const {stmts, visitors: {typeCheck: VISITOR}} = setupScript(`{
-					claim p: interface {
-						readonly x: int;
-						y: int;
-						z?: int;
+					${base_src}
+					set obj.a = 42;
+				}`, {typeCheck: false});
+				VISITOR.visit(stmts[0]);
+				return assert.throws(() => VISITOR.visit(stmts[0]), MutabilityError01);
+			});
+			test.test('throws when assignee’s base type is not mutable (data types).', {expectFailure: false}, () => {
+				const {stmts, visitors: {typeCheck: VISITOR}} = setupScript(`{
+					val tup: (int,)   = (42,);
+					val rec: (p: int) = (p= 42);
+					set tup.0 = 43;
+					set rec.p = 43;
+				}`, {typeCheck: false});
+				xjs.Array.forEachAggregated(stmts.slice(0, 2), (stmt) => VISITOR.visit(stmt));
+				return xjs.Array.forEachAggregated(stmts.slice(2), (stmt) => assert.throws(() => VISITOR.visit(stmt), MutabilityError01));
+			});
+			test.test('throws when assignee’s base type is not mutable (interface types).', {expectFailure: true}, () => {
+				const {stmts, visitors: {typeCheck: VISITOR}} = setupScript(`{
+					claim obj: interface extends Object {
+						readonly a: int;
+						writeonly b: int;
+						writeonly c?: int;
+						mut d: int;
+						mut e?: int;
 					};
-					delete p.x;
-					delete p.y;
-					delete p.z;
+					set obj.b = 42;
+					set obj.c = 42;
+					set obj.d = 42;
+					set obj.e = 42;
+				}`, {typeCheck: false});
+				VISITOR.visit(stmts[0]);
+				return xjs.Array.forEachAggregated(stmts.slice(1), (stmt) => assert.throws(() => VISITOR.visit(stmt), MutabilityError01));
+			});
+			test.test('throws when assigned expression is not assignable.', {expectFailure: true}, () => {
+				const {stmts, visitors: {typeCheck: VISITOR}} = setupScript(`{
+					${base_src}
+					set obj.b = 4.2;
+					set obj.c = 4.2;
+					set obj.d = 4.2;
+					set obj.e = 4.2;
 				}`, {typeCheck: false});
 				VISITOR.visit(stmts[0]);
 				return xjs.Array.forEachAggregated(
 					stmts.slice(1),
-					(stmt) => assert.throws(() => VISITOR.visit(stmt), MutabilityError01),
+					(stmt) => assert.throws(() => VISITOR.visit(stmt), TypeErrorNotAssignable),
 				);
 			});
-			test.test('throws when assignee’s property is read-only or non-optional.', {expectFailure: true}, () => {
+		});
+		test.suite('for property deletion.', () => {
+			const base_src = `
+				claim obj: mut interface extends Object {
+					readonly a: int;
+					writeonly b: int;
+					writeonly c?: int;
+					mut d: int;
+					mut e?: int;
+				};
+			`;
+			test.test('allows deletion of optional properties on mutable interface types.', {expectFailure: true}, () => {
+				setupScript(`{
+					${base_src}
+					delete obj.c;
+					delete obj.e;
+				}`, {build: false}); // assert does not throw
+			});
+			test.test('throws when assignee’s property is non-optional.', {expectFailure: true}, () => {
 				const {stmts, visitors: {typeCheck: VISITOR}} = setupScript(`{
-					claim p: mut interface {
-						readonly x: int;
-						y: int | null;
-						z?: int;
-					};
-					delete p.z; % allowed
-					delete p.x; % cannot delete a read-only property
-					delete p.y; % cannot delete a non-optional property (even if type is nullish)
+					${base_src}
+					set obj.a = 42;
+					set obj.b = 42;
+					set obj.d = 42;
 				}`, {typeCheck: false});
 				VISITOR.visit(stmts[0]);
-				VISITOR.visit(stmts[1]);
-				return xjs.Array.forEachAggregated(
-					stmts.slice(2),
-					(stmt) => assert.throws(() => VISITOR.visit(stmt), MutabilityError01),
-				);
+				return xjs.Array.forEachAggregated(stmts.slice(1), (stmt) => assert.throws(() => VISITOR.visit(stmt), TypeErrorNotAssignable));
+			});
+			test.test('throws when assignee’s base type is not mutable (data types).', {expectFailure: false}, () => {
+				const {stmts, visitors: {typeCheck: VISITOR}} = setupScript(`{
+					val tup: (int,)   = (42,);
+					val rec: (p: int) = (p= 42);
+					delete tup.0;
+					delete rec.p;
+				}`, {typeCheck: false});
+				xjs.Array.forEachAggregated(stmts.slice(0, 2), (stmt) => VISITOR.visit(stmt));
+				return xjs.Array.forEachAggregated(stmts.slice(2), (stmt) => assert.throws(() => VISITOR.visit(stmt), MutabilityError01));
+			});
+			test.test('throws when assignee’s base type is not mutable (interface types).', {expectFailure: true}, () => {
+				const {stmts, visitors: {typeCheck: VISITOR}} = setupScript(`{
+					claim obj: interface extends Object {
+						readonly a: int;
+						writeonly b: int;
+						writeonly c?: int;
+						mut d: int;
+						mut e?: int;
+					};
+					delete obj.b;
+					delete obj.c;
+					delete obj.d;
+					delete obj.e;
+				}`, {typeCheck: false});
+				VISITOR.visit(stmts[0]);
+				return xjs.Array.forEachAggregated(stmts.slice(1), (stmt) => assert.throws(() => VISITOR.visit(stmt), MutabilityError01));
 			});
 		});
 	});
@@ -1189,11 +1131,11 @@ test.suite('AstNodeVisitorTypeCheck#visit', () => {
 		test.test('passes when void function returns void expression.', () => {
 			setupScript(`{
 				func f(): void { return; }
-				func foo1(): void => f.();
+				func foo1(): void => f();
 				func foo2(b: bool): void {
-					if b then { return; } else { return f.(); };
+					if b then { return; } else { return f(); };
 				}
-				func foo3(b: bool): void => if b then foo1.() else foo2.(b);
+				func foo3(b: bool): void => if b then foo1() else foo2(b);
 			}`, {build: false}); // assert does not throw
 		});
 		test.test('throws for empty return statement in non-void function.', () => {
@@ -1216,7 +1158,7 @@ test.suite('AstNodeVisitorTypeCheck#visit', () => {
 		});
 		test.test('throws when panicked expression is not an Exception.', () => {
 			const {stmts, visitors: {typeCheck: VISITOR}} = setupScript(`{
-				panic Exception.("error1");
+				panic Exception("error1");
 				panic "error2";
 			}`, {typeCheck: false});
 			VISITOR.visit(stmts[0]); // assert does not throw

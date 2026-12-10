@@ -371,6 +371,8 @@ module.exports = grammar({
 			seq('@', $.word),
 		),
 
+		property_accessor: $ => choice($.whole_digits, $.word),
+
 
 		/* ## Types */
 		...parameterize('entry_type', ({named, optional}) => (
@@ -406,8 +408,6 @@ module.exports = grammar({
 			);
 		},
 
-		property_accessor_type: $ => choice($.whole_digits, $.word),
-
 		type_grouped:        $ => seq('(', $._type,                                                                     ')'),
 		type_tuple_literal:  $ => seq('(', optional($._items_type),                                                     ')'),
 		type_record_literal: $ => seq('(', OPT_COM, repCom1(call($, 'entry_type', 'named', ['', 'optional'])), OPT_COM, ')'),
@@ -430,8 +430,8 @@ module.exports = grammar({
 		),
 
 		type_compound: $ => prec(5, seq(field('type_0', $._type), choice(
-			seq('.', field('property_accessor_type_0', $.property_accessor_type)),
-			seq('.', '<', optional(field('arguments_generic_0', $.arguments_generic)), '>'),
+			seq('.', field('property_accessor_0', $.property_accessor)),
+			seq('[', optional(field('arguments_generic_0', $.arguments_generic)), ']'),
 		))),
 
 		type_unary_symbol:  $ => prec(4, seq($._type, choice('?', '!'))),
@@ -498,8 +498,6 @@ module.exports = grammar({
 
 		...parameterize('_capture_clause', ({ref}) => $ => seq('with', '(', OPT_COM, repCom1(call($, 'capture', {ref})), OPT_COM, ')'), 'ref'),
 
-		...parameterize('property_accessor', ({break: brk, return: rtn}) => $ => choice($.whole_digits, $.word, seq('[', call($, '_expression', 'block', {break: brk}, {return: rtn}), ']')), 'break', 'return'),
-
 		...parameterize('expression_grouped',        ({break: brk, return: rtn}) => $ => seq('(',                               call($, '_expression', 'block', {break: brk}, {return: rtn}),             ')'), 'break', 'return'),
 		...parameterize('expression_tuple_literal',  ({break: brk, return: rtn}) => $ => seq('(', optional(                     call($, '_items',               {break: brk}, {return: rtn})           ), ')'), 'break', 'return'),
 		...parameterize('expression_record_literal', ({break: brk, return: rtn}) => $ => seq('(',              OPT_COM, repCom1(call($, 'property',             {break: brk}, {return: rtn})), OPT_COM,   ')'), 'break', 'return'),
@@ -525,10 +523,9 @@ module.exports = grammar({
 		...parameterize('expression_compound', ({block, break: brk, return: rtn}) => $ => prec(10, seq(field('expression_0', call($, '_expression', {block}, {break: brk}, {return: rtn})), choice(
 			'~?',
 			'~!',
-			seq(choice('.', '?.', '!.'), field('property_accessor_0', call($, 'property_accessor', {break: brk}, {return: rtn}))),
+			seq(choice('.', '?.', '!.'), field('property_accessor_0', $.property_accessor)),
 			seq(
-				'.',
-				optional(seq('<', optional(field('arguments_generic_0', $.arguments_generic)), '>')),
+				optional(seq('[', optional(field('arguments_generic_0', $.arguments_generic)), ']')),
 				'(', optional(field('arguments_function_0', call($, 'arguments_function', {break: brk}, {return: rtn}))), ')',
 			),
 		))), 'block', 'break', 'return'),
@@ -598,7 +595,7 @@ module.exports = grammar({
 		/* ## Statements */
 		...parameterize('assignee', ({break: brk, return: rtn}) => $ => choice(
 			field('identifier_0', $.identifier),
-			seq(field('expression_0', call($, '_expression', 'block', {break: brk}, {return: rtn})), '.', field('property_accessor_0', call($, 'property_accessor', {break: brk}, {return: rtn}))),
+			seq(field('expression_0', call($, '_expression', 'block', {break: brk}, {return: rtn})), '.', field('property_accessor_0', $.property_accessor)),
 		), 'break', 'return'),
 
 		...parameterize('statement_expression', ({break: brk, return: rtn}) => $ => seq(optional(call($, '_expression', 'block', {break: brk}, {return: rtn})), ';'), 'break', 'return'),

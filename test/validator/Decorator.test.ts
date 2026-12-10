@@ -124,6 +124,43 @@ test.suite('Decorator', () => {
 				% (primitive_literal (word (identifier)))
 			`]],
 
+			['Decorate(TypeCompound > PropertyAccessor ::= WHOLE_DIGITS) -> SemanticIndex', [AST.Index, `
+				{
+					type T = U.1;
+				}
+				% (property_accessor)
+			`]],
+			['Decorate(TypeCompound > PropertyAccessor ::= Word) -> SemanticKey', [AST.Key, `
+				{
+					type T = U.p;
+				}
+				% (property_accessor)
+			`]],
+			['Decorate(ExpressionCompound<Block, Break, Return> > PropertyAccessor ::= WHOLE_DIGITS) -> SemanticIndex', [AST.Index, `
+				{
+					v.1;
+				}
+				% (property_accessor)
+			`]],
+			['Decorate(ExpressionCompound<Block, Break, Return> > PropertyAccessor ::= Word) -> SemanticKey', [AST.Key, `
+				{
+					v.p;
+				}
+				% (property_accessor)
+			`]],
+			['Decorate(Assignee<Break, Return> > PropertyAccessor ::= WHOLE_DIGITS) -> SemanticIndex', [AST.Index, `
+				{
+					set v.1 = false;
+				}
+				% (property_accessor)
+			`]],
+			['Decorate(Assignee<Break, Return> > PropertyAccessor ::= Word) -> SemanticKey', [AST.Key, `
+				{
+					set v.p = false;
+				}
+				% (property_accessor)
+			`]],
+
 			/* ## Types */
 			['Decorate(EntryType<-Named><-Optional> ::= Type) -> SemanticItemType', [AST.ItemType, `
 				{
@@ -160,19 +197,6 @@ test.suite('Decorator', () => {
 					type T = (_?: int);
 				}
 				% (entry_type__named__optional)
-			`]],
-
-			['Decorate(PropertyAccessorType ::= WHOLE_DIGITS) -> SemanticIndex', [AST.Index, `
-				{
-					type T = U.1;
-				}
-				% (property_accessor_type)
-			`]],
-			['Decorate(PropertyAccessorType ::= Word) -> SemanticKey', [AST.Key, `
-				{
-					type T = U.p;
-				}
-				% (property_accessor_type)
 			`]],
 
 			['Decorate(TypeGrouped ::= "(" Type ")") -> SemanticType', [AST.TYPE.Type, `
@@ -230,21 +254,21 @@ test.suite('Decorator', () => {
 				% (type_map_literal)
 			`]],
 
-			['Decorate(TypeCompound ::= TypeCompound "." PropertyAccessorType) -> SemanticTypeAccess', [AST.TYPE.Access, `
+			['Decorate(TypeCompound ::= TypeCompound "." PropertyAccessor) -> SemanticTypeAccess', [AST.TYPE.Access, `
 				{
 					type T = U.p;
 				}
 				% (type_compound)
 			`]],
-			['Decorate(TypeCompound ::= TypeCompound "." "<" ">") -> SemanticTypeCall', [AST.TYPE.Call, `
+			['Decorate(TypeCompound ::= TypeCompound "[" "]") -> SemanticTypeCall', [AST.TYPE.Call, `
 				{
-					type T = List.<>;
+					type T = List[];
 				}
 				% (type_compound)
 			`]],
-			['Decorate(TypeCompound ::= TypeCompound "." "<" ArgumentsGeneric ">") -> SemanticTypeCall', [AST.TYPE.Call, `
+			['Decorate(TypeCompound ::= TypeCompound "[" ArgumentsGeneric "]") -> SemanticTypeCall', [AST.TYPE.Call, `
 				{
-					type T = List.<U, V= int>;
+					type T = List[U, V= int];
 				}
 				% (type_compound)
 			`]],
@@ -374,44 +398,6 @@ test.suite('Decorator', () => {
 				% (capture__ref)
 			`]],
 
-			['Decorate(ExpressionCompound<Block, Break, Return> > PropertyAccessor<Break, Return> ::= WHOLE_DIGITS) -> SemanticIndex', [AST.Index, `
-				{
-					v.1;
-				}
-				% (property_accessor)
-			`]],
-			['Decorate(ExpressionCompound<Block, Break, Return> > PropertyAccessor<Break, Return> ::= Word) -> SemanticKey', [AST.Key, `
-				{
-					v.p;
-				}
-				% (property_accessor)
-			`]],
-			['Decorate(ExpressionCompound<Block, Break, Return> > PropertyAccessor<Break, Return> ::= "[" Expression<+Block><?Break><?Return> "]") -> SemanticExpression', [AST.EXPR.Expression, `
-				{
-					v.[a + b];
-				}
-				% (property_accessor)
-			`]],
-
-			['Decorate(Assignee<Break, Return> > PropertyAccessor<Break, Return> ::= WHOLE_DIGITS) -> SemanticIndex', [AST.Index, `
-				{
-					set v.1 = false;
-				}
-				% (property_accessor)
-			`]],
-			['Decorate(Assignee<Break, Return> > PropertyAccessor<Break, Return> ::= Word) -> SemanticKey', [AST.Key, `
-				{
-					set v.p = false;
-				}
-				% (property_accessor)
-			`]],
-			['Decorate(Assignee<Break, Return> > PropertyAccessor<Break, Return> ::= "[" Expression<+Block><?Break><?Return> "]") -> SemanticExpression', [AST.EXPR.Expression, `
-				{
-					set v.[a + b] = false;
-				}
-				% (property_accessor)
-			`]],
-
 			['Decorate(ExpressionGrouped<Break, Return> ::= "(" Expression<+Block><?Break><?Return> ")") -> SemanticExpression', [AST.EXPR.Expression, `
 				{
 					(42 || 6.9);
@@ -505,57 +491,57 @@ test.suite('Decorator', () => {
 				}
 				% (expression_compound)
 			`]],
-			['Decorate(ExpressionCompound<Block, Break, Return> ::= ExpressionCompound<?Block><?Break><?Return> "." PropertyAccessor<?Break><?Return>) -> SemanticExpressionAccess', [AST.EXPR.Access, `
+			['Decorate(ExpressionCompound<Block, Break, Return> ::= ExpressionCompound<?Block><?Break><?Return> "." PropertyAccessor) -> SemanticExpressionAccess', [AST.EXPR.Access, `
 				{
 					v.p;
 				}
 				% (expression_compound)
 			`]],
-			['Decorate(ExpressionCompound<Block, Break, Return> ::= ExpressionCompound<?Block><?Break><?Return> "?." PropertyAccessor<?Break><?Return>) -> SemanticExpressionAccess', [AST.EXPR.Access, `
+			['Decorate(ExpressionCompound<Block, Break, Return> ::= ExpressionCompound<?Block><?Break><?Return> "?." PropertyAccessor) -> SemanticExpressionAccess', [AST.EXPR.Access, `
 				{
 					v?.p;
 				}
 				% (expression_compound)
 			`]],
-			['Decorate(ExpressionCompound<Block, Break, Return> ::= ExpressionCompound<?Block><?Break><?Return> "!." PropertyAccessor<?Break><?Return>) -> SemanticExpressionAccess', [AST.EXPR.Access, `
+			['Decorate(ExpressionCompound<Block, Break, Return> ::= ExpressionCompound<?Block><?Break><?Return> "!." PropertyAccessor) -> SemanticExpressionAccess', [AST.EXPR.Access, `
 				{
 					v!.p;
 				}
 				% (expression_compound)
 			`]],
-			['Decorate(ExpressionCompound<Block, Break, Return> ::= ExpressionCompound<?Block><?Break><?Return> "." "(" ")") -> SemanticExpressionCall', [AST.EXPR.Call, `
+			['Decorate(ExpressionCompound<Block, Break, Return> ::= ExpressionCompound<?Block><?Break><?Return> "(" ")") -> SemanticExpressionCall', [AST.EXPR.Call, `
 				{
-					List.();
+					List();
 				}
 				% (expression_compound)
 			`]],
-			['Decorate(ExpressionCompound<Block, Break, Return> ::= ExpressionCompound<?Block><?Break><?Return> "." "(" ArgumentsFunction<?Break><?Return> ")") -> SemanticExpressionCall', [AST.EXPR.Call, `
+			['Decorate(ExpressionCompound<Block, Break, Return> ::= ExpressionCompound<?Block><?Break><?Return> "(" ArgumentsFunction<?Break><?Return> ")") -> SemanticExpressionCall', [AST.EXPR.Call, `
 				{
-					List.(arg);
+					List(arg);
 				}
 				% (expression_compound)
 			`]],
-			['Decorate(ExpressionCompound<Block, Break, Return> ::= ExpressionCompound<?Block><?Break><?Return> "." "<" ">" "(" ")") -> SemanticExpressionCall', [AST.EXPR.Call, `
+			['Decorate(ExpressionCompound<Block, Break, Return> ::= ExpressionCompound<?Block><?Break><?Return> "[" "]" "(" ")") -> SemanticExpressionCall', [AST.EXPR.Call, `
 				{
-					List.<>();
+					List[]();
 				}
 				% (expression_compound)
 			`]],
-			['Decorate(ExpressionCompound<Block, Break, Return> ::= ExpressionCompound<?Block><?Break><?Return> "." "<" ">" "(" ArgumentsFunction<?Break><?Return> ")") -> SemanticExpressionCall', [AST.EXPR.Call, `
+			['Decorate(ExpressionCompound<Block, Break, Return> ::= ExpressionCompound<?Block><?Break><?Return> "[" "]" "(" ArgumentsFunction<?Break><?Return> ")") -> SemanticExpressionCall', [AST.EXPR.Call, `
 				{
-					List.<>(arg);
+					List[](arg);
 				}
 				% (expression_compound)
 			`]],
-			['Decorate(ExpressionCompound<Block, Break, Return> ::= ExpressionCompound<?Block><?Break><?Return> "." "<" ArgumentsGeneric ">" "(" ")") -> SemanticExpressionCall', [AST.EXPR.Call, `
+			['Decorate(ExpressionCompound<Block, Break, Return> ::= ExpressionCompound<?Block><?Break><?Return> "[" ArgumentsGeneric "]" "(" ")") -> SemanticExpressionCall', [AST.EXPR.Call, `
 				{
-					List.<T, V= int>();
+					List[T, V= int]();
 				}
 				% (expression_compound)
 			`]],
-			['Decorate(ExpressionCompound<Block, Break, Return> ::= ExpressionCompound<?Block><?Break><?Return> "." "<" ArgumentsGeneric ">" "(" ArgumentsFunction<?Break><?Return> ")") -> SemanticExpressionCall', [AST.EXPR.Call, `
+			['Decorate(ExpressionCompound<Block, Break, Return> ::= ExpressionCompound<?Block><?Break><?Return> "[" ArgumentsGeneric "]" "(" ArgumentsFunction<?Break><?Return> ")") -> SemanticExpressionCall', [AST.EXPR.Call, `
 				{
-					List.<T>(arg);
+					List[T](arg);
 				}
 				% (expression_compound)
 			`]],
@@ -849,19 +835,19 @@ test.suite('Decorator', () => {
 				}
 				% (assignee)
 			`]],
-			['Decorate(Assignee<Break, Return> ::= ExpressionCompound<+Block><?Break><?Return> "." PropertyAccessor<?Break><?Return>) -> SemanticExpressionAccess', [AST.EXPR.Access, `
+			['Decorate(Assignee<Break, Return> ::= ExpressionCompound<+Block><?Break><?Return> "." PropertyAccessor) -> SemanticExpressionAccess', [AST.EXPR.Access, `
 				{
 					claim v.1: int;
 				}
 				% (assignee)
 			`]],
-			['Decorate(Assignee<Break, Return> ::= ExpressionCompound<+Block><?Break><?Return> "." PropertyAccessor<?Break><?Return>) -> SemanticExpressionAccess', [AST.EXPR.Access, `
+			['Decorate(Assignee<Break, Return> ::= ExpressionCompound<+Block><?Break><?Return> "." PropertyAccessor) -> SemanticExpressionAccess', [AST.EXPR.Access, `
 				{
 					set v.1 = 42;
 				}
 				% (assignee)
 			`]],
-			['Decorate(Assignee<Break, Return> ::= ExpressionCompound<+Block><?Break><?Return> "." PropertyAccessor<?Break><?Return>) -> SemanticExpressionAccess', [AST.EXPR.Access, `
+			['Decorate(Assignee<Break, Return> ::= ExpressionCompound<+Block><?Break><?Return> "." PropertyAccessor) -> SemanticExpressionAccess', [AST.EXPR.Access, `
 				{
 					delete v.1;
 				}

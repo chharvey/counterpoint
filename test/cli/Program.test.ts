@@ -92,10 +92,6 @@ test.suite('Program', () => {
 			const accessors = `
 				val mut tup1: (int, int, ?: int) = (42, 43);
 				val mut rec1: (a: int, b: int, c?: int) = (a= 42, b= 43);
-				val mut list1: [int] = [42, 43];
-				val mut dict1: [:int] = [a= 42, c= 43];
-				val 'set1': {float} = {4.2, 2.4};
-				val map1: {float -> int} = {4.2 -> 42, 2.4 -> 24};
 
 				(x1, 43, 44).2;
 				tup1.0;
@@ -104,21 +100,67 @@ test.suite('Program', () => {
 				(a= x2, b= 43, c= 44).c;
 				rec1.a;
 				rec1.b;
+			`;
+			const calls_ctors = `
+				List[int]((2, 3, 5));
+				List[int]([2, 3, 5]);
+				List[int]({2, 3, 5});
+				Dict[int](( (@a, 2), (@b, 3), (@c, 5) ));
+				Dict[int]((a= 2, b= 3, c= 5));
+				Dict[int]([ (@a, 2), (@b, 3), (@c, 5) ]);
+				Dict[int]([a= 2, b= 3, c= 5]);
+				Dict[int]({ (@a, 2), (@b, 3), (@c, 5) });
+				Dict[int]({@a -> 2, @b -> 3, @c -> 5});
+				Set[int]((2, 3, 5));
+				Set[int]([2, 3, 5]);
+				Set[int]({2, 3, 5});
+				Map[float, int](( (1.414, 2), (1.732, 3), (2.236, 5) ));
+				Map[float, int]([ (1.414, 2), (1.732, 3), (2.236, 5) ]);
+				Map[float, int]({ (1.414, 2), (1.732, 3), (2.236, 5) });
+				Map[float, int]({1.414 -> 2, 1.732 -> 3, 2.236 -> 5});
+			`;
+			const calls_gets = `
+				val mut list1: [int] = [42, 43];
+				val mut dict1: [:int] = [a= 42, c= 43];
+				val 'set1': {float} = {4.2, 2.4};
+				val map1: {float -> int} = {4.2 -> 42, 2.4 -> 24};
 
-				[x3, 43, 44].[1 + 1];
-				list1.[0];
-				list1.[3];
-				list1.[-1];
+				'List#get'[int]([x3, 43, 44], 1 + 1);
+				'List#get'[int](list1, 0);
+				'List#get'[int](list1, 3);
+				'List#get'[int](list1, -1);
 
-				[a= x4, b= 43, c= 44].[@b];
-				dict1.[@a];
-				dict1.[@c];
+				'Dict#get'[int]([a= x4, b= 43, c= 44], @b);
+				'Dict#get'[int](dict1, @a);
+				'Dict#get'[int](dict1, @c);
 
-				'set1'.[4.2];
-				'set1'.[3.3];
+				'Set#has'[float]('set1', 4.2);
+				'Set#has'[float]('set1', 3.3);
 
-				map1.[4.2];
-				map1.[3.3];
+				'Map#get'[float, int](map1, 4.2);
+				'Map#get'[float, int](map1, 3.3);
+			`;
+			const calls_sets = `
+				val mut list2: mut [int] = [42, 43];
+				val mut dict2: mut [:int] = [a= 42, c= 43];
+				val 'set2': mut {float} = {4.2, 2.4};
+				val map2: mut {float -> int} = {4.2 -> 42, 2.4 -> 24};
+
+				'List#set'[int]([x1, 43, 44], 1 + 1, 45);
+				'List#set'[int](list2, 0, 46);
+				'List#set'[int](list2, 2, 47);
+
+				'Dict#set'[int]([a= x2, b= 43, c= 44], @b, 45);
+				'Dict#set'[int](dict2, @a, 46);
+				'Dict#set'[int](dict2, @c, 47);
+
+				'Set#delete'[int]({x3, x4}, x3);
+				'Set#delete'[float]('set2', 4.2);
+				'Set#put'[float]('set2', 3.3);
+
+				'Map#set'[int, float]({x3 -> 4.2, x4 -> 2.4}, x3, 2.4);
+				'Map#set'[float, int](map2, 4.2, 21);
+				'Map#set'[float, int](map2, 3.3, 21);
 			`;
 			const operators = `
 				!null;
@@ -168,54 +210,17 @@ test.suite('Program', () => {
 				set c = @world;
 				set d = 43;
 				set e = 4.3;
-
-				val mut list2: mut [int] = [42, 43];
-				val mut dict2: mut [:int] = [a= 42, c= 43];
-				val 'set2': mut {float} = {4.2, 2.4};
-				val map2: mut {float -> int} = {4.2 -> 42, 2.4 -> 24};
-
-				set [x1, 43, 44].[1 + 1] = 45;
-				set list2.[0] = 46;
-				set list2.[2] = 47;
-
-				set [a= x2, b= 43, c= 44].[@b] = 45;
-				set dict2.[@a] = 46;
-				set dict2.[@c] = 47;
-
-				set {x3, x4}.[x3] = false;
-				set 'set2'.[4.2] = false;
-				set 'set2'.[3.3] = true;
-
-				set {x3 -> 4.2, x4 -> 2.4}.[x3] = 2.4;
-				set map2.[4.2] = 21;
-				set map2.[3.3] = 21;
-			`;
-			const calls = `
-				List.<int>((2, 3, 5));
-				List.<int>([2, 3, 5]);
-				List.<int>({2, 3, 5});
-				Dict.<int>(( (@a, 2), (@b, 3), (@c, 5) ));
-				Dict.<int>((a= 2, b= 3, c= 5));
-				Dict.<int>([ (@a, 2), (@b, 3), (@c, 5) ]);
-				Dict.<int>([a= 2, b= 3, c= 5]);
-				Dict.<int>({ (@a, 2), (@b, 3), (@c, 5) });
-				Dict.<int>({@a -> 2, @b -> 3, @c -> 5});
-				Set.<int>((2, 3, 5));
-				Set.<int>([2, 3, 5]);
-				Set.<int>({2, 3, 5});
-				Map.<float, int>(( (1.414, 2), (1.732, 3), (2.236, 5) ));
-				Map.<float, int>([ (1.414, 2), (1.732, 3), (2.236, 5) ]);
-				Map.<float, int>({ (1.414, 2), (1.732, 3), (2.236, 5) });
-				Map.<float, int>({1.414 -> 2, 1.732 -> 3, 2.236 -> 5});
 			`;
 			const src = `{ ${[
 				constants,
 				variables,
 				collection_literals,
 				accessors,
+				calls_ctors,
+				calls_gets,
+				calls_sets,
 				operators,
 				reassignments,
-				calls,
 			].join('')} }`;
 			const cg = new CodeGenerator();
 			new Program(src).setupMain(cg, setupScript(src, {codegen: false}).builder.codegen(cg)); // assert does not throw

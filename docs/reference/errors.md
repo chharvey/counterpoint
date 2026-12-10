@@ -167,25 +167,25 @@ Solution(s): Only use operations on valid operands.
 
 #### 2302: TypeErrorNotNarrow
 Cause: One type is expected to be a subtype of another type, but is not.
-```
-{"a" -> 1, "b" -> 2}.[1]; % TypeError: Type `1` is not a subtype of `"a" | "b"`.
+```cpl
+{"a" -> 1, "b" -> 2}.get(1); % TypeError: Type `1` is not a subtype of `"a" | "b"`.
 ```
 Solution(s): Ensure the assigned type is a subtype of the assignee.
 
 #### 2303: TypeErrorNotAssignable
 Cause: A variable, property, or parameter was assigned an expression of an incorrect type.
-```
-val x: int = true;               % TypeError: Expression `true` is not assignable to type `int`.
-(\(x: int): int => x + 1).(4.2); % TypeError: Expression `4.2` is not assignable to type `int`.
+```cpl
+val x: int = true;              % TypeError: Expression `true` is not assignable to type `int`.
+(\(x: int): int => x + 1)(4.2); % TypeError: Expression `4.2` is not assignable to type `int`.
 ```
 Solution(s): Ensure the expression has an assignable type.
 
 #### 2304: TypeErrorNoEntry
 Cause: A non-existent index, key, or parameter name was accessed.
-```
+```cpl
 (42, 420).2;                      % TypeError: Index `2` does not exist on type `(42, 420)`.
 (a= 42, b= 420).c;                % TypeError: Property `c` does not exist on type `(a: 42, b: 420)`.
-((x: int): int => x + 1).(y= 42); % TypeError: Parameter `y` does not exist on type `(x: int) => int`.
+(\(x: int): int => x + 1)(y= 42); % TypeError: Parameter `y` does not exist on type `(x: int) => int`.
 ```
 Solution(s): Ensure the index/property/parameter access has the correct index or name.
 
@@ -193,10 +193,10 @@ Solution(s): Ensure the index/property/parameter access has the correct index or
 Cause: A non-callable object was called.
 ```cpl
 type U = int;
-type T = U.<V>; % TypeErrorNotCallable: Type `U` is not callable.
+type T = U[V]; % TypeErrorNotCallable: Type `U` is not callable.
 
 val x: int = 42;
-x.(24);          % TypeErrorNotCallable: Type `int` is not callable.
+x(24);          % TypeErrorNotCallable: Type `int` is not callable.
 ```
 Solution(s): Callable objects are limited to functions, generic type aliases, and generic type functions.
 
@@ -220,11 +220,11 @@ Solution(s): Arguments to a function call must match exactly one overload.
 #### 2306: TypeErrorArgCount
 Cause: A function or generic call was given an incorrect number of arguments.
 ```cpl
-type U<V, W> = V | W;
-type T = U.<V>;       % TypeErrorArgCount: Got 1 generic arguments, but expected 2.
+typefunc U[V, W] => V | W;
+type T = U[V];             % TypeErrorArgCount: Got 1 generic arguments, but expected 2.
 
 func x(y: int): int => y + 42;
-x.(2, 4);                      % TypeErrorArgCount: Got 2 arguments, but expected 1.
+x(2, 4);                       % TypeErrorArgCount: Got 2 arguments, but expected 1.
 ```
 Solution(s): Pass in an expected number of arguments.
 
@@ -253,24 +253,7 @@ as a result of some internal process.
 ### Void Errors (31xx)
 A void error is raised when an operation cannot produce a value when it is expected to do so.
 
-1.  3100                              — A general void error not covered by one of the following cases.
-1. [3301](#3301-voiderroroutofbounds) — An attempt was made to access a collection given an accessor beyond the collection’s bounds.
-
-#### 3101: VoidErrorOutOfBounds
-Cause: A list was accessed at an index greater than or equal to its length,
-or a dict or map was accessed at a key that it does not have.
-```
-["earth", "wind", "fire"].[4]; % VoidErrorOutOfBounds
-
-[
-	socrates=  "earth",
-	plato=     "wind",
-	aristotle= "fire",
-].[@pythagoras]; % VoidErrorOutOfBounds
-```
-Solution(s): Access collections only at existing indices/keys,
-iterate over them dynamically using loops or list iteration methods,
-or use the maybe access operator.
+1.  3100 — A general void error not covered by one of the following cases.
 
 
 ### Nan Errors (32xx)

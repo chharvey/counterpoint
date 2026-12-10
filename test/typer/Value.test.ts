@@ -181,8 +181,8 @@ test.suite('Value', () => {
 				setupScript(`{
 					val a: mut [[Object]] = [];
 					val b: mut [[Object]] = [];
-					set a.[0] = b; % a.append.(b);
-					set b.[0] = a; % b.append.(a);
+					'List#set'[[Object]](a, 0, b); % a.append(b);
+					'List#set'[[Object]](b, 0, a); % b.append(a);
 					a == b; %== true
 					b == a; %== true
 				}`, {codegen: false}).builder.interpret(interp);
@@ -210,8 +210,8 @@ test.suite('Value', () => {
 				setupScript(`{
 					val a: mut [:anything] = [x= null];
 					val b: mut [:anything] = [x= null];
-					set a.[@x] = b; % a.set.(@x, b);
-					set b.[@x] = a; % b.set.(@x, a);
+					'Dict#set'[anything](a, @x, b); % a.set(@x, b);
+					'Dict#set'[anything](b, @x, a); % b.set(@x, a);
 					a == b; %== true
 					b == a; %== true
 				}`, {codegen: false}).builder.interpret(interp);

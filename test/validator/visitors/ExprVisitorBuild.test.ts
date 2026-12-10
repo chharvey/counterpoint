@@ -292,7 +292,7 @@ test.suite('ExprVisitorBuild#visit', () => {
 					(ENDPROGRAM)
 			`.trim());
 		});
-		test.test('returns (VOID) if the last statement is an empty expression-statement.', () => {
+		test.test('omits last instruction if the last statement is an empty expression-statement.', () => {
 			assert.strictEqual(setupScript(`{
 				val mut x: int = 42;
 				{
@@ -304,11 +304,10 @@ test.suite('ExprVisitorBuild#visit', () => {
 					(LOCAL.DECL <int> x)
 					(LOCAL.SET x (INT.CONST 42))
 					(LOCAL.SET x (INT.ADD (LOCAL.GET x) (INT.CONST 2)))
-					(DROP (VOID))
 					(ENDPROGRAM)
 			`.trim());
 		});
-		test.test('returns (VOID) if the last statement is not an expression-statement.', () => {
+		test.test('omits last instruction if the last statement is not an expression-statement.', () => {
 			assert.strictEqual(setupScript(`{
 				val mut x: int = 42;
 				{
@@ -319,7 +318,6 @@ test.suite('ExprVisitorBuild#visit', () => {
 					(LOCAL.DECL <int> x)
 					(LOCAL.SET x (INT.CONST 42))
 					(LOCAL.SET x (INT.ADD (LOCAL.GET x) (INT.CONST 2)))
-					(DROP (VOID))
 					(ENDPROGRAM)
 			`.trim());
 		});
@@ -453,127 +451,20 @@ test.suite('ExprVisitorBuild#visit', () => {
 					`.trim());
 				});
 			});
-			test.test('List access returns an OP.CollectionDynamicGet.', () => {
-				assert.strictEqual(setupScript(`{
-					[41 + 1, 42 / 2, 43 - 3].[1];
-				}`, {codegen: false}).builder.print(), xjs.String.dedent`
-					"block-0":
-						(LOCAL.DECL <int> $0)
-						(LOCAL.SET $0 (INT.ADD (INT.CONST 41) (INT.CONST 1)))
-						(LOCAL.DECL <int> $1)
-						(LOCAL.SET $1 (INT.DIV (INT.CONST 42) (INT.CONST 2)))
-						(LOCAL.DECL <int> $2)
-						(LOCAL.SET $2 (INT.SUB (INT.CONST 43) (INT.CONST 3)))
-						(LOCAL.DECL <List> $3)
-						(LOCAL.SET $3 (LIST.NEW (LOCAL.GET $0) (LOCAL.GET $1) (LOCAL.GET $2)))
-						(DROP (LIST.GET (LOCAL.GET $3) (INT.CONST 1)))
-						(ENDPROGRAM)
-				`.trim());
-			});
-			test.test('Dict access returns an OP.CollectionDynamicGet.', () => {
-				assert.strictEqual(setupScript(`{
-					[a= 41 + 1, b= 42 / 2, c= 43 - 3].[@b];
-				}`, {codegen: false}).builder.print(), xjs.String.dedent`
-					"block-0":
-						(LOCAL.DECL <int> $0)
-						(LOCAL.SET $0 (INT.ADD (INT.CONST 41) (INT.CONST 1)))
-						(LOCAL.DECL <int> $1)
-						(LOCAL.SET $1 (INT.DIV (INT.CONST 42) (INT.CONST 2)))
-						(LOCAL.DECL <int> $2)
-						(LOCAL.SET $2 (INT.SUB (INT.CONST 43) (INT.CONST 3)))
-						(LOCAL.DECL <Dict> $3)
-						(LOCAL.SET $3 (DICT.NEW @a->(LOCAL.GET $0) @b->(LOCAL.GET $1) @c->(LOCAL.GET $2)))
-						(DROP (DICT.GET (LOCAL.GET $3) (SYM.CONST @b)))
-						(ENDPROGRAM)
-				`.trim());
-			});
-			test.test('Set access returns an OP.CollectionDynamicGet.', () => {
-				assert.strictEqual(setupScript(`{
-					{41 + 1, 42 / 2, 43 - 3}.[21];
-				}`, {codegen: false}).builder.print(), xjs.String.dedent`
-					"block-0":
-						(LOCAL.DECL <int> $0)
-						(LOCAL.SET $0 (INT.ADD (INT.CONST 41) (INT.CONST 1)))
-						(LOCAL.DECL <int> $1)
-						(LOCAL.SET $1 (INT.DIV (INT.CONST 42) (INT.CONST 2)))
-						(LOCAL.DECL <int> $2)
-						(LOCAL.SET $2 (INT.SUB (INT.CONST 43) (INT.CONST 3)))
-						(LOCAL.DECL <Set> $3)
-						(LOCAL.SET $3 (SET.NEW (LOCAL.GET $0) (LOCAL.GET $1) (LOCAL.GET $2)))
-						(DROP (SET.GET (LOCAL.GET $3) (INT.CONST 21)))
-						(ENDPROGRAM)
-				`.trim());
-			});
-			test.test('Map access returns an OP.CollectionDynamicGet.', () => {
-				assert.strictEqual(setupScript(`{
-					{21 -> 41 + 1, 22 -> 42 / 2, 23 -> 43 - 3}.[22];
-				}`, {codegen: false}).builder.print(), xjs.String.dedent`
-					"block-0":
-						(LOCAL.DECL <int> $0)
-						(LOCAL.SET $0 (INT.ADD (INT.CONST 41) (INT.CONST 1)))
-						(LOCAL.DECL <int> $1)
-						(LOCAL.SET $1 (INT.DIV (INT.CONST 42) (INT.CONST 2)))
-						(LOCAL.DECL <int> $2)
-						(LOCAL.SET $2 (INT.SUB (INT.CONST 43) (INT.CONST 3)))
-						(LOCAL.DECL <Map> $3)
-						(LOCAL.SET $3 (MAP.NEW (INT.CONST 21)->(LOCAL.GET $0) (INT.CONST 22)->(LOCAL.GET $1) (INT.CONST 23)->(LOCAL.GET $2)))
-						(DROP (MAP.GET (LOCAL.GET $3) (INT.CONST 22)))
-						(ENDPROGRAM)
-				`.trim());
-			});
-			test.test('nested access.', () => {
-				assert.strictEqual(setupScript(`{
-					[("hello", {41, 42, 43})].[0].1.[42];
-				}`, {codegen: false}).builder.print(), xjs.String.dedent`
-					"block-0":
-						(LOCAL.DECL <Set> $0)
-						(LOCAL.SET $0 (SET.NEW (INT.CONST 41) (INT.CONST 42) (INT.CONST 43)))
-						(LOCAL.DECL <tuple> $1)
-						(LOCAL.SET $1 (TUPLE.NEW (STR.CONST "hello") (LOCAL.GET $0)))
-						(LOCAL.DECL <List> $2)
-						(LOCAL.SET $2 (LIST.NEW (LOCAL.GET $1)))
-						(LOCAL.DECL <tuple> $3)
-						(LOCAL.SET $3 (LIST.GET (LOCAL.GET $2) (INT.CONST 0)))
-						(LOCAL.DECL <Set> $4)
-						(LOCAL.SET $4 (TUPLE.GET 1 (LOCAL.GET $3)))
-						(DROP (SET.GET (LOCAL.GET $4) (INT.CONST 42)))
-						(ENDPROGRAM)
-				`.trim());
-			});
 			test.test('union access.', () => {
 				assert.strictEqual(setupScript(`{
 					val mut tup:   (int, ?: float)     | (int, ?: str)     = (42,);
 					val mut rec:   (a: int, b?: float) | (a: int, c?: str) = (a= 42);
-					val mut list:  [int]               | [float]           = [42];
-					val mut dict:  [:int]              | [:float]          = [a= 42];
-					val mut 'set': {int}               | {float}           = {42};
-					val mut map:   {int -> str}        | {float -> str}    = {42 -> "hello"};
 					tup.0;
 					rec.a;
-					list.[0];
-					dict.[@a];
-					'set'.[42];
-					map.[42];
 				}`, {codegen: false}).builder.print(), xjs.String.dedent`
 					"block-0":
 						(LOCAL.DECL <tuple> tup)
 						(LOCAL.SET tup (TUPLE.NEW (INT.CONST 42)))
 						(LOCAL.DECL <record> rec)
 						(LOCAL.SET rec (RECORD.NEW @a->(INT.CONST 42)))
-						(LOCAL.DECL <List> list)
-						(LOCAL.SET list (LIST.NEW (INT.CONST 42)))
-						(LOCAL.DECL <Dict> dict)
-						(LOCAL.SET dict (DICT.NEW @a->(INT.CONST 42)))
-						(LOCAL.DECL <Set> 'set')
-						(LOCAL.SET 'set' (SET.NEW (INT.CONST 42)))
-						(LOCAL.DECL <Map> map)
-						(LOCAL.SET map (MAP.NEW (INT.CONST 42)->(STR.CONST "hello")))
 						(DROP (TUPLE.GET 0 (LOCAL.GET tup)))
 						(DROP (RECORD.GET @a (LOCAL.GET rec)))
-						(DROP (LIST.GET (LOCAL.GET list) (INT.CONST 0)))
-						(DROP (DICT.GET (LOCAL.GET dict) (SYM.CONST @a)))
-						(DROP (SET.GET (LOCAL.GET 'set') (INT.CONST 42)))
-						(DROP (MAP.GET (LOCAL.GET map) (INT.CONST 42)))
 						(ENDPROGRAM)
 				`.trim());
 			});
@@ -607,8 +498,8 @@ test.suite('ExprVisitorBuild#visit', () => {
 			test.test('tuple access.', () => {
 				assert.strictEqual(setupScript(`{
 					type T = (int, int, ?:int);
-					val some_tupleA: T? = Some.<T>((41 + 1, 42 / 2, 43 ^ 3));
-					val some_tupleB: T? = Some.<T>((41 + 1, 42 / 2));
+					val some_tupleA: T? = Some[T]((41 + 1, 42 / 2, 43 ^ 3));
+					val some_tupleB: T? = Some[T]((41 + 1, 42 / 2));
 					some_tupleA?.1;
 					some_tupleB?.1;
 					some_tupleA?.2;
@@ -667,8 +558,8 @@ test.suite('ExprVisitorBuild#visit', () => {
 			test.test('record access.', () => {
 				assert.strictEqual(setupScript(`{
 					type R = (a: int, b?: int, c: int);
-					val some_recordX: R? = Some.<R>((a= 41 + 1, c= 42 / 2, b= 43 ^ 3));
-					val some_recordY: R? = Some.<R>((a= 41 + 1, c= 42 / 2));
+					val some_recordX: R? = Some[R]((a= 41 + 1, c= 42 / 2, b= 43 ^ 3));
+					val some_recordY: R? = Some[R]((a= 41 + 1, c= 42 / 2));
 					some_recordX?.a;
 					some_recordY?.a;
 					some_recordX?.b;
@@ -724,143 +615,6 @@ test.suite('ExprVisitorBuild#visit', () => {
 						(ENDPROGRAM)
 				`.trim());
 			});
-			test.test('List access.', () => {
-				assert.strictEqual(setupScript(`{
-					val mut my_list: [int] = [41, 42];
-					my_list?.[2];
-				}`, {codegen: false}).builder.print(), xjs.String.dedent`
-					"block-0":
-						(LOCAL.DECL <List> my_list)
-						(LOCAL.SET my_list (LIST.NEW (INT.CONST 41) (INT.CONST 42)))
-						${maybe_access_output(1, 'my_list', 0, (return_setter) => xjs.String.dedent`
-							${''}
-								(LOCAL.DECL <int> $1)
-								(LOCAL.SET $1 (LIST.GET (LOCAL.GET my_list) (INT.CONST 2)))
-								${return_setter('(LOCAL.GET $1)')}
-						`.trim())}
-						(ENDPROGRAM)
-				`.trim());
-			});
-			test.test('Dict access.', () => {
-				assert.strictEqual(setupScript(`{
-					val mut my_dict: [:int] = [a= 41, c= 42];
-					my_dict?.[@b];
-				}`, {codegen: false}).builder.print(), xjs.String.dedent`
-					"block-0":
-						(LOCAL.DECL <Dict> my_dict)
-						(LOCAL.SET my_dict (DICT.NEW @a->(INT.CONST 41) @c->(INT.CONST 42)))
-						${maybe_access_output(1, 'my_dict', 0, (return_setter) => xjs.String.dedent`
-							${''}
-								(LOCAL.DECL <int> $1)
-								(LOCAL.SET $1 (DICT.GET (LOCAL.GET my_dict) (SYM.CONST @b)))
-								${return_setter('(LOCAL.GET $1)')}
-						`.trim())}
-						(ENDPROGRAM)
-				`.trim());
-			});
-			test.test('Map access.', () => {
-				assert.strictEqual(setupScript(`{
-					val mut accessor: int = 22;
-					{21 -> 41, 22 -> 42, 23 -> 43}?.[accessor];
-				}`, {codegen: false}).builder.print(), xjs.String.dedent`
-					"block-0":
-						(LOCAL.DECL <int> accessor)
-						(LOCAL.SET accessor (INT.CONST 22))
-						(LOCAL.DECL <Map> $0)
-						(LOCAL.SET $0 (MAP.NEW (INT.CONST 21)->(INT.CONST 41) (INT.CONST 22)->(INT.CONST 42) (INT.CONST 23)->(INT.CONST 43)))
-						${maybe_access_output(1, '$0', 1, (return_setter) => xjs.String.dedent`
-							${''}
-								(LOCAL.DECL <int> $2)
-								(LOCAL.SET $2 (MAP.GET (LOCAL.GET $0) (LOCAL.GET accessor)))
-								${return_setter('(LOCAL.GET $2)')}
-						`.trim())}
-						(ENDPROGRAM)
-				`.trim());
-			});
-			test.test('short-circuits evaluation of dynamic accessor.', () => {
-				assert.strictEqual(setupScript(`{
-					val mut my_tup?:  (int, bool);
-					val mut my_rec?:  (a: int);
-					val mut my_list?: [int];
-					val mut my_dict?: [:int];
-					val mut my_map?:  {int -> int};
-					my_tup?.1;
-					my_rec?.a;
-					my_list?.[2 * 2 - 3];
-					my_dict?.[@b && @a];
-					my_map?.[5 + 3 * 2];
-				}`, {codegen: false}).builder.print(), xjs.String.dedent`
-					"block-0":
-						(LOCAL.DECL <Maybe> my_tup)
-						(LOCAL.SET my_tup (MAYBE.NEW))
-						(LOCAL.DECL <Maybe> my_rec)
-						(LOCAL.SET my_rec (MAYBE.NEW))
-						(LOCAL.DECL <Maybe> my_list)
-						(LOCAL.SET my_list (MAYBE.NEW))
-						(LOCAL.DECL <Maybe> my_dict)
-						(LOCAL.SET my_dict (MAYBE.NEW))
-						(LOCAL.DECL <Maybe> my_map)
-						(LOCAL.SET my_map (MAYBE.NEW))
-						${maybe_access_output(1, 'my_tup', 0, (return_setter) => xjs.String.dedent`
-							${''}
-								(LOCAL.DECL <tuple> $1)
-								(LOCAL.SET $1 (MAYBE.UNWRAP (LOCAL.GET my_tup)))
-								(LOCAL.DECL <bool> $2)
-								(LOCAL.SET $2 (TUPLE.GET 1 (LOCAL.GET $1)))
-								${return_setter('(LOCAL.GET $2)')}
-						`.trim())}
-						${maybe_access_output(4, 'my_rec', 3, (return_setter) => xjs.String.dedent`
-							${''}
-								(LOCAL.DECL <record> $4)
-								(LOCAL.SET $4 (MAYBE.UNWRAP (LOCAL.GET my_rec)))
-								(LOCAL.DECL <int> $5)
-								(LOCAL.SET $5 (RECORD.GET @a (LOCAL.GET $4)))
-								${return_setter('(LOCAL.GET $5)')}
-						`.trim())}
-						${maybe_access_output(7, 'my_list', 6, (return_setter) => xjs.String.dedent`
-							${''}
-								(LOCAL.DECL <List> $7)
-								(LOCAL.SET $7 (MAYBE.UNWRAP (LOCAL.GET my_list)))
-								(LOCAL.DECL <int> $8)
-								(LOCAL.SET $8 (INT.MUL (INT.CONST 2) (INT.CONST 2)))
-								(LOCAL.DECL <int> $9)
-								(LOCAL.SET $9 (INT.SUB (LOCAL.GET $8) (INT.CONST 3)))
-								(LOCAL.DECL <Maybe> $10)
-								(LOCAL.SET $10 (LIST.GET (LOCAL.GET $7) (LOCAL.GET $9)))
-								${return_setter('(LOCAL.GET $10)')}
-						`.trim())}
-						${maybe_access_output(10, 'my_dict', 11, (return_setter) => xjs.String.dedent`
-							${''}
-								(LOCAL.DECL <Dict> $12)
-								(LOCAL.SET $12 (MAYBE.UNWRAP (LOCAL.GET my_dict)))
-								(LOCAL.DECL <sym> $13)
-								(GOTO.IF (BOOL.FROM (SYM.CONST @b)) "block-13" "block-14")
-							"block-13":
-								(LOCAL.SET $13 (SYM.CONST @a))
-								(GOTO "block-15")
-							"block-14":
-								(LOCAL.SET $13 (SYM.CONST @b))
-								(GOTO "block-15")
-							"block-15":
-								(LOCAL.DECL <Maybe> $14)
-								(LOCAL.SET $14 (DICT.GET (LOCAL.GET $12) (LOCAL.GET $13)))
-								${return_setter('(LOCAL.GET $14)')}
-						`.trim())}
-						${maybe_access_output(16, 'my_map', 15, (return_setter) => xjs.String.dedent`
-							${''}
-								(LOCAL.DECL <Map> $16)
-								(LOCAL.SET $16 (MAYBE.UNWRAP (LOCAL.GET my_map)))
-								(LOCAL.DECL <int> $17)
-								(LOCAL.SET $17 (INT.MUL (INT.CONST 3) (INT.CONST 2)))
-								(LOCAL.DECL <int> $18)
-								(LOCAL.SET $18 (INT.ADD (INT.CONST 5) (LOCAL.GET $17)))
-								(LOCAL.DECL <Maybe> $19)
-								(LOCAL.SET $19 (MAP.GET (LOCAL.GET $16) (LOCAL.GET $18)))
-								${return_setter('(LOCAL.GET $19)')}
-						`.trim())}
-						(ENDPROGRAM)
-				`.trim());
-			});
 		});
 		test.suite('access kind: result access (`a!.‹b›`).', () => {
 			/** Output for accessing a property of a Result’s value using result-access. */
@@ -894,8 +648,8 @@ test.suite('ExprVisitorBuild#visit', () => {
 			test.test('tuple access.', () => {
 				assert.strictEqual(setupScript(`{
 					type T = (int, int, ?:int);
-					val ok_tupleA: T! = Ok.<T>((41 + 1, 42 / 2, 43 ^ 3));
-					val ok_tupleB: T! = Ok.<T>((41 + 1, 42 / 2));
+					val ok_tupleA: T! = Ok[T]((41 + 1, 42 / 2, 43 ^ 3));
+					val ok_tupleB: T! = Ok[T]((41 + 1, 42 / 2));
 					ok_tupleA!.1;
 					ok_tupleB!.1;
 					ok_tupleA!.2;
@@ -954,8 +708,8 @@ test.suite('ExprVisitorBuild#visit', () => {
 			test.test('record access.', () => {
 				assert.strictEqual(setupScript(`{
 					type R = (a: int, b?: int, c: int);
-					val ok_recordX: R! = Ok.<R>((a= 41 + 1, c= 42 / 2, b= 43 ^ 3));
-					val ok_recordY: R! = Ok.<R>((a= 41 + 1, c= 42 / 2));
+					val ok_recordX: R! = Ok[R]((a= 41 + 1, c= 42 / 2, b= 43 ^ 3));
+					val ok_recordY: R! = Ok[R]((a= 41 + 1, c= 42 / 2));
 					ok_recordX!.a;
 					ok_recordY!.a;
 					ok_recordX!.b;
@@ -1565,23 +1319,14 @@ test.suite('ExprVisitorBuild#visit', () => {
 					(DROP (MAP.GET (LOCAL.GET map) (STR.CONST "d")))
 					(DROP (MAP.GET (LOCAL.GET map) (SYM.CONST @a)))
 					(LIST.SET (LOCAL.GET list) (INT.CONST 0) (INT.CONST 4000))
-					(DROP (NULL.CONST null))
 					(LIST.SET (LOCAL.GET list) (INT.CONST 3) (INT.CONST 5000))
-					(DROP (NULL.CONST null))
 					(DICT.SET (LOCAL.GET dict) (SYM.CONST @a) (INT.CONST 4))
-					(DROP (NULL.CONST null))
 					(DICT.SET (LOCAL.GET dict) (SYM.CONST @d) (INT.CONST 5))
-					(DROP (NULL.CONST null))
 					(SET.SET (LOCAL.GET sett) (INT.CONST 4000) (BOOL.CONST true))
-					(DROP (NULL.CONST null))
 					(SET.SET (LOCAL.GET sett) (INT.CONST 1000) (BOOL.CONST false))
-					(DROP (NULL.CONST null))
 					(SET.SET (LOCAL.GET sett) (FLOAT.CONST 4.44) (BOOL.CONST false))
-					(DROP (NULL.CONST null))
 					(MAP.SET (LOCAL.GET map) (STR.CONST "a") (INT.CONST 4))
-					(DROP (NULL.CONST null))
 					(MAP.SET (LOCAL.GET map) (STR.CONST "d") (INT.CONST 5))
-					(DROP (NULL.CONST null))
 					(DROP (LOCAL.GET list))
 					(DROP (LOCAL.GET dict))
 					(DROP (LOCAL.GET sett))
@@ -1593,7 +1338,7 @@ test.suite('ExprVisitorBuild#visit', () => {
 		test.test('custom function calls.', () => {
 			assert.strictEqual(setupScript(`{
 				func inc(x: int): int => x + 1;
-				inc.(42);
+				inc(42);
 			}`, {codegen: false}).builder.print(), xjs.String.dedent`
 				"block-0":
 					(GLOBAL.DECL <Function> $0)
@@ -1610,8 +1355,8 @@ test.suite('ExprVisitorBuild#visit', () => {
 			assert.strictEqual(setupScript(`{
 				func inc(x: int): int => x + 1;
 				func inc(x: float): float => x + 1.0;
-				inc.(4.2);
-				inc.(402);
+				inc(4.2);
+				inc(402);
 			}`, {codegen: false}).builder.print(), xjs.String.dedent`
 				"block-0":
 					(GLOBAL.DECL <Function> $0)
@@ -1635,8 +1380,8 @@ test.suite('ExprVisitorBuild#visit', () => {
 			assert.strictEqual(setupScript(`{
 				func sub($x: int, $y: int): int => x - y;
 				func sub(a= x: float, b= y: float): float => x - y;
-				sub.(y= 42 * 10, x= 420 / 10);
-				sub.(b= 4.2 * 10.0, a= 0.42 / 0.1);
+				sub(y= 42 * 10, x= 420 / 10);
+				sub(b= 4.2 * 10.0, a= 0.42 / 0.1);
 			}`, {codegen: false}).builder.print(), xjs.String.dedent`
 				"block-0":
 					(GLOBAL.DECL <Function> $0)
@@ -1667,7 +1412,7 @@ test.suite('ExprVisitorBuild#visit', () => {
 		test.test('optional arguments.', () => {
 			assert.strictEqual(setupScript(`{
 				func add(a: int, b?: int = 1, $c?: int = 2, $d: int): int => a + b + c + d;
-				add.(100, d= 104);
+				add(100, d= 104);
 			}`, {codegen: false}).builder.print(), xjs.String.dedent`
 				"block-0":
 					(GLOBAL.DECL <Function> $0)
@@ -1698,7 +1443,7 @@ test.suite('ExprVisitorBuild#visit', () => {
 			assert.strictEqual(setupScript(`{
 				val inc1: \\(int) => int = \\(x: int): int => x + 1;
 				val inc2: \\(int) => int = \\(x: int): int => x + 2;
-				(inc1 || inc2).(42);
+				(inc1 || inc2)(42);
 			}`, {codegen: false}).builder.print(), xjs.String.dedent`
 				"block-0":
 					(LOCAL.DECL <Function> inc1)
@@ -1782,9 +1527,9 @@ test.suite('ExprVisitorBuild#visit', () => {
 		});
 		test.test('[operator=UN_RESULT]', () => {
 			assert.strictEqual(setupScript(`{
-				val x: int! = Fail.<int>(Exception.("42"));
-				val y: Result.<nat> = Ok.<nat>(+42);
-				val z: Result.<float, Exception> = Ok.<float>(4.2);
+				val x: int! = Fail[int](Exception("42"));
+				val y: Result[nat] = Ok[nat](+42);
+				val z: Result[float, Exception] = Ok[float](4.2);
 				x~!;
 				y~!;
 				z~!;
