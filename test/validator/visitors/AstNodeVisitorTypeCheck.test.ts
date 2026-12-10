@@ -697,24 +697,6 @@ test.suite('AstNodeVisitorTypeCheck#visit', () => {
 					val mut tuple: (int | null, (value: int | null)) = (null, (value= 42));
 					claim tuple.0:       int;
 					claim tuple.1.value: null;
-
-					%% TODO: uncomment these
-					val mut list: [int | float] = [2.718, 6.283];
-					claim list.[0]: float;
-					claim list.[1]: float;
-
-					val mut dict: [: int | float] = [e= 2.718, tau= 6.283];
-					claim dict.[@e]:   float;
-					claim dict.[@tau]: float;
-
-					val mut 'set': {int | float} = {2.718, 6.283};
-					claim 'set'.[2.718]: true;
-					claim 'set'.[6.283]: true;
-
-					val mut map: {str -> int | float} = {"e" -> 2.718, "tau" -> 6.283};
-					claim map.["e"]:   float;
-					claim map.["tau"]: float;
-					%%
 				}`, {build: false}); // assert does not throw
 			});
 			test.test('accessing property after claim is narrowed.', () => {
