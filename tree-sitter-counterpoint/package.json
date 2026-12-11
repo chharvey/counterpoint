@@ -21,7 +21,8 @@
     "build",
     "src"
   ],
-  "main": "bindings/node",
+  "main": "bindings/node/index.cjs",
+  "type": "module",
   "types": "bindings/node",
   "repository": {
     "type": "git",
