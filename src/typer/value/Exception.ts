@@ -1,4 +1,4 @@
-import {equal_nullish_values} from '../../lib/index.ts';
+import {compare_nullish_values} from '../../lib/index.ts';
 import {TYPE} from '../index.ts';
 import {
 	strictEqual,
@@ -38,7 +38,7 @@ export class Exception extends Value {
 		const exception = value as Exception;
 		return (
 			this.message.equal(exception.message) &&
-			equal_nullish_values(this.cause, exception.cause, (a, b) => a.equal(b))
+			compare_nullish_values<Exception>(this.cause, exception.cause, (a, b) => a.equal(b))
 		);
 	}
 
