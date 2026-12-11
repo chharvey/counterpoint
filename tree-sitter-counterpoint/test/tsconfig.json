@@ -7,6 +7,5 @@
 		// Emit
 		"noEmit": true,
 	},
-	"include": [], // override parent
-	"files":   ["./build.mts"],
+	"include": ["./build.ts"],
 }
