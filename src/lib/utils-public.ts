@@ -50,20 +50,35 @@ export function assert_context_name(context: ClassMethodDecoratorContext, name: 
 
 
 /**
- * Returns true if the arguments are strictly equal (`===`),
- * or if both are nullish (`null` or `undefined`),
- * or if they are equal by some given definition.
- * Else returns false.
+ * Compare the arguments by some given definition.
+ *
+ * If the arguments are strictly equal (`===`)
+ * or both are nullish, the value of `test_strict_equal`
+ * is returned (`true` by default).
+ * If not, the `comparator` function is called;
+ * if `comparator` is not given, returns false.
+ *
+ * A use case of providing `test_strict_equal= false` would be
+ * if you want to check inequality, e.g. whether
+ * `arg0` is less than but not equal to `arg1`
+ * by some provided definition.
+ *
+ * @param arg0              the first argument
+ * @param arg1              the second argument
+ * @param comparator        the optional compare function
+ * @param test_strict_equal the value to return if `arg0 === arg1` (or both are nullish) @default true
+ * @return                  the comparison of the arguments
  */
-export function equal_nullish_values<T extends object>(
-	arg0: T | null | undefined,
-	arg1: T | null | undefined,
-	comparator?: (v0: T, v1: T) => boolean,
+export function compare_nullish_values<T extends object>(
+	arg0:              T | null | undefined,
+	arg1:              T | null | undefined,
+	comparator?:       (v0: T, v1: T) => boolean,
+	test_strict_equal: boolean = true,
 ): boolean {
 	arg0 ??= undefined;
 	arg1 ??= undefined;
 	if (arg0 === arg1) {
-		return true;
+		return test_strict_equal;
 	}
 	return !!arg0 && !!arg1 && (comparator?.(arg0, arg1) ?? false);
 }

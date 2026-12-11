@@ -250,7 +250,8 @@ function uSeq(left: RuleOrLiteral, right: RuleOrLiteral): ChoiceRule {
 
 
 /* eslint-disable @stylistic/arrow-parens, @stylistic/list-style */
-module.exports = grammar({
+// eslint-disable-next-line @import/no-default-export --- tree-sitter expects a default export
+export default grammar({
 	name: 'counterpoint',
 
 	rules: {
