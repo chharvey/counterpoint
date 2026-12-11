@@ -2,6 +2,10 @@
 indent_style = space
 indent_size = 2
 
+[tsconfig.json]
+indent_style = unset
+indent_size = unset
+
 [*.js]
 indent_style = space
 indent_size = 2
