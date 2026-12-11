@@ -17,9 +17,13 @@
   "license": "GPL-3.0-or-later",
   "author": "Chris Harvey <1362083+chharvey@users.noreply.github.com>",
   "files": [
-    "bindings",
-    "build",
-    "src"
+    "./bindings/",
+    "./build/",
+    "./prebuilds/",
+    "./src/",
+    "./binding.gyp",
+    "./grammar.js",
+    "./tree-sitter.json"
   ],
   "main": "bindings/node/index.cjs",
   "type": "module",
