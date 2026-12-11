@@ -1,16 +1,8 @@
 {
-	"extends": "../tsconfig.json",
+	"extends": "../tsconfig.base.json",
 	"compilerOptions": {
-		// Type Checking
 		"noPropertyAccessFromIndexSignature": false,
-
-		// Modules
-		"rootDir": "./",
-
-		// Emit
-		"outDir":         "./",
 		"removeComments": true,
 	},
 	"include": ["./grammar.ts"],
-	"exclude": [], // fix from "outDir"
 }

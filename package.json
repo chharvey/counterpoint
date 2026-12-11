@@ -31,7 +31,7 @@
     "cplc:r": "npx cplc r ./sample/test-v0.5.wasm",
     "fresh-install": "rm -rf ./node_modules/ ./tree-sitter-counterpoint/node_modules/ ./package-lock.json && npm install",
     "precompile": "rm -rf ./dist/ && node ./scripts/validate-wat.js",
-    "compile": "tsc && tsc --project ./test/tsconfig.json",
+    "compile": "tsc --project ./src/ && tsc --project ./test/",
     "lint": "eslint ./",
     "test": "tsx --test --test-isolation=none './test/**/*.test.ts'",
     "test:only": "tsx --test --test-only --test-isolation=none './test/**/*.test.ts'",
