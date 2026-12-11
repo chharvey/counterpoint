@@ -32,7 +32,7 @@
     "install": "node-gyp-build",
     "pregenerate": "tsc",
     "generate": "tree-sitter generate",
-    "pretest": "tsc --project ./test/tsconfig.json && tsx ./test/build.ts",
+    "pretest": "tsc --project ./test/tsconfig.json && node ./test/build.ts",
     "test": "tree-sitter test --show-diff-markers",
     "ci": "npm run generate && npm run test",
     "build": "prebuildify --napi --strip",
@@ -46,7 +46,6 @@
     "extrajs": "^0.27.0",
     "prebuildify": "^6.0.0",
     "tree-sitter-cli": "^0.27.0",
-    "tsx": "^4.19.3",
     "typescript": "~6.0.3"
   },
   "peerDependencies": {
