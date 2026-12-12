@@ -10,6 +10,7 @@ import {
 	OP,
 } from '../../../src/index.ts';
 import {
+	FUNC_CALLS,
 	CTOR_CALLS,
 	setupScript,
 } from '../../utils.ts';
@@ -1541,6 +1542,52 @@ test.suite('ExprVisitorBuild#visit', () => {
 					${CTOR_CALLS.filter((src) => src.startsWith(name)).map((src) => `${src};`).join('\n')}
 				}`, {codegen: false}).builder.print(), expected.trim());
 			});
+		});
+		test.test('built-in function calls.', () => {
+			assert.strictEqual(setupScript(FUNC_CALLS, {codegen: false}).builder.print(), xjs.String.dedent`
+				"block-0":
+					(LOCAL.DECL <List> list)
+					(LOCAL.SET list (LIST.NEW (INT.CONST 1000) (INT.CONST 2000) (INT.CONST 3000)))
+					(LOCAL.DECL <Dict> dict)
+					(LOCAL.SET dict (DICT.NEW @a->(INT.CONST 1) @b->(INT.CONST 2) @c->(INT.CONST 3)))
+					(LOCAL.DECL <Set> sett)
+					(LOCAL.SET sett (SET.NEW (INT.CONST 1000) (INT.CONST 2000) (INT.CONST 3000)))
+					(LOCAL.DECL <Map> map)
+					(LOCAL.SET map (MAP.NEW (STR.CONST "a")->(INT.CONST 1) (STR.CONST "b")->(INT.CONST 2) (STR.CONST "c")->(INT.CONST 3)))
+					(DROP (LIST.GET (LOCAL.GET list) (INT.CONST 0)))
+					(DROP (LIST.GET (LOCAL.GET list) (INT.CONST 3)))
+					(DROP (DICT.GET (LOCAL.GET dict) (SYM.CONST @a)))
+					(DROP (DICT.GET (LOCAL.GET dict) (SYM.CONST @d)))
+					(DROP (SET.GET (LOCAL.GET sett) (INT.CONST 3000)))
+					(DROP (SET.GET (LOCAL.GET sett) (INT.CONST 4000)))
+					(DROP (SET.GET (LOCAL.GET sett) (FLOAT.CONST 4.44)))
+					(DROP (MAP.GET (LOCAL.GET map) (STR.CONST "a")))
+					(DROP (MAP.GET (LOCAL.GET map) (STR.CONST "d")))
+					(DROP (MAP.GET (LOCAL.GET map) (SYM.CONST @a)))
+					(LIST.SET (LOCAL.GET list) (INT.CONST 0) (INT.CONST 4000))
+					(DROP (NULL.CONST null))
+					(LIST.SET (LOCAL.GET list) (INT.CONST 3) (INT.CONST 5000))
+					(DROP (NULL.CONST null))
+					(DICT.SET (LOCAL.GET dict) (SYM.CONST @a) (INT.CONST 4))
+					(DROP (NULL.CONST null))
+					(DICT.SET (LOCAL.GET dict) (SYM.CONST @d) (INT.CONST 5))
+					(DROP (NULL.CONST null))
+					(SET.SET (LOCAL.GET sett) (INT.CONST 4000) (BOOL.CONST true))
+					(DROP (NULL.CONST null))
+					(SET.SET (LOCAL.GET sett) (INT.CONST 1000) (BOOL.CONST false))
+					(DROP (NULL.CONST null))
+					(SET.SET (LOCAL.GET sett) (FLOAT.CONST 4.44) (BOOL.CONST false))
+					(DROP (NULL.CONST null))
+					(MAP.SET (LOCAL.GET map) (STR.CONST "a") (INT.CONST 4))
+					(DROP (NULL.CONST null))
+					(MAP.SET (LOCAL.GET map) (STR.CONST "d") (INT.CONST 5))
+					(DROP (NULL.CONST null))
+					(DROP (LOCAL.GET list))
+					(DROP (LOCAL.GET dict))
+					(DROP (LOCAL.GET sett))
+					(DROP (LOCAL.GET map))
+					(ENDPROGRAM)
+			`.trim());
 		});
 
 		test.test('custom function calls.', () => {
