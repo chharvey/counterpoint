@@ -193,17 +193,33 @@ export class ExprVisitorBuild extends EXPR.ExprVisitor<OP.Value> {
 			case '\'Dict#get\'':
 			case '\'Set#has\'':
 			case '\'Map#get\'': {
-				return new OP.CollectionDynamicGet(
-					new Map<CoreFuncName, OP.CollectionDynamicName>([
-						['\'List#get\'', OP.TypeName.LIST],
-						['\'Dict#get\'', OP.TypeName.DICT],
-						['\'Set#has\'',  OP.TypeName.SET],
-						['\'Map#get\'',  OP.TypeName.MAP],
-					]).get(expr.base.source)!,
-					this.visit(expr.exprargsPosit[0]).asTac(expr.builder),
-					this.visit(expr.exprargsPosit[1]).asTac(expr.builder),
-					expr.type!,
-				);
+				if (expr.base.source === '\'Set#has\'') {
+					return new OP.CollectionDynamicGet(
+						OP.TypeName.SET,
+						this.visit(expr.exprargsPosit[0]).asTac(expr.builder),
+						this.visit(expr.exprargsPosit[1]).asTac(expr.builder),
+						expr.type!,
+					);
+				} else {
+					const op_get = new OP.CollectionDynamicGet(
+						new Map<CoreFuncName, OP.CollectionDynamicName>([
+							['\'List#get\'', OP.TypeName.LIST],
+							['\'Dict#get\'', OP.TypeName.DICT],
+							['\'Map#get\'',  OP.TypeName.MAP],
+						]).get(expr.base.source)!,
+						this.visit(expr.exprargsPosit[0]).asTac(expr.builder),
+						this.visit(expr.exprargsPosit[1]).asTac(expr.builder),
+						(expr.type! as TYPE.Maybe).typearg,
+					);
+					/*
+						NOTE: this is a band-aid. all it does is wrap the op in a Maybe,
+						not check for presence of the index. if the op throws, it’s not caught.
+						What we *should* do is check if list has the index, and if it does, wrap the value in a Some, otherwise return a None.
+						But we’d need a new Opcode for that (e.g. `ListHas`), which we’re not making.
+						This will all eventually be lowered to codegen anyway, so the band-aid will hold until then.
+					*/
+					return new OP.MaybeNew(op_get.type, op_get.asTac(expr.builder));
+				}
 			}
 			case '\'List#set\'':
 			case '\'Dict#set\'':
