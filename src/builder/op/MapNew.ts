@@ -9,7 +9,7 @@ import type {ValueTac} from './ValueTac.ts';
 export class MapNew extends Value {
 	public constructor(
 		public          readonly cases: ReadonlyMap<ValueTac, ValueTac>,
-		public override readonly type:  TYPE.Type,
+		public override readonly type:  TYPE.Map,
 	) {
 		super(OpCode.MAP_NEW, type);
 	}

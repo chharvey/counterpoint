@@ -10,7 +10,7 @@ import type {ValueTac} from './ValueTac.ts';
 export class RecordNew extends Value {
 	public constructor(
 		public          readonly props: ReadonlyMap<bigint, ValueTac>,
-		public override readonly type:  TYPE.Type,
+		public override readonly type:  TYPE.Record,
 	) {
 		super(OpCode.RECORD_NEW, type);
 	}

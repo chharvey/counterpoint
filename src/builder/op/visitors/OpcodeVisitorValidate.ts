@@ -81,19 +81,16 @@ export class OpcodeVisitorValidate extends OpcodeVisitor<void> {
 
 	@runOncePerCode
 	public override visitRecordNew(val: RecordNew): void {
-		assert_instanceof(val.type, TYPE.Record);
 		return xjs.Map.forEachAggregated(val.props, (value) => this.visit(value));
 	}
 
 	@runOncePerCode
 	public override visitDictNew(val: DictNew): void {
-		assert_instanceof(val.type, TYPE.Dict);
 		return xjs.Map.forEachAggregated(val.props, (value) => this.visit(value));
 	}
 
 	@runOncePerCode
 	public override visitMapNew(val: MapNew): void {
-		assert_instanceof(val.type, TYPE.Map);
 		return xjs.Map.forEachAggregated(val.cases, (con, ant) => xjs.Array.forEachAggregated([ant, con], (value) => this.visit(value)));
 	}
 
@@ -113,13 +110,11 @@ export class OpcodeVisitorValidate extends OpcodeVisitor<void> {
 
 	@runOncePerCode
 	public override visitMaybeNew(val: MaybeNew): void {
-		assert_instanceof(val.type, TYPE.Maybe);
 		return val.value && this.visit(val.value);
 	}
 
 	@runOncePerCode
 	public override visitResultNew(val: ResultNew): void {
-		assert_instanceof(val.type, TYPE.Result);
 		if (!val.isOk) {
 			assert.ok(val.argument.type!.isSubtypeOf(TYPE.EXCP));
 		}
