@@ -11,7 +11,7 @@ export default [
 	{
 		ignores: [
 			'**/dist/',
-			'tree-sitter-counterpoint/bindings/node/*.{js,ts}',
+			'tree-sitter-counterpoint/bindings/node/',
 			'tree-sitter-counterpoint/grammar.js',
 		],
 	},

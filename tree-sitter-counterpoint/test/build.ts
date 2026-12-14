@@ -1,5 +1,3 @@
-#!/usr/bin/env node
-
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import * as xjs from 'extrajs';
@@ -38,10 +36,10 @@ function sourceExpressions(...expressions: readonly string[]): string {
 
 
 
-(async (): Promise<void> => {
+try {
 	const FILEPATH = path.join(import.meta.dirname, './corpus/index.txt');
 	await fs.promises.mkdir(path.dirname(FILEPATH), {recursive: true});
-	return fs.promises.writeFile(FILEPATH, Object.entries({
+	await fs.promises.writeFile(FILEPATH, Object.entries({
 		/* # TERMINALS */
 		IDENTIFIER: [
 			xjs.String.dedent`
@@ -2178,7 +2176,7 @@ function sourceExpressions(...expressions: readonly string[]): string {
 
 		${expected}
 	`).filter((test) => !!test).join(''));
-})().catch((err) => {
+} catch (err) {
 	console.error(err);
 	process.exit(1);
-});
+}

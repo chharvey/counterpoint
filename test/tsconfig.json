@@ -1,10 +1,6 @@
 {
-	"extends": "../tsconfig.json",
+	"extends": "../tsconfig.base.json",
 	"compilerOptions": {
-		// Modules
-		"rootDir": "../",
-
-		// Emit
 		"noEmit": true,
 	},
 	"include": ["./"],

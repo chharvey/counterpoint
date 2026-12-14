@@ -1,3 +1,4 @@
+import {compare_nullish_values} from '../../lib/index.ts';
 import {
 	strictEqual,
 	instanceOf,
@@ -75,10 +76,7 @@ class TypeFunction extends ReferenceType {
 		const that_return: Type | null = (t as TypeFunction).typeargReturn;
 		return (
 			(t as TypeFunction).isMoreSpecificThan(this) &&
-			(
-				!this_return && !that_return ||
-				!!that_return && !!this_return?.isSubtypeOf(that_return)
-			)
+			compare_nullish_values<Type>(this_return, that_return, (a, b) => a.isSubtypeOf(b))
 		);
 	}
 

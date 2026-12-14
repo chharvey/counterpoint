@@ -12,7 +12,7 @@ import type {ValueTac} from './ValueTac.ts';
 export class DictNew extends Value {
 	public constructor(
 		public          readonly props: ReadonlyMap<bigint, ValueTac>,
-		public override readonly type:  TYPE.Type,
+		public override readonly type:  TYPE.Dict,
 	) {
 		super(OpCode.DICT_NEW, type);
 	}

@@ -1,6 +1,6 @@
 {
   "name": "@chharvey/counterpoint",
-  "version": "0.6.1-beta.4",
+  "version": "0.6.2-alpha.1",
   "description": "A robust programming language.",
   "homepage": "https://github.com/chharvey/counterpoint#readme",
   "bugs": {
@@ -9,10 +9,10 @@
   "license": "AGPL-3.0-or-later",
   "author": "Chris Harvey <1362083+chharvey@users.noreply.github.com>",
   "main": "dist/main.js",
-  "type": "module",
   "bin": {
     "cplc": "bin/cplc.mjs"
   },
+  "type": "module",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/chharvey/counterpoint.git"
@@ -31,10 +31,10 @@
     "cplc:r": "npx cplc r ./sample/test-v0.5.wasm",
     "fresh-install": "rm -rf ./node_modules/ ./tree-sitter-counterpoint/node_modules/ ./package-lock.json && npm install",
     "precompile": "rm -rf ./dist/ && node ./scripts/validate-wat.js",
-    "compile": "tsc && tsc --project ./test/tsconfig.json",
+    "compile": "tsc --project ./src/ && tsc --project ./test/",
     "lint": "eslint ./",
-    "test": "tsx --test --test-isolation=none -- './test/**/*.test.ts'",
-    "test:only": "tsx --test --test-only --test-isolation=none -- './test/**/*.test.ts'",
+    "test": "tsx --test --test-isolation=none './test/**/*.test.ts'",
+    "test:only": "tsx --test --test-only --test-isolation=none './test/**/*.test.ts'",
     "presync": "npm run generate -w ./tree-sitter-counterpoint/ && npm run build -w ./tree-sitter-counterpoint/ && npm rebuild",
     "sync": "npm run precompile",
     "ci": "npm run compile && npm run lint && npm run test",
@@ -61,15 +61,15 @@
     "typescript-eslint": "^8.18.0",
     "wasm-opt": "^2.0.1"
   },
-  "allowScripts": {
-    "tree-sitter@0.25.1": true,
-    "tree-sitter-cli@0.26.11": true
-  },
   "engines": {
     "node": "^26.12"
   },
   "private": true,
   "workspaces": [
     "tree-sitter-counterpoint"
-  ]
+  ],
+  "allowScripts": {
+    "tree-sitter@0.25.1": true,
+    "tree-sitter-cli@0.26.11": true
+  }
 }

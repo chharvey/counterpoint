@@ -292,7 +292,7 @@ test.suite('ExprVisitorBuild#visit', () => {
 					(ENDPROGRAM)
 			`.trim());
 		});
-		test.test('returns (VOID) if the last statement is an empty expression-statement.', () => {
+		test.test('omits last instruction if the last statement is an empty expression-statement.', () => {
 			assert.strictEqual(setupScript(`{
 				val mut x: int = 42;
 				{
@@ -304,11 +304,10 @@ test.suite('ExprVisitorBuild#visit', () => {
 					(LOCAL.DECL <int> x)
 					(LOCAL.SET x (INT.CONST 42))
 					(LOCAL.SET x (INT.ADD (LOCAL.GET x) (INT.CONST 2)))
-					(DROP (VOID))
 					(ENDPROGRAM)
 			`.trim());
 		});
-		test.test('returns (VOID) if the last statement is not an expression-statement.', () => {
+		test.test('omits last instruction if the last statement is not an expression-statement.', () => {
 			assert.strictEqual(setupScript(`{
 				val mut x: int = 42;
 				{
@@ -319,7 +318,6 @@ test.suite('ExprVisitorBuild#visit', () => {
 					(LOCAL.DECL <int> x)
 					(LOCAL.SET x (INT.CONST 42))
 					(LOCAL.SET x (INT.ADD (LOCAL.GET x) (INT.CONST 2)))
-					(DROP (VOID))
 					(ENDPROGRAM)
 			`.trim());
 		});
@@ -1608,15 +1606,24 @@ test.suite('ExprVisitorBuild#visit', () => {
 			assert.strictEqual(setupScript(`{
 				func inc(x: int): int => x + 1;
 				inc.(42);
+				func empty(): void { return; }
+				empty.();
 			}`, {codegen: false}).builder.print(), xjs.String.dedent`
 				"block-0":
 					(GLOBAL.DECL <Function> $0)
+					(GLOBAL.DECL <Function> $1)
 					(GLOBAL.SET $0 (FUNC.NEW inc (PARAMETERS x) {${xjs.String.dedent`
 						"block-0":
 							(RETURN (INT.ADD (PARAM.GET x) (INT.CONST 1)) nil)
 							(ENDPROGRAM)
 					`}}))
 					(DROP (CALL (GLOBAL.GET $0) (INT.CONST 42)))
+					(GLOBAL.SET $1 (FUNC.NEW empty {${xjs.String.dedent`
+						"block-0":
+							(RETURN (VOID) nil)
+							(ENDPROGRAM)
+					`}}))
+					(DROP (CALL (GLOBAL.GET $1)))
 					(ENDPROGRAM)
 			`.trim());
 		});
