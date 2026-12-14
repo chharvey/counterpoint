@@ -1,9 +1,8 @@
 Interpret((TRAP)) :=
 	1. *Throw:* a new Error.
 ;
-Interpret((VOID)) :=
-	1. *Note:* This point is unreachable, as void expressions should never be interpreted.
-	2. *Throw:* a new Error.
+Nil Interpret((VOID)) :=
+	1. *Return.*
 ;
 
 Null Interpret((NULL.CONST `n`)) :=
@@ -39,7 +38,7 @@ Value! Interpret(({LOCAL,PARAM,CAPT,GLOBAL}.GET `id`)) :=
 		1. *Throw:* a new ReferenceError.
 ;
 
-Interpret((PARAM.ABSENT `id`)) :=
+Boolean Interpret((PARAM.ABSENT `id`)) :=
 	1. *Return:* `false`.
 ;
 
@@ -114,24 +113,24 @@ Exception! Interpret((EXCP.NEW `message` `cause`)) :=
 	3. *Return:* a new Exception containing the message `message` and the cause `cause`.
 ;
 
-Maybe! Interpret((MAYBE.NEW)) :=
-	1. *Return:* a new Maybe containing no value.
+None Interpret((MAYBE.NEW)) :=
+	1. *Return:* a new None.
 ;
-Maybe! Interpret((MAYBE.NEW `value`)) :=
+Some! Interpret((MAYBE.NEW `value`)) :=
 	1. *Set* `value` to *Unwrap:* `Interpret(value)`.
-	2. *Return:* a new Maybe containing the value `value`.
+	2. *Return:* a new Some containing the value `value`.
 ;
 
-Maybe! Interpret((RESULT.NEW nil `excp`)) :=
+Fail! Interpret((RESULT.NEW nil `excp`)) :=
 	1. *Set* `excp` to *Unwrap:* `Interpret(excp)`.
-	2. *Return:* a new Result containing the failure reason `excp`.
+	2. *Return:* a new Fail containing the failure reason `excp`.
 ;
-Maybe! Interpret((RESULT.NEW `value` nil)) :=
+Ok! Interpret((RESULT.NEW `value` nil)) :=
 	1. *Set* `value` to *Unwrap:* `Interpret(value)`.
-	2. *Return:* a new Result containing the success value `value`.
+	2. *Return:* a new Ok containing the success value `value`.
 ;
 
-Value! Interpret((TUPLE.HAS `index` `obj`)) :=
+Boolean! Interpret((TUPLE.HAS `index` `obj`)) :=
 	1. *Let* `base` be *Unwrap:* `Interpret(obj)`.
 	2. *Assert:* `base` is an instance of `Tuple`.
 	3. *If* `index` is an index in `base`:
@@ -140,7 +139,7 @@ Value! Interpret((TUPLE.HAS `index` `obj`)) :=
 		1. *Return:* `false`.
 ;
 
-Value! Interpret((RECORD.HAS `key` `obj`)) :=
+Boolean! Interpret((RECORD.HAS `key` `obj`)) :=
 	1. *Let* `base` be *Unwrap:* `Interpret(obj)`.
 	2. *Assert:* `base` is an instance of `Record`.
 	3. *If* `key` is a key in `base`:
@@ -213,7 +212,7 @@ Value! Interpret((MAP.GET `obj` `accessor`)) :=
 		1. *Return:* `null`.
 ;
 
-// Value! Interpret((CALL `callable` `args`));
+// Value?! Interpret((CALL `callable` `args`));
 
 Boolean! Interpret((BOOL.FROM `v`)) :=
 	1. *Set* `v` to *Unwrap:* `Interpret(v)`;
@@ -318,17 +317,16 @@ Natural! Interpret((MAP.COUNT `obj`)) :=
 	3. *Return:* `Natural(obj.count)`.
 ;
 
-Value! Interpret((NONE.IS `v`)) :=
+Boolean Interpret((NONE.IS `v`)) :=
 	1. *If* `v` is an instance of `Maybe` *and* `v` lacks a value:
 		1. *Return:* `true`.
 	2. *Else:*
 		1. *Return:* `false`.
 ;
 
-Value! Interpret((FAIL.IS `v`)) :=
+Boolean Interpret((FAIL.IS `v`)) :=
 	1. *If* `v` is an instance of `Result` *and* `v` has a failure reason:
 		1. *Return:* `true`.
-		1. *If* `v` has a failure reason:
 	2. *Else:*
 		1. *Return:* `false`.
 ;

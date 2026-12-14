@@ -42,7 +42,7 @@ import type {Binop} from '../Binop.ts';
 
 
 
-/** Execute the interpreter. */
+/** Execute the interpreter. If `null` is returned instead of a VALUE.Value, the OP.Value is the result of a “void expression”. */
 export class ValueVisitorInterpret extends ValueVisitor<VALUE.Value | null> {
 	public constructor(private readonly interp: Interpreter) {
 		super();
