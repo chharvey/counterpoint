@@ -96,7 +96,7 @@ export class ExprVisitorBuild extends EXPR.ExprVisitor<OP.Value> {
 		return new OP.RecordNew(new Map(expr.children.map((c) => ([
 			c.key.id,
 			this.visit(c.val).asTac(expr.builder),
-		]))), expr.type!);
+		]))), expr.type as TYPE.Record);
 	}
 
 	@memoizePerNode
@@ -109,7 +109,7 @@ export class ExprVisitorBuild extends EXPR.ExprVisitor<OP.Value> {
 		return new OP.DictNew(new Map(expr.children.map((c) => [
 			c.key.id,
 			this.visit(c.val).asTac(expr.builder),
-		])), expr.type!);
+		])), expr.type as TYPE.Dict);
 	}
 
 	@memoizePerNode
@@ -122,7 +122,7 @@ export class ExprVisitorBuild extends EXPR.ExprVisitor<OP.Value> {
 		return new OP.MapNew(new Map(expr.children.map((c) => [
 			this.visit(c.antecedents[0]) .asTac(expr.builder),
 			this.visit(c.consequent)     .asTac(expr.builder),
-		])), expr.type!);
+		])), expr.type as TYPE.Map);
 	}
 
 	@memoizePerNode
@@ -207,8 +207,8 @@ export class ExprVisitorBuild extends EXPR.ExprVisitor<OP.Value> {
 				const [name, ctor] = new Map<CoreLibName, [OP.CollectionDynamicName, () => OP.Value]>([
 					[CoreLibName.LIST, [OP.TypeName.LIST, () => new OP.CollectionLinearNew(OP.TypeName.LIST, [], expr.type!)]],
 					[CoreLibName.SET,  [OP.TypeName.SET,  () => new OP.CollectionLinearNew(OP.TypeName.SET,  [], expr.type!)]],
-					[CoreLibName.DICT, [OP.TypeName.DICT, () => new OP.DictNew (new Map(), expr.type!)]],
-					[CoreLibName.MAP,  [OP.TypeName.MAP,  () => new OP.MapNew  (new Map(), expr.type!)]],
+					[CoreLibName.DICT, [OP.TypeName.DICT, () => new OP.DictNew (new Map(), expr.type as TYPE.Dict)]],
+					[CoreLibName.MAP,  [OP.TypeName.MAP,  () => new OP.MapNew  (new Map(), expr.type as TYPE.Map)]],
 				]).get(expr.base.source)!;
 				const new_obj: OP.Value = ctor();
 				if (!expr.exprargsPosit.length) {

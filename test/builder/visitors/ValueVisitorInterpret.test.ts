@@ -33,10 +33,14 @@ test.suite('ValueVisitorInterpret#visit', () => {
 	const VALUE_FLOAT_N0 = new VALUE.Float(-0.0);
 
 
-	test.test('NoValue always throws.', () => {
+	test.suite('NoValue', () => {
 		const VISITOR = new OP.ValueVisitorInterpret(new Interpreter());
-		assert.throws(() => VISITOR.visit(new OP.NoValue()), /Trap/);
-		assert.throws(() => VISITOR.visit(new OP.NoValue(true)), /Expression of type `void` is not a value/);
+		test.test('TRAP throws.', () => {
+			assert.throws(() => VISITOR.visit(new OP.NoValue()), /Trap/);
+		});
+		test.test('VOID returns native null.', () => {
+			assert.strictEqual(VISITOR.visit(new OP.NoValue(true)), null);
+		});
 	});
 
 
@@ -53,7 +57,7 @@ test.suite('ValueVisitorInterpret#visit', () => {
 			new VALUE.Natural(42n),
 			new VALUE.Float(4.2),
 			new VALUE.String('hello'),
-		], (val) => assert.ok(VISITOR.visit(new OP.Const(val)).identical(val)));
+		], (val) => assert.ok(VISITOR.visit(new OP.Const(val))!.identical(val)));
 	});
 
 
@@ -306,9 +310,9 @@ test.suite('ValueVisitorInterpret#visit', () => {
 		const code_visitor = new OP.OpcodeVisitorInterpret(interp);
 		builder.instructions.forEach((instr) => code_visitor.visit(instr));
 
-		return assert_equal_values(new Map<VALUE.Value, VALUE.Boolean>([
-			[VISITOR.visit(new OP.TupleHas(tuple, 1n)), VALUE.TRUE],
-			[VISITOR.visit(new OP.TupleHas(tuple, 2n)), VALUE.FALSE],
+		return assert_equal_values(new Map<VALUE.Boolean, VALUE.Boolean>([
+			[VISITOR.visit(new OP.TupleHas(tuple, 1n)) as VALUE.Boolean, VALUE.TRUE],
+			[VISITOR.visit(new OP.TupleHas(tuple, 2n)) as VALUE.Boolean, VALUE.FALSE],
 		]));
 	});
 
@@ -323,9 +327,9 @@ test.suite('ValueVisitorInterpret#visit', () => {
 		const code_visitor = new OP.OpcodeVisitorInterpret(interp);
 		builder.instructions.forEach((instr) => code_visitor.visit(instr));
 
-		return assert_equal_values(new Map<VALUE.Value, VALUE.Boolean>([
-			[VISITOR.visit(new OP.RecordHas(record, Validator.keyId('a'))), VALUE.TRUE],
-			[VISITOR.visit(new OP.RecordHas(record, Validator.keyId('b'))), VALUE.FALSE],
+		return assert_equal_values(new Map<VALUE.Boolean, VALUE.Boolean>([
+			[VISITOR.visit(new OP.RecordHas(record, Validator.keyId('a'))) as VALUE.Boolean, VALUE.TRUE],
+			[VISITOR.visit(new OP.RecordHas(record, Validator.keyId('b'))) as VALUE.Boolean, VALUE.FALSE],
 		]));
 	});
 
