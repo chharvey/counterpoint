@@ -56,11 +56,11 @@ test.suite('CodeGenerator', () => {
 		});
 		test.test('returns `(struct.new $Property)`.', () => {
 			assertEqualBins([
-				cg.newProperty(0x102n, genConst(cg)),
+				cg.newProperty(0x102n, cg.vm.Value.NULL),
 				cg.newProperty(0x103n, genConst(cg, 42n)),
 				cg.newProperty(0x105n, genConst(cg, 4.2)),
 			], ([
-				[0x102n, genConst(cg)],
+				[0x102n, cg.vm.Value.NULL],
 				[0x103n, genConst(cg, 42n)],
 				[0x105n, genConst(cg, 4.2)],
 			] as const).map(([id, code]) => wasm.struct.new([
@@ -94,11 +94,11 @@ test.suite('CodeGenerator', () => {
 		test.test('`#codegenTuple` returns (array.new_fixed).', () => {
 			assertEqualBins(
 				cg.codegenTuple([
-					genConst(cg, true),
+					cg.vm.Value.TRUE,
 					genConst(cg, 42n),
 				]),
 				wasm.array.new_fixed(cg.vm.heaptype.Tuple, [
-					genConst(cg, true),
+					cg.vm.Value.TRUE,
 					genConst(cg, 42n),
 				]),
 			);
@@ -112,13 +112,13 @@ test.suite('CodeGenerator', () => {
 		test.test('`#codegenRecord` returns (array.new_fixed).', () => {
 			assertEqualBins(
 				cg.codegenRecord(new Map([
-					[0x100n, cg.newProperty(0x100n, genConst(cg, true))],
+					[0x100n, cg.newProperty(0x100n, cg.vm.Value.TRUE)],
 					[0x101n, cg.newProperty(0x101n, genConst(cg, 42n))],
 					[0x102n, cg.newProperty(0x102n, genConst(cg, 4.2))],
 				])),
 				wasm.array.new_fixed(cg.vm.heaptype.Record, [
 					cg.newProperty(0x102n, genConst(cg, 4.2)),
-					cg.newProperty(0x100n, genConst(cg, true)),
+					cg.newProperty(0x100n, cg.vm.Value.TRUE),
 					cg.newProperty(0x101n, genConst(cg, 42n)),
 				]),
 			);
@@ -203,11 +203,11 @@ test.suite('CodeGenerator', () => {
 					genConst(cg, 5.5),
 				]),
 				new CodeGenerator().codegenMap(new Map([
-					[genConst(cg, 1.1), genConst(cg)],
-					[genConst(cg, 2.2), genConst(cg)],
-					[genConst(cg, 3.3), genConst(cg)],
-					[genConst(cg, 4.4), genConst(cg)],
-					[genConst(cg, 5.5), genConst(cg)],
+					[genConst(cg, 1.1), cg.vm.Value.NULL],
+					[genConst(cg, 2.2), cg.vm.Value.NULL],
+					[genConst(cg, 3.3), cg.vm.Value.NULL],
+					[genConst(cg, 4.4), cg.vm.Value.NULL],
+					[genConst(cg, 5.5), cg.vm.Value.NULL],
 				])),
 			);
 		});
@@ -386,36 +386,37 @@ test.suite('CodeGenerator', () => {
 					(262,         256,         259)         % (bbb, b, bb)
 				%%
 			}`;
+			const {Value} = cg.vm;
 			return assertEqualBins(
 				[new Map([
 					// (a= 42, aa= false, b= 4.2); % (258, 261, 256)
 					[258n, cg.newProperty(258n, genConst(cg, 42n))],
-					[261n, cg.newProperty(261n, genConst(cg, false))],
+					[261n, cg.newProperty(261n, Value.FALSE)],
 					[256n, cg.newProperty(256n, genConst(cg, 4.2))],
 				]), new Map([
 					// (aa= true, c= null, a= 42); % (261, 257, 258)
-					[261n, cg.newProperty(261n, genConst(cg, true))],
-					[257n, cg.newProperty(257n, genConst(cg))],
+					[261n, cg.newProperty(261n, Value.TRUE)],
+					[257n, cg.newProperty(257n, Value.NULL)],
 					[258n, cg.newProperty(258n, genConst(cg, 42n))],
 				]), new Map([
 					// (b= 42, bb= 4.2, bbb= null); % (256, 259, 262)
 					[256n, cg.newProperty(256n, genConst(cg, 42n))],
 					[259n, cg.newProperty(259n, genConst(cg, 4.2))],
-					[262n, cg.newProperty(262n, genConst(cg))],
+					[262n, cg.newProperty(262n, Value.NULL)],
 				])].map((props) => cg.codegenRecord(props)),
 				[[
 					// (258,         261,         256) % (a, aa, b)
 					cg.newProperty(258n, genConst(cg, 42n)),
-					cg.newProperty(261n, genConst(cg, false)),
+					cg.newProperty(261n, Value.FALSE),
 					cg.newProperty(256n, genConst(cg, 4.2)),
 				], [
 					// (261,         258,         257) % (aa, a, c)
-					cg.newProperty(261n, genConst(cg, true)),
+					cg.newProperty(261n, Value.TRUE),
 					cg.newProperty(258n, genConst(cg, 42n)),
-					cg.newProperty(257n, genConst(cg)),
+					cg.newProperty(257n, Value.NULL),
 				], [
 					// (262,         256,         259)         % (bbb, b, bb)
-					cg.newProperty(262n, genConst(cg)),
+					cg.newProperty(262n, Value.NULL),
 					cg.newProperty(256n, genConst(cg, 42n)),
 					cg.newProperty(259n, genConst(cg, 4.2)),
 				]].map((entries) => wasm.array.new_fixed(cg.vm.heaptype.Record, entries)),
@@ -459,23 +460,24 @@ test.suite('CodeGenerator', () => {
 					(256,         257,         264,         ???,         ???,         ???,         ???,         ???) % (b, c, aaa, -, -, -, -, -)
 				%%
 			}`;
+			const {Value} = cg.vm;
 			const WASM_NULL: binaryen.ExpressionRef = wasm.ref.null(cg.vm.heaptype.Property);
 			return assertEqualBins(
 				[new Map([
 					// [a= 42, aa= false, b= 4.2]; % (258, 261, 256)
 					[258n, cg.newProperty(258n, genConst(cg, 42n))],
-					[261n, cg.newProperty(261n, genConst(cg, false))],
+					[261n, cg.newProperty(261n, Value.FALSE)],
 					[256n, cg.newProperty(256n, genConst(cg, 4.2))],
 				]), new Map([
 					// [aa= true, c= null, a= 42]; % (261, 257, 258)
-					[261n, cg.newProperty(261n, genConst(cg, true))],
-					[257n, cg.newProperty(257n, genConst(cg))],
+					[261n, cg.newProperty(261n, Value.TRUE)],
+					[257n, cg.newProperty(257n, Value.NULL)],
 					[258n, cg.newProperty(258n, genConst(cg, 42n))],
 				]), new Map([
 					// [b= 42, c= 4.2, aaa= null]; % (256, 257, 264)
 					[256n, cg.newProperty(256n, genConst(cg, 42n))],
 					[257n, cg.newProperty(257n, genConst(cg, 4.2))],
-					[264n, cg.newProperty(264n, genConst(cg))],
+					[264n, cg.newProperty(264n, Value.NULL)],
 				])].map((props) => cg.codegenDict(props)),
 				[[
 					// (256,         ???,         258,         ???,         ???,         261,         ???,         ???) % (b, -, a, -, -, aa, -, -)
@@ -484,24 +486,24 @@ test.suite('CodeGenerator', () => {
 					cg.newProperty(258n, genConst(cg, 42n)),
 					WASM_NULL,
 					WASM_NULL,
-					cg.newProperty(261n, genConst(cg, false)),
+					cg.newProperty(261n, Value.FALSE),
 					WASM_NULL,
 					WASM_NULL,
 				], [
 					// (???,         257,         258,         ???,         ???,         261,         ???,         ???) % (-, c, a, -, -, aa, -, -)
 					WASM_NULL,
-					cg.newProperty(257n, genConst(cg)),
+					cg.newProperty(257n, Value.NULL),
 					cg.newProperty(258n, genConst(cg, 42n)),
 					WASM_NULL,
 					WASM_NULL,
-					cg.newProperty(261n, genConst(cg, true)),
+					cg.newProperty(261n, Value.TRUE),
 					WASM_NULL,
 					WASM_NULL,
 				], [
 					// (256,         257,         264,         ???,         ???,         ???,         ???,         ???) % (b, c, aaa, -, -, -, -, -)
 					cg.newProperty(256n, genConst(cg, 42n)),
 					cg.newProperty(257n, genConst(cg, 4.2)),
-					cg.newProperty(264n, genConst(cg)),
+					cg.newProperty(264n, Value.NULL),
 					WASM_NULL,
 					WASM_NULL,
 					WASM_NULL,

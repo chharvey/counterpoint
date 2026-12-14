@@ -21,7 +21,7 @@ test.suite('Builder', () => {
 			wasm.block('block$4$break', [
 				wasm.block(null, [
 					wasm.local.set(0, value_default),
-					wasm.local.set(0, genConst(cg, true)),
+					wasm.local.set(0, cg.vm.Value.TRUE),
 					wasm.local.set(1, value_default),
 					wasm.local.set(1, genConst(cg, 1n)),
 					wasm.local.set(2, cg.wasm.struct.new_default(cg.vm.heaptype.Value)),
