@@ -165,6 +165,7 @@ export class ValueVisitorInterpret extends ValueVisitor<VALUE.Value | null> {
 
 	public override visitResultNew(val: ResultNew): VALUE.Result {
 		const argument: VALUE.Value = this.visit(val.argument)!;
+		val.isOk || assert_instanceof(argument, VALUE.Exception);
 		const {typeargFailure, typeargSuccess} = val.type;
 		return val.isOk ? new VALUE.Ok(argument, typeargFailure) : new VALUE.Fail(typeargSuccess, argument as VALUE.Exception);
 	}

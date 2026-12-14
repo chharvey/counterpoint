@@ -105,6 +105,7 @@ export class OpcodeVisitorValidate extends OpcodeVisitor<void> {
 	public override visitExcpNew(val: ExcpNew): void {
 		assert.ok(val.message.type!.isSubtypeOf(TYPE.STR));
 		this.visit(val.message);
+		assert.ok(val.cause?.type!.isSubtypeOf(TYPE.EXCP) ?? true);
 		return val.cause && this.visit(val.cause);
 	}
 
