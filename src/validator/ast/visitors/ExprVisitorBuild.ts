@@ -5,9 +5,8 @@ import {
 } from '../../../index.ts';
 import {assert_instanceof} from '../../../lib/index.ts';
 import {
-	VALUE,
 	TYPE,
-	type CoreFuncName,
+	CORE_FUNC_NAMES,
 } from '../../../typer/index.ts';
 import {
 	CoreLibName,
@@ -189,61 +188,6 @@ export class ExprVisitorBuild extends EXPR.ExprVisitor<OP.Value> {
 		 * But until we get functions and classes, statically build the function calls.
 		 */
 		switch (expr.base.source) {
-			case '\'List#get\'':
-			case '\'Dict#get\'':
-			case '\'Set#has\'':
-			case '\'Map#get\'': {
-				if (expr.base.source === '\'Set#has\'') {
-					return new OP.CollectionDynamicGet(
-						OP.TypeName.SET,
-						this.visit(expr.exprargsPosit[0]).asTac(expr.builder),
-						this.visit(expr.exprargsPosit[1]).asTac(expr.builder),
-						expr.type!,
-					);
-				} else {
-					const op_get = new OP.CollectionDynamicGet(
-						new Map<CoreFuncName, OP.CollectionDynamicName>([
-							['\'List#get\'', OP.TypeName.LIST],
-							['\'Dict#get\'', OP.TypeName.DICT],
-							['\'Map#get\'',  OP.TypeName.MAP],
-						]).get(expr.base.source)!,
-						this.visit(expr.exprargsPosit[0]).asTac(expr.builder),
-						this.visit(expr.exprargsPosit[1]).asTac(expr.builder),
-						(expr.type! as TYPE.Maybe).typearg,
-					);
-					/*
-						NOTE: this is a band-aid. all it does is wrap the op in a Maybe,
-						not check for presence of the index. if the op throws, it’s not caught.
-						What we *should* do is check if list has the index, and if it does, wrap the value in a Some, otherwise return a None.
-						But we’d need a new Opcode for that (e.g. `ListHas`), which we’re not making.
-						This will all eventually be lowered to codegen anyway, so the band-aid will hold until then.
-					*/
-					return new OP.MaybeNew(op_get.type, op_get.asTac(expr.builder));
-				}
-			}
-			case '\'List#set\'':
-			case '\'Dict#set\'':
-			case '\'Set#put\'':
-			case '\'Set#delete\'':
-			case '\'Map#set\'': {
-				expr.builder.pushInstruction(new OP.CollectionDynamicSet(
-					new Map<CoreFuncName, OP.CollectionDynamicName>([
-						['\'List#set\'',   OP.TypeName.LIST],
-						['\'Dict#set\'',   OP.TypeName.DICT],
-						['\'Set#put\'',    OP.TypeName.SET],
-						['\'Set#delete\'', OP.TypeName.SET],
-						['\'Map#set\'',    OP.TypeName.MAP],
-					]).get(expr.base.source)!,
-					this.visit(expr.exprargsPosit[0]).asTac(expr.builder),
-					this.visit(expr.exprargsPosit[1]).asTac(expr.builder),
-					(
-						expr.base.source === '\'Set#put\''    ? new OP.Const(VALUE.TRUE) :
-						expr.base.source === '\'Set#delete\'' ? new OP.Const(VALUE.FALSE) :
-						this.visit(expr.exprargsPosit[2]).asTac(expr.builder)
-					),
-				));
-				return new OP.Const(VALUE.NULL); // TODO: return `new OP.NOOP()`
-			}
 			case CoreLibName.BOOLEAN:
 			case CoreLibName.INTEGER:
 			case CoreLibName.NATURAL:
@@ -294,6 +238,18 @@ export class ExprVisitorBuild extends EXPR.ExprVisitor<OP.Value> {
 					this.visit(expr.exprargsPosit[0]).asTac(expr.builder),
 				);
 			}
+		}
+
+		if ((CORE_FUNC_NAMES as readonly string[]).includes(expr.base.source)) {
+			return new OP.Call(
+				new OP.Get(
+					OP.VarScope.GLOBAL,
+					// @ts-expect-error --- SymbolSchemaFunc won’t be used
+					expr.validator.getSymbolBySource(expr.base.source),
+				),
+				expr.exprargsPosit.map((arg) => this.visit(arg).asTac(expr.builder)),
+				expr.type,
+			);
 		}
 
 		const symbol: SymbolSchema | undefined = expr.base instanceof EXPR.Variable ? expr.validator.getSymbol(expr.base.id) : undefined;
