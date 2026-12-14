@@ -291,7 +291,7 @@ test.suite('ExprVisitorBuild#visit', () => {
 					(ENDPROGRAM)
 			`.trim());
 		});
-		test.test('returns (VOID) if the last statement is an empty expression-statement.', () => {
+		test.test('omits last instruction if the last statement is an empty expression-statement.', () => {
 			assert.strictEqual(setupScript(`{
 				val mut x: int = 42;
 				{
@@ -303,11 +303,10 @@ test.suite('ExprVisitorBuild#visit', () => {
 					(LOCAL.DECL <int> x)
 					(LOCAL.SET x (INT.CONST 42))
 					(LOCAL.SET x (INT.ADD (LOCAL.GET x) (INT.CONST 2)))
-					(DROP (VOID))
 					(ENDPROGRAM)
 			`.trim());
 		});
-		test.test('returns (VOID) if the last statement is not an expression-statement.', () => {
+		test.test('omits last instruction if the last statement is not an expression-statement.', () => {
 			assert.strictEqual(setupScript(`{
 				val mut x: int = 42;
 				{
@@ -318,7 +317,6 @@ test.suite('ExprVisitorBuild#visit', () => {
 					(LOCAL.DECL <int> x)
 					(LOCAL.SET x (INT.CONST 42))
 					(LOCAL.SET x (INT.ADD (LOCAL.GET x) (INT.CONST 2)))
-					(DROP (VOID))
 					(ENDPROGRAM)
 			`.trim());
 		});
