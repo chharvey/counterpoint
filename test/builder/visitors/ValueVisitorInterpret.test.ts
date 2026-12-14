@@ -14,6 +14,7 @@ import {
 	OP,
 } from '../../../src/index.ts';
 import {
+	FUNC_CALLS,
 	extract_lines,
 	repeat,
 	assert_equal_values,
@@ -412,7 +413,22 @@ test.suite('ValueVisitorInterpret#visit', () => {
 	});
 
 
-	test.test.todo('Call', () => undefined);
+	test.suite('Call', () => {
+		test.test('built-in function calls.', () => {
+			assert_equal_values(interpret_extracted_drops(FUNC_CALLS).slice(0, 10), [
+				new VALUE.Some(new VALUE.Integer(1000n)),
+				new VALUE.None(TYPE.INT),
+				new VALUE.Some(new VALUE.Integer(1n)),
+				new VALUE.None(TYPE.INT),
+				VALUE.TRUE,
+				VALUE.FALSE,
+				VALUE.FALSE,
+				new VALUE.Some(new VALUE.Integer(1n)),
+				new VALUE.None(TYPE.INT),
+				new VALUE.None(TYPE.INT),
+			]);
+		});
+	});
 
 
 	test.suite('Unop', () => {
