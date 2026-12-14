@@ -43,25 +43,21 @@ import type {Binop} from '../Binop.ts';
 
 
 /** Execute the interpreter. */
-export class ValueVisitorInterpret extends ValueVisitor<VALUE.Value> {
+export class ValueVisitorInterpret extends ValueVisitor<VALUE.Value | null> {
 	public constructor(private readonly interp: Interpreter) {
 		super();
 	}
 
 
-	public override visitNoValue(val: NoValue): VALUE.Value {
-		/*
-		 * If value is void, assert a failure — we shouldn’t have reached this point.
-		 * If value is trap, throw an actual error — it was by design.
-		 */
+	public override visitNoValue(val: NoValue): null {
 		if (val.isVoid) {
-			assert.fail(new ErrorCode('Expression of type `void` is not a value.')); // TODO: new class of ErrorCode
+			return null;
 		} else {
 			throw new ErrorCode('Trap.');
 		}
 	}
 
-	public override visitConst(val: Const): VALUE.Value {
+	public override visitConst(val: Const): VALUE.Primitive {
 		return val.interpreterValue;
 	}
 
@@ -100,12 +96,12 @@ export class ValueVisitorInterpret extends ValueVisitor<VALUE.Value> {
 		}
 	}
 
-	public override visitTemplate(val: Template): VALUE.Value {
-		return val.items.map((value) => this.visit(value).toCplString()).reduce((a, b) => a.concatenate(b));
+	public override visitTemplate(val: Template): VALUE.String {
+		return val.items.map((value) => this.visit(value)!.toCplString()).reduce((a, b) => a.concatenate(b));
 	}
 
 	public override visitCollectionLinearNew(val: CollectionLinearNew): VALUE.Value {
-		const items: readonly VALUE.Value[] = val.items.map((value) => this.visit(value));
+		const items: readonly VALUE.Value[] = val.items.map((value) => this.visit(value)!);
 		switch (val.name) {
 			case TypeName.TUPLE: { return new VALUE.Tuple(items); }
 			case TypeName.LIST:  { return new VALUE.List(items); }
@@ -113,33 +109,33 @@ export class ValueVisitorInterpret extends ValueVisitor<VALUE.Value> {
 		}
 	}
 
-	public override visitRecordNew(val: RecordNew): VALUE.Value {
+	public override visitRecordNew(val: RecordNew): VALUE.Record {
 		return new VALUE.Record(new Map<bigint, VALUE.Value>(val.props.entries().map(([id, value]) => [
 			id,
-			this.visit(value),
+			this.visit(value)!,
 		])));
 	}
 
-	public override visitDictNew(val: DictNew): VALUE.Value {
+	public override visitDictNew(val: DictNew): VALUE.Dict {
 		return new VALUE.Dict(new Map<bigint, VALUE.Value>(val.props.entries().map(([id, value]) => [
 			id,
-			this.visit(value),
+			this.visit(value)!,
 		])));
 	}
 
-	public override visitMapNew(val: MapNew): VALUE.Value {
+	public override visitMapNew(val: MapNew): VALUE.Map {
 		return new VALUE.Map(new Map<VALUE.Value, VALUE.Value>(val.cases.entries().map(([ant, con]) => [
-			this.visit(ant),
-			this.visit(con),
+			this.visit(ant)!,
+			this.visit(con)!,
 		])));
 	}
 
-	public override visitFuncNew(val: FuncNew): VALUE.Value {
+	public override visitFuncNew(val: FuncNew): VALUE.Function {
 		return new VALUE.Function(val.type, val.source, val.builder);
 	}
 
-	public override visitObjectNew(val: ObjectNew): VALUE.Value {
-		const class_: VALUE.Value | undefined = val.class_ && this.visit(val.class_);
+	public override visitObjectNew(val: ObjectNew): VALUE.Object | VALUE.Class {
+		const class_: VALUE.Value | undefined = val.class_ && this.visit(val.class_)!;
 		if (class_) {
 			assert_instanceof(class_, VALUE.Class);
 			// @ts-expect-error --- deprecated usage
@@ -149,9 +145,9 @@ export class ValueVisitorInterpret extends ValueVisitor<VALUE.Value> {
 		}
 	}
 
-	public override visitExcpNew(val: ExcpNew): VALUE.Value {
-		const message: VALUE.Value             = this.visit(val.message);
-		const cause:   VALUE.Value | undefined = val.cause && this.visit(val.cause);
+	public override visitExcpNew(val: ExcpNew): VALUE.Exception {
+		const message: VALUE.Value             = this.visit(val.message)!;
+		const cause:   VALUE.Value | undefined = val.cause && this.visit(val.cause)!;
 		assert_instanceof(message, VALUE.String);
 		if (cause) {
 			assert_instanceof(cause, VALUE.Exception);
@@ -161,45 +157,45 @@ export class ValueVisitorInterpret extends ValueVisitor<VALUE.Value> {
 		}
 	}
 
-	public override visitMaybeNew(val: MaybeNew): VALUE.Value {
+	public override visitMaybeNew(val: MaybeNew): VALUE.Maybe {
 		return val.value
-			? new VALUE.Some(this.visit(val.value))
+			? new VALUE.Some(this.visit(val.value)!)
 			: new VALUE.None(val.type.typearg);
 	}
 
-	public override visitResultNew(val: ResultNew): VALUE.Value {
-		const argument: VALUE.Value = this.visit(val.argument);
+	public override visitResultNew(val: ResultNew): VALUE.Result {
+		const argument: VALUE.Value = this.visit(val.argument)!;
 		const {typeargFailure, typeargSuccess} = val.type;
 		return val.isOk ? new VALUE.Ok(argument, typeargFailure) : new VALUE.Fail(typeargSuccess, argument as VALUE.Exception);
 	}
 
-	public override visitTupleHas(val: TupleHas): VALUE.Value {
-		const base: VALUE.Value = this.visit(val.tuple);
+	public override visitTupleHas(val: TupleHas): VALUE.Boolean {
+		const base: VALUE.Value = this.visit(val.tuple)!;
 		assert_instanceof(base, VALUE.Tuple);
 		return VALUE.Boolean.fromBoolean(base.has(val.accessor));
 	}
 
-	public override visitRecordHas(val: RecordHas): VALUE.Value {
-		const base: VALUE.Value = this.visit(val.record);
+	public override visitRecordHas(val: RecordHas): VALUE.Boolean {
+		const base: VALUE.Value = this.visit(val.record)!;
 		assert_instanceof(base, VALUE.Record);
 		return VALUE.Boolean.fromBoolean(base.has(val.accessor));
 	}
 
 	public override visitTupleGet(val: TupleGet): VALUE.Value {
-		const base: VALUE.Value = this.visit(val.tuple);
+		const base: VALUE.Value = this.visit(val.tuple)!;
 		assert_instanceof(base, VALUE.Tuple);
 		return base.get(val.accessor);
 	}
 
 	public override visitRecordGet(val: RecordGet): VALUE.Value {
-		const base: VALUE.Value = this.visit(val.record);
+		const base: VALUE.Value = this.visit(val.record)!;
 		assert_instanceof(base, VALUE.Record);
 		return base.get(val.accessor);
 	}
 
 	public override visitCollectionDynamicGet(val: CollectionDynamicGet): VALUE.Value {
-		const base:     VALUE.Value = this.visit(val.collection);
-		const accessor: VALUE.Value = this.visit(val.accessor);
+		const base:     VALUE.Value = this.visit(val.collection)!;
+		const accessor: VALUE.Value = this.visit(val.accessor)!;
 		switch (val.name) {
 			case TypeName.LIST: {
 				assert_instanceof(base, VALUE.List);
@@ -231,13 +227,13 @@ export class ValueVisitorInterpret extends ValueVisitor<VALUE.Value> {
 		}
 	}
 
-	public override visitCall(val: Call): VALUE.Value {
+	public override visitCall(val: Call): VALUE.Value | null {
 		val;
 		throw new Error('`ValueVisitorInterpret#visitCall` is not yet supported.');
 	}
 
 	public override visitUnop(val: Unop): VALUE.Value {
-		const operand: VALUE.Value = this.visit(val.operand);
+		const operand: VALUE.Value = this.visit(val.operand)!;
 		switch (val.operator) {
 			case OpCode.BOOL_FROM:  { return VALUE.Boolean.fromBoolean(operand.isTruthy); }
 			case OpCode.INT_FROM:   { return (operand as VALUE.Number).toInt(); }
@@ -263,7 +259,7 @@ export class ValueVisitorInterpret extends ValueVisitor<VALUE.Value> {
 	}
 
 	public override visitBinop(val: Binop): VALUE.Value {
-		const [operand0, operand1]: [VALUE.Value, VALUE.Value] = [this.visit(val.operand0), this.visit(val.operand1)];
+		const [operand0, operand1]: [VALUE.Value, VALUE.Value] = [this.visit(val.operand0)!, this.visit(val.operand1)!];
 		switch (val.operator) {
 			case OpCode.INT_ADD: { return (operand0 as VALUE.Integer).plus   (operand1 as VALUE.Integer); }
 			case OpCode.INT_SUB: { return (operand0 as VALUE.Integer).minus  (operand1 as VALUE.Integer); }

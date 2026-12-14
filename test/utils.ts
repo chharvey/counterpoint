@@ -4,6 +4,7 @@ import * as xjs from 'extrajs';
 import {
 	type ConstructorType,
 	assert_instanceof,
+	compare_nullish_values,
 	Validator,
 	AST,
 	VALUE,
@@ -289,11 +290,14 @@ export function assertEqualTypes(
 		try {
 			return assert.deepStrictEqual(arg0, arg1);
 		} catch {
-			return assert.ok(arg0 && arg1 && (arg0 as TYPE.Type).equals(arg1 as TYPE.Type), `${arg0 as TYPE.Type} == ${arg1}`);
+			if (!compare_nullish_values<TYPE.Type>(arg0 as NullishType, arg1 as NullishType, (a, b) => a.equals(b))) {
+				assert.fail(`${arg0 as TYPE.Type} == ${arg1}`);
+			}
 		}
 	}
 }
 
+type NullishValue = VALUE.Value | null;
 /**
  * Assert equal interpreter values.
  * but if that fails, compares by `Value#equal` (Counterpoint equality).
@@ -301,7 +305,7 @@ export function assertEqualTypes(
  * @param expected what `actual` is expected to equal
  * @throws {AssertionError} actual and expected fail equality
  */
-export function assert_equal_values(actual: VALUE.Value, expected: VALUE.Value): void;
+export function assert_equal_values(actual: NullishValue, expected: NullishValue): void;
 /**
  * Assert equal interpreter values.
  * but if that fails, compares by `Value#equal` (Counterpoint equality).
@@ -309,22 +313,22 @@ export function assert_equal_values(actual: VALUE.Value, expected: VALUE.Value):
  * @param expected an array of what `actual` is expected to equal
  * @throws {AssertionError} if a corresponding type fails equality
  */
-export function assert_equal_values(actual: readonly VALUE.Value[], expected: readonly VALUE.Value[]): void;
+export function assert_equal_values(actual: readonly NullishValue[], expected: readonly NullishValue[]): void;
 /**
  * Assert equal interpreter values.
  * but if that fails, compares by `Value#equal` (Counterpoint equality).
  * @param types a map of keys and values to compare
  * @throws {AssertionError} if one of the pairs fails equality
  */
-export function assert_equal_values(types: ReadonlyMap<VALUE.Value, VALUE.Value>): void;
-export function assert_equal_values(arg0: VALUE.Value | readonly VALUE.Value[] | ReadonlyMap<VALUE.Value, VALUE.Value>, arg1?: VALUE.Value | readonly VALUE.Value[]): void {
+export function assert_equal_values(types: ReadonlyMap<NullishValue, NullishValue>): void;
+export function assert_equal_values(arg0: NullishValue | readonly NullishValue[] | ReadonlyMap<NullishValue, NullishValue>, arg1?: NullishValue | readonly NullishValue[]): void {
 	if (arg0 instanceof Map) {
 		return assert_equal_values(arg0.keys().toArray(), arg0.values().toArray());
 	} else if (Array.isArray(arg0)) {
 		assert.strictEqual(arg0.length, (arg1 as VALUE.Value[]).length, 'Expected arrays to have the same length.');
 		return xjs.Array.forEachAggregated(arg0, (act, i) => assert_equal_values(act as VALUE.Value, (arg1 as VALUE.Value[])[i]));
-	} else {
-		return assert.ok((arg0 as VALUE.Value).equal(arg1 as VALUE.Value), `${arg0 as VALUE.Value} == ${arg1}`);
+	} else if (!compare_nullish_values<VALUE.Value>(arg0 as NullishValue, arg1 as NullishValue, (a, b) => a.equal(b))) {
+		assert.fail(`${arg0 as VALUE.Value} == ${arg1}`);
 	}
 }
 
