@@ -1545,15 +1545,24 @@ test.suite('ExprVisitorBuild#visit', () => {
 			assert.strictEqual(setupScript(`{
 				func inc(x: int): int => x + 1;
 				inc.(42);
+				func empty(): void { return; }
+				empty.();
 			}`, {codegen: false}).builder.print(), xjs.String.dedent`
 				"block-0":
 					(GLOBAL.DECL <Function> $0)
+					(GLOBAL.DECL <Function> $1)
 					(GLOBAL.SET $0 (FUNC.NEW inc (PARAMETERS x) {${xjs.String.dedent`
 						"block-0":
 							(RETURN (INT.ADD (PARAM.GET x) (INT.CONST 1)) nil)
 							(ENDPROGRAM)
 					`}}))
 					(DROP (CALL (GLOBAL.GET $0) (INT.CONST 42)))
+					(GLOBAL.SET $1 (FUNC.NEW empty {${xjs.String.dedent`
+						"block-0":
+							(RETURN (VOID) nil)
+							(ENDPROGRAM)
+					`}}))
+					(DROP (CALL (GLOBAL.GET $1)))
 					(ENDPROGRAM)
 			`.trim());
 		});
