@@ -219,7 +219,7 @@ export class ValueVisitorInterpret extends ValueVisitor<VALUE.Value | null> {
 			}
 			case TypeName.SET: {
 				assert_instanceof(base, VALUE.Set);
-				return base.get(accessor);
+				return base.has(accessor);
 			}
 			case TypeName.MAP: {
 				assert_instanceof(base, VALUE.Map);

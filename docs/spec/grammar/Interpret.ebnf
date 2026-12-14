@@ -173,9 +173,9 @@ Value! Interpret((LIST.GET `obj` `accessor`)) :=
 	3. *Assert:* `base` is an instance of `List`.
 	4. *Assert:* `index` is an instance of `Integer` *or* `index` is an instance of `Natural`.
 	5. *If* `index` is an index in `base`:
-		1. *Return:* the item accessed at index `index` in `base`.
+		1. *Return:* a new Some containing the item accessed at index `index` in `base`.
 	6. *Else:*
-		1. *Return:* `null`.
+		1. *Return:* a new None.
 ;
 
 Value! Interpret((DICT.GET `obj` `accessor`)) :=
@@ -187,9 +187,9 @@ Value! Interpret((DICT.GET `obj` `accessor`)) :=
 		1. *Note:* This step will be updated once string keys are supported.
 		2. *Throw:* a new Error "String keys for dict access are not yet supported."
 	6. *If* `key` is a key in `base`:
-		1. *Return:* the value accessed at key `key` in `base`.
+		1. *Return:* a new Some containing the value accessed at key `key` in `base`.
 	7. *Else:*
-		1. *Return:* `null`.
+		1. *Return:* a new None.
 ;
 
 Boolean! Interpret((SET.GET `obj` `accessor`)) :=
@@ -208,9 +208,9 @@ Value! Interpret((MAP.GET `obj` `accessor`)) :=
 	3. *Assert:* `base` is an instance of `Map`.
 	4. Find an antecedent `k` in `base` such that *UnwrapAffirm:* `Identical(k, ant)`.
 	5. *If* `k` is set:
-		1. *Return:* the consequent accessed at antecedent `k` in `base`.
+		1. *Return:* a new Some containing the consequent accessed at antecedent `k` in `base`.
 	6. *Else:*
-		1. *Return:* `null`.
+		1. *Return:* a new None.
 ;
 
 // Value! Interpret((CALL `callable` `args`));

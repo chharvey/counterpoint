@@ -7,12 +7,15 @@ import {
 	instanceOf,
 	memoizeBinOp,
 } from '../utils-private.ts';
-import {NULL} from './index.ts';
+import {
+	type Maybe,
+	None,
+	Some,
+} from './index.ts';
 import {
 	identical,
 	type Value,
 } from './Value.ts';
-import type {Null} from './Null.ts';
 import {Collection} from './Collection.ts';
 
 
@@ -73,8 +76,9 @@ class ValueMap<K extends Value = Value, V extends Value = Value> extends Collect
 		);
 	}
 
-	public get(ant: Value): V | Null {
-		return xjs.Map.get<Value, V>(this.#cases, ant, language_values_identical) ?? NULL;
+	public get(ant: Value): Maybe {
+		const con: Value | undefined = xjs.Map.get<Value, V>(this.#cases, ant, language_values_identical);
+		return con ? new Some(con) : new None(this.toType());
 	}
 
 	public set(ant: K, con: V): void {
