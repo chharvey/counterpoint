@@ -14,6 +14,7 @@ import {
 	CodeGenerator,
 } from '../../../src/index.ts';
 import {
+	FUNC_CALLS,
 	assertEqualBins,
 	genConst,
 	setupScript,
@@ -1012,6 +1013,193 @@ test.suite('ValueVisitorCodegen#visit', () => {
 					),
 				], reftype.Value)),
 			]);
+		});
+		test.test('built-in function calls.', () => {
+			const {builder, cg, cg: {vm: {reftype, reftypeNull, Vect, Case, List, Dict, Map: VmMap, Value}}, wasm, visitors} = setupScript(FUNC_CALLS);
+			function codegen_get(
+				collection: {readonly idx: number, readonly value: binaryen.ExpressionRef /* T */, readonly type: binaryen.Type},
+				accessor:   {readonly idx: number, readonly value: binaryen.ExpressionRef /* U */, readonly type: binaryen.Type},
+				has_fn:        (coll: typeof collection.value, acc: typeof accessor.value) => binaryen.ExpressionRef /* i32 */,
+				get_fn:        (coll: typeof collection.value, acc: typeof accessor.value) => binaryen.ExpressionRef /* (ref $Value) */,
+			): binaryen.ExpressionRef /* (ref $Maybe) */ {
+				const has: binaryen.ExpressionRef /* i32 */ = has_fn(
+					wasm.local.get(collection.idx, collection.type),
+					wasm.local.get(accessor.idx,   accessor.type),
+				);
+				const get: binaryen.ExpressionRef /* (ref $Value) */ = get_fn(
+					wasm.local.get(collection.idx, collection.type),
+					wasm.local.get(accessor.idx,   accessor.type),
+				);
+				return wasm.block(null, [
+					wasm.local.set(collection.idx, collection.value),
+					wasm.local.set(accessor.idx,   accessor.value),
+					wasm.if(
+						has,
+						cg.codegenMaybe(get),
+						cg.codegenMaybe(),
+					),
+				], reftype.Maybe);
+			}
+			const list: binaryen.ExpressionRef /* (ref $Value) */ = wasm.local.get(0, reftype.Value);
+			const dict: binaryen.ExpressionRef /* (ref $Value) */ = wasm.local.get(1, reftype.Value);
+			const sett: binaryen.ExpressionRef /* (ref $Value) */ = wasm.local.get(2, reftype.Value);
+			const mapp: binaryen.ExpressionRef /* (ref $Value) */ = wasm.local.get(4, reftype.Value);
+			return assertEqualBins(builder.instructions.slice(8, 27).map((instr) => visitors.codegen.instr.visit(instr)), [
+				codegen_get(
+					{idx: 6, value: Value.asList(list),                                                 type: reftype.List},
+					{idx: 7, value: wasm.i32.wrap_i64(Vect.asInt(Value.asPrimitive(genConst(cg, 0n)))), type: binaryen.Type.i32},
+					List.hasIndex.bind(List),
+					List.get.bind(List),
+				),
+				codegen_get(
+					{idx: 8, value: Value.asList(list),                                                 type: reftype.List},
+					{idx: 9, value: wasm.i32.wrap_i64(Vect.asInt(Value.asPrimitive(genConst(cg, 3n)))), type: binaryen.Type.i32},
+					List.hasIndex.bind(List),
+					List.get.bind(List),
+				),
+				codegen_get(
+					{idx: 10, value: Value.asDict(dict),                                      type: reftype.Dict},
+					{idx: 11, value: Vect.asNat(Value.asPrimitive(genConst(cg, 'a', 'sym'))), type: binaryen.Type.i64},
+					Dict.hasKey.bind(Dict),
+					Dict.get.bind(Dict),
+				),
+				codegen_get(
+					{idx: 12, value: Value.asDict(dict),                                      type: reftype.Dict},
+					{idx: 13, value: Vect.asNat(Value.asPrimitive(genConst(cg, 'd', 'sym'))), type: binaryen.Type.i64},
+					Dict.hasKey.bind(Dict),
+					Dict.get.bind(Dict),
+				),
+				wasm.block(null, [
+					wasm.local.set(14, wasm.tuple.extract(VmMap.find(
+						Value.asMap(sett),
+						genConst(cg, 3000n),
+					), 1)),
+					wasm.if(
+						wasm.i32.or(
+							wasm.ref.is_null(wasm.local.get(14, reftypeNull.Case)),
+							wasm.ref.eq(wasm.local.get(14, reftypeNull.Case), Case.TOMBSTONE),
+						),
+						Value.FALSE,
+						Value.TRUE,
+					),
+				], reftype.Value),
+				wasm.block(null, [
+					wasm.local.set(15, wasm.tuple.extract(VmMap.find(
+						Value.asMap(sett),
+						genConst(cg, 4000n),
+					), 1)),
+					wasm.if(
+						wasm.i32.or(
+							wasm.ref.is_null(wasm.local.get(15, reftypeNull.Case)),
+							wasm.ref.eq(wasm.local.get(15, reftypeNull.Case), Case.TOMBSTONE),
+						),
+						Value.FALSE,
+						Value.TRUE,
+					),
+				], reftype.Value),
+				wasm.block(null, [
+					wasm.local.set(16, wasm.tuple.extract(VmMap.find(
+						Value.asMap(sett),
+						genConst(cg, 4.44),
+					), 1)),
+					wasm.if(
+						wasm.i32.or(
+							wasm.ref.is_null(wasm.local.get(16, reftypeNull.Case)),
+							wasm.ref.eq(wasm.local.get(16, reftypeNull.Case), Case.TOMBSTONE),
+						),
+						Value.FALSE,
+						Value.TRUE,
+					),
+				], reftype.Value),
+				codegen_get(
+					{idx: 17, value: Value.asMap(mapp), type: reftype.Map},
+					{idx: 18, value: genConst(cg, 'a'), type: reftype.Value},
+					VmMap.hasAnt.bind(VmMap),
+					VmMap.get.bind(VmMap),
+				),
+				codegen_get(
+					{idx: 19, value: Value.asMap(mapp), type: reftype.Map},
+					{idx: 20, value: genConst(cg, 'd'), type: reftype.Value},
+					VmMap.hasAnt.bind(VmMap),
+					VmMap.get.bind(VmMap),
+				),
+				codegen_get(
+					{idx: 21, value: Value.asMap(mapp),        type: reftype.Map},
+					{idx: 22, value: genConst(cg, 'a', 'sym'), type: reftype.Value},
+					VmMap.hasAnt.bind(VmMap),
+					VmMap.get.bind(VmMap),
+				),
+				wasm.block(null, [
+					List.set(
+						Value.asList(list),
+						wasm.i32.wrap_i64(Vect.asInt(Value.asPrimitive(genConst(cg, 0n)))),
+						genConst(cg, 4000n),
+					),
+					Value.VOID,
+				], reftype.Value),
+				wasm.block(null, [
+					List.set(
+						Value.asList(list),
+						wasm.i32.wrap_i64(Vect.asInt(Value.asPrimitive(genConst(cg, 3n)))),
+						genConst(cg, 5000n),
+					),
+					Value.VOID,
+				], reftype.Value),
+				wasm.block(null, [
+					Dict.set(
+						Value.asDict(dict),
+						Vect.asNat(Value.asPrimitive(genConst(cg, 'a', 'sym'))),
+						genConst(cg, 4n),
+					),
+					Value.VOID,
+				], reftype.Value),
+				wasm.block(null, [
+					Dict.set(
+						Value.asDict(dict),
+						Vect.asNat(Value.asPrimitive(genConst(cg, 'd', 'sym'))),
+						genConst(cg, 5n),
+					),
+					Value.VOID,
+				], reftype.Value),
+				wasm.block(null, [
+					VmMap.set(
+						Value.asMap(sett),
+						genConst(cg, 4000n),
+						Value.NULL,
+					),
+					Value.VOID,
+				], reftype.Value),
+				wasm.block(null, [
+					wasm.drop(VmMap.delete(
+						Value.asMap(sett),
+						genConst(cg, 1000n),
+					)),
+					Value.VOID,
+				], reftype.Value),
+				wasm.block(null, [
+					wasm.drop(VmMap.delete(
+						Value.asMap(sett),
+						genConst(cg, 4.44),
+					)),
+					Value.VOID,
+				], reftype.Value),
+				wasm.block(null, [
+					VmMap.set(
+						Value.asMap(mapp),
+						genConst(cg, 'a'),
+						genConst(cg, 4n),
+					),
+					Value.VOID,
+				], reftype.Value),
+				wasm.block(null, [
+					VmMap.set(
+						Value.asMap(mapp),
+						genConst(cg, 'd'),
+						genConst(cg, 5n),
+					),
+					Value.VOID,
+				], reftype.Value),
+			].map((expr) => wasm.drop(expr)));
 		});
 	});
 
