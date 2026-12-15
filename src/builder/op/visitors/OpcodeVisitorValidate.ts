@@ -30,7 +30,6 @@ import type {TupleHas} from '../TupleHas.ts';
 import type {RecordHas} from '../RecordHas.ts';
 import type {TupleGet} from '../TupleGet.ts';
 import type {RecordGet} from '../RecordGet.ts';
-import type {CollectionDynamicGet} from '../CollectionDynamicGet.ts';
 import type {ListGet} from '../ListGet.ts';
 import type {Call} from '../Call.ts';
 import type {Unop} from '../Unop.ts';
@@ -38,7 +37,6 @@ import type {Binop} from '../Binop.ts';
 import type {Drop} from '../Drop.ts';
 import type {Decl} from '../Decl.ts';
 import type {Set as OpSet} from '../Set.ts';
-import type {CollectionDynamicSet} from '../CollectionDynamicSet.ts';
 import type {CollectionDynamicCopy} from '../CollectionDynamicCopy.ts';
 import type {Return} from '../Return.ts';
 import type {GotoConditional} from '../GotoConditional.ts';
@@ -145,29 +143,6 @@ export class OpcodeVisitorValidate extends OpcodeVisitor<void> {
 	public override visitRecordGet(val: RecordGet): void {
 		this.visit(val.record);
 		return assert_instanceof(val.record.type, TYPE.Record);
-	}
-
-	@runOncePerCode
-	public override visitCollectionDynamicGet(val: CollectionDynamicGet): void {
-		xjs.Array.forEachAggregated([val.collection, val.accessor], (value) => this.visit(value));
-		switch (val.name) {
-			case TypeName.LIST: {
-				assert_instanceof(val.collection.type, TYPE.List);
-				return assert.ok(val.accessor.type!.isSubtypeOf(TYPE.INT.union(TYPE.NAT)));
-			}
-			case TypeName.DICT: {
-				assert_instanceof(val.collection.type, TYPE.Dict);
-				return assert.ok(val.accessor.type!.isSubtypeOf(TYPE.SYM.union(TYPE.STR)));
-			}
-			case TypeName.SET: {
-				assert_instanceof(val.collection.type, TYPE.Set);
-				return; // TODO: Set type generics
-			}
-			case TypeName.MAP: {
-				assert_instanceof(val.collection.type, TYPE.Map);
-				return; // TODO: Map type generics
-			}
-		}
 	}
 
 	@runOncePerCode
@@ -280,29 +255,6 @@ export class OpcodeVisitorValidate extends OpcodeVisitor<void> {
 		this.builder.setSymbolStatus(instr.target, BuilderSymbolStatus.SET);
 		this.visit(instr.value);
 		return assert.ok(instr.value.type!.isSubtypeOf(instr.targetType), `${instr.value.type} must be a subtype of ${instr.targetType}.`);
-	}
-
-	@runOncePerCode
-	public override visitCollectionDynamicSet(instr: CollectionDynamicSet): void {
-		xjs.Array.forEachAggregated([instr.collection, instr.accessor, instr.value], (value) => this.visit(value));
-		switch (instr.name) {
-			case TypeName.LIST: {
-				assert_instanceof(instr.collection.type, TYPE.List);
-				return assert.ok(instr.accessor.type!.isSubtypeOf(TYPE.INT.union(TYPE.NAT)));
-			}
-			case TypeName.DICT: {
-				assert_instanceof(instr.collection.type, TYPE.Dict);
-				return assert.ok(instr.accessor.type!.isSubtypeOf(TYPE.SYM.union(TYPE.STR)));
-			}
-			case TypeName.SET: {
-				assert_instanceof(instr.collection.type, TYPE.Set);
-				return; // TODO: Set type generics
-			}
-			case TypeName.MAP: {
-				assert_instanceof(instr.collection.type, TYPE.Map);
-				return; // TODO: Map type generics
-			}
-		}
 	}
 
 	@runOncePerCode

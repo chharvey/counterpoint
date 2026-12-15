@@ -23,7 +23,6 @@ export * from './TupleHas.ts';
 export * from './RecordHas.ts';
 export * from './TupleGet.ts';
 export * from './RecordGet.ts';
-export * from './CollectionDynamicGet.ts';
 export * from './ListGet.ts';
 export * from './Call.ts';
 export * from './Unop.ts';
@@ -33,7 +32,6 @@ export * from './Instruction.ts';
 export * from './Drop.ts';
 export * from './Decl.ts';
 export * from './Set.ts';
-export * from './CollectionDynamicSet.ts';
 export * from './CollectionDynamicCopy.ts';
 export * from './Return.ts';
 
