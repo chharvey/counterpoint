@@ -291,8 +291,7 @@ export class AstNodeVisitorBuild extends AstNodeVisitor<void> {
 			const symbol = stmt.block.validator.getSymbol(stmt.id!) as SymbolSchemaVar;
 			symbol.irType = iterable.type.typearg;
 			stmt.builder.declareLocal(symbol);
-			stmt.builder.pushInstruction(new OP.Set(OP.VarScope.LOCAL, symbol, new OP.CollectionDynamicGet(
-				OP.TypeName.LIST,
+			stmt.builder.pushInstruction(new OP.Set(OP.VarScope.LOCAL, symbol, new OP.ListGet(
 				iterable,
 				get_index,
 				iterable.type.typearg,
