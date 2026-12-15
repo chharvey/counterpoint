@@ -177,6 +177,16 @@ Value! Interpret((LIST.GET `obj` `accessor`)) :=
 	6. *Else:*
 		1. *Return:* a new None.
 ;
+Value! Interpret((LIST.GET `obj` `accessor`)) :=
+	1. *Let* `base` be *Unwrap:* `Interpret(obj)`.
+	2. *Let* `index` be *Unwrap:* `Interpret(accessor)`.
+	3. *Assert:* `base` is an instance of `List`.
+	4. *Assert:* `index` is an instance of `Integer` *or* `index` is an instance of `Natural`.
+	5. *If* `index` is an index in `base`:
+		1. *Return:* the item accessed at index `index` in `base`.
+	6. *Else:*
+		1. *Throw:* a new Error.
+;
 
 Value! Interpret((DICT.GET `obj` `accessor`)) :=
 	1. *Let* `base` be *Unwrap:* `Interpret(obj)`.

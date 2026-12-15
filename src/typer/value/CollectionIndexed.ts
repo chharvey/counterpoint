@@ -60,7 +60,7 @@ export abstract class CollectionIndexed<T extends Value = Value> extends Collect
 	}
 
 	/** @final */
-	protected do_get(index: bigint): T | undefined {
+	public do_get(index: bigint): T | undefined {
 		return this.has(index) ? this.#items.at(Number(index))! : undefined;
 	}
 

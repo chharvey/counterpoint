@@ -239,7 +239,7 @@ export class ValueVisitorInterpret extends ValueVisitor<VALUE.Value | null> {
 			assert_instanceof(index, VALUE.Natural);
 		}
 
-		return list.get(index.toBigInt()); // FIXME: return raw item, not Maybe-wrapped
+		return list.do_get(index.toBigInt()) ?? assert.fail(new RangeError(`Index ${index} is out of bounds.`));
 	}
 
 	public override visitCall(val: Call): VALUE.Value | null {
