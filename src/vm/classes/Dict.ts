@@ -24,6 +24,11 @@ export class Dict implements HasFuncData {
 				param:  binaryen.createType([reftype.Dict, binaryen.Type.i64]),
 				result: binaryen.createType([binaryen.Type.i32, reftypeNull.Property]),
 			}],
+			['Dict#hasKey', {
+				name:   'Dict.has-key',
+				param:  binaryen.createType([reftype.Dict, binaryen.Type.i64]),
+				result: binaryen.Type.i32,
+			}],
 			['Dict#get', {
 				name:   'Dict.get',
 				param:  binaryen.createType([reftype.Dict, binaryen.Type.i64]),
@@ -99,6 +104,13 @@ export class Dict implements HasFuncData {
 	 */
 	public find(dict: binaryen.ExpressionRef /* (ref $Dict) */, key: binaryen.ExpressionRef /* i64 */): binaryen.ExpressionRef /* i32 (ref null $Property) */ {
 		return this.vm.wasm.call('Dict.find', [dict, key], binaryen.createType([binaryen.Type.i32, this.vm.reftypeNull.Property]));
+	}
+
+	/**
+	 * Does the Dict contain a value at the given key?
+	 */
+	public hasKey(dict: binaryen.ExpressionRef /* (ref $Dict) */, key: binaryen.ExpressionRef /* i64 */): binaryen.ExpressionRef /* i32 */ {
+		return this.vm.wasm.call('Dict.has-key', [dict, key], binaryen.Type.i32);
 	}
 
 	/**

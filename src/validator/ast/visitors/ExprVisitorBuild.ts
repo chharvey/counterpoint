@@ -6,6 +6,7 @@ import {
 import {assert_instanceof} from '../../../lib/index.ts';
 import {
 	TYPE,
+	CORE_FUNC_NAMES,
 } from '../../../typer/index.ts';
 import {
 	CoreLibName,
@@ -237,6 +238,18 @@ export class ExprVisitorBuild extends EXPR.ExprVisitor<OP.Value> {
 					this.visit(expr.exprargsPosit[0]).asTac(expr.builder),
 				);
 			}
+		}
+
+		if ((CORE_FUNC_NAMES as readonly string[]).includes(expr.base.source)) {
+			return new OP.Call(
+				new OP.Get(
+					OP.VarScope.GLOBAL,
+					// @ts-expect-error --- SymbolSchemaFunc won’t be used
+					expr.validator.getSymbolBySource(expr.base.source),
+				),
+				expr.exprargsPosit.map((arg) => this.visit(arg).asTac(expr.builder)),
+				expr.type,
+			);
 		}
 
 		const symbol: SymbolSchema | undefined = expr.base instanceof EXPR.Variable ? expr.validator.getSymbol(expr.base.id) : undefined;

@@ -1,6 +1,4 @@
-import {NULL} from './index.ts';
 import type {Value} from './Value.ts';
-import type {Null} from './Null.ts';
 import {Collection} from './Collection.ts';
 
 
@@ -62,8 +60,8 @@ export abstract class CollectionIndexed<T extends Value = Value> extends Collect
 	}
 
 	/** @final */
-	public get(index: bigint): T | Null {
-		return this.has(index) ? this.#items.at(Number(index))! : NULL;
+	protected do_get(index: bigint): T | undefined {
+		return this.has(index) ? this.#items.at(Number(index))! : undefined;
 	}
 
 	public set(index: bigint, value: T): void {
