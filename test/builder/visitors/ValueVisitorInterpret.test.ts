@@ -14,6 +14,7 @@ import {
 	OP,
 } from '../../../src/index.ts';
 import {
+	FUNC_CALLS,
 	extract_lines,
 	repeat,
 	assert_equal_values,
@@ -379,41 +380,55 @@ test.suite('ValueVisitorInterpret#visit', () => {
 			val mut set_unfixed:  Set .<     int | float | str> = set_fixed;
 			val mut map_unfixed:  Map .<str, int | float | str> = map_fixed;
 
-			list_fixed.[0];      % value \`1\`
-			list_fixed.[1];      % value \`2.0\`
-			list_fixed.[+2];     % value \`"three"\`
-			dict_fixed.[@a];     % value \`1\`
-			dict_fixed.[@b];     % value \`2.0\`
-			dict_fixed.[@c];     % value \`"three"\`
+			list_fixed.[0];      % value \`Some(1)\`
+			list_fixed.[1];      % value \`Some(2.0)\`
+			list_fixed.[+2];     % value \`Some("three")\`
+			dict_fixed.[@a];     % value \`Some(1)\`
+			dict_fixed.[@b];     % value \`Some(2.0)\`
+			dict_fixed.[@c];     % value \`Some("three")\`
 			set_fixed.[1];       % value \`true\`
 			set_fixed.[2.0];     % value \`true\`
 			set_fixed.["three"]; % value \`true\`
-			map_fixed.["a"];     % value \`1\`
-			map_fixed.["b"];     % value \`2.0\`
-			map_fixed.["c"];     % value \`"three"\`
+			map_fixed.["a"];     % value \`Some(1)\`
+			map_fixed.["b"];     % value \`Some(2.0)\`
+			map_fixed.["c"];     % value \`Some("three")\`
 
-			list_unfixed.[0];      % value \`1\`
-			list_unfixed.[1];      % value \`2.0\`
-			list_unfixed.[+2];     % value \`"three"\`
-			dict_unfixed.[@a];     % value \`1\`
-			dict_unfixed.[@b];     % value \`2.0\`
-			dict_unfixed.[@c];     % value \`"three"\`
+			list_unfixed.[0];      % value \`Some(1)\`
+			list_unfixed.[1];      % value \`Some(2.0)\`
+			list_unfixed.[+2];     % value \`Some("three")\`
+			dict_unfixed.[@a];     % value \`Some(1)\`
+			dict_unfixed.[@b];     % value \`Some(2.0)\`
+			dict_unfixed.[@c];     % value \`Some("three")\`
 			set_unfixed.[1];       % value \`true\`
 			set_unfixed.[2.0];     % value \`true\`
 			set_unfixed.["three"]; % value \`true\`
-			map_unfixed.["a"];     % value \`1\`
-			map_unfixed.["b"];     % value \`2.0\`
-			map_unfixed.["c"];     % value \`"three"\`
+			map_unfixed.["a"];     % value \`Some(1)\`
+			map_unfixed.["b"];     % value \`Some(2.0)\`
+			map_unfixed.["c"];     % value \`Some("three")\`
 		}`), repeat([
-			...expected_items,
-			...expected_items,
+			...repeat(expected_items.map((exp) => new VALUE.Some(exp)), 2).flat(),
 			...repeat(VALUE.TRUE, 3),
-			...expected_items,
+			...expected_items.map((exp) => new VALUE.Some(exp)),
 		], 2).flat());
 	});
 
 
-	test.test.todo('Call', () => undefined);
+	test.suite('Call', () => {
+		test.test('built-in function calls.', () => {
+			assert_equal_values(interpret_extracted_drops(FUNC_CALLS).slice(0, 10), [
+				new VALUE.Some(new VALUE.Integer(1000n)),
+				new VALUE.None(TYPE.INT),
+				new VALUE.Some(new VALUE.Integer(1n)),
+				new VALUE.None(TYPE.INT),
+				VALUE.TRUE,
+				VALUE.FALSE,
+				VALUE.FALSE,
+				new VALUE.Some(new VALUE.Integer(1n)),
+				new VALUE.None(TYPE.INT),
+				new VALUE.None(TYPE.INT),
+			]);
+		});
+	});
 
 
 	test.suite('Unop', () => {

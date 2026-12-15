@@ -22,7 +22,7 @@ import {
 } from '../Value.ts';
 import type {NoValue} from '../NoValue.ts';
 import type {Const} from '../Const.ts';
-import type {Get} from '../Get.ts';
+import {Get} from '../Get.ts';
 import type {Template} from '../Template.ts';
 import type {CollectionLinearNew} from '../CollectionLinearNew.ts';
 import type {RecordNew} from '../RecordNew.ts';
@@ -328,9 +328,124 @@ export class ValueVisitorCodegen extends ValueVisitor<binaryen.ExpressionRef /* 
 
 	@memoizePerCode
 	public override visitCall(val: Call): binaryen.ExpressionRef /* (ref $Value) */ {
-		const {wasm, vm: {heaptype, reftype, Closure, Value: VmValue}} = this.cg;
+		const {wasm, vm: {heaptype, reftype, Vect, List, Dict, Map: VmMap, Closure, Value: VmValue}} = this.cg;
 
-		const args: (binaryen.ExpressionRef /* (ref null $Value) */)[] = val.args.map((arg) => arg ? this.visit(arg) : wasm.ref.null(heaptype.Value));
+		/**
+		 * Array of arguments, code-genned.
+		 * `(ref.null $Value)` means no argument was passed;
+		 * `(struct.new_default $Value)` means the argument was passed but it’s a “void expression”;
+		 * Assuming the AST is valid, we can assert no void expressions were passed in the function call.
+		 */
+		// eslint-disable-next-line @typescript-eslint/no-duplicate-type-constituents
+		const args: readonly (binaryen.ExpressionRef /* (ref $Value) */ | binaryen.ExpressionRef /* (ref null $Value) */)[] = val.args.map((arg) => arg ? this.visit(arg) : wasm.ref.null(heaptype.Value));
+
+		if (val.callable instanceof Get) {
+			switch (val.callable.targetName) {
+				case '\'List#get\'': {
+					const [collection, accessor]: readonly (binaryen.ExpressionRef /* (ref $Value) */)[] = args;
+					const list:  Local = this.cg.newLocal(VmValue.asList(collection));
+					const index: Local = this.cg.newLocal(this.wasm.i32.wrap_i64(Vect.asInt(VmValue.asPrimitive(accessor))));
+					return wasm.block(null, [
+						list.set(),
+						index.set(),
+						wasm.if(
+							List.hasIndex(list.get(), index.get()),
+							this.cg.codegenMaybe(List.get(list.get(), index.get())),
+							this.cg.codegenMaybe(),
+						),
+					], reftype.Maybe);
+				}
+				case '\'List#set\'': {
+					const [collection, accessor, value]: readonly (binaryen.ExpressionRef /* (ref $Value) */)[] = args;
+					return wasm.block(null, [
+						List.set(
+							VmValue.asList(collection),
+							this.wasm.i32.wrap_i64(Vect.asInt(VmValue.asPrimitive(accessor))),
+							value,
+						),
+						VmValue.VOID,
+					], reftype.Value);
+				}
+				case '\'Dict#get\'': {
+					const [collection, accessor]: readonly (binaryen.ExpressionRef /* (ref $Value) */)[] = args;
+					const dict: Local = this.cg.newLocal(VmValue.asDict(collection));
+					const key:  Local = this.cg.newLocal(Vect.asNat(VmValue.asPrimitive(accessor)));
+					return wasm.block(null, [
+						dict.set(),
+						key.set(),
+						wasm.if(
+							Dict.hasKey(dict.get(), key.get()),
+							this.cg.codegenMaybe(Dict.get(dict.get(), key.get())),
+							this.cg.codegenMaybe(),
+						),
+					], reftype.Maybe);
+				}
+				case '\'Dict#set\'': {
+					const [collection, accessor, value]: readonly (binaryen.ExpressionRef /* (ref $Value) */)[] = args;
+					return wasm.block(null, [
+						Dict.set(
+							VmValue.asDict(collection),
+							Vect.asNat(VmValue.asPrimitive(accessor)),
+							value,
+						),
+						VmValue.VOID,
+					], reftype.Value);
+				}
+				case '\'Set#has\'': {
+					const [collection, accessor]: readonly (binaryen.ExpressionRef /* (ref $Value) */)[] = args;
+					return VmValue.boolFromI32(VmMap.hasAnt(
+						VmValue.asMap(collection),
+						accessor,
+					));
+				}
+				case '\'Set#put\'': {
+					const [collection, value]: readonly (binaryen.ExpressionRef /* (ref $Value) */)[] = args;
+					return this.wasm.block(null, [
+						VmMap.set(
+							VmValue.asMap(collection),
+							value,
+							VmValue.NULL,
+						),
+						VmValue.VOID,
+					], reftype.Value);
+				}
+				case '\'Set#delete\'': {
+					const [collection, value]: readonly (binaryen.ExpressionRef /* (ref $Value) */)[] = args;
+					return this.wasm.block(null, [
+						this.wasm.drop(VmMap.delete(
+							VmValue.asMap(collection),
+							value,
+						)),
+						VmValue.VOID,
+					], reftype.Value);
+				}
+				case '\'Map#get\'': {
+					const [collection, accessor]: readonly (binaryen.ExpressionRef /* (ref $Value) */)[] = args;
+					const map: Local = this.cg.newLocal(VmValue.asMap(collection));
+					const ant: Local = this.cg.newLocal(accessor);
+					return wasm.block(null, [
+						map.set(),
+						ant.set(),
+						wasm.if(
+							VmMap.hasAnt(map.get(), ant.get()),
+							this.cg.codegenMaybe(VmMap.get(map.get(), ant.get())),
+							this.cg.codegenMaybe(),
+						),
+					], reftype.Maybe);
+				}
+				case '\'Map#set\'': {
+					const [collection, accessor, value]: readonly (binaryen.ExpressionRef /* (ref $Value) */)[] = args;
+					return this.wasm.block(null, [
+						VmMap.set(
+							VmValue.asMap(collection),
+							accessor,
+							value,
+						),
+						VmValue.VOID,
+					], reftype.Value);
+				}
+			}
+		}
 
 		const result: Local = this.cg.newLocal(Closure.call(
 			VmValue.asClosure(this.visit(val.callable)),

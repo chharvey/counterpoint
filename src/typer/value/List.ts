@@ -6,6 +6,11 @@ import {
 	memoizeBinOp,
 } from '../utils-private.ts';
 import {
+	type Maybe,
+	None,
+	Some,
+} from './index.ts';
+import {
 	identical,
 	type Value,
 } from './Value.ts';
@@ -36,5 +41,9 @@ export class List<T extends Value = Value> extends CollectionIndexed<T> {
 	 */
 	public override toType(): TYPE.List {
 		return new TYPE.List(TYPE.Union.all(...this.items.map<TYPE.Type>((it) => it.toType())));
+	}
+
+	public get(index: bigint): Maybe {
+		return this.has(index) ? new Some(super.do_get(index)!) : new None(this.toType());
 	}
 }

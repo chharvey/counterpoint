@@ -1,3 +1,7 @@
+import {
+	type AST,
+	VoidErrorOutOfBounds,
+} from '../../index.ts';
 import {TYPE} from '../index.ts';
 import {
 	language_values_identical,
@@ -47,6 +51,14 @@ class ValueTuple<T extends Value = Value> extends CollectionIndexed<T> {
 	 */
 	public override toType(): TYPE.Tuple {
 		return TYPE.Tuple.fromTypes(this.items.map<TYPE.Type>((it) => it.toType()));
+	}
+
+	public get(index: bigint): T {
+		if (this.has(index)) {
+			return super.do_get(index)!;
+		} else {
+			throw new VoidErrorOutOfBounds('index', this, index, {} as AST.Index);
+		}
 	}
 }
 export {ValueTuple as Tuple};

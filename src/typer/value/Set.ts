@@ -70,7 +70,7 @@ class ValueSet<T extends Value = Value> extends Collection {
 		return new TYPE.Set(TYPE.Union.all(...this.#elements.keys().map<TYPE.Type>((el) => el.toType())));
 	}
 
-	public get(el: Value): ValueBoolean {
+	public has(el: Value): ValueBoolean {
 		return xjs.Set.has<Value>(this.#elements, el, language_values_identical) ? TRUE : FALSE;
 	}
 

@@ -6,6 +6,11 @@ import {
 	memoizeBinOp,
 } from '../utils-private.ts';
 import {
+	type Maybe,
+	None,
+	Some,
+} from './index.ts';
+import {
 	identical,
 	type Value,
 } from './Value.ts';
@@ -36,5 +41,9 @@ export class Dict<T extends Value = Value> extends CollectionKeyed<T> {
 	 */
 	public override toType(): TYPE.Dict {
 		return new TYPE.Dict(TYPE.Union.all(...this.properties.values().map<TYPE.Type>((val) => val.toType())));
+	}
+
+	public get(key: bigint): Maybe {
+		return this.has(key) ? new Some(super.do_get(key)!) : new None(this.toType());
 	}
 }

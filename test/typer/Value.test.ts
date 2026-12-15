@@ -466,16 +466,16 @@ test.suite('Value', () => {
 			});
 		});
 
-		test.suite('#get', () => {
+		test.suite('#has', () => {
 			test.test('compares by identity, not equality', () => {
 				const tuples = new VALUE.Set(new Set([new VALUE.Tuple()]));
-				assert.strictEqual(tuples.get(new VALUE.Tuple()), VALUE.TRUE, 'returns true when testing identical value types.');
+				assert.strictEqual(tuples.has(new VALUE.Tuple()), VALUE.TRUE, 'returns true when testing identical value types.');
 
 				const lists = new VALUE.Set(new Set([new VALUE.List()]));
-				assert.strictEqual(lists.get(new VALUE.List()), VALUE.FALSE, 'returns false when testing non-identical, even if equal, reference types.');
+				assert.strictEqual(lists.has(new VALUE.List()), VALUE.FALSE, 'returns false when testing non-identical, even if equal, reference types.');
 
 				const floats = new VALUE.Set(new Set([new VALUE.Float()]));
-				assert.strictEqual(floats.get(new VALUE.Float(-0.0)), VALUE.FALSE, 'returns false when testing non-identical, even if equal, value types (floating zeros are the only case of this).');
+				assert.strictEqual(floats.has(new VALUE.Float(-0.0)), VALUE.FALSE, 'returns false when testing non-identical, even if equal, value types (floating zeros are the only case of this).');
 			});
 		});
 	});

@@ -1,3 +1,7 @@
+import {
+	type AST,
+	VoidErrorOutOfBounds,
+} from '../../index.ts';
 import {TYPE} from '../index.ts';
 import {
 	language_values_identical,
@@ -47,6 +51,14 @@ class ValueRecord<T extends Value = Value> extends CollectionKeyed<T> {
 	 */
 	public override toType(): TYPE.Record {
 		return TYPE.Record.fromTypes(new Map(this.properties.entries().map<[bigint, TYPE.Type]>(([key, val]) => [key, val.toType()])));
+	}
+
+	public get(key: bigint): T {
+		if (this.has(key)) {
+			return super.do_get(key)!;
+		} else {
+			throw new VoidErrorOutOfBounds('key', this, key, {} as AST.Key);
+		}
 	}
 }
 export {ValueRecord as Record};
