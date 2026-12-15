@@ -391,6 +391,21 @@ export default grammar({
 
 		_properties_type: $ => seq(OPT_COM, repCom1(call($, 'entry_type', 'named', ['', 'optional'])), OPT_COM),
 
+		...parameterize('parameter_generic', ({optional: opt}) => $ => seq(
+			choice('_', field('identifier_0', $.identifier)),
+			...iff(opt, field('opt_0', '?')),
+			optional(seq(choice('narrows', 'widens'), field('type_0', $._type))),
+			...iff(opt, seq('=', field('type_1', $._type))),
+		), 'optional'),
+
+		_parameters_generic: $ => {
+			const LIST_GEN_OPT: SeqRule = repCom1(call($, 'parameter_generic', 'optional'));
+			return choice(
+				seq(OPT_COM, repCom1($.parameter_generic), optional(seq(',', LIST_GEN_OPT)), OPT_COM),
+				seq(OPT_COM,                                                 LIST_GEN_OPT,   OPT_COM),
+			);
+		},
+
 		_parameters_type: $ => {
 			const LIST_ENT_OPT: SeqRule = repCom1(call($, 'entry_type', 'optional'));
 			const LIST_ENT_NAM: SeqRule = repCom1(call($, 'entry_type', 'named', ['', 'optional']));
@@ -436,7 +451,13 @@ export default grammar({
 		type_intersection: $ => prec.left(2, seq($._type, '&', $._type)),
 		type_union:        $ => prec.left(1, seq($._type, '|', $._type)),
 
-		type_function: $ => seq('\\', '(', optional($._parameters_type), ')', '=>', choice('void', field('type_0', $._type))),
+		type_function: $ => seq(
+			'\\',
+			optional(seq('[', $._parameters_generic, ']')),
+			'(', optional($._parameters_type), ')',
+			'=>',
+			choice('void', field('type_0', $._type)),
+		),
 
 		_type: $ => choice(
 			$._type_unit,
@@ -551,7 +572,9 @@ export default grammar({
 		), 'break', 'return'),
 
 		expression_function: $ => seq(
-			'\\', '(', optional($._parameters_function), ')',
+			'\\',
+			optional(seq('[', $._parameters_generic, ']')),
+			'(', optional($._parameters_function), ')',
 			optional(call($, '_capture_clause')),
 			':', choice('void', field('type_0', $._type)),
 			choice(
@@ -652,6 +675,7 @@ export default grammar({
 
 		declaration_function: $ => seq(
 			'func', choice('_', field('identifier_0', $.identifier)),
+			optional(seq('[', $._parameters_generic, ']')),
 			'(', optional($._parameters_function), ')',
 			optional(call($, '_capture_clause', 'ref')),
 			':', choice('void', field('type_0', $._type)),
@@ -682,6 +706,7 @@ export default grammar({
 		// familyNameAll('entry_type', ['named', 'optional']).map((rulename) => $[rulename]),
 		[$.word, $.primitive_literal],
 		[$.word, $._type_unit],
+		[$._parameters_generic],
 		[$._parameters_type],
 		[$._parameters_function],
 	],

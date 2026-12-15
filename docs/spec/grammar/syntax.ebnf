@@ -97,6 +97,14 @@ ItemsType ::=
 PropertiesType
 	::= ","? EntryType<+Named><∓Optional># ","?;
 
+ParameterGeneric<Optional>
+	::= ("_" | IDENTIFIER) <Optional+>"?" (("narrows" | "widens") Type)? <Optional+>("=" Type);
+
+ParametersGeneric ::=
+	| ","? ParameterGeneric<-Optional># ("," ParameterGeneric<+Optional>#)? ","?
+	| ","?                                   ParameterGeneric<+Optional>#   ","?
+;
+
 ParametersType ::=
 	| ","? EntryType<-Named><-Optional># ("," EntryType<-Named><+Optional>#)? ("," EntryType<+Named><∓Optional>#)? ","?
 	| ","?                                    EntryType<-Named><+Optional>#   ("," EntryType<+Named><∓Optional>#)? ","?
@@ -140,7 +148,7 @@ TypeIntersection ::= (TypeIntersection "&")? TypeUnaryKeyword;
 TypeUnion        ::= (TypeUnion        "|")? TypeIntersection;
 
 TypeFunction
-	::= "\" "(" ParametersType? ")" "=>" ("void" | Type);
+	::= "\" ("[" ParametersGeneric "]")? "(" ParametersType? ")" "=>" ("void" | Type);
 
 Type ::=
 	| TypeUnion
@@ -248,7 +256,7 @@ ExpressionSwitch<Break, Return>
 	::= "switch" Expression<+Block><?Break><?Return> CaseSwitch<?Break><?Return>* "default" Expression<+Block><?Break><?Return>;
 
 ExpressionFunction
-	::= "\" "(" ParametersFunction? ")" CaptureClause<-Ref>? ":" ("void" | Type) (Block<-Break><+Return> | "=>" Expression<+Block><-Break><+Return>);
+	::= "\" ("[" ParametersGeneric "]")? "(" ParametersFunction? ")" CaptureClause<-Ref>? ":" ("void" | Type) (Block<-Break><+Return> | "=>" Expression<+Block><-Break><+Return>);
 
 Expression<Block, Break, Return> ::=
 	| ExpressionDisjunctive<?Block><?Break><?Return>
@@ -328,7 +336,7 @@ DeclarationVariable<Break, Return> ::=
 ;
 
 DeclarationFunction
-	::= "func" ("_" | IDENTIFIER) "(" ParametersFunction? ")" CaptureClause<+Ref>? ":" ("void" | Type) (Block<-Break><+Return> | "=>" Expression<+Block><-Break><+Return> ";")
+	::= "func" ("_" | IDENTIFIER) ("[" ParametersGeneric "]")? "(" ParametersFunction? ")" CaptureClause<+Ref>? ":" ("void" | Type) (Block<-Break><+Return> | "=>" Expression<+Block><-Break><+Return> ";")
 
 Declaration<Break, Return> ::=
 	| DeclarationType
