@@ -10,12 +10,10 @@
 		"module":                          "esnext", // BUG: https://github.com/microsoft/TypeScript/issues/63330
 		"rewriteRelativeImportExtensions": true,
 		"resolveJsonModule":               true,
-		"rootDir":                         "./src/",
 		"types":                           ["node"],
 
 		// Emit
 		"noEmitOnError": true,
-		"outDir":        "./dist/",
 
 		// Interop Constraints
 		"allowSyntheticDefaultImports": true,
@@ -24,5 +22,4 @@
 		// Completeness
 		"skipLibCheck": true,
 	},
-	"include": ["./src/"],
 }

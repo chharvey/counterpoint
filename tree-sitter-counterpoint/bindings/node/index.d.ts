@@ -25,4 +25,4 @@ type Language = {
 };
 
 declare const language: Language;
-export = language;
+export default language;

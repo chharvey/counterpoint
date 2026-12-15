@@ -1308,25 +1308,25 @@ test.suite('ExprVisitorBuild#visit', () => {
 					(LOCAL.SET sett (SET.NEW (INT.CONST 1000) (INT.CONST 2000) (INT.CONST 3000)))
 					(LOCAL.DECL <Map> map)
 					(LOCAL.SET map (MAP.NEW (STR.CONST "a")->(INT.CONST 1) (STR.CONST "b")->(INT.CONST 2) (STR.CONST "c")->(INT.CONST 3)))
-					(DROP (LIST.GET (LOCAL.GET list) (INT.CONST 0)))
-					(DROP (LIST.GET (LOCAL.GET list) (INT.CONST 3)))
-					(DROP (DICT.GET (LOCAL.GET dict) (SYM.CONST @a)))
-					(DROP (DICT.GET (LOCAL.GET dict) (SYM.CONST @d)))
-					(DROP (SET.GET (LOCAL.GET sett) (INT.CONST 3000)))
-					(DROP (SET.GET (LOCAL.GET sett) (INT.CONST 4000)))
-					(DROP (SET.GET (LOCAL.GET sett) (FLOAT.CONST 4.44)))
-					(DROP (MAP.GET (LOCAL.GET map) (STR.CONST "a")))
-					(DROP (MAP.GET (LOCAL.GET map) (STR.CONST "d")))
-					(DROP (MAP.GET (LOCAL.GET map) (SYM.CONST @a)))
-					(LIST.SET (LOCAL.GET list) (INT.CONST 0) (INT.CONST 4000))
-					(LIST.SET (LOCAL.GET list) (INT.CONST 3) (INT.CONST 5000))
-					(DICT.SET (LOCAL.GET dict) (SYM.CONST @a) (INT.CONST 4))
-					(DICT.SET (LOCAL.GET dict) (SYM.CONST @d) (INT.CONST 5))
-					(SET.SET (LOCAL.GET sett) (INT.CONST 4000) (BOOL.CONST true))
-					(SET.SET (LOCAL.GET sett) (INT.CONST 1000) (BOOL.CONST false))
-					(SET.SET (LOCAL.GET sett) (FLOAT.CONST 4.44) (BOOL.CONST false))
-					(MAP.SET (LOCAL.GET map) (STR.CONST "a") (INT.CONST 4))
-					(MAP.SET (LOCAL.GET map) (STR.CONST "d") (INT.CONST 5))
+					(DROP (CALL (GLOBAL.GET 'List#get') (LOCAL.GET list) (INT.CONST 0)))
+					(DROP (CALL (GLOBAL.GET 'List#get') (LOCAL.GET list) (INT.CONST 3)))
+					(DROP (CALL (GLOBAL.GET 'Dict#get') (LOCAL.GET dict) (SYM.CONST @a)))
+					(DROP (CALL (GLOBAL.GET 'Dict#get') (LOCAL.GET dict) (SYM.CONST @d)))
+					(DROP (CALL (GLOBAL.GET 'Set#has') (LOCAL.GET sett) (INT.CONST 3000)))
+					(DROP (CALL (GLOBAL.GET 'Set#has') (LOCAL.GET sett) (INT.CONST 4000)))
+					(DROP (CALL (GLOBAL.GET 'Set#has') (LOCAL.GET sett) (FLOAT.CONST 4.44)))
+					(DROP (CALL (GLOBAL.GET 'Map#get') (LOCAL.GET map) (STR.CONST "a")))
+					(DROP (CALL (GLOBAL.GET 'Map#get') (LOCAL.GET map) (STR.CONST "d")))
+					(DROP (CALL (GLOBAL.GET 'Map#get') (LOCAL.GET map) (SYM.CONST @a)))
+					(DROP (CALL (GLOBAL.GET 'List#set') (LOCAL.GET list) (INT.CONST 0) (INT.CONST 4000)))
+					(DROP (CALL (GLOBAL.GET 'List#set') (LOCAL.GET list) (INT.CONST 3) (INT.CONST 5000)))
+					(DROP (CALL (GLOBAL.GET 'Dict#set') (LOCAL.GET dict) (SYM.CONST @a) (INT.CONST 4)))
+					(DROP (CALL (GLOBAL.GET 'Dict#set') (LOCAL.GET dict) (SYM.CONST @d) (INT.CONST 5)))
+					(DROP (CALL (GLOBAL.GET 'Set#put') (LOCAL.GET sett) (INT.CONST 4000)))
+					(DROP (CALL (GLOBAL.GET 'Set#delete') (LOCAL.GET sett) (INT.CONST 1000)))
+					(DROP (CALL (GLOBAL.GET 'Set#delete') (LOCAL.GET sett) (FLOAT.CONST 4.44)))
+					(DROP (CALL (GLOBAL.GET 'Map#set') (LOCAL.GET map) (STR.CONST "a") (INT.CONST 4)))
+					(DROP (CALL (GLOBAL.GET 'Map#set') (LOCAL.GET map) (STR.CONST "d") (INT.CONST 5)))
 					(DROP (LOCAL.GET list))
 					(DROP (LOCAL.GET dict))
 					(DROP (LOCAL.GET sett))
@@ -1339,15 +1339,24 @@ test.suite('ExprVisitorBuild#visit', () => {
 			assert.strictEqual(setupScript(`{
 				func inc(x: int): int => x + 1;
 				inc(42);
+				func empty(): void { return; }
+				empty();
 			}`, {codegen: false}).builder.print(), xjs.String.dedent`
 				"block-0":
 					(GLOBAL.DECL <Function> $0)
+					(GLOBAL.DECL <Function> $1)
 					(GLOBAL.SET $0 (FUNC.NEW inc (PARAMETERS x) {${xjs.String.dedent`
 						"block-0":
 							(RETURN (INT.ADD (PARAM.GET x) (INT.CONST 1)) nil)
 							(ENDPROGRAM)
 					`}}))
 					(DROP (CALL (GLOBAL.GET $0) (INT.CONST 42)))
+					(GLOBAL.SET $1 (FUNC.NEW empty {${xjs.String.dedent`
+						"block-0":
+							(RETURN (VOID) nil)
+							(ENDPROGRAM)
+					`}}))
+					(DROP (CALL (GLOBAL.GET $1)))
 					(ENDPROGRAM)
 			`.trim());
 		});

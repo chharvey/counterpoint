@@ -47,8 +47,8 @@ export class Block extends AstNode {
 		const v = new Validator(this.config, is_func_block ? undefined : this.parent?.validator);
 		if (is_func_block) {
 			this.parent!.validator.getAllSymbols().forEach((symb) => {
-				// add all implicitly-captured symbols to the function block
-				symb.persists && v.addSymbol(symb);
+				// add all implicitly-captured symbols to the function block if it wasn’t already initialized with them
+				symb.persists && !v.hasSymbol(symb.id) && v.addSymbol(symb);
 			});
 		}
 		return v;

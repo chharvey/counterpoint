@@ -139,8 +139,7 @@
 
 
 
-;; NOTE: will be called by the CPL `Dict` class’s methods.
-(func $Dict.has-key (param $dict (ref $Dict)) (param $key i64) (result i32)
+(func $Dict.has-key (export "Dict#hasKey") (param $dict (ref $Dict)) (param $key i64) (result i32)
 	;; property at the specified key.
 	(local $prop (ref null $Property))
 	(drop (local.set $prop (call $Dict.find (local.get $dict) (local.get $key))))

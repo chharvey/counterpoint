@@ -239,6 +239,76 @@ Codegen((CALL `callable`)) := (block (result (ref $Value))
 		(else (return (local.get $v-returned) (local.get $v-panicked)))
 	)
 );
+Codegen((CALL `callable ::= 'List#get'` `args`)) := (block (result (ref $Maybe))
+	(local.set $list  (call $Value.as-list `Codegen(args.0)`))
+	(local.set $index (i32.wrap_i64 (call $Vect.as-int (call $Value.as-primitive `Codegen(args.1)`))))
+	(if (result (ref $Maybe))
+		(call $List.has-index (local.get $list) (local.get $index))
+		`Codegen((MAYBE.NEW (call $List.get (local.get $list) (local.get $index))))`
+		`Codegen((MAYBE.NEW))`
+	)
+);
+Codegen((CALL `callable ::= 'List#set'` `args`)) := (block (result (ref $Value))
+	(call $List.set
+		(call $Value.as-list `Codegen(args.0)`)
+		(i32.wrap_i64 (call $Vect.as-int (call $Value.as-primitive `Codegen(args.1)`)))
+		`Codegen(args.2)`
+	)
+	(global.get $Value.VOID)
+);
+Codegen((CALL `callable ::= 'Dict#get'` `args`)) := (block (result (ref $Maybe))
+	(local.set $dict  (call $Value.as-dict `Codegen(args.0)`))
+	(local.set $key   (call $Vect.as-nat (call $Value.as-primitive `Codegen(args.1)`)))
+	(if (result (ref $Maybe))
+		(call $Dict.has-key (local.get $dict) (local.get $key))
+		`Codegen((MAYBE.NEW (call $Dict.get (local.get $dict) (local.get $key))))`
+		`Codegen((MAYBE.NEW))`
+	)
+);
+Codegen((CALL `callable ::= 'Dict#set'` `args`)) := (block (result (ref $Value))
+	(call $Dict.set
+		(call $Value.as-dict `Codegen(args.0)`)
+		(call $Vect.as-nat (call $Value.as-primitive `Codegen(args.1)`))
+		`Codegen(args.2)`
+	)
+	(global.get $Value.VOID)
+);
+Codegen((CALL `callable ::= 'Set#has'` `args`)) := (call $Value.bool-from-i32 (call $Map.has-ant
+	(call $Value.as-map `Codegen(args.0)`)
+	`Codegen(args.1)`
+));
+Codegen((CALL `callable ::= 'Set#put'` `args`)) := (block (result (ref $Value))
+	(call $Map.set
+		(call $Value.as-map `Codegen(args.0)`)
+		`Codegen(args.1)`
+		(global.get $Value.NULL)
+	)
+	(global.get $Value.VOID)
+);
+Codegen((CALL `callable ::= 'Set#delete'` `args`)) := (block (result (ref $Value))
+	(drop (call $Map.delete
+		(call $Value.as-map `Codegen(args.0)`)
+		`Codegen(args.1)`
+	))
+	(global.get $Value.VOID)
+);
+Codegen((CALL `callable ::= 'Map#get'` `args`)) := (block (result (ref $Maybe))
+	(local.set $map (call $Value.as-map `Codegen(args.0)`))
+	(local.set $ant `Codegen(args.1)`)
+	(if (result (ref $Maybe))
+		(call $Map.has-ant (local.get $map) (local.get $ant))
+		`Codegen((MAYBE.NEW (call $Map.get (local.get $map) (local.get $ant))))`
+		`Codegen((MAYBE.NEW))`
+	)
+);
+Codegen((CALL `callable ::= 'Map#set'` `args`)) := (block (result (ref $Value))
+	(call $Map.set
+		(call $Value.as-map `Codegen(args.0)`)
+		`Codegen(args.1)`
+		`Codegen(args.2)`
+	)
+	(global.get $Value.VOID)
+);
 Codegen((CALL `callable` `args`)) := (block (result (ref $Value))
 	(local.set $v-returned (local.set $v-panicked (call $Closure.call
 		(call $Value.as-closure `Codegen(callable)`)

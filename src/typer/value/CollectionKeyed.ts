@@ -1,7 +1,5 @@
 import {Validator} from '../../index.ts';
-import {NULL} from './index.ts';
 import type {Value} from './Value.ts';
-import type {Null} from './Null.ts';
 import {Collection} from './Collection.ts';
 
 
@@ -63,8 +61,8 @@ export abstract class CollectionKeyed<T extends Value = Value> extends Collectio
 	}
 
 	/** @final */
-	public get(key: bigint): T | Null {
-		return this.has(key) ? this.#properties.get(key)! : NULL;
+	protected do_get(key: bigint): T | undefined {
+		return this.has(key) ? this.#properties.get(key)! : undefined;
 	}
 
 	public set(key: bigint, value: T): void {

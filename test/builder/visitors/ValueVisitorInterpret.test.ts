@@ -14,6 +14,7 @@ import {
 	OP,
 } from '../../../src/index.ts';
 import {
+	FUNC_CALLS,
 	extract_lines,
 	repeat,
 	assert_equal_values,
@@ -33,10 +34,14 @@ test.suite('ValueVisitorInterpret#visit', () => {
 	const VALUE_FLOAT_N0 = new VALUE.Float(-0.0);
 
 
-	test.test('NoValue always throws.', () => {
+	test.suite('NoValue', () => {
 		const VISITOR = new OP.ValueVisitorInterpret(new Interpreter());
-		assert.throws(() => VISITOR.visit(new OP.NoValue()), /Trap/);
-		assert.throws(() => VISITOR.visit(new OP.NoValue(true)), /Expression of type `void` is not a value/);
+		test.test('TRAP throws.', () => {
+			assert.throws(() => VISITOR.visit(new OP.NoValue()), /Trap/);
+		});
+		test.test('VOID returns native null.', () => {
+			assert.strictEqual(VISITOR.visit(new OP.NoValue(true)), null);
+		});
 	});
 
 
@@ -53,7 +58,7 @@ test.suite('ValueVisitorInterpret#visit', () => {
 			new VALUE.Natural(42n),
 			new VALUE.Float(4.2),
 			new VALUE.String('hello'),
-		], (val) => assert.ok(VISITOR.visit(new OP.Const(val)).identical(val)));
+		], (val) => assert.ok(VISITOR.visit(new OP.Const(val))!.identical(val)));
 	});
 
 
@@ -306,9 +311,9 @@ test.suite('ValueVisitorInterpret#visit', () => {
 		const code_visitor = new OP.OpcodeVisitorInterpret(interp);
 		builder.instructions.forEach((instr) => code_visitor.visit(instr));
 
-		return assert_equal_values(new Map<VALUE.Value, VALUE.Boolean>([
-			[VISITOR.visit(new OP.TupleHas(tuple, 1n)), VALUE.TRUE],
-			[VISITOR.visit(new OP.TupleHas(tuple, 2n)), VALUE.FALSE],
+		return assert_equal_values(new Map<VALUE.Boolean, VALUE.Boolean>([
+			[VISITOR.visit(new OP.TupleHas(tuple, 1n)) as VALUE.Boolean, VALUE.TRUE],
+			[VISITOR.visit(new OP.TupleHas(tuple, 2n)) as VALUE.Boolean, VALUE.FALSE],
 		]));
 	});
 
@@ -323,9 +328,9 @@ test.suite('ValueVisitorInterpret#visit', () => {
 		const code_visitor = new OP.OpcodeVisitorInterpret(interp);
 		builder.instructions.forEach((instr) => code_visitor.visit(instr));
 
-		return assert_equal_values(new Map<VALUE.Value, VALUE.Boolean>([
-			[VISITOR.visit(new OP.RecordHas(record, Validator.keyId('a'))), VALUE.TRUE],
-			[VISITOR.visit(new OP.RecordHas(record, Validator.keyId('b'))), VALUE.FALSE],
+		return assert_equal_values(new Map<VALUE.Boolean, VALUE.Boolean>([
+			[VISITOR.visit(new OP.RecordHas(record, Validator.keyId('a'))) as VALUE.Boolean, VALUE.TRUE],
+			[VISITOR.visit(new OP.RecordHas(record, Validator.keyId('b'))) as VALUE.Boolean, VALUE.FALSE],
 		]));
 	});
 
@@ -375,41 +380,55 @@ test.suite('ValueVisitorInterpret#visit', () => {
 			val mut set_unfixed:  Set [     int | float | str] = set_fixed;
 			val mut map_unfixed:  Map [str, int | float | str] = map_fixed;
 
-			'List#get'[int | float | str](list_fixed, 0);      % value \`1\`
-			'List#get'[int | float | str](list_fixed, 1);      % value \`2.0\`
-			'List#get'[int | float | str](list_fixed,  2);     % value \`"three"\` % FIXME: allow nat-type argument
-			'Dict#get'[int | float | str](dict_fixed, @a);     % value \`1\`
-			'Dict#get'[int | float | str](dict_fixed, @b);     % value \`2.0\`
-			'Dict#get'[int | float | str](dict_fixed, @c);     % value \`"three"\`
+			'List#get'[int | float | str](list_fixed, 0);      % value \`Some(1)\`
+			'List#get'[int | float | str](list_fixed, 1);      % value \`Some(2.0)\`
+			'List#get'[int | float | str](list_fixed,  2);     % value \`Some("three")\` % FIXME: allow nat-type argument
+			'Dict#get'[int | float | str](dict_fixed, @a);     % value \`Some(1)\`
+			'Dict#get'[int | float | str](dict_fixed, @b);     % value \`Some(2.0)\`
+			'Dict#get'[int | float | str](dict_fixed, @c);     % value \`Some("three")\`
 			'Set#has'[int | float | str](set_fixed, 1);        % value \`true\`
 			'Set#has'[int | float | str](set_fixed, 2.0);      % value \`true\`
 			'Set#has'[int | float | str](set_fixed, "three");  % value \`true\`
-			'Map#get'[str, int | float | str](map_fixed, "a"); % value \`1\`
-			'Map#get'[str, int | float | str](map_fixed, "b"); % value \`2.0\`
-			'Map#get'[str, int | float | str](map_fixed, "c"); % value \`"three"\`
+			'Map#get'[str, int | float | str](map_fixed, "a"); % value \`Some(1)\`
+			'Map#get'[str, int | float | str](map_fixed, "b"); % value \`Some(2.0)\`
+			'Map#get'[str, int | float | str](map_fixed, "c"); % value \`Some("three")\`
 
-			'List#get'[int | float | str](list_unfixed, 0);      % value \`1\`
-			'List#get'[int | float | str](list_unfixed, 1);      % value \`2.0\`
-			'List#get'[int | float | str](list_unfixed,  2);     % value \`"three"\` % FIXME: allow nat-type argument
-			'Dict#get'[int | float | str](dict_unfixed, @a);     % value \`1\`
-			'Dict#get'[int | float | str](dict_unfixed, @b);     % value \`2.0\`
-			'Dict#get'[int | float | str](dict_unfixed, @c);     % value \`"three"\`
+			'List#get'[int | float | str](list_unfixed, 0);      % value \`Some(1)\`
+			'List#get'[int | float | str](list_unfixed, 1);      % value \`Some(2.0)\`
+			'List#get'[int | float | str](list_unfixed,  2);     % value \`Some("three")\` % FIXME: allow nat-type argument
+			'Dict#get'[int | float | str](dict_unfixed, @a);     % value \`Some(1)\`
+			'Dict#get'[int | float | str](dict_unfixed, @b);     % value \`Some(2.0)\`
+			'Dict#get'[int | float | str](dict_unfixed, @c);     % value \`Some("three")\`
 			'Set#has'[int | float | str](set_unfixed, 1);        % value \`true\`
 			'Set#has'[int | float | str](set_unfixed, 2.0);      % value \`true\`
 			'Set#has'[int | float | str](set_unfixed, "three");  % value \`true\`
-			'Map#get'[str, int | float | str](map_unfixed, "a"); % value \`1\`
-			'Map#get'[str, int | float | str](map_unfixed, "b"); % value \`2.0\`
-			'Map#get'[str, int | float | str](map_unfixed, "c"); % value \`"three"\`
+			'Map#get'[str, int | float | str](map_unfixed, "a"); % value \`Some(1)\`
+			'Map#get'[str, int | float | str](map_unfixed, "b"); % value \`Some(2.0)\`
+			'Map#get'[str, int | float | str](map_unfixed, "c"); % value \`Some("three")\`
 		}`), repeat([
-			...expected_items,
-			...expected_items,
+			...repeat(expected_items.map((exp) => new VALUE.Some(exp)), 2).flat(),
 			...repeat(VALUE.TRUE, 3),
-			...expected_items,
+			...expected_items.map((exp) => new VALUE.Some(exp)),
 		], 2).flat());
 	});
 
 
-	test.test.todo('Call', () => undefined);
+	test.suite('Call', () => {
+		test.test('built-in function calls.', () => {
+			assert_equal_values(interpret_extracted_drops(FUNC_CALLS).slice(0, 10), [
+				new VALUE.Some(new VALUE.Integer(1000n)),
+				new VALUE.None(TYPE.INT),
+				new VALUE.Some(new VALUE.Integer(1n)),
+				new VALUE.None(TYPE.INT),
+				VALUE.TRUE,
+				VALUE.FALSE,
+				VALUE.FALSE,
+				new VALUE.Some(new VALUE.Integer(1n)),
+				new VALUE.None(TYPE.INT),
+				new VALUE.None(TYPE.INT),
+			]);
+		});
+	});
 
 
 	test.suite('Unop', () => {

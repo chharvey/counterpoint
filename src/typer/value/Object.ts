@@ -1,4 +1,4 @@
-import {equal_nullish_values} from '../../lib/index.ts';
+import {compare_nullish_values} from '../../lib/index.ts';
 import {TYPE} from '../index.ts';
 import {
 	strictEqual,
@@ -44,7 +44,7 @@ class ValueObject extends Value {
 	public override equal(value: Value): boolean {
 		const obj = value as ValueObject;
 		return (
-			equal_nullish_values(this.class_, obj.class_, (a, b) => a.identical(b)) &&
+			compare_nullish_values<ValueClass>(this.class_, obj.class_, (a, b) => a.identical(b)) &&
 			this.fields.equal(obj.fields)
 		);
 	}

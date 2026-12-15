@@ -24,6 +24,11 @@ class VmMap implements HasFuncData {
 				param:  binaryen.createType([reftype.Map, reftype.Value]),
 				result: binaryen.createType([binaryen.Type.i32, reftypeNull.Case]),
 			}],
+			['Map#hasAnt', {
+				name:   'Map.has-ant',
+				param:  binaryen.createType([reftype.Map, reftype.Value]),
+				result: binaryen.Type.i32,
+			}],
 			['Map#get', {
 				name:   'Map.get',
 				param:  binaryen.createType([reftype.Map, reftype.Value]),
@@ -99,6 +104,13 @@ class VmMap implements HasFuncData {
 	 */
 	public find(map: binaryen.ExpressionRef /* (ref $Map) */, ant: binaryen.ExpressionRef /* (ref $Value) */): binaryen.ExpressionRef /* i32 (ref null $Case) */ {
 		return this.vm.wasm.call('Map.find', [map, ant], binaryen.createType([binaryen.Type.i32, this.vm.reftypeNull.Case]));
+	}
+
+	/**
+	 * Does the Map contain a consequent at the given antecedent?
+	 */
+	public hasAnt(map: binaryen.ExpressionRef /* (ref $Map) */, ant: binaryen.ExpressionRef /* (ref $Value) */): binaryen.ExpressionRef /* i32 */ {
+		return this.vm.wasm.call('Map.has-ant', [map, ant], binaryen.Type.i32);
 	}
 
 	/**

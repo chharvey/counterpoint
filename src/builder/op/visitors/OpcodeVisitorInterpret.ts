@@ -7,7 +7,6 @@ import {
 	OpcodeVisitor,
 	type Opcode,
 } from '../Opcode.ts';
-import {NoValue} from '../NoValue.ts';
 import type {Drop} from '../Drop.ts';
 import type {Set as OpSet} from '../Set.ts';
 import type {CollectionDynamicSet} from '../CollectionDynamicSet.ts';
@@ -31,20 +30,18 @@ export class OpcodeVisitorInterpret extends OpcodeVisitor<void> {
 
 
 	public override visitDrop(instr: Drop): void {
-		if (instr.value instanceof NoValue) {
-			return;
-		}
-		return this.interp.pushDrop(this.#valueVisitorInterpret.visit(instr.value));
+		const value: VALUE.Value | null = this.#valueVisitorInterpret.visit(instr.value);
+		return value ? this.interp.pushDrop(value) : undefined;
 	}
 
 	public override visitSet(instr: OpSet): void {
-		this.interp.setSymbolValue(instr.target, this.#valueVisitorInterpret.visit(instr.value));
+		this.interp.setSymbolValue(instr.target, this.#valueVisitorInterpret.visit(instr.value)!);
 	}
 
 	public override visitCollectionDynamicSet(instr: CollectionDynamicSet): void {
-		const base:     VALUE.Value = this.#valueVisitorInterpret.visit(instr.collection);
-		const accessor: VALUE.Value = this.#valueVisitorInterpret.visit(instr.accessor);
-		const newvalue: VALUE.Value = this.#valueVisitorInterpret.visit(instr.value);
+		const base:     VALUE.Value = this.#valueVisitorInterpret.visit(instr.collection)!;
+		const accessor: VALUE.Value = this.#valueVisitorInterpret.visit(instr.accessor)!;
+		const newvalue: VALUE.Value = this.#valueVisitorInterpret.visit(instr.value)!;
 		switch (instr.name) {
 			case TypeName.LIST: {
 				assert_instanceof(base, VALUE.List);
@@ -79,8 +76,8 @@ export class OpcodeVisitorInterpret extends OpcodeVisitor<void> {
 	}
 
 	public override visitCollectionDynamicCopy(instr: CollectionDynamicCopy): void {
-		const dest: VALUE.Value = this.#valueVisitorInterpret.visit(instr.destination);
-		const src:  VALUE.Value = this.#valueVisitorInterpret.visit(instr.source);
+		const dest: VALUE.Value = this.#valueVisitorInterpret.visit(instr.destination)!;
+		const src:  VALUE.Value = this.#valueVisitorInterpret.visit(instr.source)!;
 		switch (instr.name) {
 			case TypeName.LIST: {
 				assert_instanceof(dest, VALUE.List);
@@ -203,7 +200,7 @@ export class OpcodeVisitorInterpret extends OpcodeVisitor<void> {
 	}
 
 	public override visitGotoConditional(term: GotoConditional): void {
-		const condition: VALUE.Value = this.#valueVisitorInterpret.visit(term.condition);
+		const condition: VALUE.Value = this.#valueVisitorInterpret.visit(term.condition)!;
 		return this.interp.interpretNextBlock(
 			condition.equal(VALUE.TRUE)  ? term.labelIfTrue :
 			condition.equal(VALUE.FALSE) ? term.labelIfFalse :
