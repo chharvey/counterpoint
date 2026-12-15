@@ -40,8 +40,8 @@ test.suite('ValueVisitorCodegen#visit', () => {
 		return assertEqualBins(
 			stmts.map((stmt) => VISITOR.visit(visitors.build.expr.visit((stmt as AST.STMT.StatementExpression).expr!))),
 			[
-				genConst(cg),
-				genConst(cg, false),
+				cg.vm.Value.NULL,
+				cg.vm.Value.FALSE,
 				genConst(cg, 'hello', 'sym'),
 				genConst(cg, 42n),
 				genConst(cg, 4.2),
@@ -351,7 +351,7 @@ test.suite('ValueVisitorCodegen#visit', () => {
 			);
 		});
 		test.test('inserts keys in source order.', () => {
-			const {stmts, cg, visitors, visitors: {codegen: {value: VISITOR}}} = setupScript(`{
+			const {stmts, cg, cg: {vm: {Value}}, visitors, visitors: {codegen: {value: VISITOR}}} = setupScript(`{
 				(a= 42, aa= false, b= 4.2);
 				(aa= true, c= null, a= 42);
 				(b= 42, bb= 4.2, bbb= null);
@@ -366,17 +366,17 @@ test.suite('ValueVisitorCodegen#visit', () => {
 				stmts.map((stmt) => VISITOR.visit(visitors.build.expr.visit((stmt as AST.STMT.StatementExpression).expr!))),
 				[new Map([
 					[id_a,  cg.newProperty(id_a,  genConst(cg, 42n))],
-					[id_aa, cg.newProperty(id_aa, genConst(cg, false))],
+					[id_aa, cg.newProperty(id_aa, Value.FALSE)],
 					[id_b,  cg.newProperty(id_b,  genConst(cg, 4.2))],
 				]), new Map([
-					[id_aa, cg.newProperty(id_aa, genConst(cg, true))],
-					[id_c,  cg.newProperty(id_c,  genConst(cg))],
+					[id_aa, cg.newProperty(id_aa, Value.TRUE)],
+					[id_c,  cg.newProperty(id_c,  Value.NULL)],
 					[id_a,  cg.newProperty(id_a,  genConst(cg, 42n))],
 				]), new Map([
 					[id_b,   cg.newProperty(id_b,   genConst(cg, 42n))],
 					[id_bb,  cg.newProperty(id_bb,  genConst(cg, 4.2))],
-					[id_bbb, cg.newProperty(id_bbb, genConst(cg))],
-				])].map((props) => cg.vm.Value.fromRecord(cg.codegenRecord(props))),
+					[id_bbb, cg.newProperty(id_bbb, Value.NULL)],
+				])].map((props) => Value.fromRecord(cg.codegenRecord(props))),
 			);
 		});
 	});
@@ -413,7 +413,7 @@ test.suite('ValueVisitorCodegen#visit', () => {
 			);
 		});
 		test.test('inserts keys in source order.', () => {
-			const {stmts, cg, visitors, visitors: {codegen: {value: VISITOR}}} = setupScript(`{
+			const {stmts, cg, cg: {vm: {Value}}, visitors, visitors: {codegen: {value: VISITOR}}} = setupScript(`{
 				[a= 42, aa= false, b= 4.2];
 				[aa= true, c= null, a= 42];
 				[b= 42, c= 4.2, aaa= null];
@@ -427,17 +427,17 @@ test.suite('ValueVisitorCodegen#visit', () => {
 				stmts.map((stmt) => VISITOR.visit(visitors.build.expr.visit((stmt as AST.STMT.StatementExpression).expr!))),
 				[new Map([
 					[id_a,  cg.newProperty(id_a,  genConst(cg, 42n))],
-					[id_aa, cg.newProperty(id_aa, genConst(cg, false))],
+					[id_aa, cg.newProperty(id_aa, Value.FALSE)],
 					[id_b,  cg.newProperty(id_b,  genConst(cg, 4.2))],
 				]), new Map([
-					[id_aa, cg.newProperty(id_aa, genConst(cg, true))],
-					[id_c,  cg.newProperty(id_c,  genConst(cg))],
+					[id_aa, cg.newProperty(id_aa, Value.TRUE)],
+					[id_c,  cg.newProperty(id_c,  Value.NULL)],
 					[id_a,  cg.newProperty(id_a,  genConst(cg, 42n))],
 				]), new Map([
 					[id_b,   cg.newProperty(id_b,   genConst(cg, 42n))],
 					[id_c,   cg.newProperty(id_c,   genConst(cg, 4.2))],
-					[id_aaa, cg.newProperty(id_aaa, genConst(cg))],
-				])].map((props) => cg.vm.Value.fromDict(cg.codegenDict(props))),
+					[id_aaa, cg.newProperty(id_aaa, Value.NULL)],
+				])].map((props) => Value.fromDict(cg.codegenDict(props))),
 			);
 		});
 	});
@@ -774,8 +774,8 @@ test.suite('ValueVisitorCodegen#visit', () => {
 							wasm.ref.is_null(nullish_case_0),
 							wasm.ref.eq(nullish_case_0, Case.TOMBSTONE),
 						),
-						genConst(cg, false),
-						genConst(cg, true),
+						Value.FALSE,
+						Value.TRUE,
 					),
 				], reftype.Value)),
 				wasm.drop(wasm.block(null, [
@@ -788,8 +788,8 @@ test.suite('ValueVisitorCodegen#visit', () => {
 							wasm.ref.is_null(nullish_case_1),
 							wasm.ref.eq(nullish_case_1, Case.TOMBSTONE),
 						),
-						genConst(cg, false),
-						genConst(cg, true),
+						Value.FALSE,
+						Value.TRUE,
 					),
 				], reftype.Value)),
 			]);
@@ -818,7 +818,7 @@ test.suite('ValueVisitorCodegen#visit', () => {
 
 	test.suite('Unop', () => {
 		test.test('Returns custom WASM functions.', () => {
-			const {stmts, cg, visitors, visitors: {codegen: {value: VISITOR}}} = setupScript(`{
+			const {stmts, cg, cg: {vm: {Value}}, visitors, visitors: {codegen: {value: VISITOR}}} = setupScript(`{
 				Boolean.(null);
 				Boolean.(false);
 				Boolean.(true);
@@ -861,9 +861,9 @@ test.suite('ValueVisitorCodegen#visit', () => {
 			return assertEqualBins(
 				stmts.map((stmt) => VISITOR.visit(visitors.build.expr.visit((stmt as AST.STMT.StatementExpression).expr!))),
 				[
-					cg.vm.op.not(cg.vm.op.not(genConst(cg, null))),
-					cg.vm.op.not(cg.vm.op.not(genConst(cg, false))),
-					cg.vm.op.not(cg.vm.op.not(genConst(cg, true))),
+					cg.vm.op.not(cg.vm.op.not(Value.NULL)),
+					cg.vm.op.not(cg.vm.op.not(Value.FALSE)),
+					cg.vm.op.not(cg.vm.op.not(Value.TRUE)),
 					cg.vm.op.not(cg.vm.op.not(genConst(cg, Symbol(id_hello.toString())))),
 					cg.vm.op.not(cg.vm.op.not(genConst(cg, -0n))),
 					cg.vm.op.not(cg.vm.op.not(genConst(cg, -42n))),
@@ -880,18 +880,18 @@ test.suite('ValueVisitorCodegen#visit', () => {
 					cg.vm.op.toFloat(genConst(cg, 42n, 'nat')),
 					cg.vm.op.toFloat(genConst(cg, 42n)),
 
-					cg.vm.op.toStr(genConst(cg)),
+					cg.vm.op.toStr(Value.NULL),
 					cg.vm.op.toStr(genConst(cg, 42n)),
 					cg.vm.op.toStr(genConst(cg, 'hello')),
 
-					cg.vm.op.not(genConst(cg)),
-					cg.vm.op.not(genConst(cg, false)),
+					cg.vm.op.not(Value.NULL),
+					cg.vm.op.not(Value.FALSE),
 					cg.vm.op.not(genConst(cg, Symbol(id_hello.toString()))),
 					cg.vm.op.not(genConst(cg, 42n)),
 					cg.vm.op.not(genConst(cg, 4.2)),
 
-					cg.vm.op.isEmpty(genConst(cg)),
-					cg.vm.op.isEmpty(genConst(cg, false)),
+					cg.vm.op.isEmpty(Value.NULL),
+					cg.vm.op.isEmpty(Value.FALSE),
 					cg.vm.op.isEmpty(genConst(cg, Symbol(id_hello.toString()))),
 					cg.vm.op.isEmpty(genConst(cg, 42n)),
 					cg.vm.op.isEmpty(genConst(cg, 4.2)),
@@ -1102,8 +1102,7 @@ test.suite('ValueVisitorCodegen#visit', () => {
 			const {builder, cg, wasm, visitors} = setupScript(`{
 				${CORE_LIB_NAMES.map((classname) => `null is ${classname};`).join('\n')};
 			}`);
-			const {vm: {op, Class: VmClass}} = cg;
-			const operand: binaryen.ExpressionRef = genConst(cg);
+			const {vm: {op, Value, Class: VmClass}} = cg;
 			return assertEqualBins(builder.instructions.map((instr) => visitors.codegen.instr.visit(instr)), [
 				VmClass.NULL,
 				VmClass.BOOLEAN,
@@ -1126,7 +1125,7 @@ test.suite('ValueVisitorCodegen#visit', () => {
 				VmClass.OK,
 				VmClass.FUNCTION,
 				VmClass.CLASS,
-			].map((klass) => wasm.drop(op.is(operand, klass))));
+			].map((klass) => wasm.drop(op.is(Value.NULL, klass))));
 		});
 	});
 });
