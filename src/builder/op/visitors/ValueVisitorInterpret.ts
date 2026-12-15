@@ -20,7 +20,7 @@ import {
 } from '../Value.ts';
 import type {NoValue} from '../NoValue.ts';
 import type {Const} from '../Const.ts';
-import type {Get} from '../Get.ts';
+import {Get} from '../Get.ts';
 import type {Template} from '../Template.ts';
 import type {CollectionLinearNew} from '../CollectionLinearNew.ts';
 import type {RecordNew} from '../RecordNew.ts';
@@ -219,7 +219,7 @@ export class ValueVisitorInterpret extends ValueVisitor<VALUE.Value | null> {
 			}
 			case TypeName.SET: {
 				assert_instanceof(base, VALUE.Set);
-				return base.get(accessor);
+				return base.has(accessor);
 			}
 			case TypeName.MAP: {
 				assert_instanceof(base, VALUE.Map);
@@ -229,7 +229,89 @@ export class ValueVisitorInterpret extends ValueVisitor<VALUE.Value | null> {
 	}
 
 	public override visitCall(val: Call): VALUE.Value | null {
-		val;
+		/**
+		 * Array of arguments, interpreted.
+		 * `undefined` means no argument was passed;
+		 * `null` means the argument was passed but it’s a “void expression”.
+		 * Assuming the AST is valid, we can assert no void expressions were passed in the function call.
+		 */
+		const args: readonly (VALUE.Value | undefined)[] = val.args.map((arg) => arg && this.visit(arg)!);
+		if (val.callable instanceof Get) {
+			switch (val.callable.targetName) {
+				case '\'List#get\'': {
+					const [collection, accessor]: readonly VALUE.Value[] = args.map((arg) => arg!);
+					assert_instanceof(collection, VALUE.List);
+					try {
+						assert_instanceof(accessor, VALUE.Integer);
+					} catch {
+						assert_instanceof(accessor, VALUE.Natural);
+					}
+					return collection.get(accessor.toBigInt());
+				}
+				case '\'List#set\'': {
+					const [collection, accessor, value]: readonly VALUE.Value[] = args.map((arg) => arg!);
+					assert_instanceof(collection, VALUE.List);
+					try {
+						assert_instanceof(accessor, VALUE.Integer);
+					} catch {
+						assert_instanceof(accessor, VALUE.Natural);
+					}
+					collection.set(accessor.toBigInt(), value);
+					return null;
+				}
+				case '\'Dict#get\'': {
+					const [collection, accessor]: readonly VALUE.Value[] = args.map((arg) => arg!);
+					assert_instanceof(collection, VALUE.Dict);
+					try {
+						assert_instanceof(accessor, VALUE.Symbol);
+					} catch {
+						assert_instanceof(accessor, VALUE.String);
+						throw new Error('String keys for dict access are not yet supported.');
+					}
+					return collection.get(accessor.id);
+				}
+				case '\'Dict#set\'': {
+					const [collection, accessor, value]: readonly VALUE.Value[] = args.map((arg) => arg!);
+					assert_instanceof(collection, VALUE.Dict);
+					try {
+						assert_instanceof(accessor, VALUE.Symbol);
+					} catch {
+						assert_instanceof(accessor, VALUE.String);
+						throw new Error('String keys for dict access are not yet supported.');
+					}
+					collection.set(accessor.id, value);
+					return null;
+				}
+				case '\'Set#has\'': {
+					const [collection, accessor]: readonly VALUE.Value[] = args.map((arg) => arg!);
+					assert_instanceof(collection, VALUE.Set);
+					return collection.has(accessor);
+				}
+				case '\'Set#put\'': {
+					const [collection, value]: readonly VALUE.Value[] = args.map((arg) => arg!);
+					assert_instanceof(collection, VALUE.Set);
+					collection.put(value);
+					return null;
+				}
+				case '\'Set#delete\'': {
+					const [collection, value]: readonly VALUE.Value[] = args.map((arg) => arg!);
+					assert_instanceof(collection, VALUE.Set);
+					collection.delete(value);
+					return null;
+				}
+				case '\'Map#get\'': {
+					const [collection, accessor]: readonly VALUE.Value[] = args.map((arg) => arg!);
+					assert_instanceof(collection, VALUE.Map);
+					return collection.get(accessor);
+				}
+				case '\'Map#set\'': {
+					const [collection, accessor, value]: readonly VALUE.Value[] = args.map((arg) => arg!);
+					assert_instanceof(collection, VALUE.Map);
+					collection.set(accessor, value);
+					return null;
+				}
+			}
+		}
 		throw new Error('`ValueVisitorInterpret#visitCall` is not yet supported.');
 	}
 

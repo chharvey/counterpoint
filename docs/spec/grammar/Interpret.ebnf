@@ -154,7 +154,7 @@ Value! Interpret((TUPLE.GET `index` `obj`)) :=
 	3. *If* `index` is an index in `base`:
 		1. *Return:* the item accessed at index `index` in `base`.
 	4. *Else:*
-		1. *Return:* `null`.
+		1. *Throw:* a new VoidErrorOutOfBounds.
 ;
 
 Value! Interpret((RECORD.GET `key` `obj`)) :=
@@ -163,7 +163,7 @@ Value! Interpret((RECORD.GET `key` `obj`)) :=
 	3. *If* `key` is a key in `base`:
 		1. *Return:* the value accessed at key `key` in `base`.
 	4. *Else:*
-		1. *Return:* `null`.
+		1. *Throw:* a new VoidErrorOutOfBounds.
 ;
 
 Value! Interpret((LIST.GET `obj` `accessor`)) :=
@@ -172,9 +172,9 @@ Value! Interpret((LIST.GET `obj` `accessor`)) :=
 	3. *Assert:* `base` is an instance of `List`.
 	4. *Assert:* `index` is an instance of `Integer` *or* `index` is an instance of `Natural`.
 	5. *If* `index` is an index in `base`:
-		1. *Return:* the item accessed at index `index` in `base`.
+		1. *Return:* a new Some containing the item accessed at index `index` in `base`.
 	6. *Else:*
-		1. *Return:* `null`.
+		1. *Return:* a new None.
 ;
 
 Value! Interpret((DICT.GET `obj` `accessor`)) :=
@@ -186,9 +186,9 @@ Value! Interpret((DICT.GET `obj` `accessor`)) :=
 		1. *Note:* This step will be updated once string keys are supported.
 		2. *Throw:* a new Error "String keys for dict access are not yet supported."
 	6. *If* `key` is a key in `base`:
-		1. *Return:* the value accessed at key `key` in `base`.
+		1. *Return:* a new Some containing the value accessed at key `key` in `base`.
 	7. *Else:*
-		1. *Return:* `null`.
+		1. *Return:* a new None.
 ;
 
 Boolean! Interpret((SET.GET `obj` `accessor`)) :=
@@ -207,11 +207,97 @@ Value! Interpret((MAP.GET `obj` `accessor`)) :=
 	3. *Assert:* `base` is an instance of `Map`.
 	4. Find an antecedent `k` in `base` such that *UnwrapAffirm:* `Identical(k, ant)`.
 	5. *If* `k` is set:
-		1. *Return:* the consequent accessed at antecedent `k` in `base`.
+		1. *Return:* a new Some containing the consequent accessed at antecedent `k` in `base`.
 	6. *Else:*
-		1. *Return:* `null`.
+		1. *Return:* a new None.
 ;
 
+Value! Interpret((CALL `callable ::= "'List#get'"` `args`)) :=
+	1. *Let* `collection` be *Unwrap:* `Interpret(args.0)`.
+	2. *Let* `index` be *Unwrap:* `Interpret(args.1)`.
+	3. *Assert:* `collection` is an instance of `List`.
+	4. *Assert:* `index` is an instance of `Integer` *or* `index` is an instance of `Natural`.
+	5. *If* `index` is an index in `collection`:
+		1. *Return:* a new Some containing the item accessed at index `index` in `collection`.
+	6. *Else:*
+		1. *Return:* a new None.
+;
+Nil! Interpret((CALL `callable ::= "'List#set'"` `args`)) :=
+	1. *Let* `collection` be *Unwrap:* `Interpret(args.0)`.
+	2. *Let* `index` be *Unwrap:* `Interpret(args.1)`.
+	3. *Let* `item` be *Unwrap:* `Interpret(args.2)`.
+	4. *Assert:* `collection` is an instance of `List`.
+	5. *Assert:* `index` is an instance of `Integer` *or* `index` is an instance of `Natural`.
+	6. Set the item at index `index` in `collection` to `item`.
+;
+Value! Interpret((CALL `callable ::= "'Dict#get'"` `args`)) :=
+	1. *Let* `collection` be *Unwrap:* `Interpret(args.0)`.
+	2. *Let* `key` be *Unwrap:* `Interpret(args.1)`.
+	3. *Assert:* `collection` is an instance of `Dict`.
+	4. *Assert:* `key` is an instance of `Symbol` *or* `key` is an instance of `String`.
+	5. *If* `key` is an instance of `String`:
+		1. *Note:* This step will be updated once string keys are supported.
+		2. *Throw:* a new Error "String keys for dict access are not yet supported."
+	6. *If* `key` is a key in `collection`:
+		1. *Return:* a new Some containing the value accessed at key `key` in `collection`.
+	7. *Else:*
+		1. *Return:* a new None.
+;
+Nil! Interpret((CALL `callable ::= "'Dict#set'"` `args`)) :=
+	1. *Let* `collection` be *Unwrap:* `Interpret(args.0)`.
+	2. *Let* `key` be *Unwrap:* `Interpret(args.1)`.
+	3. *Let* `value` be *Unwrap:* `Interpret(args.2)`.
+	4. *Assert:* `collection` is an instance of `Dict`.
+	5. *Assert:* `key` is an instance of `Symbol` *or* `key` is an instance of `String`.
+	6. *If* `key` is an instance of `String`:
+		1. *Note:* This step will be updated once string keys are supported.
+		2. *Throw:* a new Error "String keys for dict access are not yet supported."
+	7. Set the value at key `key` in `collection` to `value`.
+;
+Boolean! Interpret((CALL `callable ::= "'Set#has'"` `args`)) :=
+	1. *Let* `collection` be *Unwrap:* `Interpret(args.0)`.
+	2. *Let* `value` be *Unwrap:* `Interpret(args.1)`.
+	3. *Assert:* `collection` is an instance of `Set`.
+	4. *If* `value` is in `collection`:
+		1. *Return:* `true`.
+	5. *Else:*
+		1. *Return:* `false`.
+;
+Nil! Interpret((CALL `callable ::= "'Set#put'"` `args`)) :=
+	1. *Let* `collection` be *Unwrap:* `Interpret(args.0)`.
+	2. *Let* `value` be *Unwrap:* `Interpret(args.1)`.
+	3. *Assert:* `collection` is an instance of `Set`.
+	4. *If*: `value` is not in `collection`:
+		1. Put `value` in `collection`.
+	5. *Else:*
+		1. *Return.*
+;
+Nil! Interpret((CALL `callable ::= "'Set#delete'"` `args`)) :=
+	1. *Let* `collection` be *Unwrap:* `Interpret(args.0)`.
+	2. *Let* `value` be *Unwrap:* `Interpret(args.1)`.
+	3. *Assert:* `collection` is an instance of `Set`.
+	4. *If*: `value` is in `collection`:
+		1. Delete `value` from `collection`.
+	5. *Else:*
+		1. *Return.*
+;
+Value! Interpret((CALL `callable ::= "'Map#get'"` `args`)) :=
+	1. *Let* `collection` be *Unwrap:* `Interpret(args.0)`.
+	2. *Let* `ant` be *Unwrap:* `Interpret(args.1)`.
+	3. *Assert:* `collection` is an instance of `Map`.
+	4. Find an antecedent `k` in `collection` such that *UnwrapAffirm:* `Identical(k, ant)`.
+	5. *If* `k` is set:
+		1. *Return:* a new Some containing the consequent accessed at antecedent `k` in `collection`.
+	6. *Else:*
+		1. *Return:* a new None.
+;
+Nil! Interpret((CALL `callable ::= "'Map#set'"` `args`)) :=
+	1. *Let* `collection` be *Unwrap:* `Interpret(args.0)`.
+	2. *Let* `ant` be *Unwrap:* `Interpret(args.1)`.
+	3. *Let* `con` be *Unwrap:* `Interpret(args.2)`.
+	4. *Assert:* `collection` is an instance of `Map`.
+	5. Set the consequent at antecedent `ant` in `collection` to `con`.
+;
 // Value?! Interpret((CALL `callable` `args`));
 
 Boolean! Interpret((BOOL.FROM `v`)) :=

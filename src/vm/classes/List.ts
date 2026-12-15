@@ -19,6 +19,11 @@ export class List implements HasFuncData {
 		const {reftype} = this.vm;
 		return new Map<string, FuncImportData>([
 			['List#count', {name: 'List.count', param: reftype.List, result: binaryen.Type.i32}],
+			['List#hasIndex', {
+				name:   'List.has-index',
+				param:  binaryen.createType([reftype.List, binaryen.Type.i32]),
+				result: binaryen.Type.i32,
+			}],
 			['List#get', {
 				name:   'List.get',
 				param:  binaryen.createType([reftype.List, binaryen.Type.i32]),
@@ -60,6 +65,13 @@ export class List implements HasFuncData {
 	 */
 	public count(list: binaryen.ExpressionRef /* (ref $List) */): binaryen.ExpressionRef /* i32 */ {
 		return this.vm.wasm.call('List.count', [list], binaryen.Type.i32);
+	}
+
+	/**
+	 * Does the List contain an item at the given index?
+	 */
+	public hasIndex(list: binaryen.ExpressionRef /* (ref $List) */, index: binaryen.ExpressionRef /* i32 */): binaryen.ExpressionRef /* i32 */ {
+		return this.vm.wasm.call('List.has-index', [list, index], binaryen.Type.i32);
 	}
 
 	/**
