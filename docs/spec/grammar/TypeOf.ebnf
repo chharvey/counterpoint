@@ -128,7 +128,7 @@ Type?! TypeOf(SemanticExpressionBlock ::= SemanticBlock) :=
 
 
 
-Type! TypeOf(SemanticExpressionAccess[kind=NORMAL] ::= SemanticExpression__0 (SemanticIndex | SemanticKey | SemanticExpression__1)) :=
+Type! TypeOf(SemanticExpressionAccess[kind=NORMAL] ::= SemanticExpression__0 (SemanticIndex | SemanticKey)) :=
 	1. *Let* `base_type` be *Unwrap:* `ThrowIfVoid(SemanticExpression__0, TypeErrorInvalidOperation)`.
 	2. *If* *UnwrapAffirm:* `IsBottomType(base_type)` is `true`:
 		1. *Return:* `Nothing`.
@@ -142,7 +142,7 @@ Type! TypeOf(SemanticExpressionAccess[kind=NORMAL] ::= SemanticExpression__0 (Se
 		1. *Set* `SemanticExpressionAccess.isEntryOptional` to `false`.
 	7. *Return:* `entry.type`.
 ;
-Type! TypeOf(SemanticExpressionAccess[kind=MAYBE] ::= SemanticExpression__0 (SemanticIndex | SemanticKey | SemanticExpression__1)) :=
+Type! TypeOf(SemanticExpressionAccess[kind=MAYBE] ::= SemanticExpression__0 (SemanticIndex | SemanticKey)) :=
 	1. *Let* `base_type` be *Unwrap:* `ThrowIfVoid(SemanticExpression__0, TypeErrorInvalidOperation)`.
 	2. *If* *UnwrapAffirm:* `IsBottomType(base_type)` is `true`:
 		1. *Return:* `Nothing`.
@@ -159,7 +159,7 @@ Type! TypeOf(SemanticExpressionAccess[kind=MAYBE] ::= SemanticExpression__0 (Sem
 	5. *Else:*
 		1. *Throw:* a new TypeErrorInvalidOperation.
 ;
-Type! TypeOf(SemanticExpressionAccess[kind=RESULT] ::= SemanticExpression__0 (SemanticIndex | SemanticKey | SemanticExpression__1)) :=
+Type! TypeOf(SemanticExpressionAccess[kind=RESULT] ::= SemanticExpression__0 (SemanticIndex | SemanticKey)) :=
 	1. *Let* `base_type` be *Unwrap:* `ThrowIfVoid(SemanticExpression__0, TypeErrorInvalidOperation)`.
 	2. *If* *UnwrapAffirm:* `IsBottomType(base_type)` is `true`:
 		1. *Return:* `Nothing`.

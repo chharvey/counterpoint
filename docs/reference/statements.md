@@ -13,7 +13,7 @@ Its expression is evaluated, and then its value is dropped.
 ```cpl
 14 + 28;
 "hello";
-print.("a function call is an expression.");
+print("a function call is an expression.");
 ```
 
 
@@ -49,9 +49,9 @@ The difference is that the branches are blocks rather than expressions.
 val n: int = 42;
 
 if n < 0 then {
-	print.("n is negative");
+	print("n is negative");
 } else {
-	print.("n is non-negative");
+	print("n is non-negative");
 };
 ```
 The block following `then` is sometimes called the “`then` branch” or the **consequent**.
@@ -61,7 +61,7 @@ Unlike conditional *expressions*, the `else` branch of a conditional statement m
 If the condition fails, then nothing happens.
 ```cpl
 if n < 0 then {
-	print.("n is negative");
+	print("n is negative");
 };
 ```
 
@@ -69,32 +69,32 @@ Conditional statements can be nested.
 ```cpl
 if n >= 0 then {
 	if n > 0 then {
-		print.("n is positive");
+		print("n is positive");
 	} else {
-		print.("n is zero");
+		print("n is zero");
 	};
 } else {
-	print.("n is negative");
+	print("n is negative");
 };
 
 if n < 0 then {
-	print.("n is negative");
+	print("n is negative");
 } else {
 	if n > 0 then {
-		print.("n is positive");
+		print("n is positive");
 	} else {
-		print.("n is zero");
+		print("n is zero");
 	};
 };
 ```
 When the `else` branch of an `if` statement contains only another `if–else` statement, the statements can be flattened together.
 ```cpl
 if n < 0 then {
-	print.("n is negative");
+	print("n is negative");
 } else if n > 0 then {
-	print.("n is positive");
+	print("n is positive");
 } else {
-	print.("n is zero");
+	print("n is zero");
 };
 ```
 This can be done for arbitrarily large `if–else` chains.
@@ -102,20 +102,20 @@ This can be done for arbitrarily large `if–else` chains.
 The keyword `unless` simply negates the condition. It executes the consequent if the condition fails.
 ```cpl
 unless n == 1 then {
-	print.("n is not 1");
+	print("n is not 1");
 };
 ```
 For `unless` statements, including an `else` branch is a syntax error. Just make it an `if` and switch the branches.
 ```diff
 -unless n < 0 then {
--	print.("n is not negative");
+-	print("n is not negative");
 -} else {
--	print.("n is negative");
+-	print("n is negative");
 -};
 +if n < 0 then {
-+	print.("n is negative");
++	print("n is negative");
 +} else {
-+	print.("n is not negative");
++	print("n is not negative");
 +};
 ```
 
@@ -128,10 +128,10 @@ The condition is re-evaluated on every repetition. `while–do` loops are “top
 ```cpl
 val mut unread_messages: int = 5;
 while unread_messages > 0 do {
-	print.("""You have {{unread_messages}} unread messages…""");
+	print("""You have {{unread_messages}} unread messages…""");
 	set unread_messages -= 1;
 };
-print.("All caught up!");
+print("All caught up!");
 ```
 This loop first tests whether `unread_messages > 0`, and if it passes, executes the code block, and then returns control back to the condition.
 It then re-evaluates the condition, re-executes the block if passing, and repeats *ad infinitum* until the condition fails (*if* it fails).
@@ -140,10 +140,10 @@ A `do–while` loop inverts the order. First it executes the block, then tests t
 ```cpl
 val mut unread_messages: int = 5;
 do {
-	print.("""You have {{unread_messages}} unread messages …""");
+	print("""You have {{unread_messages}} unread messages …""");
 	set unread_messages -= 1;
 } while unread_messages > 0;
-print.("All caught up!");
+print("All caught up!");
 ```
 The difference is that a `do–while` loop is guaranteed to execute at least once, whereas a `while–do` loop might not ever execute.
 
@@ -151,14 +151,14 @@ The keyword `until` simply negates the condition. It executes the block if the c
 ```cpl
 val mut progress: float = 0.0;
 until progress >= 1.0 do {
-	print.("""Download at {{progress * 100.0}}% …""");
+	print("""Download at {{progress * 100.0}}% …""");
 	set progress += 0.02718281828;
 };
 do {
-	print.("""Download at {{progress * 100.0}}% …""");
+	print("""Download at {{progress * 100.0}}% …""");
 	set progress += 0.02718281828;
 } until progress >= 1.0;
-print.("Download complete!");
+print("Download complete!");
 ```
 
 
@@ -170,7 +170,7 @@ while i < 10 do {
 	if i == 3 then {
 		break;
 	};
-	print.(i);
+	print(i);
 	set i += 1;
 }; % only prints 0, 1, and 2, then stops
 ```
@@ -179,11 +179,11 @@ A `skip;` statement stops the current repetition, but then proceeds to the next 
 val mut i: int = 0;
 while i < 10 do {
 	if i == 3 then {
-		print.("skipped");
+		print("skipped");
 		set i = 4;
 		skip;
 	};
-	print.(i);
+	print(i);
 	set i += 1;
 }; % prints 0, 1, 2, "skipped", 4, 5, 6, 7, 8, and 9
 ```
@@ -193,22 +193,22 @@ In both cases, control skips to the end of the loop body and re-evaluates the co
 val mut i: int = 0;
 while i < 10 do {
 	if i == 3 then {
-		print.("skipped");
+		print("skipped");
 		set i = 20;
 		skip;
 	};
-	print.(i);
+	print(i);
 	set i += 1;
 }; % prints 0, 1, 2, "skipped"
 
 set i = 0;
 do {
 	if i == 3 then {
-		print.("skipped");
+		print("skipped");
 		set i = 20;
 		skip;
 	};
-	print.(i);
+	print(i);
 	set i += 1;
 } while i < 10; % prints 0, 1, 2, "skipped"
 ```
@@ -223,7 +223,7 @@ For each iteration of the loop, the iteration variable is reassigned to each of 
 The loop ends when the list has been exhausted.
 ```cpl
 for n: int in [10, 20, 30] do {
-	print.(n + 5);
+	print(n + 5);
 }; % prints 15, 25, 35
 ```
 The iteration variable must be typed to match the iterable’s item types.
@@ -240,9 +240,9 @@ This means that if the iterable is ever *mutated* by the loop, that mutation wil
 ```cpl
 val list_of_tens: mut [int] = [10, 20, 30];
 for n: int in list_of_tens do {
-	print.(n);
+	print(n);
 	if n == 20 then {
-		list_of_tens.drop.(); % drops the 30 from the list
+		list_of_tens.drop(); % drops the 30 from the list
 		list_of_tens == [10, 20]; %== true
 	};
 }; % only prints 10, 20
@@ -272,6 +272,6 @@ for person: Person in list do {
 	if ?person.middleName then {
 		skip; % stops iteration here, proceeds to the next item
 	};
-	print.(person.middleName);
+	print(person.middleName);
 };
 ```

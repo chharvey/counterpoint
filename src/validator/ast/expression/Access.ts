@@ -35,7 +35,7 @@ export class Access extends Expression {
 
 		public readonly kind:     ValidAccessOperator,
 		public readonly base:     Expression,
-		public readonly accessor: Index | Key | Expression,
+		public readonly accessor: Index | Key,
 	) {
 		super(start_node, {kind}, [base, accessor]);
 	}

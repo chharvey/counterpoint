@@ -229,7 +229,7 @@ Nil! TypeCheck(SemanticStatementReassignment ::= SemanticExpressionAccess) :=
 	3. *If* `base_type` is not mutable:
 		1. *Throw:* a new MutabilityError01.
 	4. *If* `base_type` is not an interface type:
-		1. *Throw:* a new TypeError "The `delete` statement is only applicable to interface types.". // TODO: temporary error type until we get interfaces
+		1. *Throw:* a new TypeError "The `delete` statement for properties is only applicable to interface types.". // TODO: temporary error type until we get interfaces
 	// TODO: if entry is not optional, throw.
 	5. *Return.*
 ;
@@ -239,8 +239,10 @@ Nil! TypeCheck(SemanticStatementReassignment ::= SemanticExpressionAccess Semant
 	3. *Let* `base_type` be *Unwrap:* `ThrowIfVoid(SemanticExpressionAccess)`.
 	4. *If* `base_type` is not mutable:
 		1. *Throw:* a new MutabilityError01.
-	5. *Let* `entry` be *Unwrap:* `GetEntryInfo(base_type, reassignable, true)`.
-	6. *Return:* `TypeCheckAssign(SemanticExpression, entry.type)`.
+	5. *If* `base_type` is not an interface type:
+		1. *Throw:* a new TypeError "The `set` statement for properties is only applicable to interface types.". // TODO: temporary error type until we get interfaces
+	6. *Let* `entry` be *Unwrap:* `GetEntryInfo(base_type, reassignable, true)`.
+	7. *Return:* `TypeCheckAssign(SemanticExpression, entry.type)`.
 ;
 
 

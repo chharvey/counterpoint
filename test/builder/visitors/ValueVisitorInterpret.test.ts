@@ -258,8 +258,8 @@ test.suite('ValueVisitorInterpret#visit', () => {
 
 	test.test('ExcpNew', () => {
 		assert_equal_values(interpret_extracted_drops(`{
-			Exception.("message");
-			Exception.("message", Exception.("cause"));
+			Exception("message");
+			Exception("message", Exception("cause"));
 		}`), [
 			new VALUE.Exception(new VALUE.String('message')),
 			new VALUE.Exception(new VALUE.String('message'), new VALUE.Exception(new VALUE.String('cause'))),
@@ -364,52 +364,41 @@ test.suite('ValueVisitorInterpret#visit', () => {
 	});
 
 
-	test.test('CollectionDynamicGet', () => {
-		const expected_items = [
-			VALUE.INT_1,
-			new VALUE.Float(2.0),
-			new VALUE.String('three'),
-		];
-		assert_equal_values(interpret_extracted_drops(`{
-			val     list_fixed:   List.<     int | float | str> = [   1,    2.0,    "three"];
-			val     dict_fixed:   Dict.<     int | float | str> = [a= 1, b= 2.0, c= "three"];
-			val     set_fixed:    Set .<     int | float | str> = {1, 2.0, "three"};
-			val     map_fixed:    Map .<str, int | float | str> = {"a" -> 1, "b" -> 2.0, "c" -> "three"};
-			val mut list_unfixed: List.<     int | float | str> = list_fixed;
-			val mut dict_unfixed: Dict.<     int | float | str> = dict_fixed;
-			val mut set_unfixed:  Set .<     int | float | str> = set_fixed;
-			val mut map_unfixed:  Map .<str, int | float | str> = map_fixed;
-
-			list_fixed.[0];      % value \`Some(1)\`
-			list_fixed.[1];      % value \`Some(2.0)\`
-			list_fixed.[+2];     % value \`Some("three")\`
-			dict_fixed.[@a];     % value \`Some(1)\`
-			dict_fixed.[@b];     % value \`Some(2.0)\`
-			dict_fixed.[@c];     % value \`Some("three")\`
-			set_fixed.[1];       % value \`true\`
-			set_fixed.[2.0];     % value \`true\`
-			set_fixed.["three"]; % value \`true\`
-			map_fixed.["a"];     % value \`Some(1)\`
-			map_fixed.["b"];     % value \`Some(2.0)\`
-			map_fixed.["c"];     % value \`Some("three")\`
-
-			list_unfixed.[0];      % value \`Some(1)\`
-			list_unfixed.[1];      % value \`Some(2.0)\`
-			list_unfixed.[+2];     % value \`Some("three")\`
-			dict_unfixed.[@a];     % value \`Some(1)\`
-			dict_unfixed.[@b];     % value \`Some(2.0)\`
-			dict_unfixed.[@c];     % value \`Some("three")\`
-			set_unfixed.[1];       % value \`true\`
-			set_unfixed.[2.0];     % value \`true\`
-			set_unfixed.["three"]; % value \`true\`
-			map_unfixed.["a"];     % value \`Some(1)\`
-			map_unfixed.["b"];     % value \`Some(2.0)\`
-			map_unfixed.["c"];     % value \`Some("three")\`
-		}`), repeat([
-			...repeat(expected_items.map((exp) => new VALUE.Some(exp)), 2).flat(),
-			...repeat(VALUE.TRUE, 3),
-			...expected_items.map((exp) => new VALUE.Some(exp)),
-		], 2).flat());
+	test.suite('ListGet', () => {
+		test.test('returns the item if the index is in bounds.', () => {
+			const builder      = new Builder();
+			const interp       = new Interpreter();
+			const code_visitor = new OP.OpcodeVisitorInterpret(interp);
+			const items: readonly OP.ValueTac[] = [
+				new OP.Const(VALUE.INT_1),
+				new OP.Const(new VALUE.Float(2.0)),
+				new OP.Const(new VALUE.String('three')),
+			];
+			builder.pushInstruction(new OP.Drop(new OP.ListGet(
+				new OP.CollectionLinearNew(OP.TypeName.LIST, items, new TYPE.List(TYPE.ANYTHING)).asTac(builder),
+				new OP.Const(VALUE.INT_1),
+				TYPE.ANYTHING,
+			)));
+			builder.instructions.forEach((instr) => code_visitor.visit(instr));
+			return assert_equal_values(interp.drops[0], new VALUE.Float(2.0));
+		});
+		test.test('throws if the index is out of bounds.', () => {
+			const builder      = new Builder();
+			const interp       = new Interpreter();
+			const code_visitor = new OP.OpcodeVisitorInterpret(interp);
+			const items: readonly OP.ValueTac[] = [
+				new OP.Const(VALUE.INT_1),
+				new OP.Const(new VALUE.Float(2.0)),
+				new OP.Const(new VALUE.String('three')),
+			];
+			builder.pushInstruction(new OP.Drop(new OP.ListGet(
+				new OP.CollectionLinearNew(OP.TypeName.LIST, items, new TYPE.List(TYPE.ANYTHING)).asTac(builder),
+				new OP.Const(new VALUE.Integer(3n)),
+				TYPE.ANYTHING,
+			)));
+			builder.instructions.slice(0, 2).forEach((instr) => code_visitor.visit(instr));
+			return assert.throws(() => code_visitor.visit(builder.instructions[2]), /Index 3 is out of bounds/);
+		});
 	});
 
 
@@ -462,7 +451,7 @@ test.suite('ValueVisitorInterpret#visit', () => {
 		}
 		function interpret_calls(ctor: string, tested: readonly string[] = operands): VALUE.Value[] {
 			return interpret_extracted_drops(`{
-				${tested.map((operand) => `${ctor}.(${operand});`).join('\n')}
+				${tested.map((operand) => `${ctor}(${operand});`).join('\n')}
 			}`);
 		}
 		test.test('[operator=BOOL_FROM]', () => {
@@ -591,10 +580,10 @@ test.suite('ValueVisitorInterpret#visit', () => {
 						val mut a?: str;
 						val mut b?: str;
 						set b = "hello";
-						val c: str? = None.<str>();
-						val d: str? = Some.<str>("world");
-						val e: int! = Fail.<int>(Exception.("message"));
-						val f: int! = Ok.<int>(42);
+						val c: str? = None[str]();
+						val d: str? = Some[str]("world");
+						val e: int! = Fail[int](Exception("message"));
+						val f: int! = Ok[int](42);
 						a;
 						b;
 						c;
@@ -639,7 +628,7 @@ test.suite('ValueVisitorInterpret#visit', () => {
 		test.suite('[operator=RESULT_UNWRAP]', () => {
 			test.test('throws when operand is a Fail.', () => {
 				const instrs: readonly OP.Instruction[] = setupScript(`{
-					val x: int! = Fail.<int>(Exception.("42"));
+					val x: int! = Fail[int](Exception("42"));
 					x~!;
 				}`, {codegen: false}).builder.instructions;
 				const code_visitor = new OP.OpcodeVisitorInterpret(new Interpreter());
@@ -648,8 +637,8 @@ test.suite('ValueVisitorInterpret#visit', () => {
 			});
 			test.test('returns the value when operand is an Ok.', () => {
 				assert_equal_values(interpret_extracted_drops(`{
-					val y: Result.<nat> = Ok.<nat>(+42);
-					val z: Result.<float, Exception> = Ok.<float>(4.2);
+					val y: Result[nat] = Ok[nat](+42);
+					val z: Result[float, Exception] = Ok[float](4.2);
 					y~!;
 					z~!;
 				}`), [
@@ -1059,7 +1048,7 @@ test.suite('ValueVisitorInterpret#visit', () => {
 				return assert_equal_values(interpret_extracted_drops(`{
 					val mut x?: int;
 					val mut y?: float;
-					val z: Some.<int> = Some.<int>(42);
+					val z: Some[int] = Some[int](42);
 					x === y;    %== false
 					x == y;     %== true
 					set x = 42;
@@ -1119,10 +1108,10 @@ test.suite('ValueVisitorInterpret#visit', () => {
 				{}
 				{42}
 				{41 -> 42}
-				None.<int>()
-				Some.<int>(42)
-				Fail.<int>(Exception.("err"))
-				Ok.<int>(42)
+				None[int]()
+				Some[int](42)
+				Fail[int](Exception("err"))
+				Ok[int](42)
 			`;
 			let expecteds: readonly VALUE.Value[];
 			test.before(() => {

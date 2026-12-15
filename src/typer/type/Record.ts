@@ -79,7 +79,7 @@ class TypeRecord extends ValueType {
 				if (!thattype.optional && thistype?.optional !== false) {
 					return false;
 				}
-				return thistype?.type.isSubtypeOf(thattype.type) ?? true; // Covariance for records: `A <: B --> Record.<A> <: Record.<B>`.
+				return thistype?.type.isSubtypeOf(thattype.type) ?? true; // Covariance for records: `A <: B --> Record[A] <: Record[B]`.
 			})
 		);
 	}

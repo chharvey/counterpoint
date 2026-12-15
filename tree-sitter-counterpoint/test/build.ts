@@ -306,7 +306,7 @@ try {
 					type E = (bool, ?: int);
 					type U = (
 						V.0,
-						W.<float>,
+						W[float],
 					);
 				}
 			`,
@@ -343,7 +343,7 @@ try {
 							'type_0',
 							'type_compound',
 							f('type_0', 'identifier'),
-							f('property_accessor_type_0', 'property_accessor_type', s('whole_digits')),
+							f('property_accessor_0', 'property_accessor', s('whole_digits')),
 						),
 					),
 					s(
@@ -366,7 +366,7 @@ try {
 					type T = (a?: bool, b:  int, _: str);
 					type U = (
 						a: V.0,
-						b: W.<float>,
+						b: W[float],
 					);
 					type V = (type: str, bool: str, true: str, foo: str);
 				}
@@ -393,7 +393,7 @@ try {
 							'type_0',
 							'type_compound',
 							f('type_0', 'identifier'),
-							f('property_accessor_type_0', 'property_accessor_type', s('whole_digits')),
+							f('property_accessor_0', 'property_accessor', s('whole_digits')),
 						),
 					),
 					s(
@@ -480,9 +480,9 @@ try {
 					type T = TupleType.\\d0;
 					type T = RecordType.prop;
 					type T = RecordType._;
-					type T = No.<>;
-					type T = Set.<T>;
-					type T = Map.<T, V= Object>;
+					type T = No[];
+					type T = Set[T];
+					type T = Map[T, V= Object];
 					type T = SomeType.type;
 					type T = SomeType.bool;
 					type T = SomeType.true;
@@ -493,27 +493,27 @@ try {
 				s(
 					'type_compound',
 					f('type_0', 'identifier'),
-					f('property_accessor_type_0', 'property_accessor_type', s('whole_digits')),
+					f('property_accessor_0', 'property_accessor', s('whole_digits')),
 				),
 				s(
 					'type_compound',
 					f('type_0', 'identifier'),
-					f('property_accessor_type_0', 'property_accessor_type', s('whole_digits')),
+					f('property_accessor_0', 'property_accessor', s('whole_digits')),
 				),
 				s(
 					'type_compound',
 					f('type_0', 'identifier'),
-					f('property_accessor_type_0', 'property_accessor_type', s('whole_digits')),
+					f('property_accessor_0', 'property_accessor', s('whole_digits')),
 				),
 				s(
 					'type_compound',
 					f('type_0', 'identifier'),
-					f('property_accessor_type_0', 'property_accessor_type', s('word', s('identifier'))),
+					f('property_accessor_0', 'property_accessor', s('word', s('identifier'))),
 				),
 				s(
 					'type_compound',
 					f('type_0', 'identifier'),
-					f('property_accessor_type_0', 'property_accessor_type', s('word')),
+					f('property_accessor_0', 'property_accessor', s('word')),
 				),
 				s(
 					'type_compound',
@@ -537,22 +537,22 @@ try {
 				s(
 					'type_compound',
 					f('type_0', 'identifier'),
-					f('property_accessor_type_0', 'property_accessor_type', s('word')),
+					f('property_accessor_0', 'property_accessor', s('word')),
 				),
 				s(
 					'type_compound',
 					f('type_0', 'identifier'),
-					f('property_accessor_type_0', 'property_accessor_type', s('word', s('keyword_type'))),
+					f('property_accessor_0', 'property_accessor', s('word', s('keyword_type'))),
 				),
 				s(
 					'type_compound',
 					f('type_0', 'identifier'),
-					f('property_accessor_type_0', 'property_accessor_type', s('word', s('keyword_value'))),
+					f('property_accessor_0', 'property_accessor', s('word', s('keyword_value'))),
 				),
 				s(
 					'type_compound',
 					f('type_0', 'identifier'),
-					f('property_accessor_type_0', 'property_accessor_type', s('word', s('identifier'))),
+					f('property_accessor_0', 'property_accessor', s('word', s('identifier'))),
 				),
 			),
 		],
@@ -956,14 +956,11 @@ try {
 					record?.prop;
 					record!.prop;
 					record._;
-					list.[index];
-					list?.[index];
-					list!.[index];
-					List.();
-					Dict.(record);
-					No.<>(x);
-					Set.<T>();
-					call.(a, b= c);
+					List();
+					Dict(record);
+					No[](x);
+					Set[T]();
+					call(a, b= c);
 					record.type;
 					record.bool;
 					record.true;
@@ -1032,21 +1029,6 @@ try {
 					'expression_compound',
 					f('expression_0', 'identifier'),
 					f('property_accessor_0', 'property_accessor', s('word')),
-				),
-				s(
-					'expression_compound',
-					f('expression_0', 'identifier'),
-					f('property_accessor_0', 'property_accessor', s('identifier')),
-				),
-				s(
-					'expression_compound',
-					f('expression_0', 'identifier'),
-					f('property_accessor_0', 'property_accessor', s('identifier')),
-				),
-				s(
-					'expression_compound',
-					f('expression_0', 'identifier'),
-					f('property_accessor_0', 'property_accessor', s('identifier')),
 				),
 				s(
 					'expression_compound',
@@ -1541,7 +1523,6 @@ try {
 					claim tuple.1:      U;
 					claim record.prop:  V;
 					claim record._:     X;
-					claim list.[index]: W;
 					claim record.type:  Y;
 					claim record.bool:  Z;
 					claim record.true:  S;
@@ -1588,15 +1569,6 @@ try {
 					s(
 						'assignee',
 						f('expression_0', 'identifier'),
-						f('property_accessor_0', 'property_accessor', s('identifier')),
-					),
-					s('identifier'),
-				),
-				s(
-					'statement_claim',
-					s(
-						'assignee',
-						f('expression_0', 'identifier'),
 						f('property_accessor_0', 'property_accessor', s('word')),
 					),
 					s('identifier'),
@@ -1629,7 +1601,6 @@ try {
 					set tuple.1      = b;
 					set record.prop  = c;
 					set record._     = c;
-					set list.[index] = d;
 					set record.type  = 1;
 					set record.bool  = 2;
 					set record.true  = 3;
@@ -1676,15 +1647,6 @@ try {
 					s(
 						'assignee',
 						f('expression_0', 'identifier'),
-						f('property_accessor_0', 'property_accessor', s('identifier')),
-					),
-					s('identifier'),
-				),
-				s(
-					'statement_set',
-					s(
-						'assignee',
-						f('expression_0', 'identifier'),
 						f('property_accessor_0', 'property_accessor', s('word')),
 					),
 					s('primitive_literal', s('integer')),
@@ -1717,7 +1679,6 @@ try {
 					delete tuple.1;
 					delete record.prop;
 					delete record._;
-					delete list.[index];
 					delete record.type;
 					delete record.bool;
 					delete record.true;
@@ -1753,14 +1714,6 @@ try {
 						'assignee',
 						f('expression_0', 'identifier'),
 						f('property_accessor_0', 'property_accessor', s('word')),
-					),
-				),
-				s(
-					'statement_delete',
-					s(
-						'assignee',
-						f('expression_0', 'identifier'),
-						f('property_accessor_0', 'property_accessor', s('identifier')),
 					),
 				),
 				s(

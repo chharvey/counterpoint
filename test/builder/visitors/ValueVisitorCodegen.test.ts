@@ -702,124 +702,22 @@ test.suite('ValueVisitorCodegen#visit', () => {
 	});
 
 
-	test.suite('CollectionDynamicGet', () => {
-		test.test('LIST.GET', () => {
-			const {builder, cg, wasm, visitors} = setupScript(`{
-				val mut x:    int   = 42;
-				val mut list: [int] = [42, 43];
-
-				[x, 43, 44].[1 + 1];
-				list.[0];
-				list.[3];
-				list.[-1];
-			}`);
-			const {reftype, Vect, Value, List} = cg.vm;
-			const list_cast: binaryen.ExpressionRef = Value.asList(wasm.local.get(1, reftype.Value));
-			return assertEqualBins(builder.instructions.slice(8).map((instr) => visitors.codegen.instr.visit(instr)), [
-				wasm.drop(List.get(
-					Value.asList(wasm.local.get(2, reftype.Value)),
-					wasm.i32.wrap_i64(Vect.asInt(Value.asPrimitive(wasm.local.get(3, reftype.Value)))),
-				)),
-				wasm.drop(List.get(
-					list_cast,
-					wasm.i32.wrap_i64(Vect.asInt(Value.asPrimitive(genConst(cg, 0n)))),
-				)),
-				wasm.drop(List.get(
-					list_cast,
-					wasm.i32.wrap_i64(Vect.asInt(Value.asPrimitive(genConst(cg, 3n)))),
-				)),
-				wasm.drop(List.get(
-					list_cast,
-					wasm.i32.wrap_i64(Vect.asInt(Value.asPrimitive(genConst(cg, -1n)))),
-				)),
-			]);
-		});
-		test.test('DICT.GET', () => {
-			const {builder, cg, wasm, visitors} = setupScript(`{
-				val mut x:    int    = 42;
-				val mut dict: [:int] = [a= 42, c= 43];
-
-				[a= x, b= 43, c= 44].[@b];
-				dict.[@a];
-				dict.[@c];
-			}`);
-			const {reftype, Vect, Value, Dict} = cg.vm;
-			const dict_cast: binaryen.ExpressionRef = Value.asDict(wasm.local.get(1, reftype.Value));
-			return assertEqualBins(builder.instructions.slice(6).map((instr) => visitors.codegen.instr.visit(instr)), [
-				wasm.drop(Dict.get(
-					Value.asDict(wasm.local.get(2, reftype.Value)),
-					Vect.asNat(Value.asPrimitive(genConst(cg, 'b', 'sym'))),
-				)),
-				wasm.drop(Dict.get(
-					dict_cast,
-					Vect.asNat(Value.asPrimitive(genConst(cg, 'a', 'sym'))),
-				)),
-				wasm.drop(Dict.get(
-					dict_cast,
-					Vect.asNat(Value.asPrimitive(genConst(cg, 'c', 'sym'))),
-				)),
-			]);
-		});
-		test.test('SET.GET', () => {
-			const {builder, cg, wasm, visitors} = setupScript(`{
-				val 'set': {float} = {4.2, 2.4};
-				'set'.[4.2];
-				'set'.[3.3];
-			}`);
-			const {reftype, reftypeNull, Value, Case, Map: VmMap} = cg.vm;
-			const base:         binaryen.ExpressionRef = wasm.local.get(0, reftype.Value);
-			const nullish_case_0: binaryen.ExpressionRef = wasm.local.get(2, reftypeNull.Case);
-			const nullish_case_1: binaryen.ExpressionRef = wasm.local.get(3, reftypeNull.Case);
-			return assertEqualBins(builder.instructions.slice(2).map((instr) => visitors.codegen.instr.visit(instr)), [
-				wasm.drop(wasm.block(null, [
-					wasm.local.set(2, wasm.tuple.extract(VmMap.find(
-						Value.asMap(base),
-						genConst(cg, 4.2),
-					), 1)),
-					wasm.if(
-						wasm.i32.or(
-							wasm.ref.is_null(nullish_case_0),
-							wasm.ref.eq(nullish_case_0, Case.TOMBSTONE),
-						),
-						genConst(cg, false),
-						genConst(cg, true),
-					),
-				], reftype.Value)),
-				wasm.drop(wasm.block(null, [
-					wasm.local.set(3, wasm.tuple.extract(VmMap.find(
-						Value.asMap(base),
-						genConst(cg, 3.3),
-					), 1)),
-					wasm.if(
-						wasm.i32.or(
-							wasm.ref.is_null(nullish_case_1),
-							wasm.ref.eq(nullish_case_1, Case.TOMBSTONE),
-						),
-						genConst(cg, false),
-						genConst(cg, true),
-					),
-				], reftype.Value)),
-			]);
-		});
-		test.test('MAP.GET', () => {
-			const {builder, cg, wasm, visitors} = setupScript(`{
-				val map: {float -> int} = {4.2 -> 42, 2.4 -> 24};
-				map.[4.2];
-				map.[3.3];
-			}`);
-			const {reftype, Value, Map: VmMap} = cg.vm;
-			const map_cast: binaryen.ExpressionRef = Value.asMap(wasm.local.get(0, reftype.Value));
-			return assertEqualBins(builder.instructions.slice(2).map((instr) => visitors.codegen.instr.visit(instr)), [
-				wasm.drop(VmMap.get(
-					map_cast,
-					genConst(cg, 4.2),
-				)),
-				wasm.drop(VmMap.get(
-					map_cast,
-					genConst(cg, 3.3),
-				)),
-			]);
-		});
+	test.test('ListGet', () => {
+		const {stmts, cg, cg: {vm: {Vect, Value, List}}, wasm, visitors, visitors: {codegen: {value: VISITOR}}} = setupScript(`{
+			val mut x: int = 42;
+			val list: [int] = [x, 43, 44];
+			list;
+		}`);
+		// there exists no syntax for List get, so constructing it manually
+		const list     = visitors.build.expr.visit((stmts[2] as AST.STMT.StatementExpression).expr!) as OP.Get;
+		const list_get = new OP.ListGet(list, new OP.Const(VALUE.INT_1), TYPE.INT);
+		return assertEqualBins(
+			VISITOR.visit(list_get),
+			List.get(
+				Value.asList(VISITOR.visit(list)),
+				wasm.i32.wrap_i64(Vect.asInt(Value.asPrimitive(genConst(cg, 1n)))),
+			),
+		);
 	});
 
 
@@ -828,13 +726,13 @@ test.suite('ValueVisitorCodegen#visit', () => {
 			const {builder, cg, wasm, visitors} = setupScript(`{
 				func dub(x: int): int => x * 2;
 				func crash(): nothing {
-					panic Exception.("err");
+					panic Exception("err");
 				}
 				func noop(): void {
 					return;
 				}
-				dub.(42) + crash.();
-				noop.();
+				dub(42) + crash();
+				noop();
 			}`);
 			const {heaptype, reftype, reftypeNull, Closure, Value} = cg.vm;
 
@@ -889,7 +787,7 @@ test.suite('ValueVisitorCodegen#visit', () => {
 		});
 		test.test('calls hoisted function.', () => {
 			const {builder, cg, wasm, visitors} = setupScript(`{
-				noop.();
+				noop();
 				func noop(): void {
 					return;
 				}
@@ -915,8 +813,8 @@ test.suite('ValueVisitorCodegen#visit', () => {
 		});
 		test.test('hoisted overloads.', () => {
 			const {builder, cg, wasm, visitors} = setupScript(`{
-				dub.(42);
-				dub.(4.2);
+				dub(42);
+				dub(4.2);
 				func dub(x: int): int => x * 2;
 				func dub(y: float): float => y * 2.0;
 			}`);
@@ -958,7 +856,7 @@ test.suite('ValueVisitorCodegen#visit', () => {
 		test.test('named arguments.', () => {
 			const {builder, cg, wasm, visitors} = setupScript(`{
 				func sub($x: int, $y: int): int => x - y;
-				sub.(y= 42 * 10, x= 420 / 10);
+				sub(y= 42 * 10, x= 420 / 10);
 			}`);
 			const {heaptype, reftype, reftypeNull, Closure, Value, op} = cg.vm;
 
@@ -988,7 +886,7 @@ test.suite('ValueVisitorCodegen#visit', () => {
 		test.test('optional arguments.', () => {
 			const {builder, cg, cg: {vm: {heaptype, reftype, reftypeNull, Closure, Value}}, wasm, visitors} = setupScript(`{
 				func add(a: int, b?: int = 1, $c?: int = 2, $d: int): int => a + b + c + d;
-				add.(100, d= 104);
+				add(100, d= 104);
 			}`);
 
 			const fn_return_v_get: binaryen.ExpressionRef /* (ref null $Value) (ref null $Exception) */ = wasm.local.get(0, binaryen.createType([reftypeNull.Value, reftypeNull.Exception]));
@@ -1168,28 +1066,28 @@ test.suite('ValueVisitorCodegen#visit', () => {
 	test.suite('Unop', () => {
 		test.test('Returns custom WASM functions.', () => {
 			const {stmts, cg, visitors, visitors: {codegen: {value: VISITOR}}} = setupScript(`{
-				Boolean.(null);
-				Boolean.(false);
-				Boolean.(true);
-				Boolean.(@hello);
-				Boolean.(-0);
-				Boolean.(-42);
-				Boolean.(+0);
-				Boolean.(+42);
-				Boolean.(0.0);
-				Boolean.(4.2);
-				Boolean.("hello");
+				Boolean(null);
+				Boolean(false);
+				Boolean(true);
+				Boolean(@hello);
+				Boolean(-0);
+				Boolean(-42);
+				Boolean(+0);
+				Boolean(+42);
+				Boolean(0.0);
+				Boolean(4.2);
+				Boolean("hello");
 
-				Integer.(+42);
-				Integer.(4.2);
-				Natural.(42);
-				Natural.(4.2);
-				Float.(+42);
-				Float.(42);
+				Integer(+42);
+				Integer(4.2);
+				Natural(42);
+				Natural(4.2);
+				Float(+42);
+				Float(42);
 
-				String.(null);
-				String.(42);
-				String.("hello");
+				String(null);
+				String(42);
+				String("hello");
 
 				!null;
 				!false;
@@ -1317,10 +1215,10 @@ test.suite('ValueVisitorCodegen#visit', () => {
 						val mut a?: str;
 						val mut b?: str;
 						set b = "hello";
-						val c: str? = None.<str>();
-						val d: str? = Some.<str>("world");
-						val e: int! = Fail.<int>(Exception.("message"));
-						val f: int! = Ok.<int>(42);
+						val c: str? = None[str]();
+						val d: str? = Some[str]("world");
+						val e: int! = Fail[int](Exception("message"));
+						val f: int! = Ok[int](42);
 						a;
 						b;
 						c;
@@ -1354,9 +1252,9 @@ test.suite('ValueVisitorCodegen#visit', () => {
 		});
 		test.test('RESULT.UNWRAP', () => {
 			const {builder, cg, wasm, visitors} = setupScript(`{
-				val x: int! = Fail.<int>(Exception.("42"));
-				val y: Result.<nat> = Ok.<nat>(+42);
-				val z: Result.<float, Exception> = Ok.<float>(4.2);
+				val x: int! = Fail[int](Exception("42"));
+				val y: Result[nat] = Ok[nat](+42);
+				val z: Result[float, Exception] = Ok[float](4.2);
 				x~!;
 				y~!;
 				z~!;
@@ -1369,9 +1267,9 @@ test.suite('ValueVisitorCodegen#visit', () => {
 		});
 		test.test('RESULT.EXTRACT', () => {
 			const {stmts, cg, wasm, visitors, visitors: {codegen: {value: VISITOR}}} = setupScript(`{
-				val x: int! = Fail.<int>(Exception.("42"));
-				val y: Result.<nat> = Ok.<nat>(+42);
-				val z: Result.<float, Exception> = Ok.<float>(4.2);
+				val x: int! = Fail[int](Exception("42"));
+				val y: Result[nat] = Ok[nat](+42);
+				val z: Result[float, Exception] = Ok[float](4.2);
 				x;
 				y;
 				z;

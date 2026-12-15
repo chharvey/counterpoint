@@ -150,7 +150,7 @@ SemanticExpressionBlock
 	::= SemanticBlock;
 
 SemanticExpressionAccess[kind: NORMAL | MAYBE | RESULT][isEntryOptional?: Boolean]
-	::= SemanticExpression (SemanticIndex | SemanticKey | SemanticExpression);
+	::= SemanticExpression (SemanticIndex | SemanticKey);
 
 SemanticExpressionCall[generic: Boolean]
 	::= SemanticExpression SemanticType* SemanticPropertyType* SemanticExpression* SemanticProperty*;

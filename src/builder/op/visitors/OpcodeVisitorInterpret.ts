@@ -9,7 +9,6 @@ import {
 } from '../Opcode.ts';
 import type {Drop} from '../Drop.ts';
 import type {Set as OpSet} from '../Set.ts';
-import type {CollectionDynamicSet} from '../CollectionDynamicSet.ts';
 import type {CollectionDynamicCopy} from '../CollectionDynamicCopy.ts';
 import type {Return} from '../Return.ts';
 import type {Goto} from '../Goto.ts';
@@ -38,43 +37,6 @@ export class OpcodeVisitorInterpret extends OpcodeVisitor<void> {
 		this.interp.setSymbolValue(instr.target, this.#valueVisitorInterpret.visit(instr.value)!);
 	}
 
-	public override visitCollectionDynamicSet(instr: CollectionDynamicSet): void {
-		const base:     VALUE.Value = this.#valueVisitorInterpret.visit(instr.collection)!;
-		const accessor: VALUE.Value = this.#valueVisitorInterpret.visit(instr.accessor)!;
-		const newvalue: VALUE.Value = this.#valueVisitorInterpret.visit(instr.value)!;
-		switch (instr.name) {
-			case TypeName.LIST: {
-				assert_instanceof(base, VALUE.List);
-				try {
-					assert_instanceof(accessor, VALUE.Integer);
-				} catch {
-					assert_instanceof(accessor, VALUE.Natural);
-				}
-				return base.set(accessor.toBigInt(), newvalue);
-			}
-			case TypeName.DICT: {
-				assert_instanceof(base, VALUE.Dict);
-				try {
-					assert_instanceof(accessor, VALUE.Symbol);
-				} catch {
-					assert_instanceof(accessor, VALUE.String);
-					throw new Error('String keys for dict access are not yet supported.');
-				}
-				return base.set(accessor.id, newvalue);
-			}
-			case TypeName.SET: {
-				assert_instanceof(base, VALUE.Set);
-				return newvalue.equal(VALUE.TRUE)
-					? base.put(accessor)
-					: (assert.ok(newvalue.equal(VALUE.FALSE)), base.delete(accessor));
-			}
-			case TypeName.MAP: {
-				assert_instanceof(base, VALUE.Map);
-				return base.set(accessor, newvalue);
-			}
-		}
-	}
-
 	public override visitCollectionDynamicCopy(instr: CollectionDynamicCopy): void {
 		const dest: VALUE.Value = this.#valueVisitorInterpret.visit(instr.destination)!;
 		const src:  VALUE.Value = this.#valueVisitorInterpret.visit(instr.source)!;
@@ -83,14 +45,14 @@ export class OpcodeVisitorInterpret extends OpcodeVisitor<void> {
 				assert_instanceof(dest, VALUE.List);
 				dest.clear();
 				switch (true) {
-					// List.<T>((t, t, t));
-					// List.<T>([t, t, t]);
-					// List.<T>(List.<T>((t, t, t)));
+					// List[T]((t, t, t));
+					// List[T]([t, t, t]);
+					// List[T](List[T]((t, t, t)));
 					case src instanceof VALUE.CollectionIndexed: {
 						return src.items.forEach((it, i) => dest.set(BigInt(i), it));
 					}
-					// List.<T>({t, t, t});
-					// List.<T>(Set.<T>((t, t, t)));
+					// List[T]({t, t, t});
+					// List[T](Set[T]((t, t, t)));
 					case src instanceof VALUE.Set: {
 						return src.elements.forEach((el, i) => dest.set(BigInt(i), el));
 					}
@@ -103,31 +65,31 @@ export class OpcodeVisitorInterpret extends OpcodeVisitor<void> {
 				assert_instanceof(dest, VALUE.Dict);
 				dest.clear();
 				switch (true) {
-					// Dict.<T>(( (@a, t), (@b, t), (@c, t) ));
-					// Dict.<T>([ (@a, t), (@b, t), (@c, t) ]);
-					// Dict.<T>(List.<(sym, T)>(( (@a, t), (@b, t), (@c, t) )));
+					// Dict[T](( (@a, t), (@b, t), (@c, t) ));
+					// Dict[T]([ (@a, t), (@b, t), (@c, t) ]);
+					// Dict[T](List[(sym, T)](( (@a, t), (@b, t), (@c, t) )));
 					case src instanceof VALUE.CollectionIndexed: {
 						return src.items.forEach((it) => dest.set(
 							((it as VALUE.Tuple).get(0n) as VALUE.Symbol).id,
 							(it as VALUE.Tuple).get(1n),
 						));
 					}
-					// Dict.<T>((a= t, b= t, c= t));
-					// Dict.<T>([a= t, b= t, c= t]);
-					// Dict.<T>(Dict.<T>( (a= t, b= t, c= t) ));
+					// Dict[T]((a= t, b= t, c= t));
+					// Dict[T]([a= t, b= t, c= t]);
+					// Dict[T](Dict[T]( (a= t, b= t, c= t) ));
 					case src instanceof VALUE.CollectionKeyed: {
 						return src.properties.forEach((val, keyid) => dest.set(keyid, val));
 					}
-					// Dict.<T>({ (@a, t), (@b, t), (@c, t) });
-					// Dict.<T>(Set.<(sym, T)>(( (@a, t), (@b, t), (@c, t) )));
+					// Dict[T]({ (@a, t), (@b, t), (@c, t) });
+					// Dict[T](Set[(sym, T)](( (@a, t), (@b, t), (@c, t) )));
 					case src instanceof VALUE.Set: {
 						return src.elements.forEach((el) => dest.set(
 							((el as VALUE.Tuple).get(0n) as VALUE.Symbol).id,
 							(el as VALUE.Tuple).get(1n),
 						));
 					}
-					// Dict.<T>({@a -> t, @b -> t, @c -> t});
-					// Dict.<T>(Map.<sym, T>(( (@a, t), (@b, t), (@c, t) )));
+					// Dict[T]({@a -> t, @b -> t, @c -> t});
+					// Dict[T](Map[sym, T](( (@a, t), (@b, t), (@c, t) )));
 					case src instanceof VALUE.Map: {
 						return src.cases.forEach((val, key) => dest.set((key as VALUE.Symbol).id, val));
 					}
@@ -140,14 +102,14 @@ export class OpcodeVisitorInterpret extends OpcodeVisitor<void> {
 				assert_instanceof(dest, VALUE.Set);
 				dest.clear();
 				switch (true) {
-					// Set.<T>((t, t, t));
-					// Set.<T>([t, t, t]);
-					// Set.<T>(List.<T>((t, t, t)));
+					// Set[T]((t, t, t));
+					// Set[T]([t, t, t]);
+					// Set[T](List[T]((t, t, t)));
 					case src instanceof VALUE.CollectionIndexed: {
 						return src.items.forEach((it) => dest.put(it));
 					}
-					// Set.<T>({t, t, t});
-					// Set.<T>(Set.<T>((t, t, t)));
+					// Set[T]({t, t, t});
+					// Set[T](Set[T]((t, t, t)));
 					case src instanceof VALUE.Set: {
 						return src.elements.forEach((el) => dest.put(el));
 					}
@@ -160,25 +122,25 @@ export class OpcodeVisitorInterpret extends OpcodeVisitor<void> {
 				assert_instanceof(dest, VALUE.Map);
 				dest.clear();
 				switch (true) {
-					// Map.<K, V>(( (k, v), (k, v), (k, v) ));
-					// Map.<K, V>([ (k, v), (k, v), (k, v) ]);
-					// Map.<K, V>(List.<(K, V)>(( (k, v), (k, v), (k, v) )));
+					// Map[K, V](( (k, v), (k, v), (k, v) ));
+					// Map[K, V]([ (k, v), (k, v), (k, v) ]);
+					// Map[K, V](List[(K, V)](( (k, v), (k, v), (k, v) )));
 					case src instanceof VALUE.CollectionIndexed: {
 						return src.items.forEach((it) => dest.set(
 							(it as VALUE.Tuple).get(0n),
 							(it as VALUE.Tuple).get(1n),
 						));
 					}
-					// Map.<K, V>({ (k, v), (k, v), (k, v) });
-					// Map.<K, V>(Set.<(K, V)>(( (k, v), (k, v), (k, v) )));
+					// Map[K, V]({ (k, v), (k, v), (k, v) });
+					// Map[K, V](Set[(K, V)](( (k, v), (k, v), (k, v) )));
 					case src instanceof VALUE.Set: {
 						return src.elements.forEach((el) => dest.set(
 							(el as VALUE.Tuple).get(0n),
 							(el as VALUE.Tuple).get(1n),
 						));
 					}
-					// Map.<K, V>({k -> v, k -> v, k -> v});
-					// Map.<K, V>(Map.<K, V>(( (k, v), (k, v), (k, v) )));
+					// Map[K, V]({k -> v, k -> v, k -> v});
+					// Map[K, V](Map[K, V](( (k, v), (k, v), (k, v) )));
 					case src instanceof VALUE.Map: {
 						return src.cases.forEach((val, key) => dest.set(key, val));
 					}
