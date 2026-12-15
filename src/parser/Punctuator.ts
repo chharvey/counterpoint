@@ -1,7 +1,7 @@
 export enum Punctuator {
 	// grouping
-	PAREN_OPN  = '(',
-	PAREN_CLS  = ')',
+	PAREN_OPN = '(',
+	PAREN_CLS = ')',
 	BRACK_OPN = '[',
 	BRACK_CLS = ']',
 	BRACE_OPN = '{',

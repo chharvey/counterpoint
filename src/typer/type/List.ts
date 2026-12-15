@@ -34,7 +34,7 @@ export class List extends ReferenceType {
 	}
 
 	public override toString(): string {
-		return `${this.isMutable ? `${Keyword.MUTABLE} ` : ''}List.<${this.typearg}>`;
+		return `${this.isMutable ? `${Keyword.MUTABLE} ` : ''}List[${this.typearg}]`;
 	}
 
 	@instanceOf(() => VALUE.List)
@@ -49,8 +49,8 @@ export class List extends ReferenceType {
 	@instanceOf(() => List)
 	public override isSubtypeOf(t: Type): boolean {
 		return t.isMutable
-			? this.typearg.equals((t as List).typearg)       // Invariance for   mutable lists: `A == B --> mut List.<A> <: mut List.<B>`.
-			: this.typearg.isSubtypeOf((t as List).typearg); // Covariance for immutable lists: `A <: B -->     List.<A> <:     List.<B>`.
+			? this.typearg.equals((t as List).typearg)       // Invariance for   mutable lists: `A == B --> mut List[A] <: mut List[B]`.
+			: this.typearg.isSubtypeOf((t as List).typearg); // Covariance for immutable lists: `A <: B -->     List[A] <:     List[B]`.
 	}
 
 	public override mutableOf(): List {

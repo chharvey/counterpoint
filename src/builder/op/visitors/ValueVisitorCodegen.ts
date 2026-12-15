@@ -37,7 +37,7 @@ import type {TupleHas} from '../TupleHas.ts';
 import type {RecordHas} from '../RecordHas.ts';
 import type {TupleGet} from '../TupleGet.ts';
 import type {RecordGet} from '../RecordGet.ts';
-import type {CollectionDynamicGet} from '../CollectionDynamicGet.ts';
+import type {ListGet} from '../ListGet.ts';
 import type {Call} from '../Call.ts';
 import type {Unop} from '../Unop.ts';
 import type {Binop} from '../Binop.ts';
@@ -276,54 +276,12 @@ export class ValueVisitorCodegen extends ValueVisitor<binaryen.ExpressionRef /* 
 	}
 
 	@memoizePerCode
-	public override visitCollectionDynamicGet(val: CollectionDynamicGet): binaryen.ExpressionRef /* (ref $Value) */ {
-		const {Vect, Value: VmValue, Case, List, Dict, Map: VmMap} = this.cg.vm;
-
-		const collection: binaryen.ExpressionRef = this.visit(val.collection);
-		const accessor:   binaryen.ExpressionRef = this.visit(val.accessor);
-		/*
-		 * The IR already handled logic for if the collection itself is nullish, so assume by this point it’s not.
-		 * But we still need to check for nullish values in the collection.
-		 */
-		switch (val.name) {
-			case TypeName.LIST: {
-				return List.get(
-					VmValue.asList(collection),
-					this.wasm.i32.wrap_i64(Vect.asInt(VmValue.asPrimitive(accessor))),
-				);
-			}
-			case TypeName.DICT: {
-				return Dict.get(
-					VmValue.asDict(collection),
-					Vect.asNat(VmValue.asPrimitive(accessor)),
-				);
-			}
-			case TypeName.SET: {
-				const nullish_case: Local = this.cg.newLocal(this.wasm.tuple.extract(VmMap.find(
-					VmValue.asMap(collection),
-					accessor,
-				), 1));
-
-				return this.wasm.block(null, [
-					nullish_case.set(),
-					// if `(ref.null $Case)` or a tombstone is returned, return Counterpoint `false`; else return `true`
-					this.wasm.if(
-						this.wasm.i32.or(
-							this.wasm.ref.is_null(nullish_case.get()),
-							this.wasm.ref.eq(nullish_case.get(), Case.TOMBSTONE),
-						),
-						VmValue.FALSE,
-						VmValue.TRUE,
-					),
-				], this.reftype.Value);
-			}
-			case TypeName.MAP: {
-				return VmMap.get(
-					VmValue.asMap(collection),
-					accessor,
-				);
-			}
-		}
+	public override visitListGet(val: ListGet): binaryen.ExpressionRef /* (ref $Value) */ {
+		const {Vect, Value: VmValue, List} = this.cg.vm;
+		return List.get(
+			VmValue.asList(this.visit(val.list)),
+			this.wasm.i32.wrap_i64(Vect.asInt(VmValue.asPrimitive(this.visit(val.index)))),
+		);
 	}
 
 	@memoizePerCode

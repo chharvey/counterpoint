@@ -52,6 +52,13 @@ Decorate(PrimitiveLiteral ::= "@" Word) -> SemanticExpressionConstant
 
 
 
+Decorate(PropertyAccessor ::= WHOLE_DIGITS) -> SemanticIndex
+	:= (SemanticIndex[index=TokenWorth(WHOLE_DIGITS)]);
+Decorate(PropertyAccessor ::= Word) -> SemanticKey
+	:= Decorate(Word);
+
+
+
 Decorate(EntryType<-Named><-Optional> ::= Type) -> SemanticItemType
 	:= (SemanticItemType[optional=false] Decorate(Type));
 Decorate(EntryType<-Named><+Optional> ::= "?" ":" Type) -> SemanticItemType
@@ -153,13 +160,6 @@ Decorate(ArgumentsGeneric ::= ","? Type# "," ArgumentGenericNamed# ","?) -> Vect
 
 
 
-Decorate(PropertyAccessorType ::= WHOLE_DIGITS) -> SemanticIndex
-	:= (SemanticIndex[index=TokenWorth(WHOLE_DIGITS)]);
-Decorate(PropertyAccessorType ::= Word) -> SemanticKey
-	:= Decorate(Word);
-
-
-
 Decorate(TypeGrouped ::= "(" Type ")") -> SemanticType
 	:= Decorate(Type);
 
@@ -223,16 +223,16 @@ Decorate(TypeUnit ::= TypeMapLiteral) -> SemanticTypeMap
 
 Decorate(TypeCompound ::= TypeUnit) -> SemanticType
 	:= Decorate(TypeUnit);
-Decorate(TypeCompound ::= TypeCompound "." PropertyAccessorType) -> SemanticTypeAccess
+Decorate(TypeCompound ::= TypeCompound "." PropertyAccessor) -> SemanticTypeAccess
 	:= (SemanticTypeAccess
 		Decorate(TypeCompound)
-		Decorate(PropertyAccessorType)
+		Decorate(PropertyAccessor)
 	);
-Decorate(TypeCompound ::= TypeCompound "." "<" ">") -> SemanticTypeCall
+Decorate(TypeCompound ::= TypeCompound "[" "]") -> SemanticTypeCall
 	:= (SemanticTypeCall
 		Decorate(TypeCompound)
 	);
-Decorate(TypeCompound ::= TypeCompound "." "<" ArgumentsGeneric ">") -> SemanticTypeCall
+Decorate(TypeCompound ::= TypeCompound "[" ArgumentsGeneric "]") -> SemanticTypeCall
 	:= (SemanticTypeCall
 		Decorate(TypeCompound)
 		...Decorate(ArgumentsGeneric).0
@@ -543,15 +543,6 @@ Decorate(CaptureClause<Ref> ::= "with" "(" ","? Capture<?Ref># ","? ")") -> Sequ
 
 
 
-Decorate(PropertyAccessor<Break, Return> ::= WHOLE_DIGITS) -> SemanticIndex
-	:= (SemanticIndex[index=TokenWorth(WHOLE_DIGITS)]);
-Decorate(PropertyAccessor<Break, Return> ::= Word) -> SemanticKey
-	:= Decorate(Word);
-Decorate(PropertyAccessor<Break, Return> ::= "[" Expression<+Block><?Break><?Return> "]") -> SemanticExpression
-	:= Decorate(Expression<+Block><-Break><?Return>);
-
-
-
 Decorate(ExpressionGrouped<Break, Return> ::= "(" Expression<+Block><?Break><?Return> ")") -> SemanticExpression
 	:= Decorate(Expression<+Block><?Break><?Return>);
 
@@ -644,46 +635,46 @@ Decorate(ExpressionCompound<Block, Break, Return> ::= ExpressionCompound<?Block>
 	:= (SemanticExpressionOperation[operator=UN_RESULT]
 		Decorate(ExpressionCompound<?Block><?Break><?Return>)
 	);
-Decorate(ExpressionCompound<Block, Break, Return> ::= ExpressionCompound<?Block><?Break><?Return> "." PropertyAccessor<?Break><?Return>) -> SemanticExpressionAccess
+Decorate(ExpressionCompound<Block, Break, Return> ::= ExpressionCompound<?Block><?Break><?Return> "." PropertyAccessor) -> SemanticExpressionAccess
 	:= (SemanticExpressionAccess[kind=NORMAL][isEntryOptional=*nil*]
 		Decorate(ExpressionCompound<?Block><?Break><?Return>)
-		Decorate(PropertyAccessor<?Break><?Return>)
+		Decorate(PropertyAccessor)
 	);
-Decorate(ExpressionCompound<Block, Break, Return> ::= ExpressionCompound<?Block><?Break><?Return> "?." PropertyAccessor<?Break><?Return>) -> SemanticExpressionAccess
+Decorate(ExpressionCompound<Block, Break, Return> ::= ExpressionCompound<?Block><?Break><?Return> "?." PropertyAccessor) -> SemanticExpressionAccess
 	:= (SemanticExpressionAccess[kind=MAYBE][isEntryOptional=*nil*]
 		Decorate(ExpressionCompound<?Block><?Break><?Return>)
-		Decorate(PropertyAccessor<?Break><?Return>)
+		Decorate(PropertyAccessor)
 	);
-Decorate(ExpressionCompound<Block, Break, Return> ::= ExpressionCompound<?Block><?Break><?Return> "!." PropertyAccessor<?Break><?Return>) -> SemanticExpressionAccess
+Decorate(ExpressionCompound<Block, Break, Return> ::= ExpressionCompound<?Block><?Break><?Return> "!." PropertyAccessor) -> SemanticExpressionAccess
 	:= (SemanticExpressionAccess[kind=RESULT][isEntryOptional=*nil*]
 		Decorate(ExpressionCompound<?Block><?Break><?Return>)
-		Decorate(PropertyAccessor<?Break><?Return>)
+		Decorate(PropertyAccessor)
 	);
-Decorate(ExpressionCompound<Block, Break, Return> ::= ExpressionCompound<?Block><?Break><?Return> "." "(" ")") -> SemanticExpressionCall
+Decorate(ExpressionCompound<Block, Break, Return> ::= ExpressionCompound<?Block><?Break><?Return> "(" ")") -> SemanticExpressionCall
 	:= (SemanticExpressionCall[generic=false] Decorate(ExpressionCompound<?Block><?Break><?Return>));
-Decorate(ExpressionCompound<Block, Break, Return> ::= ExpressionCompound<?Block><?Break><?Return> "." "(" ArgumentsFunction<?Break><?Return> ")") -> SemanticExpressionCall
+Decorate(ExpressionCompound<Block, Break, Return> ::= ExpressionCompound<?Block><?Break><?Return> "(" ArgumentsFunction<?Break><?Return> ")") -> SemanticExpressionCall
 	:= (SemanticExpressionCall[generic=false]
 		Decorate(ExpressionCompound<?Block><?Break><?Return>)
 		...Decorate(ArgumentsFunction<?Break><?Return>).0
 		...Decorate(ArgumentsFunction<?Break><?Return>).1
 	);
-Decorate(ExpressionCompound<Block, Break, Return> ::= ExpressionCompound<?Block><?Break><?Return> "." "<" ">" "(" ")") -> SemanticExpressionCall
+Decorate(ExpressionCompound<Block, Break, Return> ::= ExpressionCompound<?Block><?Break><?Return> "[" "]" "(" ")") -> SemanticExpressionCall
 	:= (SemanticExpressionCall[generic=true]
 		Decorate(ExpressionCompound<?Block><?Break><?Return>)
 	);
-Decorate(ExpressionCompound<Block, Break, Return> ::= ExpressionCompound<?Block><?Break><?Return> "." "<" ">" "(" ArgumentsFunction<?Break><?Return> ")") -> SemanticExpressionCall
+Decorate(ExpressionCompound<Block, Break, Return> ::= ExpressionCompound<?Block><?Break><?Return> "[" "]" "(" ArgumentsFunction<?Break><?Return> ")") -> SemanticExpressionCall
 	:= (SemanticExpressionCall[generic=true]
 		Decorate(ExpressionCompound<?Block><?Break><?Return>)
 		...Decorate(ArgumentsFunction<?Break><?Return>).0
 		...Decorate(ArgumentsFunction<?Break><?Return>).1
 	);
-Decorate(ExpressionCompound<Block, Break, Return> ::= ExpressionCompound<?Block><?Break><?Return> "." "<" ArgumentsGeneric ">" "(" ")") -> SemanticExpressionCall
+Decorate(ExpressionCompound<Block, Break, Return> ::= ExpressionCompound<?Block><?Break><?Return> "[" ArgumentsGeneric "]" "(" ")") -> SemanticExpressionCall
 	:= (SemanticExpressionCall[generic=true]
 		Decorate(ExpressionCompound<?Block><?Break><?Return>)
 		...Decorate(ArgumentsGeneric).0
 		...Decorate(ArgumentsGeneric).1
 	);
-Decorate(ExpressionCompound<Block, Break, Return> ::= ExpressionCompound<?Block><?Break><?Return> "." "<" ArgumentsGeneric ">" "(" ArgumentsFunction<?Break><?Return> ")") -> SemanticExpressionCall
+Decorate(ExpressionCompound<Block, Break, Return> ::= ExpressionCompound<?Block><?Break><?Return> "[" ArgumentsGeneric "]" "(" ArgumentsFunction<?Break><?Return> ")") -> SemanticExpressionCall
 	:= (SemanticExpressionCall[generic=true]
 		Decorate(ExpressionCompound<?Block><?Break><?Return>)
 		...Decorate(ArgumentsGeneric).0
@@ -1019,10 +1010,10 @@ Decorate(Expression<Block, Break, Return> ::= ExpressionFunction) -> SemanticExp
 
 Decorate(Assignee<Break, Return> ::= IDENTIFIER) -> SemanticExpressionVariable
 	:= (SemanticExpressionVariable[id=TokenWorth(IDENTIFIER)]);
-Decorate(Assignee<Break, Return> ::= ExpressionCompound<+Block><?Break><?Return> "." PropertyAccessor<?Break><?Return>) -> SemanticExpressionAccess
+Decorate(Assignee<Break, Return> ::= ExpressionCompound<+Block><?Break><?Return> "." PropertyAccessor) -> SemanticExpressionAccess
 	:= (SemanticExpressionAccess[kind=NORMAL][isEntryOptional=*nil*]
 		Decorate(ExpressionCompound<+Block><?Break><?Return>)
-		Decorate(PropertyAccessor<?Break><?Return>)
+		Decorate(PropertyAccessor)
 	);
 
 

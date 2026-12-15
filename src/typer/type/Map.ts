@@ -36,7 +36,7 @@ class TypeMap extends ReferenceType {
 	}
 
 	public override toString(): string {
-		return `${this.isMutable ? `${Keyword.MUTABLE} ` : ''}Map.<${this.typearg_ant}, ${this.typearg_con}>`;
+		return `${this.isMutable ? `${Keyword.MUTABLE} ` : ''}Map[${this.typearg_ant}, ${this.typearg_con}]`;
 	}
 
 	@instanceOf(() => VALUE.Map)
@@ -51,8 +51,8 @@ class TypeMap extends ReferenceType {
 	@instanceOf(() => TypeMap)
 	public override isSubtypeOf(t: Type): boolean {
 		return t.isMutable
-			? this.typearg_ant.equals((t as TypeMap).typearg_ant)      && this.typearg_con.equals((t as TypeMap).typearg_con)       // Invariance for   mutable maps: `A == C && B == D --> mut Map.<A, B> <: mut Map.<C, D>`.
-			: this.typearg_ant.isSubtypeOf((t as TypeMap).typearg_ant) && this.typearg_con.isSubtypeOf((t as TypeMap).typearg_con); // Covariance for immutable maps: `A <: C && B <: D -->     Map.<A, B> <:     Map.<C, D>`.
+			? this.typearg_ant.equals((t as TypeMap).typearg_ant)      && this.typearg_con.equals((t as TypeMap).typearg_con)       // Invariance for   mutable maps: `A == C && B == D --> mut Map[A, B] <: mut Map[C, D]`.
+			: this.typearg_ant.isSubtypeOf((t as TypeMap).typearg_ant) && this.typearg_con.isSubtypeOf((t as TypeMap).typearg_con); // Covariance for immutable maps: `A <: C && B <: D -->     Map[A, B] <:     Map[C, D]`.
 	}
 
 	public override mutableOf(): TypeMap {

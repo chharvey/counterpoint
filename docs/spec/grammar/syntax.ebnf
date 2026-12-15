@@ -81,6 +81,9 @@ PrimitiveLiteral ::=
 	| "@" Word
 ;
 
+PropertyAccessor
+	::= WHOLE_DIGITS | Word;
+
 
 
 EntryType<Named, Optional>
@@ -106,9 +109,6 @@ ArgumentsGeneric ::=
 	| ","?            ArgumentGenericNamed#   ","?
 ;
 
-PropertyAccessorType
-	::= WHOLE_DIGITS | Word;
-
 TypeGrouped       ::= "(" Type                                    ")";
 TypeTupleLiteral  ::= "(" ItemsType?                              ")";
 TypeRecordLiteral ::= "(" ","? EntryType<+Named><∓Optional># ","? ")";
@@ -133,8 +133,8 @@ TypeUnit ::=
 TypeCompound ::=
 	| TypeUnit
 	| TypeCompound (
-		| "." PropertyAccessorType
-		| "." "<" ArgumentsGeneric? ">"
+		| "." PropertyAccessor
+		| "[" ArgumentsGeneric? "]"
 	)
 ;
 
@@ -190,9 +190,6 @@ Capture<Ref>
 CaptureClause<Ref>
 	::= "with" "(" ","? Capture<?Ref># ","? ")";
 
-PropertyAccessor<Break, Return>
-	::= WHOLE_DIGITS | Word | "[" Expression<+Block><?Break><?Return> "]";
-
 ExpressionGrouped       <Break, Return> ::= "("       Expression <+Block><?Break><?Return>         ")";
 ExpressionTupleLiteral  <Break, Return> ::= "("       Items              <?Break><?Return>?        ")";
 ExpressionRecordLiteral <Break, Return> ::= "("  ","? Property           <?Break><?Return># ","?   ")";
@@ -219,8 +216,8 @@ ExpressionCompound<Block, Break, Return> ::=
 	| ExpressionUnit<?Block><?Break><?Return>
 	| ExpressionCompound<?Block><?Break><?Return> (
 		| "~?" | "~!"
-		| ("." | "?." | "!.") PropertyAccessor<?Break><?Return>
-		|  "."                ("<" ArgumentsGeneric? ">")? "(" ArgumentsFunction<?Break><?Return>? ")"
+		| ("." | "?." | "!.") PropertyAccessor
+		| ("[" ArgumentsGeneric? "]")? "(" ArgumentsFunction<?Break><?Return>? ")"
 	)
 ;
 
@@ -270,7 +267,7 @@ Expression<Block, Break, Return> ::=
 
 Assignee<Break, Return> ::=
 	| IDENTIFIER
-	| ExpressionCompound<+Block><?Break><?Return> "." PropertyAccessor<?Break><?Return>
+	| ExpressionCompound<+Block><?Break><?Return> "." PropertyAccessor
 ;
 
 

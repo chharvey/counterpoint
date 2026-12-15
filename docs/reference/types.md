@@ -101,8 +101,8 @@ set el = 42;         %> TypeError
 set el = "a string"; %> TypeError
 set el = @my_symbol; % ok
 
-@water + @fire;        %> TypeError
-@water.toUpperCase.(); %> TypeError
+@water + @fire;       %> TypeError
+@water.toUpperCase(); %> TypeError
 
 % One may wish to use a union type (more narrow than `sym`) to enumerate allowed symbol values.
 val mut element: @water | @earth | @fire | @air = @water;
@@ -566,14 +566,14 @@ val GREETING: """Hello World!""" = "Hello World!"; %> ParseError
 ## Compound Types
 Compound types are composed of other types.
 
-Type               | Size     | Indices/Keys        | Generic Type Syntax | Explicit Type Syntax                 | Constructor Syntax                           | Literal Syntax                         | Empty Literal Syntax
------------------- | -------- | ------------        | ------------------- | ------------------------------------ | -------------------------------------------- | -------------------------------------- | --------------------
-[Tuple](#tuples)   | Fixed    | integers & naturals | *(none)*            | `(str, str, str)`<sup>&lowast;</sup> | *(none)*                                     | `("x", "y", "z")`<sup>&lowast;</sup>   | `()`
-[Record](#records) | Fixed    | symbols             | *(none)*            | `(a: str, b: str, c: str)`           | *(none)*                                     | `(a= "x", b= "y", c= "z")`             | *(none)*
-[List](#lists)     | Variable | integers & naturals | `List.<str>`        | `[str]`                              | `List.(("x", "y", "z"))`                     | `["x", "y", "z"]`                      | `[]`
-[Dict](#dicts)     | Variable | symbols             | `Dict.<str>`        | `[:str]`                             | `Dict.((a= "x", b= "y", c= "z"))`            | `[a= "x", b= "y", c= "z"]`             | *(none)*
-[Set](#sets)       | Variable | *(none)*            | `Set.<str>`         | `{str}`                              | `Set.(("x", "y", "z"))`                      | `{"x", "y", "z"}`                      | `{}`
-[Map](#maps)       | Variable | objects             | `Map.<str, str>`    | `{str -> str}`                       | `Map.((("u", "x"), ("v", "y"), ("w", "z")))` | `{"u" -> "x", "v" -> "y", "w" -> "z"}` | *(none)*
+Type               | Size     | Indices/Keys        | Generic Type Syntax | Explicit Type Syntax                 | Constructor Syntax                          | Literal Syntax                         | Empty Literal Syntax
+------------------ | -------- | ------------        | ------------------- | ------------------------------------ | ------------------------------------------- | -------------------------------------- | --------------------
+[Tuple](#tuples)   | Fixed    | integers & naturals | *(none)*            | `(str, str, str)`<sup>&lowast;</sup> | *(none)*                                    | `("x", "y", "z")`<sup>&lowast;</sup>   | `()`
+[Record](#records) | Fixed    | symbols             | *(none)*            | `(a: str, b: str, c: str)`           | *(none)*                                    | `(a= "x", b= "y", c= "z")`             | *(none)*
+[List](#lists)     | Variable | integers & naturals | `List[str]`         | `[str]`                              | `List(("x", "y", "z"))`                     | `["x", "y", "z"]`                      | `[]`
+[Dict](#dicts)     | Variable | symbols             | `Dict[str]`         | `[:str]`                             | `Dict((a= "x", b= "y", c= "z"))`            | `[a= "x", b= "y", c= "z"]`             | *(none)*
+[Set](#sets)       | Variable | *(none)*            | `Set[str]`          | `{str}`                              | `Set(("x", "y", "z"))`                      | `{"x", "y", "z"}`                      | `{}`
+[Map](#maps)       | Variable | objects             | `Map[str, str]`     | `{str -> str}`                       | `Map((("u", "x"), ("v", "y"), ("w", "z")))` | `{"u" -> "x", "v" -> "y", "w" -> "z"}` | *(none)*
 
 
 ### Tuples
@@ -856,62 +856,22 @@ The number of entries in a list is called its **count**; the count of a list is 
 Lists are homogeneous, meaning all entries in the list have the same type (or parent type).
 If a list is mutable, the entries of the list may be reassigned, and items may be added and removed from the list as well.
 
-List types are declared via the generic list type syntax: `List.<T>`
+List types are declared via the generic list type syntax: `List[T]`
 where `T` indicates the type of items in the list.
-Lists are constructed via the constructor syntax `List.<T>(arg)`,
+Lists are constructed via the constructor syntax `List[T](arg)`,
 where `arg` is a [Tuple](#tuples) object.
 ```
-val elements: List.<str> = List.<str>(("earth", "wind", "fire"));
+val elements: List[str] = List[str](("earth", "wind", "fire"));
 ```
-A shorthand for the generic syntax `List.<T>` is `[T]`,
+A shorthand for the generic syntax `List[T]` is `[T]`,
 and the list literal shorthand syntax is a sequence of comma-separated expressions within square brackets.
 We can mix item types, but the list type must be homogeneous.
 ```
 val elements: [str | bool | int] = ["earth", "wind", "fire", true, 42];
 ```
 The compiler considers all items in the list as having the same type.
-For example, the expression `elements.[0]` is of type `str | bool | int`,
+For example, the expression `elements.get(0)` is of type `str | bool | int`,
 and if the list were mutable, we could reassign that entry to an integer or boolean.
-
-#### List Access
-List items are accessed by **bracket-accessor notation**, where the expression in brackets computes the index.
-The bracketed expression must be an Integer or Natural value (of type `int` or `nat`).
-```
-val elements: [str] = ["earth", "wind", "fire"];
-elements.[0];       %== "earth"
-elements.[+3 - +2]; %== "wind"
-elements.[-3 + 2];  %== "fire"
-elements.[0.5 * 2]; %> TypeError % expected int but found float
-```
-
-Negative indices count backwards from the end of the list.
-Index `-1` represents the last item, index `-2` represents the penultimate item, etc.
-```
-elements.[-1];    %== "fire"
-elements.[-\b10]; %== "wind"
-```
-
-When the the compiler can determine if the index is out-of-bounds (for example if the list and index are foldable),
-then a VoidErrorOutOfBounds is reported at compile-time.
-(This differs from a tuple, where a TypeErrorNoEntry would be reported.)
-Indices *do not* loop around. Negative indices can not be less than the negative count.
-```
-val mut i: int = 4;
-elements.[i];   %> VoidErrorOutOfBounds
-set i = -4;
-elements.[i];   %> VoidErrorOutOfBounds
-```
-Most lists are dynamic and their count is unknown by the compiler, so we won’t always be warned when the index is out of bounds.
-In these cases, the typer will still analyze the expression, but an ExceptionIndexOutOfBounds is thrown at runtime.
-```
-val mut i: int = 4;           % writable variables are not folded
-val elem: str = elements.[i]; % no compile-time error, but results in ExceptionIndexOutOfBounds
-```
-
-The [maybe access operator](./expressions-operators.md#maybe-access) will “catch” the exception and return `null` instead.
-```
-elements?.[i]; %== null
-```
 
 
 ### Dicts
@@ -921,19 +881,19 @@ The number of properties in a record is called its **count**; the count of a dic
 Dicts are homogeneous, meaning all entries in the dict have the same type (or parent type).
 If a dict is mutable, the entries of the dict may be reassigned, and properties may be added and removed from the dict as well.
 
-Dict types are declared via the generic dict type syntax: `Dict.<T>`
+Dict types are declared via the generic dict type syntax: `Dict[T]`
 where `T` indicates the type of values in the dict.
-Dicts are constructed via the constructor syntax `Dict.<T>(arg)`,
+Dicts are constructed via the constructor syntax `Dict[T](arg)`,
 where `arg` is a [Record](#records) object.
 ```
-val my_styles: Dict.<int | float | str> = Dict.<int | float | str>((
+val my_styles: Dict[int | float | str] = Dict[int | float | str]((
 	fontFamily= "sans-serif",
 	fontSize=   1.25,
 	fontStyle=  "oblique",
 	fontWeight= 400,
 ));
 ```
-A shorthand for the generic syntax `Dict.<T>` is `[:T]`,
+A shorthand for the generic syntax `Dict[T]` is `[:T]`,
 and the dict literal shorthand syntax is a sequence of comma-separated `key= value` pairs within square brackets.
 As shown above, we can mix value types, but the dict type must be homogeneous.
 
@@ -947,67 +907,22 @@ Dict literals cannot contain the same key more than once.
 ```
 > AssignmentError: Duplicate record/dict key: `fontFamily` is already set.
 
-#### Dict Access
-Dict properties are accessed by **bracket-accessor notation**, where the expression in brackets computes the key.
-The bracketed expression should be a Symbol value (of type `sym`).
-```
-val elements: [: str] = [
-	socrates=  "earth",
-	plato=     "wind",
-	aristotle= "fire",
-];
-elements.[@socrates]; %== "earth"
-
-val key: sym = if user.hasPermissions then @plato else @aristotle;
-elements.[key]; % either "wind" or "fire" depending on `user.hasPermissions`
-elements.[2];   %> TypeError % expected sym | str but found int
-```
-A string *may* be given as an argument if the symbol name is not known ahaed of time.
-This method is not recommended, but is sometimes necessary,
-e.g., if we are parsing and accessing JSON data at runtime.
-In this case, the VM will compare the given string’s value with each of the dict’s keys’ stringified values.
-```
-claim json_data: [: str];
-json_data.["aristotle"];                   % valid, but slower than giving a symbol
-json_data.["so-crates".replace.("-", "")]; % computed strings may be given
-```
-
-When the the compiler can determine if the key is out-of-range (for example if the dict and key are foldable),
-then a VoidErrorOutOfBounds is reported at compile-time.
-(This differs from a record, where a TypeErrorNoEntry would be reported.)
-```
-val s: sym = @pythagoras;
-elements.[s];             %> VoidErrorOutOfBounds
-```
-Most dicts are dynamic and their range of keys is unknown by the compiler, so we won’t always be warned when the key is out of range.
-In these cases, the typer will still analyze the expression, but an ExceptionKeyOutOfRange is thrown at runtime.
-```
-val mut s: sym = @pythagoras; % writable variables are not folded
-elements.[s];                 % no compile-time error, but results in ExceptionKeyOutOfRange
-json_data.["pythagoras"];     % no compile-time error, but results in ExceptionKeyOutOfRange
-```
-
-The [maybe access operator](./expressions-operators.md#maybe-access) will “catch” the exception and return `null` instead.
-```
-json_data?.["pythagoras"]; %== null
-```
-
 
 ### Sets
 Sets are variable-sized unordered lists of values.
 The values in a set are called **elements**. The number of elements in a set is called its **count**.
 
-Set types are declared via the generic set type syntax: `Set.<T>`
+Set types are declared via the generic set type syntax: `Set[T]`
 where `T` indicates the type of elements in the set.
-Sets may be constructed via the constructor syntax `Set.<T>(arg)`,
+Sets may be constructed via the constructor syntax `Set[T](arg)`,
 where `arg` is a [Tuple](#tuples) object of elements.
 ```
-val elements: Set.<str> = Set.<str>(("earth", "wind", "fire"));
+val elements: Set[str] = Set[str](("earth", "wind", "fire"));
 ```
 The set above has elements of one type.
 Typically this will be the case, but it’s possible for a set to contain a mix of different element types.
 
-A shorthand for the generic syntax `Set.<T>` is `{T}`,
+A shorthand for the generic syntax `Set[T]` is `{T}`,
 and the set literal shorthand syntax is a sequence of comma-separated expressions within curly braces.
 ```
 val elements: {str} = {"earth", "wind", "fire"};
@@ -1031,27 +946,6 @@ In this example, the elements `0.0` and `-0.0` are not identical
 Similarly, `x` and `y` are not identical, but they are equal by list composition.
 Even though `0.0 == -0.0` and `x == y`, this set has four elements.
 
-#### Set Access
-Elements of a set can be accessed via **bracket-accessor notation**,
-where the expression in the brackets is the element to get.
-The value is `true` if the element is in the set, and `false` if not.
-```
-val bases: {anything} = {
-	"who",
-	["what"],
-	{ "i" -> {"don’t" -> "know"} },
-};
-bases.["""{{"w"}}{{"h"}}{{"o"}}"""]; %== true
-bases.[["what"]];                    %== false
-bases.["idk"];                       %== false
-```
-
-A TypeError is produced when the expression is not assignable to the set’s type argument.
-```
-val a: int = 3;
-bases.[a];      %> TypeError
-```
-
 
 ### Maps
 Maps are variable-sized unordered lists of antecedent-consequent pairs.
@@ -1059,12 +953,12 @@ Maps form associations (**cases**) of values (**antecedents**) to other values (
 The antecedents are unique (by identity) in that each antecedent can be associated with only one consequent.
 The number of cases in a map is called its **count**.
 
-Map types are declared via the **generic map type syntax**: `Map.<K, V>`
+Map types are declared via the **generic map type syntax**: `Map[K, V]`
 where `K` indicates the type of antecedents and `V` indicates the type of consequents in the map.
-Maps may be constructed via the constructor syntax `Map.<K, V>(arg)`,
+Maps may be constructed via the constructor syntax `Map[K, V](arg)`,
 where `arg` is a [Tuple](#tuples) object of key-value pairs (also Tuples).
 ```
-val bases: Map.<int | str, anything> = Map.<int | str, anything>((
+val bases: Map[int | str, anything] = Map[int | str, anything]((
 	(1,     "who"),
 	("2nd", ("what",)),
 	(1 + 2, { "i" -> {"don’t" -> "know"} }),
@@ -1074,7 +968,7 @@ The map above has antecedents and consequents of various types.
 Typically, all the antecedents will be of one type and all the consequents will be of one type,
 but this isn’t a requirement.
 
-A shorthand for the generic syntax `Map.<K, V>` is `{K -> V}`,
+A shorthand for the generic syntax `Map[K, V]` is `{K -> V}`,
 and the map literal shorthand syntax is a sequence of comma-separated `key -> value` pairs within curly braces.
 ```
 val bases: {int | str -> anything} = {
@@ -1116,37 +1010,6 @@ In this example, the antecedents `0.0` and `-0.0` are not identical
 Thus we are able to retrieve the different consequents at each of those antecedents.
 Similarly, `x` and `y` are not identical, but they are equal by Set composition.
 Even though `0.0 == -0.0` and `x == y`, this map has four entries.
-
-#### Map Access
-Consequents of a map can be accessed via **bracket-accessor notation**,
-where the expression in the brackets is the antecedent to get.
-```
-val bases: {int | str -> anything} = {
-	1     -> "who",
-	"2nd" -> ("what",),
-	1 + 2 -> { "i" -> {"don’t" -> "know"} },
-};
-bases.[-1 * -1];       %== "who"
-bases.["""{{2}}nd"""]; %== ("what",)
-bases.[3].["i"];       %== {"don’t" -> "know"}
-```
-
-A VoidErrorOutOfBounds is produced when the compiler can determine if the antecedent does not exist.
-```
-val a: str = "3rd";
-bases.[a];          %> VoidErrorOutOfBounds
-```
-If the compiler can’t compute the antecedent, it won’t error at all,
-but this means an Exception could be thrown at runtime.
-```
-val mut a: str = "3rd";
-bases.[a];              % no compile-time error, but runtime exception
-```
-We can avoid the potential crash using the
-[maybe access operator](./expressions-operators.md#maybe-access).
-```
-bases?.[a]; % produces the consequent if it exists, else `null`
-```
 
 
 

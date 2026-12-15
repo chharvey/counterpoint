@@ -311,54 +311,6 @@ EntryTypeSchema! GetEntryInfo(Type base_type, Or<SemanticTypeAccess, SemanticExp
 			1. *Throw:* a new TypeErrorNoEntry.
 	9. *Else:*
 		1. *Assert:* `accessor` is a SemanticExpression.
-		2. *Let* `accessor_type` be *Unwrap:* `ThrowIfVoid(accessor, TypeErrorInvalidOperation)`.
-		3. *If* *UnwrapAffirm:* `IsBottomType(accessor_type)` is `true`:
-			1. *Return:* a new EntryTypeSchema [
-					type=     `Nothing`,
-					optional= `accessor_maybe`,
-				].
-		4. *If* `base_type` is a List type:
-			1. *Let* `t` be the type argument over `base_type`.
-			2. *Let* `integral` be *UnwrapAffirm:* `Union(Integer, Natural)`.
-			3. *If* *UnwrapAffirm:* `Subtype(accessor_type, integral)` is `true`:
-				1. *Return:* a new EntryTypeSchema [
-					type=     `t`,
-					optional= `accessor_maybe`,
-				].
-			4. *Else:*
-				1. *Throw:* a new TypeErrorNotNarrow.
-		5. *Else If* `base_type` is a Dict type:
-			1. *Let* `t` be the type argument over `base_type`.
-			2. *If* *UnwrapAffirm:* `Subtype(accessor_type, Symbol)` is `true`:
-				1. *Return:* a new EntryTypeSchema [
-					type=     `t`,
-					optional= `accessor_maybe`,
-				].
-			3. *If* *UnwrapAffirm:* `Subtype(accessor_type, String)` is `true`:
-				1. *Note:* This step will be removed once string keys are supported.
-				2. *Throw:* a new Error "String keys for dict access are not yet supported."
-			4. *Else:*
-				1. *Throw:* a new TypeErrorNotNarrow.
-		6. *Else If* `base_type` is a Set type:
-			1. *Let* `t` be the type argument over `base_type`.
-			2. *If* *UnwrapAffirm:* `Subtype(accessor_type, t)` is `true` *or* `is_writing` is `false`:
-				1. *Return:* a new EntryTypeSchema [
-					type=     `Boolean`,
-					optional= `false`,
-				].
-			3. *Else:*
-				1. *Throw:* a new TypeErrorNotNarrow.
-		7. *Else If* `base_type` is a Map type:
-			1. *Let* `k` be the antecedent type argument over `base_type`.
-			2. *Let* `v` be the consequent type argument over `base_type`.
-			3. *If* *UnwrapAffirm:* `Subtype(accessor_type, k)` is `true` *or* `is_writing` is `false`:
-				1. *Return:* a new EntryTypeSchema [
-					type=     `v`,
-					optional= `accessor_maybe`,
-				].
-			4. *Else:*
-				1. *Throw:* a new TypeErrorNotNarrow.
-		8. *Else:*
-			1. *Throw:* a new TypeErrorInvalidOperation.
+		2. *Throw:* a new Error "Expected an index or key access."
 ;
 ```

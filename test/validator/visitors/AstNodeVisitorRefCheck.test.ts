@@ -228,23 +228,23 @@ test.suite('AstNodeVisitorRefCheck#visit', () => {
 			});
 			test.test('allows function declaration forward references.', () => {
 				setupScript(`{
-					f.();
+					f();
 					func f(): void { return; };
 				}`, {typeCheck: false});
 				setupScript(`{
-					func f(): void { g.(); return; };
-					func g(): void { f.(); return; };
+					func f(): void { g(); return; };
+					func g(): void { f(); return; };
 				}`, {typeCheck: false});
 			});
 			test.test('forward references within function bodies.', () => {
 				setupScript(`{
 					func z(): void {
-						x.();
+						x();
 						return;
 					}
 					val y: int = 42;
 					func x() with (y): int => y + 1;
-					z.();
+					z();
 				}`, {typeCheck: false});
 			});
 		});
@@ -255,16 +255,16 @@ test.suite('AstNodeVisitorRefCheck#visit', () => {
 					func f(): void { return; }
 					\\(): void {
 						val x: T = 42;
-						f.();
+						f();
 						return;
 					};
-					\\(): void => f.() as <T>;
+					\\(): void => f() as <T>;
 					func g(): void {
 						val x: T = 42;
-						f.();
+						f();
 						return;
 					}
-					func h(): void => f.() as <T>;
+					func h(): void => f() as <T>;
 				}`, {typeCheck: false}); // assert does not throw
 			});
 			test.test('allows explicit variable captures.', () => {
@@ -560,7 +560,7 @@ test.suite('AstNodeVisitorRefCheck#visit', () => {
 
 	test.suite('TYPE.Call', () => {
 		test.test('catches ReferenceErrorKind thrown by `TypeAlias#varCheck`.', () => {
-			new AST.AstNodeVisitorRefCheck().visit(AST.TYPE.Call.fromSource('List.<int>')); // assert does not throw
+			new AST.AstNodeVisitorRefCheck().visit(AST.TYPE.Call.fromSource('List[int]')); // assert does not throw
 			return assert.throws(() => new AST.AstNodeVisitorRefCheck().visit(AST.TYPE.Type.fromSource('List | Dict')), (err) => {
 				assertAssignable(err as Error, {
 					cons:   AggregateError,
@@ -575,8 +575,8 @@ test.suite('AstNodeVisitorRefCheck#visit', () => {
 		test.test('throws if named generic args have duplicate keys.', () => {
 			const {stmts, visitors: {refCheck: VISITOR}} = setupScript(`{
 				type Callable = int;
-				type Actual1 = Callable.<int, A= nat, B= float>; % no error
-				type Actual2 = Callable.<int, A= nat, A= float>; %> AssignmentErrorDuplicateKey
+				type Actual1 = Callable[int, A= nat, B= float]; % no error
+				type Actual2 = Callable[int, A= nat, A= float]; %> AssignmentErrorDuplicateKey
 			}`, {refCheck: false});
 			xjs.Array.forEachAggregated(stmts.slice(0, 1), (stmt) => VISITOR.visit(stmt));
 			return assert.throws(() => VISITOR.visit(stmts[2]), AssignmentErrorDuplicateKey);
@@ -680,35 +680,35 @@ test.suite('AstNodeVisitorRefCheck#visit', () => {
 		test.test('catches ReferenceErrorKind thrown by `Variable#varCheck`.', () => {
 			setupScript(`{
 				func inc(x: int): int => x + 1;
-				inc.(42);
+				inc(42);
 			}`, {typeCheck: false}); // assert does not throw
 			const {stmts, visitors} = setupScript(`{
 				func inc1(x: int): int => x + 1;
 				val inc2: \\(int) => int = \\(x: int): int => x + 2;
 				inc2;
-				(inc1).(42); % parsed exactly like \`inc1.(42)\`
-				(inc1 || inc2).(42);
+				(inc1)(42); % parsed exactly like \`inc1(42)\`
+				(inc1 || inc2)(42);
 			}`, {refCheck: false});
 			xjs.Array.forEachAggregated(stmts.slice(0, 4), (stmt) => visitors.refCheck.visit(stmt));
 			return assert.throws(() => visitors.refCheck.visit((stmts[4] as AST.STMT.StatementExpression).expr!), ReferenceErrorKind);
 		});
 		test.test('allows built-in function names when called.', () => {
 			const {stmts, visitors: {refCheck: VISITOR}} = setupScript(`{
-				${[...FUNC_API.keys().map((name) => `${name}.(42);`)].join('\n')}
+				${[...FUNC_API.keys().map((name) => `${name}(42);`)].join('\n')}
 			}`, {refCheck: false});
 			return xjs.Array.forEachAggregated(stmts, (stmt) => VISITOR.visit((stmt as AST.STMT.StatementExpression).expr!)); // assert does not throw
 		});
 		test.test('throws if named args have duplicate keys.', () => {
 			const {stmts, visitors: {refCheck: VISITOR}} = setupScript(`{
 				func callable(): int => 42;
-				callable.(42, a= +43, b= 4.4);                        % no error
-				callable.(42, a= +43, a= 4.4);                        %> AssignmentErrorDuplicateKey
-				callable.<int, A= nat, B= float>();                   % no error
-				callable.<int, A= nat, A= float>();                   %> AssignmentErrorDuplicateKey
-				callable.<int, A= nat, B= float>(42, a= +43, b= 4.4); % no error
-				callable.<int, A= nat, B= float>(42, a= +43, a= 4.4); %> AssignmentErrorDuplicateKey
-				callable.<int, A= nat, A= float>(42, a= +43, b= 4.4); %> AssignmentErrorDuplicateKey
-				callable.<int, A= nat, A= float>(42, a= +43, a= 4.4); %> AssignmentErrorDuplicateKey
+				callable(42, a= +43, b= 4.4);                        % no error
+				callable(42, a= +43, a= 4.4);                        %> AssignmentErrorDuplicateKey
+				callable[int, A= nat, B= float]();                   % no error
+				callable[int, A= nat, A= float]();                   %> AssignmentErrorDuplicateKey
+				callable[int, A= nat, B= float](42, a= +43, b= 4.4); % no error
+				callable[int, A= nat, B= float](42, a= +43, a= 4.4); %> AssignmentErrorDuplicateKey
+				callable[int, A= nat, A= float](42, a= +43, b= 4.4); %> AssignmentErrorDuplicateKey
+				callable[int, A= nat, A= float](42, a= +43, a= 4.4); %> AssignmentErrorDuplicateKey
 			}`, {refCheck: false});
 			xjs.Array.forEachAggregated([
 				stmts[0],
@@ -727,7 +727,7 @@ test.suite('AstNodeVisitorRefCheck#visit', () => {
 		test.test('allows named generic args and named args to share keys.', () => {
 			setupScript(`{
 				func callable(): int => 42;
-				callable.<A= nat, b= float>(b= 42, A= 4.4);
+				callable[A= nat, b= float](b= 42, A= 4.4);
 			}`, {typeCheck: false}); // assert does not throw
 		});
 	});
@@ -946,7 +946,7 @@ test.suite('AstNodeVisitorRefCheck#visit', () => {
 		test.test('allows self-reference, but not self-shadowing.', () => {
 			setupScript(`{
 				func f(): void {
-					f.();
+					f();
 					return;
 				};
 			}`, {typeCheck: false}); // assert does not throw
