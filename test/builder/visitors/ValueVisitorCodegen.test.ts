@@ -1015,7 +1015,7 @@ test.suite('ValueVisitorCodegen#visit', () => {
 			]);
 		});
 		test.test('built-in function calls.', () => {
-			const {builder, cg, cg: {vm: {reftype, reftypeNull, Vect, Case, List, Dict, Map: VmMap, Value}}, wasm, visitors} = setupScript(FUNC_CALLS);
+			const {builder, cg, cg: {vm: {reftype, Vect, List, Dict, Map: VmMap, Value}}, wasm, visitors} = setupScript(FUNC_CALLS);
 			function codegen_get(
 				collection: {readonly idx: number, readonly value: binaryen.ExpressionRef /* T */, readonly type: binaryen.Type},
 				accessor:   {readonly idx: number, readonly value: binaryen.ExpressionRef /* U */, readonly type: binaryen.Type},
@@ -1069,63 +1069,24 @@ test.suite('ValueVisitorCodegen#visit', () => {
 					Dict.hasKey.bind(Dict),
 					Dict.get.bind(Dict),
 				),
-				wasm.block(null, [
-					wasm.local.set(14, wasm.tuple.extract(VmMap.find(
-						Value.asMap(sett),
-						genConst(cg, 3000n),
-					), 1)),
-					wasm.if(
-						wasm.i32.or(
-							wasm.ref.is_null(wasm.local.get(14, reftypeNull.Case)),
-							wasm.ref.eq(wasm.local.get(14, reftypeNull.Case), Case.TOMBSTONE),
-						),
-						Value.FALSE,
-						Value.TRUE,
-					),
-				], reftype.Value),
-				wasm.block(null, [
-					wasm.local.set(15, wasm.tuple.extract(VmMap.find(
-						Value.asMap(sett),
-						genConst(cg, 4000n),
-					), 1)),
-					wasm.if(
-						wasm.i32.or(
-							wasm.ref.is_null(wasm.local.get(15, reftypeNull.Case)),
-							wasm.ref.eq(wasm.local.get(15, reftypeNull.Case), Case.TOMBSTONE),
-						),
-						Value.FALSE,
-						Value.TRUE,
-					),
-				], reftype.Value),
-				wasm.block(null, [
-					wasm.local.set(16, wasm.tuple.extract(VmMap.find(
-						Value.asMap(sett),
-						genConst(cg, 4.44),
-					), 1)),
-					wasm.if(
-						wasm.i32.or(
-							wasm.ref.is_null(wasm.local.get(16, reftypeNull.Case)),
-							wasm.ref.eq(wasm.local.get(16, reftypeNull.Case), Case.TOMBSTONE),
-						),
-						Value.FALSE,
-						Value.TRUE,
-					),
-				], reftype.Value),
+				Value.boolFromI32(VmMap.hasAnt(Value.asMap(sett), genConst(cg, 3000n))),
+				Value.boolFromI32(VmMap.hasAnt(Value.asMap(sett), genConst(cg, 4000n))),
+				Value.boolFromI32(VmMap.hasAnt(Value.asMap(sett), genConst(cg, 4.44))),
 				codegen_get(
-					{idx: 17, value: Value.asMap(mapp), type: reftype.Map},
-					{idx: 18, value: genConst(cg, 'a'), type: reftype.Value},
+					{idx: 14, value: Value.asMap(mapp), type: reftype.Map},
+					{idx: 15, value: genConst(cg, 'a'), type: reftype.Value},
 					VmMap.hasAnt.bind(VmMap),
 					VmMap.get.bind(VmMap),
 				),
 				codegen_get(
-					{idx: 19, value: Value.asMap(mapp), type: reftype.Map},
-					{idx: 20, value: genConst(cg, 'd'), type: reftype.Value},
+					{idx: 16, value: Value.asMap(mapp), type: reftype.Map},
+					{idx: 17, value: genConst(cg, 'd'), type: reftype.Value},
 					VmMap.hasAnt.bind(VmMap),
 					VmMap.get.bind(VmMap),
 				),
 				codegen_get(
-					{idx: 21, value: Value.asMap(mapp),        type: reftype.Map},
-					{idx: 22, value: genConst(cg, 'a', 'sym'), type: reftype.Value},
+					{idx: 18, value: Value.asMap(mapp),        type: reftype.Map},
+					{idx: 19, value: genConst(cg, 'a', 'sym'), type: reftype.Value},
 					VmMap.hasAnt.bind(VmMap),
 					VmMap.get.bind(VmMap),
 				),

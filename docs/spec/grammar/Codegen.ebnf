@@ -273,22 +273,10 @@ Codegen((CALL `callable ::= 'Dict#set'` `args`)) := (block (result (ref $Value))
 	)
 	(global.get $Value.VOID)
 );
-Codegen((CALL `callable ::= 'Set#has'` `args`)) := (block (result (ref $Value))
-	(drop (local.set $nullish-case
-		(call $Map.find
-			(call $Value.as-map `Codegen(args.0)`)
-			`Codegen(args.1)`
-		)
-	))
-	(if (result (ref $Value))
-		(i32.or
-			(ref.is_null (local.get $nullish-case))
-			(ref.eq (local.get $nullish-case) (global.get $Case.TOMBSTONE))
-		)
-		(then (global.get $Value.FALSE))
-		(else (global.get $Value.TRUE))
-	)
-);
+Codegen((CALL `callable ::= 'Set#has'` `args`)) := (call $Value.bool-from-i32 (call $Map.has-ant
+	(call $Value.as-map `Codegen(args.0)`)
+	`Codegen(args.1)`
+));
 Codegen((CALL `callable ::= 'Set#put'` `args`)) := (block (result (ref $Value))
 	(call $Map.set
 		(call $Value.as-map `Codegen(args.0)`)

@@ -328,7 +328,7 @@ export class ValueVisitorCodegen extends ValueVisitor<binaryen.ExpressionRef /* 
 
 	@memoizePerCode
 	public override visitCall(val: Call): binaryen.ExpressionRef /* (ref $Value) */ {
-		const {wasm, vm: {heaptype, reftype, Vect, Case, List, Dict, Map: VmMap, Closure, Value: VmValue}} = this.cg;
+		const {wasm, vm: {heaptype, reftype, Vect, List, Dict, Map: VmMap, Closure, Value: VmValue}} = this.cg;
 
 		/**
 		 * Array of arguments, code-genned.
@@ -393,22 +393,10 @@ export class ValueVisitorCodegen extends ValueVisitor<binaryen.ExpressionRef /* 
 				}
 				case '\'Set#has\'': {
 					const [collection, accessor]: readonly (binaryen.ExpressionRef /* (ref $Value) */)[] = args;
-					const nullish_case: Local = this.cg.newLocal(this.wasm.tuple.extract(VmMap.find(
+					return VmValue.boolFromI32(VmMap.hasAnt(
 						VmValue.asMap(collection),
 						accessor,
-					), 1));
-
-					return this.wasm.block(null, [
-						nullish_case.set(),
-						this.wasm.if(
-							this.wasm.i32.or(
-								this.wasm.ref.is_null(nullish_case.get()),
-								this.wasm.ref.eq(nullish_case.get(), Case.TOMBSTONE),
-							),
-							VmValue.FALSE,
-							VmValue.TRUE,
-						),
-					], this.reftype.Value);
+					));
 				}
 				case '\'Set#put\'': {
 					const [collection, value]: readonly (binaryen.ExpressionRef /* (ref $Value) */)[] = args;
