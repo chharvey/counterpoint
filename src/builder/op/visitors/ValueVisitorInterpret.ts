@@ -35,7 +35,7 @@ import type {TupleHas} from '../TupleHas.ts';
 import type {RecordHas} from '../RecordHas.ts';
 import type {TupleGet} from '../TupleGet.ts';
 import type {RecordGet} from '../RecordGet.ts';
-import type {CollectionDynamicGet} from '../CollectionDynamicGet.ts';
+import type {ListGet} from '../ListGet.ts';
 import type {Call} from '../Call.ts';
 import type {Unop} from '../Unop.ts';
 import type {Binop} from '../Binop.ts';
@@ -194,38 +194,17 @@ export class ValueVisitorInterpret extends ValueVisitor<VALUE.Value | null> {
 		return base.get(val.accessor);
 	}
 
-	public override visitCollectionDynamicGet(val: CollectionDynamicGet): VALUE.Value {
-		const base:     VALUE.Value = this.visit(val.collection)!;
-		const accessor: VALUE.Value = this.visit(val.accessor)!;
-		switch (val.name) {
-			case TypeName.LIST: {
-				assert_instanceof(base, VALUE.List);
-				try {
-					assert_instanceof(accessor, VALUE.Integer);
-				} catch {
-					assert_instanceof(accessor, VALUE.Natural);
-				}
-				return base.get(accessor.toBigInt());
-			}
-			case TypeName.DICT: {
-				assert_instanceof(base, VALUE.Dict);
-				try {
-					assert_instanceof(accessor, VALUE.Symbol);
-				} catch {
-					assert_instanceof(accessor, VALUE.String);
-					throw new Error('String keys for dict access are not yet supported.');
-				}
-				return base.get(accessor.id);
-			}
-			case TypeName.SET: {
-				assert_instanceof(base, VALUE.Set);
-				return base.has(accessor);
-			}
-			case TypeName.MAP: {
-				assert_instanceof(base, VALUE.Map);
-				return base.get(accessor);
-			}
+	public override visitListGet(val: ListGet): VALUE.Value {
+		const list:  VALUE.Value = this.visit(val.list)!;
+		const index: VALUE.Value = this.visit(val.index)!;
+		assert_instanceof(list, VALUE.List);
+		try {
+			assert_instanceof(index, VALUE.Integer);
+		} catch {
+			assert_instanceof(index, VALUE.Natural);
 		}
+
+		return list.do_get(index.toBigInt()) ?? assert.fail(new RangeError(`Index ${index} is out of bounds.`));
 	}
 
 	public override visitCall(val: Call): VALUE.Value | null {

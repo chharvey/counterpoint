@@ -2,7 +2,6 @@ import * as assert from 'node:assert';
 import type * as binaryen from 'binaryen.ts';
 import type {
 	CodeGenerator,
-	Local,
 	VirtualMachine,
 } from '../../../index.ts';
 import {TYPE} from '../../../typer/index.ts';
@@ -18,7 +17,6 @@ import {
 import type {Drop} from '../Drop.ts';
 import type {Decl} from '../Decl.ts';
 import type {Set as OpSet} from '../Set.ts';
-import type {CollectionDynamicSet} from '../CollectionDynamicSet.ts';
 import type {CollectionDynamicCopy} from '../CollectionDynamicCopy.ts';
 import type {Return} from '../Return.ts';
 import {memoizePerCode} from './decorators.ts';
@@ -85,58 +83,6 @@ export class InstrVisitorCodegen extends InstrVisitor<binaryen.ExpressionRef /* 
 			}
 			case VarScope.GLOBAL: {
 				return this.wasm.global.set(builder_symbol_name(instr.target), value);
-			}
-		}
-	}
-
-	@memoizePerCode
-	public override visitCollectionDynamicSet(instr: CollectionDynamicSet): binaryen.ExpressionRef /* void */ {
-		const {Vect, Value, List, Dict, Map: VmMap} = this.cg.vm;
-
-		const collection: binaryen.ExpressionRef = this.#valueVisitorCodegen.visit(instr.collection);
-		const accessor:   binaryen.ExpressionRef = this.#valueVisitorCodegen.visit(instr.accessor);
-		const value:      binaryen.ExpressionRef = this.#valueVisitorCodegen.visit(instr.value);
-		switch (instr.name) {
-			case TypeName.LIST: {
-				return List.set(
-					Value.asList(collection),
-					this.wasm.i32.wrap_i64(Vect.asInt(Value.asPrimitive(accessor))),
-					value,
-				);
-			}
-			case TypeName.DICT: {
-				return Dict.set(
-					Value.asDict(collection),
-					Vect.asNat(Value.asPrimitive(accessor)),
-					value,
-				);
-			}
-			case TypeName.SET: {
-				const base: Local = this.cg.newLocal(Value.asMap(collection));
-				const xsor: Local = this.cg.newLocal(accessor, this.reftype.Value);
-				return this.wasm.block(null, [
-					base.set(),
-					xsor.set(),
-					this.wasm.if(
-						Vect.isConst(Value.asPrimitive(value), true),
-						VmMap.set(
-							base.get(),
-							xsor.get(),
-							Value.NULL,
-						),
-						this.wasm.drop(VmMap.delete(
-							base.get(),
-							xsor.get(),
-						)),
-					),
-				]);
-			}
-			case TypeName.MAP: {
-				return VmMap.set(
-					Value.asMap(collection),
-					accessor,
-					value,
-				);
 			}
 		}
 	}

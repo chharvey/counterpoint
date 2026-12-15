@@ -702,6 +702,25 @@ test.suite('ValueVisitorCodegen#visit', () => {
 	});
 
 
+	test.test('ListGet', () => {
+		const {stmts, cg, cg: {vm: {Vect, Value, List}}, wasm, visitors, visitors: {codegen: {value: VISITOR}}} = setupScript(`{
+			val mut x: int = 42;
+			val list: [int] = [x, 43, 44];
+			list;
+		}`);
+		// there exists no syntax for List get, so constructing it manually
+		const list     = visitors.build.expr.visit((stmts[2] as AST.STMT.StatementExpression).expr!) as OP.Get;
+		const list_get = new OP.ListGet(list, new OP.Const(VALUE.INT_1), TYPE.INT);
+		return assertEqualBins(
+			VISITOR.visit(list_get),
+			List.get(
+				Value.asList(VISITOR.visit(list)),
+				wasm.i32.wrap_i64(Vect.asInt(Value.asPrimitive(genConst(cg, 1n)))),
+			),
+		);
+	});
+
+
 	test.suite('Call', () => {
 		test.test('produces a value or a (return) containing a value–exception pair.', () => {
 			const {builder, cg, wasm, visitors} = setupScript(`{

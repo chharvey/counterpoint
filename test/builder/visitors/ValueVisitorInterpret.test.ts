@@ -364,52 +364,41 @@ test.suite('ValueVisitorInterpret#visit', () => {
 	});
 
 
-	test.test('CollectionDynamicGet', () => {
-		const expected_items = [
-			VALUE.INT_1,
-			new VALUE.Float(2.0),
-			new VALUE.String('three'),
-		];
-		assert_equal_values(interpret_extracted_drops(`{
-			val     list_fixed:   List[     int | float | str] = [   1,    2.0,    "three"];
-			val     dict_fixed:   Dict[     int | float | str] = [a= 1, b= 2.0, c= "three"];
-			val     set_fixed:    Set [     int | float | str] = {1, 2.0, "three"};
-			val     map_fixed:    Map [str, int | float | str] = {"a" -> 1, "b" -> 2.0, "c" -> "three"};
-			val mut list_unfixed: List[     int | float | str] = list_fixed;
-			val mut dict_unfixed: Dict[     int | float | str] = dict_fixed;
-			val mut set_unfixed:  Set [     int | float | str] = set_fixed;
-			val mut map_unfixed:  Map [str, int | float | str] = map_fixed;
-
-			'List#get'[int | float | str](list_fixed, 0);      % value \`Some(1)\`
-			'List#get'[int | float | str](list_fixed, 1);      % value \`Some(2.0)\`
-			'List#get'[int | float | str](list_fixed,  2);     % value \`Some("three")\` % FIXME: allow nat-type argument
-			'Dict#get'[int | float | str](dict_fixed, @a);     % value \`Some(1)\`
-			'Dict#get'[int | float | str](dict_fixed, @b);     % value \`Some(2.0)\`
-			'Dict#get'[int | float | str](dict_fixed, @c);     % value \`Some("three")\`
-			'Set#has'[int | float | str](set_fixed, 1);        % value \`true\`
-			'Set#has'[int | float | str](set_fixed, 2.0);      % value \`true\`
-			'Set#has'[int | float | str](set_fixed, "three");  % value \`true\`
-			'Map#get'[str, int | float | str](map_fixed, "a"); % value \`Some(1)\`
-			'Map#get'[str, int | float | str](map_fixed, "b"); % value \`Some(2.0)\`
-			'Map#get'[str, int | float | str](map_fixed, "c"); % value \`Some("three")\`
-
-			'List#get'[int | float | str](list_unfixed, 0);      % value \`Some(1)\`
-			'List#get'[int | float | str](list_unfixed, 1);      % value \`Some(2.0)\`
-			'List#get'[int | float | str](list_unfixed,  2);     % value \`Some("three")\` % FIXME: allow nat-type argument
-			'Dict#get'[int | float | str](dict_unfixed, @a);     % value \`Some(1)\`
-			'Dict#get'[int | float | str](dict_unfixed, @b);     % value \`Some(2.0)\`
-			'Dict#get'[int | float | str](dict_unfixed, @c);     % value \`Some("three")\`
-			'Set#has'[int | float | str](set_unfixed, 1);        % value \`true\`
-			'Set#has'[int | float | str](set_unfixed, 2.0);      % value \`true\`
-			'Set#has'[int | float | str](set_unfixed, "three");  % value \`true\`
-			'Map#get'[str, int | float | str](map_unfixed, "a"); % value \`Some(1)\`
-			'Map#get'[str, int | float | str](map_unfixed, "b"); % value \`Some(2.0)\`
-			'Map#get'[str, int | float | str](map_unfixed, "c"); % value \`Some("three")\`
-		}`), repeat([
-			...repeat(expected_items.map((exp) => new VALUE.Some(exp)), 2).flat(),
-			...repeat(VALUE.TRUE, 3),
-			...expected_items.map((exp) => new VALUE.Some(exp)),
-		], 2).flat());
+	test.suite('ListGet', () => {
+		test.test('returns the item if the index is in bounds.', () => {
+			const builder      = new Builder();
+			const interp       = new Interpreter();
+			const code_visitor = new OP.OpcodeVisitorInterpret(interp);
+			const items: readonly OP.ValueTac[] = [
+				new OP.Const(VALUE.INT_1),
+				new OP.Const(new VALUE.Float(2.0)),
+				new OP.Const(new VALUE.String('three')),
+			];
+			builder.pushInstruction(new OP.Drop(new OP.ListGet(
+				new OP.CollectionLinearNew(OP.TypeName.LIST, items, new TYPE.List(TYPE.ANYTHING)).asTac(builder),
+				new OP.Const(VALUE.INT_1),
+				TYPE.ANYTHING,
+			)));
+			builder.instructions.forEach((instr) => code_visitor.visit(instr));
+			return assert_equal_values(interp.drops[0], new VALUE.Float(2.0));
+		});
+		test.test('throws if the index is out of bounds.', () => {
+			const builder      = new Builder();
+			const interp       = new Interpreter();
+			const code_visitor = new OP.OpcodeVisitorInterpret(interp);
+			const items: readonly OP.ValueTac[] = [
+				new OP.Const(VALUE.INT_1),
+				new OP.Const(new VALUE.Float(2.0)),
+				new OP.Const(new VALUE.String('three')),
+			];
+			builder.pushInstruction(new OP.Drop(new OP.ListGet(
+				new OP.CollectionLinearNew(OP.TypeName.LIST, items, new TYPE.List(TYPE.ANYTHING)).asTac(builder),
+				new OP.Const(new VALUE.Integer(3n)),
+				TYPE.ANYTHING,
+			)));
+			builder.instructions.slice(0, 2).forEach((instr) => code_visitor.visit(instr));
+			return assert.throws(() => code_visitor.visit(builder.instructions[2]), /Index 3 is out of bounds/);
+		});
 	});
 
 
