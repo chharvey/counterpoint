@@ -78,9 +78,6 @@ export enum OpCode {
 	TUPLE_GET,
 	RECORD_GET,
 	LIST_GET,
-	DICT_GET,
-	SET_GET,
-	MAP_GET,
 
 	CALL,
 
@@ -143,11 +140,6 @@ export enum OpCode {
 	LOCAL_SET,
 	PARAM_SET,
 	GLOBAL_SET,
-
-	LIST_SET,
-	DICT_SET,
-	SET_SET,
-	MAP_SET,
 
 	LIST_COPY,
 	DICT_COPY,

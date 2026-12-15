@@ -58,9 +58,6 @@ RECORD.HAS(native-bigint [Value]) -> Boolean;
 TUPLE.GET (native-bigint [Value]) -> Value;
 RECORD.GET(native-bigint [Value]) -> Value;
 LIST.GET([Value Value])           -> Value;
-DICT.GET([Value Value])           -> Value;
-SET.GET ([Value Value])           -> Value;
-MAP.GET ([Value Value])           -> Value;
 
 CALL([Value?*]) -> Value?;
 
@@ -123,11 +120,6 @@ GLOBAL.DECL(SymbolSchemaVar|native-string Type)
 LOCAL.SET (SymbolSchemaVar|native-string [Value]);
 PARAM.SET (SymbolSchemaVar               [Value] native-bigint);
 GLOBAL.SET(SymbolSchemaVar|native-string [Value]);
-
-LIST.SET([Value Value Value]);
-DICT.SET([Value Value Value]);
-SET.SET ([Value Value Value]);
-MAP.SET ([Value Value Value]);
 
 LIST.COPY([Value Value]);
 DICT.COPY([Value Value]);
