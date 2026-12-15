@@ -346,6 +346,8 @@ export default grammar({
 			'ref',
 			'void',
 			// modifier
+			'narrows',
+			'widens',
 			'nominal',
 			// control
 			'unless',
@@ -724,6 +726,8 @@ export default grammar({
 			'void',
 			// modifier
 			'nominal',
+			'narrows',
+			'widens',
 			// control
 			'unless',
 			'while',
