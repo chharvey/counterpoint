@@ -155,7 +155,7 @@ Value! Interpret((TUPLE.GET `index` `obj`)) :=
 	3. *If* `index` is an index in `base`:
 		1. *Return:* the item accessed at index `index` in `base`.
 	4. *Else:*
-		1. *Return:* `null`.
+		1. *Throw:* a new VoidErrorOutOfBounds.
 ;
 
 Value! Interpret((RECORD.GET `key` `obj`)) :=
@@ -164,7 +164,7 @@ Value! Interpret((RECORD.GET `key` `obj`)) :=
 	3. *If* `key` is a key in `base`:
 		1. *Return:* the value accessed at key `key` in `base`.
 	4. *Else:*
-		1. *Return:* `null`.
+		1. *Throw:* a new VoidErrorOutOfBounds.
 ;
 
 Value! Interpret((LIST.GET `obj` `accessor`)) :=

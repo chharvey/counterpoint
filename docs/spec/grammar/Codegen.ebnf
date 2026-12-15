@@ -257,8 +257,8 @@ Codegen((CALL `callable ::= 'List#set'` `args`)) := (block (result (ref $Value))
 	(global.get $Value.VOID)
 );
 Codegen((CALL `callable ::= 'Dict#get'` `args`)) := (block (result (ref $Maybe))
-	(local.set $dict  (call $Value.as-dict `Codegen(args.0)`))
-	(local.set $key   (call $Vect.as-nat (call $Value.as-primitive `Codegen(args.1)`)))
+	(local.set $dict (call $Value.as-dict `Codegen(args.0)`))
+	(local.set $key  (call $Vect.as-nat (call $Value.as-primitive `Codegen(args.1)`)))
 	(if (result (ref $Maybe))
 		(call $Dict.has-key (local.get $dict) (local.get $key))
 		`Codegen((MAYBE.NEW (call $Dict.get (local.get $dict) (local.get $key))))`
