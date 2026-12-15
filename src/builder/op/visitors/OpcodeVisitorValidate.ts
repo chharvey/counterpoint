@@ -31,6 +31,7 @@ import type {RecordHas} from '../RecordHas.ts';
 import type {TupleGet} from '../TupleGet.ts';
 import type {RecordGet} from '../RecordGet.ts';
 import type {CollectionDynamicGet} from '../CollectionDynamicGet.ts';
+import type {ListGet} from '../ListGet.ts';
 import type {Call} from '../Call.ts';
 import type {Unop} from '../Unop.ts';
 import type {Binop} from '../Binop.ts';
@@ -167,6 +168,13 @@ export class OpcodeVisitorValidate extends OpcodeVisitor<void> {
 				return; // TODO: Map type generics
 			}
 		}
+	}
+
+	@runOncePerCode
+	public override visitListGet(val: ListGet): void {
+		xjs.Array.forEachAggregated([val.list, val.index], (value) => this.visit(value));
+		assert_instanceof(val.list.type, TYPE.List);
+		return assert.ok(val.index.type!.isSubtypeOf(TYPE.INT.union(TYPE.NAT)));
 	}
 
 	@runOncePerCode

@@ -36,6 +36,7 @@ import type {RecordHas} from '../RecordHas.ts';
 import type {TupleGet} from '../TupleGet.ts';
 import type {RecordGet} from '../RecordGet.ts';
 import type {CollectionDynamicGet} from '../CollectionDynamicGet.ts';
+import type {ListGet} from '../ListGet.ts';
 import type {Call} from '../Call.ts';
 import type {Unop} from '../Unop.ts';
 import type {Binop} from '../Binop.ts';
@@ -226,6 +227,19 @@ export class ValueVisitorInterpret extends ValueVisitor<VALUE.Value | null> {
 				return base.get(accessor);
 			}
 		}
+	}
+
+	public override visitListGet(val: ListGet): VALUE.Value {
+		const list:  VALUE.Value = this.visit(val.list)!;
+		const index: VALUE.Value = this.visit(val.index)!;
+		assert_instanceof(list, VALUE.List);
+		try {
+			assert_instanceof(index, VALUE.Integer);
+		} catch {
+			assert_instanceof(index, VALUE.Natural);
+		}
+
+		return list.get(index.toBigInt()); // FIXME: return raw item, not Maybe-wrapped
 	}
 
 	public override visitCall(val: Call): VALUE.Value | null {

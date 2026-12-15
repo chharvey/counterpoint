@@ -413,6 +413,25 @@ test.suite('ValueVisitorInterpret#visit', () => {
 	});
 
 
+	test.test('ListGet', () => {
+		const builder      = new Builder();
+		const interp       = new Interpreter();
+		const code_visitor = new OP.OpcodeVisitorInterpret(interp);
+		const items: readonly OP.ValueTac[] = [
+			new OP.Const(VALUE.INT_1),
+			new OP.Const(new VALUE.Float(2.0)),
+			new OP.Const(new VALUE.String('three')),
+		];
+		builder.pushInstruction(new OP.Drop(new OP.ListGet(
+			new OP.CollectionLinearNew(OP.TypeName.LIST, items, new TYPE.List(TYPE.ANYTHING)).asTac(builder),
+			new OP.Const(VALUE.INT_1),
+			TYPE.ANYTHING,
+		)));
+		builder.instructions.forEach((instr) => code_visitor.visit(instr));
+		return assert_equal_values(interp.drops[0], new VALUE.Some(new VALUE.Float(2.0)));
+	});
+
+
 	test.suite('Call', () => {
 		test.test('built-in function calls.', () => {
 			assert_equal_values(interpret_extracted_drops(FUNC_CALLS).slice(0, 10), [

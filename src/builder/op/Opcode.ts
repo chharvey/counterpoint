@@ -18,6 +18,7 @@ import {
 	TupleGet,
 	RecordGet,
 	CollectionDynamicGet,
+	ListGet,
 	Call,
 	Unop,
 	Binop,
@@ -183,6 +184,7 @@ export abstract class OpcodeVisitor<T> {
 	public visitTupleGet             (val: TupleGet):             T { return this.defaultVisit(val); }
 	public visitRecordGet            (val: RecordGet):            T { return this.defaultVisit(val); }
 	public visitCollectionDynamicGet (val: CollectionDynamicGet): T { return this.defaultVisit(val); }
+	public visitListGet              (val: ListGet):              T { return this.defaultVisit(val); }
 	public visitCall                 (val: Call):                 T { return this.defaultVisit(val); }
 	public visitUnop                 (val: Unop):                 T { return this.defaultVisit(val); }
 	public visitBinop                (val: Binop):                T { return this.defaultVisit(val); }
@@ -225,6 +227,7 @@ export abstract class OpcodeVisitor<T> {
 			case TupleGet:             { return this.visitTupleGet             (op as TupleGet); }
 			case RecordGet:            { return this.visitRecordGet            (op as RecordGet); }
 			case CollectionDynamicGet: { return this.visitCollectionDynamicGet (op as CollectionDynamicGet); }
+			case ListGet:              { return this.visitListGet              (op as ListGet); }
 			case Call:                 { return this.visitCall                 (op as Call); }
 			case Unop:                 { return this.visitUnop                 (op as Unop); }
 			case Binop:                { return this.visitBinop                (op as Binop); }

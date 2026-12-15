@@ -38,6 +38,7 @@ import type {RecordHas} from '../RecordHas.ts';
 import type {TupleGet} from '../TupleGet.ts';
 import type {RecordGet} from '../RecordGet.ts';
 import type {CollectionDynamicGet} from '../CollectionDynamicGet.ts';
+import type {ListGet} from '../ListGet.ts';
 import type {Call} from '../Call.ts';
 import type {Unop} from '../Unop.ts';
 import type {Binop} from '../Binop.ts';
@@ -324,6 +325,15 @@ export class ValueVisitorCodegen extends ValueVisitor<binaryen.ExpressionRef /* 
 				);
 			}
 		}
+	}
+
+	@memoizePerCode
+	public override visitListGet(val: ListGet): binaryen.ExpressionRef /* (ref $Value) */ {
+		const {Vect, Value: VmValue, List} = this.cg.vm;
+		return List.get(
+			VmValue.asList(this.visit(val.list)),
+			this.wasm.i32.wrap_i64(Vect.asInt(VmValue.asPrimitive(this.visit(val.index)))),
+		);
 	}
 
 	@memoizePerCode
