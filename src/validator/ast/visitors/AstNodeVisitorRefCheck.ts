@@ -214,11 +214,11 @@ export class AstNodeVisitorRefCheck extends AstNodeVisitor<void> {
 
 	private visitFunctionlike(fn: Functionlike): void {
 		xjs.Array.forEachAggregated(fn.captures,   (capt)  => this.visit(capt));
-		xjs.Array.forEachAggregated(fn.parameters, (param) => this.visit(param));
+		xjs.Array.forEachAggregated(fn.paramsFunc, (param) => this.visit(param));
 
 		// ensure no duplicate parameter keys
 		const key_ids = new Set<bigint>();
-		xjs.Array.forEachAggregated(fn.parameters, (param) => {
+		xjs.Array.forEachAggregated(fn.paramsFunc, (param) => {
 			const key_id: bigint | undefined = param.labelId;
 			if (key_id !== undefined) {
 				if (key_ids.has(key_id)) {

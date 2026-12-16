@@ -269,6 +269,7 @@ export class Decorator {
 
 			['type_function', (node) => new AST.TYPE.Function(
 				node as SyntaxNodeType<'type_function'>,
+				[],
 				node.namedChildren.filter((c) => isSyntaxNodeFamily(c, 'entry_type',        ['optional'])).map((c) => this.decorate(c)),
 				node.namedChildren.filter((c) => isSyntaxNodeFamily(c, 'entry_type__named', ['optional'])).map((c) => this.decorate(c)),
 				node.childForFieldName('type_0') && this.decorateTypeNode(node.childForFieldName('type_0') as SyntaxNodeSupertype<'type'>),
@@ -560,6 +561,7 @@ export class Decorator {
 				const expression_0 = node.childForFieldName('expression_0') as SyntaxNodeSupertype<'expression'> | null;
 				return new AST.EXPR.Function(
 					node as SyntaxNodeType<'expression_function'>,
+					[],
 					node.namedChildren.filter((c) => isSyntaxNodeFamily(c, 'parameter_function', ['named', 'optional'])) .map((c) => this.decorate(c)),
 					node.namedChildren.filter((c) => isSyntaxNodeFamily(c, 'capture',            ['ref']))               .map((c) => this.decorate(c)),
 					type_0 && this.decorateTypeNode(type_0),
@@ -708,6 +710,7 @@ export class Decorator {
 				return new AST.STMT.DeclarationFunction(
 					node as SyntaxNodeType<'declaration_function'>,
 					identifier_0 && to_serializable(identifier_0),
+					[],
 					node.namedChildren.filter((c) => isSyntaxNodeFamily(c, 'parameter_function', ['named', 'optional'])) .map((c) => this.decorate(c)),
 					node.namedChildren.filter((c) => isSyntaxNodeFamily(c, 'capture',            ['ref']))               .map((c) => this.decorate(c)),
 					type_0 && this.decorateTypeNode(type_0),

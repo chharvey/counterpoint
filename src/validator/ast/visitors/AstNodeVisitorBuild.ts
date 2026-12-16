@@ -349,7 +349,7 @@ export class AstNodeVisitorBuild extends AstNodeVisitor<void> {
 
 	public visitFunctionlike(fn: Functionlike): void {
 		fn.captures   .forEach((capt)  => this.visit(capt));
-		fn.parameters .forEach((param) => this.visit(param));
+		fn.paramsFunc .forEach((param) => this.visit(param));
 		this.visit(fn.block);
 		fn.builder.endProgram();
 		return fn.builder.validate();

@@ -137,7 +137,7 @@ test.suite('AstNodeVisitorRefCheck#visit', () => {
 			}`, {refCheck: false});
 			VISITOR.visit(stmts[0]);
 			const fn = (stmts[1] as AST.STMT.StatementExpression).expr as AST.EXPR.Function;
-			VISITOR.visit(fn.parameters[0]); // assert does not throw
+			VISITOR.visit(fn.paramsFunc[0]); // assert does not throw
 			return assert.throws(() => VISITOR.visit(fn.block), AssignmentErrorDuplicateDeclaration);
 		});
 

@@ -49,7 +49,7 @@ test.suite('AstNodeVisitorTypeCheck#visit', () => {
 				[info_a.type, info_b.type],
 				repeat(TYPE.ANYTHING, 2),
 			);
-			fn.parameters.forEach((param) => VISITOR.visit(param));
+			fn.paramsFunc.forEach((param) => VISITOR.visit(param));
 			return assert_shallowStrictEqual(
 				[info_a.type, info_b.type],
 				[TYPE.FLOAT, TYPE.STR],
@@ -59,9 +59,9 @@ test.suite('AstNodeVisitorTypeCheck#visit', () => {
 			const {stmts, visitors: {typeCheck: VISITOR}} = setupScript(`{
 				func f(a: int, b?: float = a): void { return; }
 			}`, {typeCheck: false});
-			const {parameters} = stmts[0] as AST.STMT.DeclarationFunction;
-			VISITOR.visit(parameters[0]);
-			return assert.throws(() => VISITOR.visit(parameters[1]), TypeErrorNotAssignable);
+			const {paramsFunc} = stmts[0] as AST.STMT.DeclarationFunction;
+			VISITOR.visit(paramsFunc[0]);
+			return assert.throws(() => VISITOR.visit(paramsFunc[1]), TypeErrorNotAssignable);
 		});
 	});
 
@@ -79,7 +79,7 @@ test.suite('AstNodeVisitorTypeCheck#visit', () => {
 			const block1a: AST.Block = (fn1.block.children[0] as AST.STMT.StatementConditional).consequent;
 			const block1b: AST.Block = (fn1.block.children[0] as AST.STMT.StatementConditional).alternative as AST.Block;
 			assert.throws(() => VISITOR.visit(block0), AssignmentErrorFunctionExit);
-			xjs.Array.forEachAggregated(fn1.parameters, (p) => VISITOR.visit(p));
+			xjs.Array.forEachAggregated(fn1.paramsFunc, (p) => VISITOR.visit(p));
 			VISITOR.visit(block1a); // assert does not throw
 			VISITOR.visit(block1b); // assert does not throw
 			return assert.throws(() => VISITOR.visit(fn1.block), AssignmentErrorFunctionExit);
@@ -1154,10 +1154,10 @@ test.suite('AstNodeVisitorTypeCheck#visit', () => {
 			xjs.Array.forEachAggregated([ret0, ret1, ret2a, ret2b, ret3], (ret) => assert_instanceof(ret, AST.STMT.StatementReturn));
 			assert.throws(() => VISITOR.visit(ret0), TypeErrorNotAssignable);
 			assert.throws(() => VISITOR.visit(ret1), TypeErrorNotAssignable);
-			xjs.Array.forEachAggregated(fn2.parameters, (p) => VISITOR.visit(p));
+			xjs.Array.forEachAggregated(fn2.paramsFunc, (p) => VISITOR.visit(p));
 			VISITOR.visit(ret2a); // assert does not throw
 			assert.throws(() => VISITOR.visit(ret2b), TypeErrorNotAssignable);
-			xjs.Array.forEachAggregated(fn3.parameters, (p) => VISITOR.visit(p));
+			xjs.Array.forEachAggregated(fn3.paramsFunc, (p) => VISITOR.visit(p));
 			return assert.throws(() => VISITOR.visit(ret3), TypeErrorNotAssignable);
 		});
 		test.test('throws when returned expression is present in void function.', () => {
@@ -1180,10 +1180,10 @@ test.suite('AstNodeVisitorTypeCheck#visit', () => {
 			const expected: RegExp = /is returned from a void function/;
 			assert.throws(() => VISITOR.visit(ret0), expected);
 			assert.throws(() => VISITOR.visit(ret1), expected);
-			xjs.Array.forEachAggregated(fn2.parameters, (p) => VISITOR.visit(p));
+			xjs.Array.forEachAggregated(fn2.paramsFunc, (p) => VISITOR.visit(p));
 			VISITOR.visit(ret2a); // assert does not throw
 			assert.throws(() => VISITOR.visit(ret2b), expected);
-			xjs.Array.forEachAggregated(fn3.parameters, (p) => VISITOR.visit(p));
+			xjs.Array.forEachAggregated(fn3.paramsFunc, (p) => VISITOR.visit(p));
 			return assert.throws(() => VISITOR.visit(ret3), expected);
 		});
 		test.test('throws for empty return statement in non-void function.', () => {
@@ -1200,7 +1200,7 @@ test.suite('AstNodeVisitorTypeCheck#visit', () => {
 			xjs.Array.forEachAggregated([ret0, ret1a, ret1b], (ret) => assert_instanceof(ret, AST.STMT.StatementReturn));
 			const expected: RegExp = /does not return a value/;
 			assert.throws(() => VISITOR.visit(ret0), expected);
-			xjs.Array.forEachAggregated(fn1.parameters, (p) => VISITOR.visit(p));
+			xjs.Array.forEachAggregated(fn1.paramsFunc, (p) => VISITOR.visit(p));
 			VISITOR.visit(ret1a); // assert does not throw
 			return assert.throws(() => VISITOR.visit(ret1b), expected);
 		});

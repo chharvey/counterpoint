@@ -11,6 +11,7 @@ import {
 } from '../../../core/index.ts';
 import type {SyntaxNodeType} from '../../utils-private.ts';
 import type {Functionlike} from '../Functionlike.ts';
+import type {ParameterGeneric} from '../ParameterGeneric.ts';
 import type {ParameterFunction} from '../ParameterFunction.ts';
 import type {Capture} from '../Capture.ts';
 import type {Block} from '../Block.ts';
@@ -29,12 +30,13 @@ class ExpressionFunction extends Expression implements Functionlike {
 
 	public constructor(
 		start_node: SyntaxNodeType<'expression_function'>,
-		public readonly parameters: readonly ParameterFunction[],
+		public readonly paramsGen:  readonly ParameterGeneric[],
+		public readonly paramsFunc: readonly ParameterFunction[],
 		public readonly captures:   readonly Capture[],
 		public readonly returnType: AST_TYPE.Type | null,
 		public readonly block:      Block,
 	) {
-		super(start_node, {}, [...parameters, ...captures, ...(returnType ? [returnType] : []), block]);
+		super(start_node, {}, [...paramsGen, ...paramsFunc, ...captures, ...(returnType ? [returnType] : []), block]);
 	}
 
 

@@ -1,4 +1,5 @@
 import type {AstNode} from './AstNode.ts';
+import type {ParameterGeneric} from './ParameterGeneric.ts';
 import type {ParameterFunction} from './ParameterFunction.ts';
 import type {Capture} from './Capture.ts';
 import type {Block} from './Block.ts';
@@ -14,7 +15,8 @@ import * as STMT from './statement/index.ts';
  * - STMT.DeclarationFunction
  */
 export interface Functionlike extends AstNode {
-	readonly parameters: readonly ParameterFunction[];
+	readonly paramsGen:  readonly ParameterGeneric[];
+	readonly paramsFunc: readonly ParameterFunction[];
 	readonly captures:   readonly Capture[];
 	readonly returnType: AST_TYPE.Type | null;
 	readonly block:      Block;
