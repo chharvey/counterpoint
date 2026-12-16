@@ -656,7 +656,7 @@ export default grammar({
 		...parameterize('parameter_generic', ({optional: opt}) => $ => seq(
 			choice('_', field('identifier_0', $.identifier)),
 			...iff(opt, field('opt_0', '?')),
-			optional(seq(choice('narrows', 'widens'), field('type_0', $._type))),
+			optional(seq(field('constraint_0', choice('narrows', 'widens')), field('type_0', $._type))),
 			...iff(opt, seq('=', field('type_1', $._type))),
 		), 'optional'),
 

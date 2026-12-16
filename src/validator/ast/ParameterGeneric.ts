@@ -2,7 +2,7 @@ import {
 	memoizeGetter,
 } from '../../lib/index.ts';
 import type {Serializable} from '../../parser/index.ts';
-import type {SyntaxNodeType} from '../utils-private.ts';
+import type {SyntaxNodeFamily} from '../utils-private.ts';
 import type {TypeConstraint} from '../Operator.ts';
 import {Validator} from '../Validator.ts';
 import type {
@@ -19,7 +19,7 @@ export class ParameterGeneric extends AstNode {
 
 
 	public constructor(
-		start_node: SyntaxNodeType<'parameter_generic'>,
+		start_node: SyntaxNodeFamily<'parameter_generic', ['optional']>,
 		public readonly identifier: Serializable | null,
 		public readonly named:      boolean,
 		public readonly optional:   boolean,

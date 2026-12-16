@@ -301,6 +301,30 @@ test.suite('Decorator', () => {
 				}
 				% (type_function)
 			`]],
+			['Decorate(TypeFunction ::= "\\" "[" ParametersGeneric "]" "(" ")" "=>" "void") -> SemanticType', [AST.TYPE.Function, `
+				{
+					type T = \\[_, U, U narrows V, U? = V]() => void;
+				}
+				% (type_function)
+			`]],
+			['Decorate(TypeFunction ::= "\\" "[" ParametersGeneric "]" "(" ")" "=>" Type) -> SemanticType', [AST.TYPE.Function, `
+				{
+					type T = \\[_, U, U narrows V, U? = V]() => int | float;
+				}
+				% (type_function)
+			`]],
+			['Decorate(TypeFunction ::= "\\" "[" ParametersGeneric "]" "(" ParametersType ")" "=>" "void") -> SemanticType', [AST.TYPE.Function, `
+				{
+					type T = \\[_, U, U narrows V, U? = V](A, ?: C, b: B, d?: D, e: \\() => void) => void;
+				}
+				% (type_function)
+			`]],
+			['Decorate(TypeFunction ::= "\\" "[" ParametersGeneric "]" "(" ParametersType ")" "=>" Type) -> SemanticType', [AST.TYPE.Function, `
+				{
+					type T = \\[_, U, U narrows V, U? = V](A, ?: C, b: B, d?: D, e: \\() => void) => int | float;
+				}
+				% (type_function)
+			`]],
 
 			/* ## Expressions */
 			['Decorate(StringTemplate<Break, Return> ::= TEMPLATE_FULL) -> SemanticExpressionTemplate', [AST.EXPR.Template, `
@@ -799,6 +823,102 @@ test.suite('Decorator', () => {
 				}
 				% (expression_function)
 			`]],
+			['Decorate(ExpressionFunction ::= "\\" "[" ParametersGeneric "]" "(" ")" ":" "void" Block<-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
+				{
+					\\[_, U, U narrows V, U? = V](): void {;};
+				}
+				% (expression_function)
+			`]],
+			['Decorate(ExpressionFunction ::= "\\" "[" ParametersGeneric "]" "(" ")" ":" "void" "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
+				{
+					\\[_, U, U narrows V, U? = V](): void => "done";
+				}
+				% (expression_function)
+			`]],
+			['Decorate(ExpressionFunction ::= "\\" "[" ParametersGeneric "]" "(" ")" ":" Type Block<-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
+				{
+					\\[_, U, U narrows V, U? = V](): int | float {;};
+				}
+				% (expression_function)
+			`]],
+			['Decorate(ExpressionFunction ::= "\\" "[" ParametersGeneric "]" "(" ")" ":" Type "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
+				{
+					\\[_, U, U narrows V, U? = V](): int | float => "done";
+				}
+				% (expression_function)
+			`]],
+			['Decorate(ExpressionFunction ::= "\\" "[" ParametersGeneric "]" "(" ")" CaptureClause<-Ref> ":" "void" Block<-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
+				{
+					\\[_, U, U narrows V, U? = V]() with (x, y): void {;};
+				}
+				% (expression_function)
+			`]],
+			['Decorate(ExpressionFunction ::= "\\" "[" ParametersGeneric "]" "(" ")" CaptureClause<-Ref> ":" "void" "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
+				{
+					\\[_, U, U narrows V, U? = V]() with (x, y): void => "done";
+				}
+				% (expression_function)
+			`]],
+			['Decorate(ExpressionFunction ::= "\\" "[" ParametersGeneric "]" "(" ")" CaptureClause<-Ref> ":" Type Block<-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
+				{
+					\\[_, U, U narrows V, U? = V]() with (x, y): int | float {;};
+				}
+				% (expression_function)
+			`]],
+			['Decorate(ExpressionFunction ::= "\\" "[" ParametersGeneric "]" "(" ")" CaptureClause<-Ref> ":" Type "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
+				{
+					\\[_, U, U narrows V, U? = V]() with (x, y): int | float => "done";
+				}
+				% (expression_function)
+			`]],
+			['Decorate(ExpressionFunction ::= "\\" "[" ParametersGeneric "]" "(" ParametersFunction ")" ":" "void" Block<-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
+				{
+					\\[_, U, U narrows V, U? = V](a: A, d?: D, $e?: E, $b: B, f= foxtrot?: F, c= charlie: C): void { return; };
+				}
+				% (expression_function)
+			`]],
+			['Decorate(ExpressionFunction ::= "\\" "[" ParametersGeneric "]" "(" ParametersFunction ")" ":" "void" "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
+				{
+					\\[_, U, U narrows V, U? = V](a: A, d?: D, $e?: E, $b: B, f= foxtrot?: F, c= charlie: C): void => "done";
+				}
+				% (expression_function)
+			`]],
+			['Decorate(ExpressionFunction ::= "\\" "[" ParametersGeneric "]" "(" ParametersFunction ")" ":" Type Block<-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
+				{
+					\\[_, U, U narrows V, U? = V](a: A, d?: D, $e?: E, $b: B, f= foxtrot?: F, c= charlie: C): int | float { return; };
+				}
+				% (expression_function)
+			`]],
+			['Decorate(ExpressionFunction ::= "\\" "[" ParametersGeneric "]" "(" ParametersFunction ")" ":" Type "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
+				{
+					\\[_, U, U narrows V, U? = V](a: A, d?: D, $e?: E, $b: B, f= foxtrot?: F, c= charlie: C): int | float => "done";
+				}
+				% (expression_function)
+			`]],
+			['Decorate(ExpressionFunction ::= "\\" "[" ParametersGeneric "]" "(" ParametersFunction ")" CaptureClause<-Ref> ":" "void" Block<-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
+				{
+					\\[_, U, U narrows V, U? = V](a: A, d?: D, $e?: E, $b: B, f= foxtrot?: F, c= charlie: C) with (x, y): void { return; };
+				}
+				% (expression_function)
+			`]],
+			['Decorate(ExpressionFunction ::= "\\" "[" ParametersGeneric "]" "(" ParametersFunction ")" CaptureClause<-Ref> ":" "void" "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
+				{
+					\\[_, U, U narrows V, U? = V](a: A, d?: D, $e?: E, $b: B, f= foxtrot?: F, c= charlie: C) with (x, y): void => "done";
+				}
+				% (expression_function)
+			`]],
+			['Decorate(ExpressionFunction ::= "\\" "[" ParametersGeneric "]" "(" ParametersFunction ")" CaptureClause<-Ref> ":" Type Block<-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
+				{
+					\\[_, U, U narrows V, U? = V](a: A, d?: D, $e?: E, $b: B, f= foxtrot?: F, c= charlie: C) with (x, y): int | float { return; };
+				}
+				% (expression_function)
+			`]],
+			['Decorate(ExpressionFunction ::= "\\" "[" ParametersGeneric "]" "(" ParametersFunction ")" CaptureClause<-Ref> ":" Type "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
+				{
+					\\[_, U, U narrows V, U? = V](a: A, d?: D, $e?: E, $b: B, f= foxtrot?: F, c= charlie: C) with (x, y): int | float => "done";
+				}
+				% (expression_function)
+			`]],
 
 			/* ## Statements */
 			['Decorate(Assignee<Break, Return> ::= IDENTIFIER) -> SemanticExpressionVariable', [AST.EXPR.Variable, `
@@ -1132,6 +1252,102 @@ test.suite('Decorator', () => {
 				}
 				% (declaration_function)
 			`]],
+			['Decorate(DeclarationFunction ::= "func" "_" "[" ParametersGeneric "]" "(" ")" ":" "void" Block<-Break><+Return>) -> SemanticDeclarationFunction', [AST.STMT.DeclarationFunction, `
+				{
+					func _[_, U, U narrows V, U? = V](): void {;}
+				}
+				% (declaration_function)
+			`]],
+			['Decorate(DeclarationFunction ::= "func" "_" "[" ParametersGeneric "]" "(" ")" ":" "void" "=>" Expression<+Block><-Break><+Return> ";") -> SemanticDeclarationFunction', [AST.STMT.DeclarationFunction, `
+				{
+					func _[_, U, U narrows V, U? = V](): void => bar;
+				}
+				% (declaration_function)
+			`]],
+			['Decorate(DeclarationFunction ::= "func" "_" "[" ParametersGeneric "]" "(" ")" ":" Type Block<-Break><+Return>) -> SemanticDeclarationFunction', [AST.STMT.DeclarationFunction, `
+				{
+					func _[_, U, U narrows V, U? = V](): int | float {;}
+				}
+				% (declaration_function)
+			`]],
+			['Decorate(DeclarationFunction ::= "func" "_" "[" ParametersGeneric "]" "(" ")" ":" Type "=>" Expression<+Block><-Break><+Return> ";") -> SemanticDeclarationFunction', [AST.STMT.DeclarationFunction, `
+				{
+					func _[_, U, U narrows V, U? = V](): int | float => bar;
+				}
+				% (declaration_function)
+			`]],
+			['Decorate(DeclarationFunction ::= "func" "_" "[" ParametersGeneric "]" "(" ")" CaptureClause<+Ref> ":" "void" Block<-Break><+Return>) -> SemanticDeclarationFunction', [AST.STMT.DeclarationFunction, `
+				{
+					func _[_, U, U narrows V, U? = V]() with (x, ref y): void {;}
+				}
+				% (declaration_function)
+			`]],
+			['Decorate(DeclarationFunction ::= "func" "_" "[" ParametersGeneric "]" "(" ")" CaptureClause<+Ref> ":" "void" "=>" Expression<+Block><-Break><+Return> ";") -> SemanticDeclarationFunction', [AST.STMT.DeclarationFunction, `
+				{
+					func _[_, U, U narrows V, U? = V]() with (x, ref y): void => bar;
+				}
+				% (declaration_function)
+			`]],
+			['Decorate(DeclarationFunction ::= "func" "_" "[" ParametersGeneric "]" "(" ")" CaptureClause<+Ref> ":" Type Block<-Break><+Return>) -> SemanticDeclarationFunction', [AST.STMT.DeclarationFunction, `
+				{
+					func _[_, U, U narrows V, U? = V]() with (x, ref y): int | float {;}
+				}
+				% (declaration_function)
+			`]],
+			['Decorate(DeclarationFunction ::= "func" "_" "[" ParametersGeneric "]" "(" ")" CaptureClause<+Ref> ":" Type "=>" Expression<+Block><-Break><+Return> ";") -> SemanticDeclarationFunction', [AST.STMT.DeclarationFunction, `
+				{
+					func _[_, U, U narrows V, U? = V]() with (x, ref y): int | float => bar;
+				}
+				% (declaration_function)
+			`]],
+			['Decorate(DeclarationFunction ::= "func" "_" "[" ParametersGeneric "]" "(" ParametersFunction ")" ":" "void" Block<-Break><+Return>) -> SemanticDeclarationFunction', [AST.STMT.DeclarationFunction, `
+				{
+					func _[_, U, U narrows V, U? = V](a: A, $b: B, c= charlie: C): void {;}
+				}
+				% (declaration_function)
+			`]],
+			['Decorate(DeclarationFunction ::= "func" "_" "[" ParametersGeneric "]" "(" ParametersFunction ")" ":" "void" "=>" Expression<+Block><-Break><+Return> ";") -> SemanticDeclarationFunction', [AST.STMT.DeclarationFunction, `
+				{
+					func _[_, U, U narrows V, U? = V](a: A, $b: B, c= charlie: C): void => bar;
+				}
+				% (declaration_function)
+			`]],
+			['Decorate(DeclarationFunction ::= "func" "_" "[" ParametersGeneric "]" "(" ParametersFunction ")" ":" Type Block<-Break><+Return>) -> SemanticDeclarationFunction', [AST.STMT.DeclarationFunction, `
+				{
+					func _[_, U, U narrows V, U? = V](a: A, $b: B, c= charlie: C): int | float {;}
+				}
+				% (declaration_function)
+			`]],
+			['Decorate(DeclarationFunction ::= "func" "_" "[" ParametersGeneric "]" "(" ParametersFunction ")" ":" Type "=>" Expression<+Block><-Break><+Return> ";") -> SemanticDeclarationFunction', [AST.STMT.DeclarationFunction, `
+				{
+					func _[_, U, U narrows V, U? = V](a: A, $b: B, c= charlie: C): int | float => bar;
+				}
+				% (declaration_function)
+			`]],
+			['Decorate(DeclarationFunction ::= "func" "_" "[" ParametersGeneric "]" "(" ParametersFunction ")" CaptureClause<+Ref> ":" "void" Block<-Break><+Return>) -> SemanticDeclarationFunction', [AST.STMT.DeclarationFunction, `
+				{
+					func _[_, U, U narrows V, U? = V](a: A, $b: B, c= charlie: C) with (x, ref y): void {;}
+				}
+				% (declaration_function)
+			`]],
+			['Decorate(DeclarationFunction ::= "func" "_" "[" ParametersGeneric "]" "(" ParametersFunction ")" CaptureClause<+Ref> ":" "void" "=>" Expression<+Block><-Break><+Return> ";") -> SemanticDeclarationFunction', [AST.STMT.DeclarationFunction, `
+				{
+					func _[_, U, U narrows V, U? = V](a: A, $b: B, c= charlie: C) with (x, ref y): void => bar;
+				}
+				% (declaration_function)
+			`]],
+			['Decorate(DeclarationFunction ::= "func" "_" "[" ParametersGeneric "]" "(" ParametersFunction ")" CaptureClause<+Ref> ":" Type Block<-Break><+Return>) -> SemanticDeclarationFunction', [AST.STMT.DeclarationFunction, `
+				{
+					func _[_, U, U narrows V, U? = V](a: A, $b: B, c= charlie: C) with (x, ref y): int | float {;}
+				}
+				% (declaration_function)
+			`]],
+			['Decorate(DeclarationFunction ::= "func" "_" "[" ParametersGeneric "]" "(" ParametersFunction ")" CaptureClause<+Ref> ":" Type "=>" Expression<+Block><-Break><+Return> ";") -> SemanticDeclarationFunction', [AST.STMT.DeclarationFunction, `
+				{
+					func _[_, U, U narrows V, U? = V](a: A, $b: B, c= charlie: C) with (x, ref y): int | float => bar;
+				}
+				% (declaration_function)
+			`]],
 			['Decorate(DeclarationFunction ::= "func" IDENTIFIER "(" ")" ":" "void" Block<-Break><+Return>) -> SemanticDeclarationFunction', [AST.STMT.DeclarationFunction, `
 				{
 					func foo(): void { return; }
@@ -1225,6 +1441,102 @@ test.suite('Decorator', () => {
 			['Decorate(DeclarationFunction ::= "func" IDENTIFIER "(" ParametersFunction ")" CaptureClause<+Ref> ":" Type "=>" Expression<+Block><-Break><+Return> ";") -> SemanticDeclarationFunction', [AST.STMT.DeclarationFunction, `
 				{
 					func foo(a: A, $b: B, c= charlie: C) with (x, ref y): int | float => bar;
+				}
+				% (declaration_function)
+			`]],
+			['Decorate(DeclarationFunction ::= "func" IDENTIFIER "[" ParametersGeneric "]" "(" ")" ":" "void" Block<-Break><+Return>) -> SemanticDeclarationFunction', [AST.STMT.DeclarationFunction, `
+				{
+					func foo[_, U, U narrows V, U? = V](): void { return; }
+				}
+				% (declaration_function)
+			`]],
+			['Decorate(DeclarationFunction ::= "func" IDENTIFIER "[" ParametersGeneric "]" "(" ")" ":" "void" "=>" Expression<+Block><-Break><+Return> ";") -> SemanticDeclarationFunction', [AST.STMT.DeclarationFunction, `
+				{
+					func foo[_, U, U narrows V, U? = V](): void => bar;
+				}
+				% (declaration_function)
+			`]],
+			['Decorate(DeclarationFunction ::= "func" IDENTIFIER "[" ParametersGeneric "]" "(" ")" ":" Type Block<-Break><+Return>) -> SemanticDeclarationFunction', [AST.STMT.DeclarationFunction, `
+				{
+					func foo[_, U, U narrows V, U? = V](): int | float { return; }
+				}
+				% (declaration_function)
+			`]],
+			['Decorate(DeclarationFunction ::= "func" IDENTIFIER "[" ParametersGeneric "]" "(" ")" ":" Type "=>" Expression<+Block><-Break><+Return> ";") -> SemanticDeclarationFunction', [AST.STMT.DeclarationFunction, `
+				{
+					func foo[_, U, U narrows V, U? = V](): int | float => bar;
+				}
+				% (declaration_function)
+			`]],
+			['Decorate(DeclarationFunction ::= "func" IDENTIFIER "[" ParametersGeneric "]" "(" ")" CaptureClause<+Ref> ":" "void" Block<-Break><+Return>) -> SemanticDeclarationFunction', [AST.STMT.DeclarationFunction, `
+				{
+					func foo[_, U, U narrows V, U? = V]() with (x, ref y): void { return; }
+				}
+				% (declaration_function)
+			`]],
+			['Decorate(DeclarationFunction ::= "func" IDENTIFIER "[" ParametersGeneric "]" "(" ")" CaptureClause<+Ref> ":" "void" "=>" Expression<+Block><-Break><+Return> ";") -> SemanticDeclarationFunction', [AST.STMT.DeclarationFunction, `
+				{
+					func foo[_, U, U narrows V, U? = V]() with (x, ref y): void => bar;
+				}
+				% (declaration_function)
+			`]],
+			['Decorate(DeclarationFunction ::= "func" IDENTIFIER "[" ParametersGeneric "]" "(" ")" CaptureClause<+Ref> ":" Type Block<-Break><+Return>) -> SemanticDeclarationFunction', [AST.STMT.DeclarationFunction, `
+				{
+					func foo[_, U, U narrows V, U? = V]() with (x, ref y): int | float { return; }
+				}
+				% (declaration_function)
+			`]],
+			['Decorate(DeclarationFunction ::= "func" IDENTIFIER "[" ParametersGeneric "]" "(" ")" CaptureClause<+Ref> ":" Type "=>" Expression<+Block><-Break><+Return> ";") -> SemanticDeclarationFunction', [AST.STMT.DeclarationFunction, `
+				{
+					func foo[_, U, U narrows V, U? = V]() with (x, ref y): int | float => bar;
+				}
+				% (declaration_function)
+			`]],
+			['Decorate(DeclarationFunction ::= "func" IDENTIFIER "[" ParametersGeneric "]" "(" ParametersFunction ")" ":" "void" Block<-Break><+Return>) -> SemanticDeclarationFunction', [AST.STMT.DeclarationFunction, `
+				{
+					func foo[_, U, U narrows V, U? = V](a: A, $b: B, c= charlie: C): void { return; }
+				}
+				% (declaration_function)
+			`]],
+			['Decorate(DeclarationFunction ::= "func" IDENTIFIER "[" ParametersGeneric "]" "(" ParametersFunction ")" ":" "void" "=>" Expression<+Block><-Break><+Return> ";") -> SemanticDeclarationFunction', [AST.STMT.DeclarationFunction, `
+				{
+					func foo[_, U, U narrows V, U? = V](a: A, $b: B, c= charlie: C): void => bar;
+				}
+				% (declaration_function)
+			`]],
+			['Decorate(DeclarationFunction ::= "func" IDENTIFIER "[" ParametersGeneric "]" "(" ParametersFunction ")" ":" Type Block<-Break><+Return>) -> SemanticDeclarationFunction', [AST.STMT.DeclarationFunction, `
+				{
+					func foo[_, U, U narrows V, U? = V](a: A, $b: B, c= charlie: C): int | float { return; }
+				}
+				% (declaration_function)
+			`]],
+			['Decorate(DeclarationFunction ::= "func" IDENTIFIER "[" ParametersGeneric "]" "(" ParametersFunction ")" ":" Type "=>" Expression<+Block><-Break><+Return> ";") -> SemanticDeclarationFunction', [AST.STMT.DeclarationFunction, `
+				{
+					func foo[_, U, U narrows V, U? = V](a: A, $b: B, c= charlie: C): int | float => bar;
+				}
+				% (declaration_function)
+			`]],
+			['Decorate(DeclarationFunction ::= "func" IDENTIFIER "[" ParametersGeneric "]" "(" ParametersFunction ")" CaptureClause<+Ref> ":" "void" Block<-Break><+Return>) -> SemanticDeclarationFunction', [AST.STMT.DeclarationFunction, `
+				{
+					func foo[_, U, U narrows V, U? = V](a: A, $b: B, c= charlie: C) with (x, ref y): void { return; }
+				}
+				% (declaration_function)
+			`]],
+			['Decorate(DeclarationFunction ::= "func" IDENTIFIER "[" ParametersGeneric "]" "(" ParametersFunction ")" CaptureClause<+Ref> ":" "void" "=>" Expression<+Block><-Break><+Return> ";") -> SemanticDeclarationFunction', [AST.STMT.DeclarationFunction, `
+				{
+					func foo[_, U, U narrows V, U? = V](a: A, $b: B, c= charlie: C) with (x, ref y): void => bar;
+				}
+				% (declaration_function)
+			`]],
+			['Decorate(DeclarationFunction ::= "func" IDENTIFIER "[" ParametersGeneric "]" "(" ParametersFunction ")" CaptureClause<+Ref> ":" Type Block<-Break><+Return>) -> SemanticDeclarationFunction', [AST.STMT.DeclarationFunction, `
+				{
+					func foo[_, U, U narrows V, U? = V](a: A, $b: B, c= charlie: C) with (x, ref y): int | float { return; }
+				}
+				% (declaration_function)
+			`]],
+			['Decorate(DeclarationFunction ::= "func" IDENTIFIER "[" ParametersGeneric "]" "(" ParametersFunction ")" CaptureClause<+Ref> ":" Type "=>" Expression<+Block><-Break><+Return> ";") -> SemanticDeclarationFunction', [AST.STMT.DeclarationFunction, `
+				{
+					func foo[_, U, U narrows V, U? = V](a: A, $b: B, c= charlie: C) with (x, ref y): int | float => bar;
 				}
 				% (declaration_function)
 			`]],
