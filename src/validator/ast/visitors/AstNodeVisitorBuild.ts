@@ -25,6 +25,7 @@ import {
 	type AstNode,
 } from '../AstNode.ts';
 import type {Functionlike} from '../Functionlike.ts';
+import type {ParameterGeneric} from '../ParameterGeneric.ts';
 import type {ParameterFunction} from '../ParameterFunction.ts';
 import type {Capture} from '../Capture.ts';
 import type {Block} from '../Block.ts';
@@ -49,6 +50,11 @@ export class AstNodeVisitorBuild extends AstNodeVisitor<void> {
 		this.#exprVisitorBuild = new ExprVisitorBuild();
 	}
 
+
+	@runOncePerNode
+	public override visitParameterGeneric(node: ParameterGeneric): void {
+		return this.defaultVisit(node);
+	}
 
 	@runOncePerNode
 	public override visitParameterFunction(node: ParameterFunction): void {

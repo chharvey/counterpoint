@@ -32,6 +32,7 @@ import {
 } from '../Functionlike.ts';
 import {Index} from '../Index-.ts';
 import {Key} from '../Key.ts';
+import type {ParameterGeneric} from '../ParameterGeneric.ts';
 import type {ParameterFunction} from '../ParameterFunction.ts';
 import type {Capture} from '../Capture.ts';
 import type {Block} from '../Block.ts';
@@ -49,6 +50,10 @@ export class AstNodeVisitorTypeCheck extends AstNodeVisitor<void> {
 	readonly #typeVisitorTypevalue     = new TypeVisitorTypevalue();
 	readonly #exprVisitorType          = new ExprVisitorType();
 
+
+	public override visitParameterGeneric(node: ParameterGeneric): void {
+		return this.defaultVisit(node);
+	}
 
 	public override visitParameterFunction(node: ParameterFunction): void {
 		this.defaultVisit(node);

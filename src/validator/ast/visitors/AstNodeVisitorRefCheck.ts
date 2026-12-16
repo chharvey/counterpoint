@@ -23,6 +23,7 @@ import {
 } from '../AstNode.ts';
 import type {Functionlike} from '../Functionlike.ts';
 import type {Key} from '../Key.ts';
+import type {ParameterGeneric} from '../ParameterGeneric.ts';
 import type {ParameterFunction} from '../ParameterFunction.ts';
 import type {Capture} from '../Capture.ts';
 import type {Block} from '../Block.ts';
@@ -53,6 +54,10 @@ export function check_unique_keys(keys: readonly Key[]): void {
  * - Check that read-only variables are not reassigned.
  */
 export class AstNodeVisitorRefCheck extends AstNodeVisitor<void> {
+	public override visitParameterGeneric(node: ParameterGeneric): void {
+		return this.defaultVisit(node);
+	}
+
 	public override visitParameterFunction(node: ParameterFunction): void {
 		this.defaultVisit(node);
 		if (node.identifier) {
