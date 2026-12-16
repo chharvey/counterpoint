@@ -271,15 +271,6 @@ try {
 		// PropertiesType
 		// tested in #TypeRecordLiteral
 
-		// ParameterGeneric
-		// tested in #ParametersGeneric
-
-		// ParametersGeneric
-		// tested in #{Type,Expression,Declaration}Function
-
-		// ParametersType
-		// tested in #TypeFunction
-
 		// PropertyAccessorType
 		// tested in #TypeCompound
 
@@ -696,12 +687,6 @@ try {
 
 		// CaseSwitch
 		// tested in #ExpressionSwitch
-
-		// ParameterFunction
-		// tested in #ParametersFunction
-
-		// ParametersFunction
-		// tested in #{Expression,Declaration}Function
 
 		// CaptureClause
 		// tested in #{Expression,Declaration}Function
@@ -2164,6 +2149,23 @@ try {
 
 		// Declaration
 		// consists of #Declaration{Type,Variable,Function}
+
+
+		/* ## Functions */
+		// ParameterGeneric
+		// tested in #ParametersGeneric
+
+		// ParametersGeneric
+		// tested in #{Type,Expression,Declaration}Function
+
+		// ParametersType
+		// tested in #TypeFunction
+
+		// ParameterFunction
+		// tested in #ParametersFunction
+
+		// ParametersFunction
+		// tested in #{Expression,Declaration}Function
 	}).map(([title, [source, expected]]) => xjs.String.dedent`
 		${'='.repeat(title.length)}
 		${title}

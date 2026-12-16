@@ -97,20 +97,6 @@ ItemsType ::=
 PropertiesType
 	::= ","? EntryType<+Named><∓Optional># ","?;
 
-ParameterGeneric<Optional>
-	::= ("_" | IDENTIFIER) <Optional+>"?" (("narrows" | "widens") Type)? <Optional+>("=" Type);
-
-ParametersGeneric ::=
-	| ","? ParameterGeneric<-Optional># ("," ParameterGeneric<+Optional>#)? ","?
-	| ","?                                   ParameterGeneric<+Optional>#   ","?
-;
-
-ParametersType ::=
-	| ","? EntryType<-Named><-Optional># ("," EntryType<-Named><+Optional>#)? ("," EntryType<+Named><∓Optional>#)? ","?
-	| ","?                                    EntryType<-Named><+Optional>#   ("," EntryType<+Named><∓Optional>#)? ","?
-	| ","?                                                                         EntryType<+Named><∓Optional>#   ","?
-;
-
 PropertyAccessorType
 	::= WHOLE_DIGITS | Word;
 
@@ -170,17 +156,6 @@ Items<Break, Return> ::=
 Property   <Break, Return> ::=                                                   Word                                "="  Expression<+Block><?Break><?Return>;
 CaseMap    <Break, Return> ::=                                                   Expression<+Block><?Break><?Return> "->" Expression<+Block><?Break><?Return>;
 CaseSwitch <Break, Return> ::= "case" (Expression<+Block><?Break><?Return> "|")* Expression<+Block><?Break><?Return> "->" Expression<+Block><?Break><?Return>;
-
-ParameterFunction<Named, Optional> ::= (
-	| <Named+>(Word "=") ("_" | "mut"? IDENTIFIER)
-	| <Named+>("mut"? "$" IDENTIFIER)
-) <Optional+>"?" ":" Type & <Optional+>("=" Expression<+Block><-Break><-Return>)?;
-
-ParametersFunction ::=
-	| ","? ParameterFunction<-Named><-Optional># ("," ParameterFunction<-Named><+Optional>#)? ("," ParameterFunction<+Named><∓Optional>#)? ","?
-	| ","?                                            ParameterFunction<-Named><+Optional>#   ("," ParameterFunction<+Named><∓Optional>#)? ","?
-	| ","?                                                                                         ParameterFunction<+Named><∓Optional>#   ","?
-;
 
 Capture<Ref>
 	::= <Ref+>"ref"? IDENTIFIER;
@@ -348,3 +323,30 @@ Declaration<Break, Return> ::=
 
 SourceFile
 	::= #x02 Block<-Break><-Return>? #x03;
+
+
+
+ParameterGeneric<Optional>
+	::= ("_" | IDENTIFIER) <Optional+>"?" (("narrows" | "widens") Type)? <Optional+>("=" Type);
+
+ParametersGeneric ::=
+	| ","? ParameterGeneric<-Optional># ("," ParameterGeneric<+Optional>#)? ","?
+	| ","?                                   ParameterGeneric<+Optional>#   ","?
+;
+
+ParametersType ::=
+	| ","? EntryType<-Named><-Optional># ("," EntryType<-Named><+Optional>#)? ("," EntryType<+Named><∓Optional>#)? ","?
+	| ","?                                    EntryType<-Named><+Optional>#   ("," EntryType<+Named><∓Optional>#)? ","?
+	| ","?                                                                         EntryType<+Named><∓Optional>#   ","?
+;
+
+ParameterFunction<Named, Optional> ::= (
+	| <Named+>(Word "=") ("_" | "mut"? IDENTIFIER)
+	| <Named+>("mut"? "$" IDENTIFIER)
+) <Optional+>"?" ":" Type & <Optional+>("=" Expression<+Block><-Break><-Return>)?;
+
+ParametersFunction ::=
+	| ","? ParameterFunction<-Named><-Optional># ("," ParameterFunction<-Named><+Optional>#)? ("," ParameterFunction<+Named><∓Optional>#)? ","?
+	| ","?                                            ParameterFunction<-Named><+Optional>#   ("," ParameterFunction<+Named><∓Optional>#)? ","?
+	| ","?                                                                                         ParameterFunction<+Named><∓Optional>#   ","?
+;

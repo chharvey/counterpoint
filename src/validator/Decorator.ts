@@ -112,7 +112,6 @@ export class Decorator {
 	public decorate(syntaxnode: SyntaxNodeFamily<'property',        ['break', 'return']>):                 AST.Property;
 	public decorate(syntaxnode: SyntaxNodeFamily<'case_map',        ['break', 'return']>):                 AST.Case;
 	public decorate(syntaxnode: SyntaxNodeFamily<'case_switch',     ['break', 'return']>):                 AST.Case;
-	public decorate(syntaxnode: SyntaxNodeFamily<'parameter_function', ['named', 'optional']>):            AST.ParameterFunction;
 	public decorate(syntaxnode: SyntaxNodeFamily<'capture', ['ref']>):                                     AST.Capture;
 	public decorate(syntaxnode: SyntaxNodeFamily<'property_accessor',         ['break', 'return']>):       AST.Index | AST.Key | AST.EXPR.Expression;
 	public decorate(syntaxnode: SyntaxNodeFamily<'expression_grouped',        ['break', 'return']>):       AST.EXPR.Expression;
@@ -154,6 +153,7 @@ export class Decorator {
 	public decorate(syntaxnode: SyntaxNodeType<'declaration_function'>):                                   AST.STMT.DeclarationFunction;
 	public decorate(syntaxnode: SyntaxNodeSupertype<'declaration'>):                                       AST.STMT.Declaration;
 	public decorate(syntaxnode: SyntaxNodeType<'source_file'>):                                            AST.Goal;
+	public decorate(syntaxnode: SyntaxNodeFamily<'parameter_function', ['named', 'optional']>):            AST.ParameterFunction;
 	public decorate(syntaxnode: SyntaxNode):                                                               AST.AstNode;
 	/* eslint-enable @stylistic/list-style, @typescript-eslint/unified-signatures */
 	public decorate(syntaxnode: SyntaxNode): AST.AstNode {
@@ -300,22 +300,6 @@ export class Decorator {
 				node.namedChildren.slice(0, -1).map((ant) => this.decorateExprNode(ant as SyntaxNodeSupertype<'expression'>)) as NonemptyArray<AST.EXPR.Expression>,
 				this.decorateExprNode(node.namedChildren.at(-1) as SyntaxNodeSupertype<'expression'>),
 			)],
-
-			[/^parameter_function(__named)?(__optional)?$/, (node) => {
-				const identifier_0 = node.childForFieldName('identifier_0') as SyntaxNodeType<'identifier'>      | null;
-				const word_0       = node.childForFieldName('word_0')       as SyntaxNodeType<'word'>            | null;
-				const expression_0 = node.childForFieldName('expression_0') as SyntaxNodeSupertype<'expression'> | null;
-				return new AST.ParameterFunction(
-					node as SyntaxNodeFamily<'parameter_function', ['named', 'optional']>,
-					identifier_0 && to_serializable(identifier_0),
-					!!(word_0 ?? node.childForFieldName('pun_0')),
-					!!node.childForFieldName('mut_0'),
-					!!node.childForFieldName('opt_0'),
-					word_0 && this.decorate(word_0),
-					this.decorateTypeNode(node.childForFieldName('type_0') as SyntaxNodeSupertype<'type'>),
-					expression_0 && this.decorateExprNode(expression_0),
-				);
-			}],
 
 			[/^capture(__ref)?$/, (node) => new AST.Capture(
 				node as SyntaxNodeFamily<'capture', ['ref']>,
@@ -730,6 +714,22 @@ export class Decorator {
 					expression_0
 						? this.decorateDirectReturn(expression_0)
 						: this.decorateBlockNode(node.childForFieldName('block_0') as SyntaxNodeFamily<'block', ['return']>),
+				);
+			}],
+
+			[/^parameter_function(__named)?(__optional)?$/, (node) => {
+				const identifier_0 = node.childForFieldName('identifier_0') as SyntaxNodeType<'identifier'>      | null;
+				const word_0       = node.childForFieldName('word_0')       as SyntaxNodeType<'word'>            | null;
+				const expression_0 = node.childForFieldName('expression_0') as SyntaxNodeSupertype<'expression'> | null;
+				return new AST.ParameterFunction(
+					node as SyntaxNodeFamily<'parameter_function', ['named', 'optional']>,
+					identifier_0 && to_serializable(identifier_0),
+					!!(word_0 ?? node.childForFieldName('pun_0')),
+					!!node.childForFieldName('mut_0'),
+					!!node.childForFieldName('opt_0'),
+					word_0 && this.decorate(word_0),
+					this.decorateTypeNode(node.childForFieldName('type_0') as SyntaxNodeSupertype<'type'>),
+					expression_0 && this.decorateExprNode(expression_0),
 				);
 			}],
 		]);
