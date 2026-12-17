@@ -983,7 +983,7 @@ test.suite('ValueVisitorCodegen#visit', () => {
 					// there exists no syntax for “is None”/“is Fail”, so constructing it manually
 					return assertEqualBins(stmts.slice(7).map((stmt) => VISITOR.visit(new OP.Unop(
 						operator,
-						visitors.build.expr.visit((stmt as AST.STMT.StatementExpression).expr!) as OP.Get,
+						visitors.build.expr.visit((stmt as AST.STMT.StatementExpression).expr!),
 						TYPE.BOOL,
 					))), [0, 1, 2, 3, 5, 6].map((j) => [op.isNone, op.isFail][i](wasm.local.get(j, reftype.Value)))); // local index 4 is the decl for the Exception argument
 				});
@@ -1031,7 +1031,7 @@ test.suite('ValueVisitorCodegen#visit', () => {
 			// there exists no syntax for Result extract, so constructing it manually
 			return assertEqualBins(stmts.slice(3).map((stmt) => VISITOR.visit(new OP.Unop(
 				OP.OpCode.RESULT_EXTRACT,
-				visitors.build.expr.visit((stmt as AST.STMT.StatementExpression).expr!) as OP.Get,
+				visitors.build.expr.visit((stmt as AST.STMT.StatementExpression).expr!),
 				TYPE.EXCP,
 			))), [1, 2, 3].map((i) => op.extractResult(wasm.local.get(i, reftype.Value))));
 		});
