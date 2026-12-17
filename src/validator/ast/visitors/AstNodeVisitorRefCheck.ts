@@ -55,7 +55,13 @@ export function check_unique_keys(keys: readonly Key[]): void {
  */
 export class AstNodeVisitorRefCheck extends AstNodeVisitor<void> {
 	public override visitParameterGeneric(node: ParameterGeneric): void {
-		return this.defaultVisit(node);
+		this.defaultVisit(node);
+		if (node.identifier) {
+			if (node.validator.hasSymbol(node.id!)) {
+				throw new AssignmentErrorDuplicateDeclaration(node.identifier);
+			}
+			node.validator.addSymbol(new SymbolSchemaType(node.id!, node.identifier));
+		}
 	}
 
 	public override visitParameterFunction(node: ParameterFunction): void {
@@ -213,6 +219,7 @@ export class AstNodeVisitorRefCheck extends AstNodeVisitor<void> {
 	}
 
 	private visitFunctionlike(fn: Functionlike): void {
+		xjs.Array.forEachAggregated(fn.paramsGen,  (param) => this.visit(param));
 		xjs.Array.forEachAggregated(fn.captures,   (capt)  => this.visit(capt));
 		xjs.Array.forEachAggregated(fn.paramsFunc, (param) => this.visit(param));
 

@@ -19,18 +19,34 @@ Nil! RefCheck(Or<
 
 
 
+Nil! RefCheck(SemanticParameterGeneric[id=*nil*] := SemanticConstraint? SemanticType) :=
+	1. *For each* `it` in `SemanticConstraint? SemanticType`:
+		1. *Perform:* *Unwrap:* `RefCheck(it)`.
+;
+Nil! RefCheck(SemanticParameterGeneric[id: RealNumber][optional: Boolean] := SemanticConstraint? SemanticType) :=
+	1. *For each* `it` in `SemanticConstraint? SemanticType`:
+		1. *Perform:* *Unwrap:* `RefCheck(it)`.
+	2. *Let* `validator` be the validator of `SemanticParameterGeneric`.
+	3. *If* `validator`’s symbol table contains a SymbolSchema whose `id` is `SemanticParameterGeneric.id`:
+		1. *Throw:* a new AssignmentErrorDuplicateDeclaration.
+	4. *Else:*
+		1. *Let* `symbol` be a new SymbolSchemaType [
+			id=   `SemanticParameterGeneric.id`,
+			type= `Anything`,
+		].
+		2. Add `symbol` as a record for `SemanticParameterGeneric.id` to `validator`.
+;
+
+
+
 Nil! RefCheck(SemanticParameterFunction param) :=
 	1. *For each* `it` in `param.children`:
 		1. *Perform:* *Unwrap:* `RefCheck(it)`.
 	2. *If* `param.id` is not *nil*:
-		1. *Let* `parent` be the parent node of `param`.
-		2. *Assert:* `parent` is a SemanticExpressionFunction or a SemanticDeclarationFunction.
-		3. *Let* `block` be `parent.children.-1`.
-		4. *Assert:* `block` is a SemanticBlock.
-		5. *Let* `validator` be the validator of `block`.
-		6. *If* `validator`’s symbol table contains a SymbolSchema whose `id` is `param.id`:
+		1. *Let* `validator` be the validator of `param`.
+		2. *If* `validator`’s symbol table contains a SymbolSchema whose `id` is `param.id`:
 			1. *Throw:* a new AssignmentErrorDuplicateDeclaration.
-		7. *Else:*
+		3. *Else:*
 			1. *If* `param.optional` is `true` *and* `param` does not contain a `SemanticExpression`:
 				1. *Let* `isUninitialized` be `true`.
 			2. *Else:*
@@ -41,7 +57,7 @@ Nil! RefCheck(SemanticParameterFunction param) :=
 				isUninitialized= `isUninitialized`,
 				type=            `Anything`,
 			].
-			2. Add `symbol` as a record for `param.id` to `validator`.
+			4. Add `symbol` as a record for `param.id` to `validator`.
 	3. *Else:*
 		1. *Return.*
 ;
@@ -164,14 +180,17 @@ Nil! RefCheck(SemanticExpressionVariable var) :=
 Nil! RefCheck(SemanticExpressionFunction fn) :=
 	1. *Note:* In function expressions, all parameter labels are var-checked *after* all parameter types and default values. The block/return is var-checked last.
 	2. *Let* `captures` be a filtering of `fn.children` for each `child` such that `child` is a SemanticCapture.
-	3. *For each* `capture` of `captures`:
+	3. *Let* `generics` be a filtering of `fn.children` for each `child` such that `child` is a SemanticParameterGeneric.
+	4. *For each* `generic` of `generics`:
+		1. *Perform:* *Unwrap:* `RefCheck(generic)`.
+	5. *For each* `capture` of `captures`:
 		1. *Perform:* *Unwrap:* `RefCheck(capture)`.
-	4. *Let* `parameters` be a filtering of `fn.children` for each `child` such that `child` is a SemanticParameterFunction.
-	5. *For each* `parameter` of `parameters`:
+	6. *Let* `parameters` be a filtering of `fn.children` for each `child` such that `child` is a SemanticParameterFunction.
+	7. *For each* `parameter` of `parameters`:
 		1. *Perform:* *Unwrap:* `RefCheck(parameter)`.
-	6. *Let* `named_params` be a filtering of `parameters` for each `parameter` such that `parameter.named` is `true`.
-	7. *Let* `labels` be a new Sequence.
-	8. *For each* `param` of `named_params`:
+	8. *Let* `named_params` be a filtering of `parameters` for each `parameter` such that `parameter.named` is `true`.
+	9. *Let* `labels` be a new Sequence.
+	10. *For each* `param` of `named_params`:
 		1. *Let* `key` be an item `c` in `param` such that `c` is a SemanticKey.
 		2. *If* `key` is set:
 			1. *Let* `label` be `key.id`.
@@ -182,20 +201,20 @@ Nil! RefCheck(SemanticExpressionFunction fn) :=
 			1. *Throw:* a new AssignmentErrorDuplicateKey.
 		5. *Else:*
 			1. Push `label` to `labels`.
-	9. *Set* `labels` to a new Sequence.
-	10. *For each* `capture` of `captures`:
+	11. *Set* `labels` to a new Sequence.
+	12. *For each* `capture` of `captures`:
 		1. *Assert:* `capture.children.count` is *1*.
 		2. *Let* `label` be `capture.children.0.id`.
 		3. *If* `labels` already contains `label`:
 			1. *Throw:* a new AssignmentErrorDuplicateDeclaration.
 		4. *Else:*
 			1. Push `label` to `labels`.
-	11. *Let* `returntype` be an item `c` in `fn.children` such that `c` is a SemanticType.
-	12. *If* `returntype` is set:
+	13. *Let* `returntype` be an item `c` in `fn.children` such that `c` is a SemanticType.
+	14. *If* `returntype` is set:
 		1. *Perform:* *Unwrap:* `RefCheck(returntype)`.
-	13. *Else:*
+	15. *Else:*
 		1. Fall through.
-	14. *Return:* `RefCheck(fn.children.-1)`.
+	16. *Return:* `RefCheck(fn.children.-1)`.
 ;
 
 
@@ -250,15 +269,18 @@ Nil! RefCheck(SemanticDeclarationVariable decl) :=
 Nil! RefCheck(SemanticDeclarationFunction fn) :=
 	1. *Note:* In function declarations, all parameter labels are var-checked *after* all parameter types and default values. The block/return is var-checked last.
 	2. *Perform:* The step labeled «*If* `stmt` is a SemanticDeclarationFunction» in «RefCheck(SemanticBlock)», replacing `stmt` with `fn`.
-	3. *Let* `captures` be a filtering of `fn.children` for each `child` such that `child` is a SemanticCapture.
-	4. *For each* `capture` of `captures`:
+	3. *Let* `generics` be a filtering of `fn.children` for each `child` such that `child` is a SemanticParameterGeneric.
+	4. *For each* `generic` of `generics`:
+		1. *Perform:* *Unwrap:* `RefCheck(generic)`.
+	5. *Let* `captures` be a filtering of `fn.children` for each `child` such that `child` is a SemanticCapture.
+	6. *For each* `capture` of `captures`:
 		1. *Perform:* *Unwrap:* `RefCheck(capture)`.
-	5. *Let* `parameters` be a filtering of `fn.children` for each `child` such that `child` is a SemanticParameterFunction.
-	6. *For each* `parameter` of `parameters`:
+	7. *Let* `parameters` be a filtering of `fn.children` for each `child` such that `child` is a SemanticParameterFunction.
+	8. *For each* `parameter` of `parameters`:
 		1. *Perform:* *Unwrap:* `RefCheck(parameter)`.
-	7. *Let* `named_params` be a filtering of `parameters` for each `parameter` such that `parameter.named` is `true`.
-	8. *Let* `labels` be a new Sequence.
-	9. *For each* `param` of `named_params`:
+	9. *Let* `named_params` be a filtering of `parameters` for each `parameter` such that `parameter.named` is `true`.
+	10. *Let* `labels` be a new Sequence.
+	11. *For each* `param` of `named_params`:
 		1. *Let* `key` be an item `c` in `param` such that `c` is a SemanticKey.
 		2. *If* `key` is set:
 			1. *Let* `label` be `key.id`.
@@ -269,20 +291,20 @@ Nil! RefCheck(SemanticDeclarationFunction fn) :=
 			1. *Throw:* a new AssignmentErrorDuplicateKey.
 		5. *Else:*
 			1. Push `label` to `labels`.
-	10. *Set* `labels` to a new Sequence.
-	11. *For each* `capture` of `captures`:
+	12. *Set* `labels` to a new Sequence.
+	13. *For each* `capture` of `captures`:
 		1. *Assert:* `capture.children.count` is *1*.
 		2. *Let* `label` be `capture.children.0.id`.
 		3. *If* `labels` already contains `label`:
 			1. *Throw:* a new AssignmentErrorDuplicateDeclaration.
 		4. *Else:*
 			1. Push `label` to `labels`.
-	12. *Let* `returntype` be an item `c` in `fn.children` such that `c` is a SemanticType.
-	13. *If* `returntype` is set:
+	14. *Let* `returntype` be an item `c` in `fn.children` such that `c` is a SemanticType.
+	15. *If* `returntype` is set:
 		1. *Perform:* *Unwrap:* `RefCheck(returntype)`.
-	14. *Else:*
+	16. *Else:*
 		1. Fall through.
-	15. *Return:* `RefCheck(fn.children.-1)`.
+	17. *Return:* `RefCheck(fn.children.-1)`.
 ;
 
 
