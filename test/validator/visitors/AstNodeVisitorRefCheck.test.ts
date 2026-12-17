@@ -73,10 +73,12 @@ test.suite('AstNodeVisitorRefCheck#visit', () => {
 			test.test('shadows declared type.', () => {
 				const {stmts, visitors: {refCheck: VISITOR}} = setupScript(`{
 					type T = int;
+					type F = \\[T]() => void;
 					\\[T](): void { return; };
 				}`, {refCheck: false});
 				VISITOR.visit(stmts[0]);
-				return assert.throws(() => VISITOR.visit(stmts[1]), AssignmentErrorDuplicateDeclaration);
+				assert.throws(() => VISITOR.visit(stmts[1]), AssignmentErrorDuplicateDeclaration);
+				return assert.throws(() => VISITOR.visit(stmts[2]), AssignmentErrorDuplicateDeclaration);
 			});
 			test.test('shadows generic parameter.', () => {
 				const {stmts, visitors: {refCheck: VISITOR}} = setupScript(`{
@@ -90,6 +92,7 @@ test.suite('AstNodeVisitorRefCheck#visit', () => {
 			});
 			test.test('allows parameter name to be reused outside of function scope after function.', () => {
 				setupScript(`{
+					type F = \\[T]() => void;
 					\\[T](): void { return; };
 					type T = int;
 				}`, {typeCheck: false}); // assert does not throw
@@ -127,6 +130,11 @@ test.suite('AstNodeVisitorRefCheck#visit', () => {
 					\\[Alpha= a? = B, Bravo= B](): int => 1;
 				}`, {refCheck: false});
 				return xjs.Array.forEachAggregated(stmts, (stmt) => assert.throws(() => VISITOR.visit(stmt), ReferenceErrorUndeclared));
+			});
+			test.test('param and return types may reference generics.', {expectFailure: true}, () => {
+				setupScript(`{
+					func f[T](list: List.<T>): T => list.[0];
+				}`, {typeCheck: false}); // assert does not throw
 			});
 		});
 	});

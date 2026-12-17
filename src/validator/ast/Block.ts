@@ -43,6 +43,10 @@ export class Block extends AstNode {
 
 	@memoizeGetter
 	public override get validator(): Validator {
+		/**
+		 * If this is a function block, create a new empty lexical scope;
+		 * if not, create a new scope inheriting from parent.
+		 */
 		const is_func_block: boolean = !!this.parent && is_Functionlike(this.parent);
 		const v = new Validator(this.config, is_func_block ? undefined : this.parent?.validator);
 		if (is_func_block) {
