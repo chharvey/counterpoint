@@ -225,9 +225,9 @@ test.suite('AstNodeVisitorTypeCheck#visit', () => {
 		test.test('passes when assigned is structurally assignable.', () => {
 			xjs.Array.forEachAggregated(extract_lines`
 				val n: Name = "Alice";
-				val n: Name = "Alice" as <str>;
-				val n: Name = "Alice" as <"Alice">;
-				val n: Name = "Alice" as <Name>;
+				val n: Name = "Alice" as :str:;
+				val n: Name = "Alice" as :"Alice":;
+				val n: Name = "Alice" as :Name:;
 			`, (stmt) => {
 				setupScript(`{
 					type Name = str;

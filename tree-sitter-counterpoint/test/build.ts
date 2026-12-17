@@ -1111,8 +1111,8 @@ try {
 				{
 					value as  Klass;
 					value as? Klass;
-					value as  <T>;
-					value as! <T>;
+					value as  :T:;
+					value as! :T:;
 				}
 			`,
 			sourceExpressions(

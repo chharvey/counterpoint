@@ -584,15 +584,15 @@ test.suite('Decorator', () => {
 				}
 				% (expression_cast)
 			`]],
-			['Decorate(ExpressionCast<Block, Break, Return> ::= ExpressionCast<?Block><?Break><?Return> "as" "<" Type ">") -> SemanticExpressionClaim', [AST.EXPR.Claim, `
+			['Decorate(ExpressionCast<Block, Break, Return> ::= ExpressionCast<?Block><?Break><?Return> "as" ":" Type ":") -> SemanticExpressionClaim', [AST.EXPR.Claim, `
 				{
-					a as <T>;
+					a as :T:;
 				}
 				% (expression_cast)
 			`]],
-			['Decorate(ExpressionCast<Block, Break, Return> ::= ExpressionCast<?Block><?Break><?Return> "as!" "<" Type ">") -> SemanticExpressionClaim', [AST.EXPR.Claim, `
+			['Decorate(ExpressionCast<Block, Break, Return> ::= ExpressionCast<?Block><?Break><?Return> "as!" ":" Type ":") -> SemanticExpressionClaim', [AST.EXPR.Claim, `
 				{
-					a as! <T>;
+					a as! :T:;
 				}
 				% (expression_cast)
 			`]],

@@ -61,7 +61,7 @@ test.suite('ExprVisitorType#visit', () => {
 		test.test('returns type `nothing` when an operand is `nothing`.', () => {
 			const {stmts} = setupScript(`{
 				val x: int = 42;
-				"""the answer is {{x as <nothing>}} but what is the question?""";
+				"""the answer is {{x as :nothing:}} but what is the question?""";
 			}`, {build: false});
 			assertEqualTypes(
 				VISITOR.visit((stmts[1] as AST.STMT.StatementExpression).expr!),
@@ -935,20 +935,20 @@ test.suite('ExprVisitorType#visit', () => {
 
 	test.suite('Claim', () => {
 		test.test('returns the type value of the claimed type.', () => {
-			assert.ok(VISITOR.visit(AST.EXPR.Claim.fromSource('3 as <int | null>'))!.equals(TYPE.INT.union(TYPE.NULL)));
+			assert.ok(VISITOR.visit(AST.EXPR.Claim.fromSource('3 as :int | null:'))!.equals(TYPE.INT.union(TYPE.NULL)));
 		});
 		test.test('allows claiming to a type alias.', () => {
-			const claim: AST.EXPR.Claim = AST.EXPR.Claim.fromSource('"Alice" as <Name>');
+			const claim: AST.EXPR.Claim = AST.EXPR.Claim.fromSource('"Alice" as :Name:');
 			const id: bigint = Validator.keyId('Name');
 			claim.validator.addSymbol(new SymbolSchemaType(id, claim.claimed_type));
 			(claim.validator.getSymbol(id) as SymbolSchemaType).typevalue = TYPE.STR;
 			return assert.strictEqual(VISITOR.visit(claim), TYPE.STR);
 		});
 		test.test('allows claiming to `nothing` even though types are disjoint.', () => {
-			assert.ok(VISITOR.visit(AST.EXPR.Claim.fromSource('42 as <nothing>'))!.isBottomType);
+			assert.ok(VISITOR.visit(AST.EXPR.Claim.fromSource('42 as :nothing:'))!.isBottomType);
 		});
 		test.test('allows claiming a `nothing` expression even though types are disjoint.', () => {
-			const claim: AST.EXPR.Claim = AST.EXPR.Claim.fromSource('n as <int>');
+			const claim: AST.EXPR.Claim = AST.EXPR.Claim.fromSource('n as :int:');
 			const id: bigint = Validator.keyId('n');
 			claim.validator.addSymbol(new SymbolSchemaVar(id, claim.operand, false, false));
 			(claim.validator.getSymbol(id) as SymbolSchemaVar).type = TYPE.NOTHING;
@@ -956,26 +956,26 @@ test.suite('ExprVisitorType#visit', () => {
 		});
 		test.test('throws when the operand type and claimed type are disjoint (and neither is `nothing`).', () => {
 			xjs.Array.forEachAggregated(extract_lines`
-				3       as <str>
-				"three" as <int>
-				3       as <float>
-				3.0     as <int>
+				3       as :str:
+				"three" as :int:
+				3       as :float:
+				3.0     as :int:
 			`, (src) => assert.throws(() => VISITOR.visit(AST.EXPR.Claim.fromSource(src)), TypeErrorNotAssignable));
 		});
 		test.test('allows disjoint types when claiming to top type first.', () => {
 			setupScript(`{
-				3       as <anything> as <str>;
-				"three" as <anything> as <int>;
-				3       as <anything> as <float>;
-				3.0     as <anything> as <int>;
+				3       as :anything: as :str:;
+				"three" as :anything: as :int:;
+				3       as :anything: as :float:;
+				3.0     as :anything: as :int:;
 			}`, {build: false}); // assert does not throw
 		});
 		test.test('allows disjoint types when forcing.', () => {
 			setupScript(`{
-				3       as! <str>;
-				"three" as! <int>;
-				3       as! <float>;
-				3.0     as! <int>;
+				3       as! :str:;
+				"three" as! :int:;
+				3       as! :float:;
+				3.0     as! :int:;
 			}`, {build: false}); // assert does not throw
 		});
 	});
@@ -1161,8 +1161,8 @@ test.suite('ExprVisitorType#visit', () => {
 			test.test('returns `nothing` if either operand is `nothing`.', () => {
 				assertEqualTypes(
 					setupScript(`{
-						val x: nothing = 42 as <nothing>;
-						val y: nothing = "hello" as <nothing>;
+						val x: nothing = 42 as :nothing:;
+						val y: nothing = "hello" as :nothing:;
 						x as Exception;
 						Exception("") as y;
 					}`, {build: false}).stmts.slice(2).map((stmt) => typeOfStmtExpr(stmt)),
@@ -1630,7 +1630,7 @@ test.suite('ExprVisitorType#visit', () => {
 				]));
 			});
 			test.test('returns `nothing` when condition is `nothing`.', () => {
-				const ternary: AST.EXPR.OperationTernary = AST.EXPR.OperationTernary.fromSource('if n as <nothing> then true else false');
+				const ternary: AST.EXPR.OperationTernary = AST.EXPR.OperationTernary.fromSource('if n as :nothing: then true else false');
 				ternary.validator.addSymbol(new SymbolSchemaVar(Validator.keyId('n'), (ternary.operand0 as AST.EXPR.Claim).operand, false, false));
 				return assert.ok(VISITOR.visit(ternary)!.isBottomType);
 			});
@@ -1669,7 +1669,7 @@ test.suite('ExprVisitorType#visit', () => {
 			assert_shallowStrictEqual(
 				setupScript(`{
 					switch 42 default true;
-					switch 42 as <nothing> default 43;
+					switch 42 as :nothing: default 43;
 				}`, {build: false}).stmts.map((stmt) => VISITOR.visit((stmt as AST.STMT.StatementExpression).expr!)),
 				[
 					TYPE.TRUE,
