@@ -20,6 +20,8 @@ import {
 } from '../../../src/index.ts';
 import {
 	extract_lines,
+	repeat,
+	assert_shallowStrictEqual,
 	assertAssignable,
 	assertEqualTypes,
 	setupScript,
@@ -45,8 +47,10 @@ test.suite('AstNodeVisitorRefCheck#visit', () => {
 			const info_b: SymbolSchema | undefined = fn.validator.getSymbol(id_b);
 			assert_instanceof(info_a, SymbolSchemaType);
 			assert_instanceof(info_b, SymbolSchemaType);
-			assert.strictEqual(info_a.typevalue, TYPE.ANYTHING);
-			return assert.strictEqual(info_b.typevalue, TYPE.ANYTHING);
+			return assert_shallowStrictEqual(
+				[info_a.typevalue, info_b.typevalue],
+				repeat(TYPE.ANYTHING, 2),
+			);
 		});
 		test.test('for blank params, does not add to symbol table.', () => {
 			const {stmts, visitors: {refCheck: VISITOR}} = setupScript(`{

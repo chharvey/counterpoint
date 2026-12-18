@@ -7,7 +7,7 @@ import {
 	Validator,
 	AST,
 	type SymbolSchema,
-	type SymbolSchemaType,
+	SymbolSchemaType,
 	SymbolSchemaVar,
 	SymbolSchemaFunc,
 	AssignmentErrorMissingType,
@@ -19,8 +19,8 @@ import {
 	MutabilityError01,
 } from '../../../src/index.ts';
 import {
-	repeat,
 	extract_lines,
+	repeat,
 	assert_shallowStrictEqual,
 	assertAssignable,
 	assertEqualTypes,
@@ -31,24 +31,44 @@ import {
 
 
 test.suite('AstNodeVisitorTypeCheck#visit', () => {
+	test.suite('ParameterGeneric', () => {
+		test.test('with default value: sets the SymbolSchemaType `typevalue`.', () => {
+			const {stmts, visitors: {typeCheck: VISITOR}} = setupScript(`{
+				type T = int;
+				\\[A? = T, B? = str](): void { return; };
+			}`, {typeCheck: false});
+			const fn = (stmts[1] as AST.STMT.StatementExpression).expr as AST.EXPR.Function;
+			const info_a: SymbolSchema | undefined = fn.validator.getSymbol(Validator.keyId('A'));
+			const info_b: SymbolSchema | undefined = fn.validator.getSymbol(Validator.keyId('B'));
+			assert_instanceof(info_a, SymbolSchemaType);
+			assert_instanceof(info_b, SymbolSchemaType);
+			VISITOR.visit(stmts[0]);
+			fn.paramsGen.forEach((param) => VISITOR.visit(param));
+			return assert_shallowStrictEqual(
+				[info_a.typevalue, info_b.typevalue],
+				[TYPE.INT, TYPE.STR],
+			);
+		});
+		test.test('throws when param default value is not assignable to declared type.', () => {
+			const {stmts, visitors: {typeCheck: VISITOR}} = setupScript(`{
+				func f[A? narrows int = float](): void { return; }
+				func f[A? narrows float = int](): void { return; }
+			}`, {typeCheck: false});
+			return xjs.Array.forEachAggregated((stmts[0] as AST.STMT.DeclarationFunction).paramsGen, (param) => assert.throws(() => VISITOR.visit(param), TypeErrorNotNarrow));
+		});
+	});
+
+
 	test.suite('ParameterFunction', () => {
 		test.test('sets the SymbolSchemaVar `type`.', () => {
 			const {stmts, visitors: {typeCheck: VISITOR}} = setupScript(`{
 				\\(a: float, mut b: str): void { return; };
 			}`, {typeCheck: false});
-			const id_a: bigint = Validator.keyId('a');
-			const id_b: bigint = Validator.keyId('b');
 			const fn = (stmts[0] as AST.STMT.StatementExpression).expr as AST.EXPR.Function;
-			assert.ok(fn.validator.hasSymbol(id_a));
-			assert.ok(fn.validator.hasSymbol(id_b));
-			const info_a: SymbolSchema | undefined = fn.validator.getSymbol(id_a);
-			const info_b: SymbolSchema | undefined = fn.validator.getSymbol(id_b);
+			const info_a: SymbolSchema | undefined = fn.validator.getSymbol(Validator.keyId('a'));
+			const info_b: SymbolSchema | undefined = fn.validator.getSymbol(Validator.keyId('b'));
 			assert_instanceof(info_a, SymbolSchemaVar);
 			assert_instanceof(info_b, SymbolSchemaVar);
-			assert_shallowStrictEqual(
-				[info_a.type, info_b.type],
-				repeat(TYPE.ANYTHING, 2),
-			);
 			fn.paramsFunc.forEach((param) => VISITOR.visit(param));
 			return assert_shallowStrictEqual(
 				[info_a.type, info_b.type],

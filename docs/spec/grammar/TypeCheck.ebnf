@@ -16,6 +16,54 @@ Nil! TypeCheck(Or<
 
 
 
+Nil! TypeCheck(SemanticParameterGeneric[id?: RealNumber][optional=false] ::= () :=
+	1. *Return.*
+;
+Nil! TypeCheck(SemanticParameterGeneric[id?: RealNumber][optional=false] ::= (SemanticConstraint ::= SemanticType)) :=
+	1. *Perform:* *Unwrap:* `TypeCheck(SemanticType)`.
+;
+Nil! TypeCheck(SemanticParameterGeneric[id=*nil*][optional=true] ::= SemanticType) :=
+	1. *Perform:* *Unwrap:* `TypeCheck(SemanticType)`.
+;
+Nil! TypeCheck(SemanticParameterGeneric[id: RealNumber][optional=true] ::= SemanticType) :=
+	1. *Perform:* *Unwrap:* `TypeCheck(SemanticType)`.
+	4. *Let* `default_type` be *Unwrap:* `TypeValueOf(SemanticType)`.
+	5. *Let* `validator` be the validator of `SemanticParameterGeneric`.
+	6. *Assert:* `validator`’s symbol table contains a SymbolSchema `symbol` whose `id` is `SemanticParameterGeneric.id`.
+	7. *Assert:* `symbol` is an instance of `SymbolSchemaType`.
+	8. *Set* `symbol.typevalue` to `default_type`.
+;
+Nil! TypeCheck(SemanticParameterGeneric[id=*nil*][optional=true] ::= (SemanticConstraint[dir: NARROWS | WIDENS] ::= SemanticType__0) SemanticType__1) :=
+	1. *Perform:* *Unwrap:* `TypeCheck(SemanticType__0)`.
+	2. *Perform:* *Unwrap:* `TypeCheck(SemanticType__1)`.
+	3. *Let* `default_type` be *Unwrap:* `TypeValueOf(SemanticType__1)`.
+	4. *Let* `constraint_type` be *Unwrap:* `TypeValueOf(SemanticType__0)`.
+	5. *If* `SemanticConstraint.dir` is *NARROWS* *and* `Subtype(default_type, constraint_type)` is `false`:
+		1. *Throw:* a new TypeErrorNotNarrow.
+	6. *Else If* `SemanticConstraint.dir` is *WIDENS* *and* `Subtype(constraint_type, default_type)` is `false`:
+		1. *Throw:* a new TypeErrorNotNarrow.
+	7. *Else:*
+		1. Fall through.
+;
+Nil! TypeCheck(SemanticParameterGeneric[id?: RealNumber][optional=true] ::= (SemanticConstraint[dir: NARROWS | WIDENS] ::= SemanticType__0) SemanticType__1) :=
+	1. *Perform:* *Unwrap:* `TypeCheck(SemanticType__0)`.
+	2. *Perform:* *Unwrap:* `TypeCheck(SemanticType__1)`.
+	3. *Let* `default_type` be *Unwrap:* `TypeValueOf(SemanticType__1)`.
+	4. *Let* `constraint_type` be *Unwrap:* `TypeValueOf(SemanticType__0)`.
+	5. *If* `SemanticConstraint.dir` is *NARROWS* *and* `Subtype(default_type, constraint_type)` is `false`:
+		1. *Throw:* a new TypeErrorNotNarrow.
+	6. *Else If* `SemanticConstraint.dir` is *WIDENS* *and* `Subtype(constraint_type, default_type)` is `false`:
+		1. *Throw:* a new TypeErrorNotNarrow.
+	7. *Else:*
+		1. Fall through.
+	8. *Let* `validator` be the validator of `SemanticParameterGeneric`.
+	9. *Assert:* `validator`’s symbol table contains a SymbolSchema `symbol` whose `id` is `SemanticParameterGeneric.id`.
+	10. *Assert:* `symbol` is an instance of `SymbolSchemaType`.
+	11. *Set* `symbol.typevalue` to `default_type`.
+;
+
+
+
 Nil! TypeCheck(SemanticParameterFunction param) :=
 	1. *For each* `it` in `param.children`:
 		1. *Perform:* *Unwrap:* `TypeCheck(it)`.

@@ -19,6 +19,7 @@ import type {
 	SymbolSchemaVar,
 	SymbolSchemaFunc,
 } from '../../index.ts';
+import {TypeConstraint} from '../../Operator.ts';
 import {get_entry_info} from '../utils-private.ts';
 import {CompletionKind} from '../CompletionKind.ts';
 import {
@@ -52,7 +53,23 @@ export class AstNodeVisitorTypeCheck extends AstNodeVisitor<void> {
 
 
 	public override visitParameterGeneric(node: ParameterGeneric): void {
-		return this.defaultVisit(node);
+		this.defaultVisit(node);
+		if (node.typenode) {
+			const default_type: TYPE.Type = this.#typeVisitorTypevalue.visit(node.typenode);
+			if (node.constraint) {
+				const constraint_type: TYPE.Type = this.#typeVisitorTypevalue.visit(node.constraint.typenode);
+				if (node.constraint.dir === TypeConstraint.NARROWS && !default_type.isSubtypeOf(constraint_type)) {
+					throw new TypeErrorNotNarrow(default_type, constraint_type, node.typenode.line_index, node.typenode.col_index);
+				}
+				if (node.constraint.dir === TypeConstraint.WIDENS && !constraint_type.isSubtypeOf(default_type)) {
+					throw new TypeErrorNotNarrow(constraint_type, default_type, node.typenode.line_index, node.typenode.col_index);
+				}
+			}
+			if (node.identifier) {
+				assert.ok(node.validator.hasSymbol(node.id!), `The validator symbol table should include ${node.id}.`);
+				(node.validator.getSymbol(node.id!) as SymbolSchemaType).typevalue = default_type;
+			}
+		}
 	}
 
 	public override visitParameterFunction(node: ParameterFunction): void {
