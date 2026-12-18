@@ -36,13 +36,13 @@ test.suite('AstNodeVisitorRefCheck#visit', () => {
 			const id_a:     bigint = Validator.keyId('A');
 			const id_b:     bigint = Validator.keyId('B');
 			const fn = (stmts[0] as AST.STMT.StatementExpression).expr as AST.EXPR.Function;
-			assert.ok(!fn.block.validator.hasSymbol(id_a));
-			assert.ok(!fn.block.validator.hasSymbol(id_b));
+			assert.ok(!fn.validator.hasSymbol(id_a));
+			assert.ok(!fn.validator.hasSymbol(id_b));
 			VISITOR.visit(fn);
-			assert.ok(fn.block.validator.hasSymbol(id_a));
-			assert.ok(fn.block.validator.hasSymbol(id_b));
-			const info_a: SymbolSchema | undefined = fn.block.validator.getSymbol(id_a);
-			const info_b: SymbolSchema | undefined = fn.block.validator.getSymbol(id_b);
+			assert.ok(fn.validator.hasSymbol(id_a));
+			assert.ok(fn.validator.hasSymbol(id_b));
+			const info_a: SymbolSchema | undefined = fn.validator.getSymbol(id_a);
+			const info_b: SymbolSchema | undefined = fn.validator.getSymbol(id_b);
 			assert_instanceof(info_a, SymbolSchemaType);
 			assert_instanceof(info_b, SymbolSchemaType);
 			assert.strictEqual(info_a.typevalue, TYPE.ANYTHING);
@@ -53,9 +53,9 @@ test.suite('AstNodeVisitorRefCheck#visit', () => {
 				\\[_](): void { return; };
 			}`, {refCheck: false});
 			const fn = (stmts[0] as AST.STMT.StatementExpression).expr as AST.EXPR.Function;
-			assert.ok(!fn.block.validator.hasSymbol(0x100n));
+			assert.ok(!fn.validator.hasSymbol(0x100n));
 			VISITOR.visit(fn);
-			return assert.ok(!fn.block.validator.hasSymbol(Validator.keyId('_')));
+			return assert.ok(!fn.validator.hasSymbol(Validator.keyId('_')));
 		});
 		test.test('allows duplicate blank param.', () => {
 			setupScript(`{
@@ -131,7 +131,7 @@ test.suite('AstNodeVisitorRefCheck#visit', () => {
 				}`, {refCheck: false});
 				return xjs.Array.forEachAggregated(stmts, (stmt) => assert.throws(() => VISITOR.visit(stmt), ReferenceErrorUndeclared));
 			});
-			test.test('param and return types may reference generics.', {expectFailure: true}, () => {
+			test.test('param and return types may reference generics.', () => {
 				setupScript(`{
 					func f[T](list: List.<T>): T => list.[0];
 				}`, {typeCheck: false}); // assert does not throw
@@ -152,24 +152,24 @@ test.suite('AstNodeVisitorRefCheck#visit', () => {
 			const id_d:     bigint = Validator.keyId('d');
 			const id_e:     bigint = Validator.keyId('e');
 			const fn = (stmts[0] as AST.STMT.StatementExpression).expr as AST.EXPR.Function;
-			assert.ok(!fn.block.validator.hasSymbol(id_a));
-			assert.ok(!fn.block.validator.hasSymbol(id_b));
-			assert.ok(!fn.block.validator.hasSymbol(id_c));
-			assert.ok(!fn.block.validator.hasSymbol(id_delta));
-			assert.ok(!fn.block.validator.hasSymbol(id_d));
-			assert.ok(!fn.block.validator.hasSymbol(id_e));
+			assert.ok(!fn.validator.hasSymbol(id_a));
+			assert.ok(!fn.validator.hasSymbol(id_b));
+			assert.ok(!fn.validator.hasSymbol(id_c));
+			assert.ok(!fn.validator.hasSymbol(id_delta));
+			assert.ok(!fn.validator.hasSymbol(id_d));
+			assert.ok(!fn.validator.hasSymbol(id_e));
 			VISITOR.visit(fn);
-			assert.ok(fn.block.validator.hasSymbol(id_a));
-			assert.ok(fn.block.validator.hasSymbol(id_b));
-			assert.ok(fn.block.validator.hasSymbol(id_c));
-			assert.ok(!fn.block.validator.hasSymbol(id_delta)); // param key `delta` is not in symbol table
-			assert.ok(fn.block.validator.hasSymbol(id_d));
-			assert.ok(fn.block.validator.hasSymbol(id_e));
-			const info_a: SymbolSchema | undefined = fn.block.validator.getSymbol(id_a);
-			const info_b: SymbolSchema | undefined = fn.block.validator.getSymbol(id_b);
-			const info_c: SymbolSchema | undefined = fn.block.validator.getSymbol(id_c);
-			const info_d: SymbolSchema | undefined = fn.block.validator.getSymbol(id_d);
-			const info_e: SymbolSchema | undefined = fn.block.validator.getSymbol(id_e);
+			assert.ok(fn.validator.hasSymbol(id_a));
+			assert.ok(fn.validator.hasSymbol(id_b));
+			assert.ok(fn.validator.hasSymbol(id_c));
+			assert.ok(!fn.validator.hasSymbol(id_delta)); // param key `delta` is not in symbol table
+			assert.ok(fn.validator.hasSymbol(id_d));
+			assert.ok(fn.validator.hasSymbol(id_e));
+			const info_a: SymbolSchema | undefined = fn.validator.getSymbol(id_a);
+			const info_b: SymbolSchema | undefined = fn.validator.getSymbol(id_b);
+			const info_c: SymbolSchema | undefined = fn.validator.getSymbol(id_c);
+			const info_d: SymbolSchema | undefined = fn.validator.getSymbol(id_d);
+			const info_e: SymbolSchema | undefined = fn.validator.getSymbol(id_e);
 			assert_instanceof(info_a, SymbolSchemaVar);
 			assert_instanceof(info_b, SymbolSchemaVar);
 			assert_instanceof(info_c, SymbolSchemaVar);
@@ -206,9 +206,9 @@ test.suite('AstNodeVisitorRefCheck#visit', () => {
 				\\(_: int): void { return; };
 			}`, {refCheck: false});
 			const fn = (stmts[0] as AST.STMT.StatementExpression).expr as AST.EXPR.Function;
-			assert.ok(!fn.block.validator.hasSymbol(0x100n));
+			assert.ok(!fn.validator.hasSymbol(0x100n));
 			VISITOR.visit(fn);
-			return assert.ok(!fn.block.validator.hasSymbol(Validator.keyId('_')));
+			return assert.ok(!fn.validator.hasSymbol(Validator.keyId('_')));
 		});
 		test.test('allows duplicate blank param.', () => {
 			setupScript(`{

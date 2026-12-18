@@ -10,7 +10,11 @@ import {
 	CONFIG_DEFAULT,
 } from '../../../core/index.ts';
 import type {SyntaxNodeType} from '../../utils-private.ts';
-import type {Functionlike} from '../Functionlike.ts';
+import type {Validator} from '../../Validator.ts';
+import {
+	type Functionlike,
+	new_empty_lexical_scope,
+} from '../Functionlike.ts';
 import type {ParameterGeneric} from '../ParameterGeneric.ts';
 import type {ParameterFunction} from '../ParameterFunction.ts';
 import type {Capture} from '../Capture.ts';
@@ -40,10 +44,20 @@ class ExpressionFunction extends Expression implements Functionlike {
 	}
 
 
-	// cannot set a field in constructor because need access to parent node
+	@memoizeGetter
+	public override get validator(): Validator {
+		return new_empty_lexical_scope(this);
+	}
+
 	@memoizeGetter
 	public override get builder(): Builder {
 		return new Builder(super.builder);
+	}
+
+	/** @implements Functionlike */
+	@memoizeGetter
+	public get enclosingValidator(): Validator {
+		return this.parent!.validator;
 	}
 }
 export {ExpressionFunction as Function};

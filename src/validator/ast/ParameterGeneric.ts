@@ -1,6 +1,3 @@
-import {
-	memoizeGetter,
-} from '../../lib/index.ts';
 import type {Serializable} from '../../parser/index.ts';
 import type {SyntaxNodeFamily} from '../utils-private.ts';
 import type {TypeConstraint} from '../Operator.ts';
@@ -9,7 +6,6 @@ import type {
 	TYPE as AST_TYPE,
 } from './index.ts';
 import {AstNode} from './AstNode.ts';
-import {is_Functionlike} from './Functionlike.ts';
 import type {Key} from './Key.ts';
 
 
@@ -40,11 +36,5 @@ export class ParameterGeneric extends AstNode {
 
 	public get labelId(): bigint | undefined {
 		return this.key?.id ?? this.id;
-	}
-
-
-	@memoizeGetter
-	public override get validator(): Validator {
-		return this.parent && is_Functionlike(this.parent) ? this.parent.block.validator : super.validator;
 	}
 }

@@ -1,6 +1,3 @@
-import {
-	memoizeGetter,
-} from '../../lib/index.ts';
 import type {Serializable} from '../../parser/index.ts';
 import type {SyntaxNodeFamily} from '../utils-private.ts';
 import {Validator} from '../Validator.ts';
@@ -9,7 +6,6 @@ import type {
 	EXPR,
 } from './index.ts';
 import {AstNode} from './AstNode.ts';
-import type {Functionlike} from './Functionlike.ts';
 import type {Key} from './Key.ts';
 
 
@@ -41,11 +37,5 @@ export class ParameterFunction extends AstNode {
 
 	public get labelId(): bigint | undefined {
 		return this.key?.id ?? this.id;
-	}
-
-
-	@memoizeGetter
-	public override get validator(): Validator {
-		return (this.parent as Functionlike).block.validator;
 	}
 }

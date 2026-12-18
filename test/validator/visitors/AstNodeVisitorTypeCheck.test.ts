@@ -39,10 +39,10 @@ test.suite('AstNodeVisitorTypeCheck#visit', () => {
 			const id_a: bigint = Validator.keyId('a');
 			const id_b: bigint = Validator.keyId('b');
 			const fn = (stmts[0] as AST.STMT.StatementExpression).expr as AST.EXPR.Function;
-			assert.ok(fn.block.validator.hasSymbol(id_a));
-			assert.ok(fn.block.validator.hasSymbol(id_b));
-			const info_a: SymbolSchema | undefined = fn.block.validator.getSymbol(id_a);
-			const info_b: SymbolSchema | undefined = fn.block.validator.getSymbol(id_b);
+			assert.ok(fn.validator.hasSymbol(id_a));
+			assert.ok(fn.validator.hasSymbol(id_b));
+			const info_a: SymbolSchema | undefined = fn.validator.getSymbol(id_a);
+			const info_b: SymbolSchema | undefined = fn.validator.getSymbol(id_b);
 			assert_instanceof(info_a, SymbolSchemaVar);
 			assert_instanceof(info_b, SymbolSchemaVar);
 			assert_shallowStrictEqual(
@@ -583,11 +583,11 @@ test.suite('AstNodeVisitorTypeCheck#visit', () => {
 			const id_b: bigint = Validator.keyId('b');
 			const fn = stmts[0] as AST.STMT.DeclarationFunction;
 			assert.ok(fn.validator.hasSymbol(id_f));
-			assert.ok(fn.block.validator.hasSymbol(id_a));
-			assert.ok(fn.block.validator.hasSymbol(id_b));
+			assert.ok(fn.validator.hasSymbol(id_a));
+			assert.ok(fn.validator.hasSymbol(id_b));
 			const info_f: SymbolSchema | undefined = fn.validator.getSymbol(id_f);
-			const info_a: SymbolSchema | undefined = fn.block.validator.getSymbol(id_a);
-			const info_b: SymbolSchema | undefined = fn.block.validator.getSymbol(id_b);
+			const info_a: SymbolSchema | undefined = fn.validator.getSymbol(id_a);
+			const info_b: SymbolSchema | undefined = fn.validator.getSymbol(id_b);
 			assert_instanceof(info_f, SymbolSchemaFunc);
 			assert_instanceof(info_a, SymbolSchemaVar);
 			assert_instanceof(info_b, SymbolSchemaVar);

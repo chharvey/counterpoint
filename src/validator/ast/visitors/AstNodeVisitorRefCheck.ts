@@ -80,7 +80,7 @@ export class AstNodeVisitorRefCheck extends AstNodeVisitor<void> {
 		if (node.ref) {
 			schema.inEnv = true;
 		}
-		(node.parent as Functionlike).block.validator.addSymbol(node.ref ? schema : new SymbolSchemaVar(
+		(node.parent as Functionlike).validator.addSymbol(node.ref ? schema : new SymbolSchemaVar(
 			schema.id,
 			node.variable,
 			false,
@@ -252,10 +252,10 @@ export class AstNodeVisitorRefCheck extends AstNodeVisitor<void> {
 
 	#hoistFuncDecl(decl: STMT.DeclarationFunction): void {
 		if (decl.identifier) {
-			if (decl.validator.hasSymbol(decl.id!)) {
-				return assert.ok(decl.validator.getSymbol(decl.id!) instanceof SymbolSchemaFunc, 'Only function names should be hoisted.');
+			if (decl.enclosingValidator.hasSymbol(decl.id!)) {
+				return assert.ok(decl.enclosingValidator.getSymbol(decl.id!) instanceof SymbolSchemaFunc, 'Only function names should be hoisted.');
 			}
-			decl.validator.addSymbol(new SymbolSchemaFunc(decl.id!, decl.identifier));
+			decl.enclosingValidator.addSymbol(new SymbolSchemaFunc(decl.id!, decl.identifier));
 		}
 	}
 }

@@ -68,30 +68,26 @@ Nil! RefCheck(SemanticCapture capture) :=
 	1. *Assert:* `capture.children.count` is 1.
 	2. *Let* `var` be `capture.children.0`.
 	3. *Perform:* *Unwrap:* `RefCheck(var)`.
-	4. *Assert:* the validator’s symbol table contains a SymbolSchema `symbol` whose `id` is `var.id`.
+	4. *Assert:* the validator’s symbol table contains a SymbolSchemaVar `symbol` whose `id` is `var.id`.
 	5. *If* `capture.ref` is `true`:
 		1. *Set* `symbol.inEnv` to `true`.
 	6. *Else:*
 		1. Fall through.
-	7. *Let* `parent` be the parent node of `capture`.
-	8. *Assert:* `parent` is a SemanticExpressionFunction or a SemanticDeclarationFunction.
-	9. *Let* `block` be `parent.children.-1`.
-	10. *Assert:* `block` is a SemanticBlock.
-	11. *Let* `validator` be the validator of `block`.
-	12. *If* `symbol.writable` is `true` *and* `capture.ref` is `true`:
+	7. *Let* `parent_validator` be the enclosing validator of `capture`.
+	8. *If* `symbol.isWritable` is `true` *and* `capture.ref` is `true`:
 		1. *Let* `isWritable` be `true`.
-	13. *Else:*
+	9. *Else:*
 		1. *Let* `isWritable` be `false`.
-	14. *Let* `schema` be a new SymbolSchemaVar [
+	10. *Let* `schema` be a new SymbolSchemaVar [
 		id=              `symbol.id`,
 		isWritable=      `isWritable`,
 		isUninitialized= `false`,
 		type=            `Anything`,
 	].
-	15. *If* `capture.ref` is `true`:
-		1. Add `symbol` as a record for `symbol.id` to `validator`.
-	16. *Else:*
-		1. Add `schema` as a record for `symbol.id` to `validator`.
+	11. *If* `capture.ref` is `true`:
+		1. Add `symbol` as a record for `symbol.id` to `parent_validator`.
+	12. *Else:*
+		1. Add `schema` as a record for `symbol.id` to `parent_validator`.
 ;
 
 
@@ -99,17 +95,7 @@ Nil! RefCheck(SemanticCapture capture) :=
 Nil! RefCheck(SemanticBlock block) :=
 	1. *For each* `stmt` in `block.children`:
 		1. *If* `stmt` is a SemanticDeclarationFunction:
-			1. *If* `stmt.id` is not *nil*:
-				1. *If* the validator’s symbol table contains a SymbolSchema whose `id` is `stmt.id`:
-					1. *Throw:* a new AssignmentErrorDuplicateDeclaration.
-				2. *Else:*
-					1. *Let* `symbol` be a new SymbolSchemaFunc [
-						id=   `stmt.id`,
-						type= `Anything`,
-					].
-					2. Add `symbol` as a record for `stmt.id` to the validator.
-			2. *Else:*
-				1. Fall through.
+			1. *Perform:* `Hoist(stmt)`.
 		2. *Else:*
 			1. Fall through.
 	2. *For each* `stmt` in `block.children`:
@@ -268,7 +254,7 @@ Nil! RefCheck(SemanticDeclarationVariable decl) :=
 
 Nil! RefCheck(SemanticDeclarationFunction fn) :=
 	1. *Note:* In function declarations, all parameter labels are var-checked *after* all parameter types and default values. The block/return is var-checked last.
-	2. *Perform:* The step labeled «*If* `stmt` is a SemanticDeclarationFunction» in «RefCheck(SemanticBlock)», replacing `stmt` with `fn`.
+	2. *Perform:* `Hoist(fn)`.
 	3. *Let* `generics` be a filtering of `fn.children` for each `child` such that `child` is a SemanticParameterGeneric.
 	4. *For each* `generic` of `generics`:
 		1. *Perform:* *Unwrap:* `RefCheck(generic)`.
@@ -381,4 +367,21 @@ Nil! RefCheck(SemanticStatementIteration stmt) :=
 	10. *Else:*
 		1. Fall through.
 	11. *Perform:* *Unwrap:* `RefCheck(block)`.
+;
+
+
+
+Nil! Hoist(SemanticDeclarationFunction[id?: RealNumber]) :=
+	1. *If* `stmt.id` is not *nil*:
+		1. *Let* `parent_validator` be the enclosing validator of `SemanticDeclarationFunction`.
+		1. *If* `parent_validator`’s symbol table contains a SymbolSchema whose `id` is `stmt.id`:
+			1. *Throw:* a new AssignmentErrorDuplicateDeclaration.
+		2. *Else:*
+			1. *Let* `symbol` be a new SymbolSchemaFunc [
+				id=   `stmt.id`,
+				type= `Anything`,
+			].
+			2. Add `symbol` as a record for `stmt.id` to `parent_validator`.
+	2. *Else:*
+		1. *Return.*
 ;
