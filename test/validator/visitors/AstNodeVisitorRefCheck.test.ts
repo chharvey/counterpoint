@@ -99,6 +99,60 @@ test.suite('AstNodeVisitorRefCheck#visit', () => {
 			});
 		});
 
+		test.suite('constraints.', () => {
+			test.test('(positional) may not self-reference.', {expectFailure: false}, () => {
+				const {stmts, visitors: {refCheck: VISITOR}} = setupScript(`{
+					\\[A narrows A](): int => 0;
+				}`, {refCheck: false});
+				return xjs.Array.forEachAggregated(stmts, (stmt) => assert.throws(() => VISITOR.visit(stmt), ReferenceErrorUndeclared));
+			});
+			test.test('(named) may not self-reference.', {expectFailure: true}, () => {
+				const {stmts, visitors: {refCheck: VISITOR}} = setupScript(`{
+					\\[$B narrows B](): int => 1;
+					\\[Charlie= C widens C](): int => 2;
+				}`, {refCheck: false});
+				return xjs.Array.forEachAggregated(stmts, (stmt) => assert.throws(() => VISITOR.visit(stmt), ReferenceErrorUndeclared));
+			});
+			test.test('positional param constraints may reference previous params.', () => {
+				setupScript(`{
+					\\[A, B narrows A](): int => 0;
+					\\[A, B widens A](): int => 0;
+				}`, {typeCheck: false}); // assert does not throw
+			});
+			test.test('positional param constraints may not reference future params.', () => {
+				const {stmts, visitors: {refCheck: VISITOR}} = setupScript(`{
+					\\[A narrows B, B](): int => 0;
+					\\[A widens B, B](): int => 0;
+				}`, {refCheck: false});
+				return xjs.Array.forEachAggregated(stmts, (stmt) => assert.throws(() => VISITOR.visit(stmt), ReferenceErrorUndeclared));
+			});
+			test.test('named param default typevalues may reference previous params in source order.', {expectFailure: true}, () => {
+				setupScript(`{
+					\\[$A, $B narrows A](): int => 0;
+					\\[Alpha= A, Bravo= B widens A](): int => 1;
+				}`, {typeCheck: false}); // assert does not throw
+			});
+			test.test('named param default typevalues may not reference future params in source order.', {expectFailure: true}, () => {
+				const {stmts, visitors: {refCheck: VISITOR}} = setupScript(`{
+					\\[$A narrows B, $B](): int => 0;
+					\\[Alpha= A widens B, Bravo= B](): int => 1;
+				}`, {refCheck: false});
+				return xjs.Array.forEachAggregated(stmts, (stmt) => assert.throws(() => VISITOR.visit(stmt), ReferenceErrorUndeclared));
+			});
+			test.test('(positional) may reference outer-declared types.', {expectFailure: false}, () => {
+				setupScript(`{
+					type T = int;
+					\\[A narrows T](): T => 0;
+				}`, {typeCheck: false}); // assert does not throw
+			});
+			test.test('(named) may reference outer-declared types.', {expectFailure: true}, () => {
+				setupScript(`{
+					type T = int;
+					\\[$B narrows T, Charlie= C widens T](): int => 0;
+				}`, {typeCheck: false}); // assert does not throw
+			});
+		});
+
 		test.suite('default typevalues.', () => {
 			test.test('(positional) may not self-reference.', {expectFailure: false}, () => {
 				const {stmts, visitors: {refCheck: VISITOR}} = setupScript(`{
@@ -115,8 +169,14 @@ test.suite('AstNodeVisitorRefCheck#visit', () => {
 			});
 			test.test('positional param default typevalues may reference previous params.', () => {
 				setupScript(`{
-					\\[A, b? = A](): int => 0;
+					\\[A, B? = A](): int => 0;
 				}`, {typeCheck: false}); // assert does not throw
+			});
+			test.test('positional param default typevalues may not reference future params.', () => {
+				const {stmts, visitors: {refCheck: VISITOR}} = setupScript(`{
+					\\[A? = B, B? = int](): int => 0;
+				}`, {refCheck: false});
+				return assert.throws(() => VISITOR.visit(stmts[0]), ReferenceErrorUndeclared);
 			});
 			test.test('named param default typevalues may reference previous params in source order.', {expectFailure: true}, () => {
 				setupScript(`{
@@ -127,9 +187,21 @@ test.suite('AstNodeVisitorRefCheck#visit', () => {
 			test.test('named param default typevalues may not reference future params in source order.', {expectFailure: true}, () => {
 				const {stmts, visitors: {refCheck: VISITOR}} = setupScript(`{
 					\\[$A? = B, $B](): int => 0;
-					\\[Alpha= a? = B, Bravo= B](): int => 1;
+					\\[Alpha= A? = B, Bravo= B](): int => 1;
 				}`, {refCheck: false});
 				return xjs.Array.forEachAggregated(stmts, (stmt) => assert.throws(() => VISITOR.visit(stmt), ReferenceErrorUndeclared));
+			});
+			test.test('(positional) may reference outer-declared types.', {expectFailure: false}, () => {
+				setupScript(`{
+					type T = int;
+					\\[A? = T](): int => 0;
+				}`, {typeCheck: false}); // assert does not throw
+			});
+			test.test('(named) may reference outer-declared types.', {expectFailure: true}, () => {
+				setupScript(`{
+					type T = int;
+					\\[$B? = T, Charlie= C? = T](): int => 0;
+				}`, {typeCheck: false}); // assert does not throw
 			});
 			test.test('param and return types may reference generics.', () => {
 				setupScript(`{
