@@ -1486,14 +1486,14 @@ test.suite('ExprVisitorBuild#visit', () => {
 	test.suite('Claim', () => {
 		test.test('returns the operand.', () => {
 			const {stmts, visitors: {build: {expr: VISITOR}}} = setupScript(`{
-				42 as <int>;
+				42 as :int:;
 			}`, {codegen: false});
 			const expr = (stmts[0] as AST.STMT.StatementExpression).expr as AST.EXPR.Claim;
 			return assert.deepStrictEqual(VISITOR.visit(expr), VISITOR.visit(expr.operand));
 		});
 		test.test('repeated calls are idempotent.', () => {
 			const {stmts, builder, visitors: {build: {expr: VISITOR}}} = setupScript(`{
-				(42 + 42 + 42) as <int | float>;
+				(42 + 42 + 42) as :int | float:;
 			}`, {build: false});
 			assert.strictEqual(builder.instructions.length, 0);
 			const expr = (stmts[0] as AST.STMT.StatementExpression).expr as AST.EXPR.Claim;
