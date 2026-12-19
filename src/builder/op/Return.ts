@@ -8,14 +8,16 @@ import {Instruction} from './Instruction.ts';
 export class Return extends Instruction {
 	public constructor(
 		/** Whether this return completes normally or abruptly (a panic). */
-		public readonly isReturn: boolean,
-		public readonly value:    Value,
+		public readonly isReturn:   boolean,
+		public readonly value:      Value,
+		public readonly isTailCall: boolean,
 	) {
-		super(OpCode.RETURN);
+		super(isTailCall ? OpCode.RETURN_CALL : OpCode.RETURN);
 	}
 
 	public override toString(): string {
-		const return_str: string = this.value.toString();
-		return super.toString(...(this.isReturn ? [return_str, 'nil'] : ['nil', return_str]));
+		return this.isTailCall
+			? this.value.toString().replace('CALL', 'RETURN.CALL')
+			: super.toString(...(this.isReturn ? [this.value, 'nil'] : ['nil', this.value]));
 	}
 }

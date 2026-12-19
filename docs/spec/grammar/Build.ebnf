@@ -129,6 +129,7 @@ MAP.COPY ([Value Value]);
 RETURN(["void" Nil]);
 RETURN([Value Nil]);
 RETURN([Nil Exception]);
+RETURN_CALL([Value]);
 
 
 
@@ -662,6 +663,9 @@ Build(SemanticStatementReturn[panic=false] ::= ()) := [
 ];
 Build(SemanticStatementReturn[panic=false] ::= SemanticExpression) := [
 	(RETURN `Build(SemanticExpression)` nil)
+];
+Build(SemanticStatementReturn[panic=false] ::= SemanticExpression) := [
+	(RETURN_CALL `Build(SemanticExpression):(CALL)[0]`)
 ];
 Build(SemanticStatementReturn[panic=true] ::= SemanticExpression) := [
 	(RETURN nil `Build(SemanticExpression)`:Exception)

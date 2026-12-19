@@ -146,6 +146,7 @@ export enum OpCode {
 	SET_COPY,
 	MAP_COPY,
 	RETURN,
+	RETURN_CALL,
 
 	GOTO,
 	GOTO_IF,
