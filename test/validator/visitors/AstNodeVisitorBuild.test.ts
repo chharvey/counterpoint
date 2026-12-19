@@ -152,6 +152,29 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 					(ENDPROGRAM)
 			`.trim());
 		});
+		test.test('tail calls.', () => {
+			assert.strictEqual(setupScript(`{
+				func returnConst(): int {
+					func return3(x: int): 3 => 3;
+					return return3(2);
+				}
+			}`, {codegen: false}).builder.print(), xjs.String.dedent`
+				"block-0":
+					(GLOBAL.DECL <Function> $0)
+					(GLOBAL.SET $0 (FUNC.NEW returnConst {${xjs.String.dedent`
+						"block-0":
+							(GLOBAL.DECL <Function> $0)
+							(GLOBAL.SET $0 (FUNC.NEW return3 (PARAMETERS x) {${xjs.String.dedent`
+								"block-0":
+									(RETURN (INT.CONST 3) nil)
+									(ENDPROGRAM)
+							`}}))
+							(RETURN.CALL (GLOBAL.GET $0) (INT.CONST 2))
+							(ENDPROGRAM)
+					`}}))
+					(ENDPROGRAM)
+			`.trim());
+		});
 		test.test('captures.', () => {
 			assert.strictEqual(setupScript(`{
 				val x: int = 42;
@@ -239,14 +262,14 @@ test.suite('AstNodeVisitorBuild#visit', () => {
 									`}}))
 									(RETURN (FUNC.NEW {${xjs.String.dedent`
 										"block-0":
-											(RETURN (CALL (GLOBAL.GET $0)) nil)
+											(RETURN.CALL (GLOBAL.GET $0))
 											(ENDPROGRAM)
 									`}}) nil)
 									(ENDPROGRAM)
 							`}}))
 							(RETURN (FUNC.NEW {${xjs.String.dedent`
 								"block-0":
-									(RETURN (CALL (GLOBAL.GET $0)) nil)
+									(RETURN.CALL (GLOBAL.GET $0))
 									(ENDPROGRAM)
 							`}}) nil)
 							(ENDPROGRAM)

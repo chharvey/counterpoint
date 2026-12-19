@@ -323,9 +323,11 @@ export class AstNodeVisitorBuild extends AstNodeVisitor<void> {
 
 	@runOncePerNode
 	public override visitStmtReturn(stmt: STMT.StatementReturn): void {
+		const value: OP.Value = stmt.expression ? this.#exprVisitorBuild.visit(stmt.expression) : new OP.NoValue(true);
 		return stmt.builder.pushInstruction(new OP.Return(
 			!stmt.panic,
-			stmt.expression ? this.#exprVisitorBuild.visit(stmt.expression) : new OP.NoValue(true),
+			value,
+			!stmt.panic && value instanceof OP.Call,
 		));
 	}
 
