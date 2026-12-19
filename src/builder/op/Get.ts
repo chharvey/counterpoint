@@ -26,16 +26,12 @@ export class Get extends ValueTac {
 		public readonly index?:        bigint,
 		public readonly checkIfAbsent: boolean = false,
 	) {
-		if (checkIfAbsent) {
-			super(OpCode.PARAM_ABSENT, TYPE.BOOL);
-		} else {
-			super(new Map<typeof scope, OpCode>([
-				[VarScope.LOCAL,  OpCode.LOCAL_GET],
-				[VarScope.PARAM,  OpCode.PARAM_GET],
-				[VarScope.CAPT,   OpCode.CAPT_GET],
-				[VarScope.GLOBAL, OpCode.GLOBAL_GET],
-			]).get(scope)!, target instanceof SymbolSchemaVar ? target.irType : target.type);
-		}
+		super(checkIfAbsent ? OpCode.PARAM_ABSENT : new Map<typeof scope, OpCode>([
+			[VarScope.LOCAL,  OpCode.LOCAL_GET],
+			[VarScope.PARAM,  OpCode.PARAM_GET],
+			[VarScope.CAPT,   OpCode.CAPT_GET],
+			[VarScope.GLOBAL, OpCode.GLOBAL_GET],
+		]).get(scope)!, checkIfAbsent ? TYPE.BOOL : target instanceof SymbolSchemaVar ? target.irType : target.type);
 		this.targetName = builder_symbol_name(this.target);
 	}
 
