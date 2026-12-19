@@ -273,6 +273,12 @@ test.suite('CodeGenerator', () => {
 					], cg.vm.heaptype.Closure),
 				);
 			});
+			test.test('nested functions.', () => {
+				const builder = new Builder();
+				builder.terminateBlock(new OP.EndProgram());
+				cg.codegenClosure(1n, [], builder);
+				new CodeGenerator(cg.mod, 2, cg).codegenClosure(2n, [], builder);
+			});
 		});
 
 		test.test('#codegenException', () => {

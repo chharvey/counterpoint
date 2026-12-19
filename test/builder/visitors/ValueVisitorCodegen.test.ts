@@ -471,26 +471,41 @@ test.suite('ValueVisitorCodegen#visit', () => {
 	});
 
 
-	test.test('FuncNew', () => {
-		const {stmts, cg: {vm: {reftype, Value}}, wasm, visitors, visitors: {codegen: {value: VISITOR}}} = setupScript(`{
-			val u: int = 42;
-			val v: int = u;
-			\\(x: int, $y: int, zulu= z?: int = 42) with (v): void {
-				x * y + z;
-				v;
-				return;
-			};
-		}`);
-		const op_fn: OP.Value = visitors.build.expr.visit((stmts[2] as AST.STMT.StatementExpression).expr!);
-		assert_instanceof(op_fn, OP.FuncNew);
-		return assertEqualBins(
-			VISITOR.visit(op_fn),
-			Value.fromClosure(new CodeGenerator().codegenClosure( // new CodeGenerator resets the count
-				3n,
-				[wasm.local.get(1, reftype.Value)],
-				op_fn.builder,
-			)),
-		);
+	test.suite('FuncNew', () => {
+		test.test('returns (call $Value.new-closure).', () => {
+			const {stmts, cg: {vm: {reftype, Value}}, wasm, visitors, visitors: {codegen: {value: VISITOR}}} = setupScript(`{
+				val u: int = 42;
+				val v: int = u;
+				\\(x: int, $y: int, zulu= z?: int = 42) with (v): void {
+					x * y + z;
+					v;
+					return;
+				};
+			}`);
+			const op_fn: OP.Value = visitors.build.expr.visit((stmts[2] as AST.STMT.StatementExpression).expr!);
+			assert_instanceof(op_fn, OP.FuncNew);
+			return assertEqualBins(
+				VISITOR.visit(op_fn),
+				Value.fromClosure(new CodeGenerator().codegenClosure( // new CodeGenerator resets the count
+					3n,
+					[wasm.local.get(1, reftype.Value)],
+					op_fn.builder,
+				)),
+			);
+		});
+		test.test('nested functions.', () => {
+			setupScript(`{
+				func outer(): void {
+					func middle(): void {
+						func inner(): void {
+							return;
+						}
+						return;
+					}
+					return;
+				}
+			}`); // assert does not throw
+		});
 	});
 
 
