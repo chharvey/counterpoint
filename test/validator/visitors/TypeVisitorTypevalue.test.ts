@@ -94,10 +94,10 @@ test.suite('TypeVisitorTypevalue#visit', () => {
 		});
 		test.test('computes the value of a type alias.', () => {
 			assert.strictEqual(
-				VISITOR.visit(((setupScript(`{
+				VISITOR.visit((setupScript(`{
 					type T = int;
 					type U = T;
-				}`, {build: false}).stmts[1] as AST.STMT.DeclarationType).assigned as AST.TYPE.TypeAlias)),
+				}`, {build: false}).stmts[1] as AST.STMT.DeclarationType).assigned),
 				TYPE.INT,
 			);
 		});

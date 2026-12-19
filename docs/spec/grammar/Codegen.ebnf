@@ -100,7 +100,7 @@ Codegen((SET.NEW `values`)) := (call $Value.from-map
 			(i32.const `values.count`)
 			(array.new_default $MapArray `CapacityNeeded(values.count)`)
 		))
-		`...values.map("(call $Map.set `Codegen(values[i])` `Codegen((NULL.CONST null))`)")`
+		`...values.map("(call $Map.set `Codegen(values[i])` (global.get $Value.NULL))")`
 		(local.get $map)
 	)
 );

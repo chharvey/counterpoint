@@ -598,7 +598,7 @@ test.suite('ValueVisitorInterpret#visit', () => {
 					// there exists no syntax for “is None”/“is Fail”, so constructing it manually
 					return assert_equal_values(stmts.slice(7).map((stmt) => VISITOR.visit(new OP.Unop(
 						operator,
-						visitors.build.expr.visit((stmt as AST.STMT.StatementExpression).expr!) as OP.Get,
+						visitors.build.expr.visit((stmt as AST.STMT.StatementExpression).expr!),
 						TYPE.BOOL,
 					))), [
 						[VALUE.TRUE, VALUE.FALSE, VALUE.TRUE, ...repeat(VALUE.FALSE, 3)],

@@ -249,10 +249,7 @@ export default [
 		languageOptions: {
 			globals:       {...globals.node},
 			parser:        tseslint.parser,
-			parserOptions: {
-				projectService:  true,
-				tsconfigRootDir: import.meta.dirname,
-			},
+			parserOptions: {projectService: true},
 		},
 		plugins: {'@typescript-eslint': tseslint.plugin},
 

@@ -436,13 +436,8 @@ export function typeUnit(value: symbol | bigint | number | string, tag?: string)
 export function genConst(cg: CodeGenerator, value: symbol, name?: string): binaryen.ExpressionRef;
 export function genConst(cg: CodeGenerator, value: string, tag?: 'sym'): binaryen.ExpressionRef;
 export function genConst(cg: CodeGenerator, value: bigint, tag?: 'nat'): binaryen.ExpressionRef;
-export function genConst(cg: CodeGenerator, value?: null | boolean | number | string): binaryen.ExpressionRef;
-export function genConst(cg: CodeGenerator, value: null | boolean | symbol | bigint | number | string = null, tag?: string): binaryen.ExpressionRef {
-	switch (value) {
-		case null:  { return cg.vm.Value.NULL; }
-		case false: { return cg.vm.Value.FALSE; }
-		case true:  { return cg.vm.Value.TRUE; }
-	}
+export function genConst(cg: CodeGenerator, value: number | string): binaryen.ExpressionRef;
+export function genConst(cg: CodeGenerator, value: symbol | bigint | number | string, tag?: string): binaryen.ExpressionRef {
 	if (typeof value === 'string' && tag === 'sym') {
 		return new VALUE.Symbol(Validator.keyId(value), value).codegen(cg);
 	}

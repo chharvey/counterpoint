@@ -1,8 +1,9 @@
 {
 	"extends": "../tsconfig.base.json",
 	"compilerOptions": {
+		"declaration":                        false,
 		"noPropertyAccessFromIndexSignature": false,
-		"removeComments": true,
+		"removeComments":                     true,
 	},
 	"include": ["./grammar.ts"],
 }

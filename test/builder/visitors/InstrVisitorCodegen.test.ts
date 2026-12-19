@@ -26,8 +26,8 @@ test.suite('InstrVisitorCodegen#visit', () => {
 		return assertEqualBins(
 			builder.instructions.map((instr) => VISITOR.visit(instr)),
 			[
-				wasm.drop(genConst(cg)),
-				wasm.drop(genConst(cg, false)),
+				wasm.drop(cg.vm.Value.NULL),
+				wasm.drop(cg.vm.Value.FALSE),
 				wasm.drop(genConst(cg, 'hello', 'sym')),
 				wasm.drop(genConst(cg, 42n)),
 				wasm.drop(genConst(cg, 4.2)),
@@ -38,7 +38,7 @@ test.suite('InstrVisitorCodegen#visit', () => {
 
 	test.suite('Decl & Set', () => {
 		test.test('locals: both return (local.set).', () => {
-			const {builder, cg, wasm, visitors: {codegen: {instr: VISITOR}}} = setupScript(`{
+			const {builder, cg, cg: {vm: {heaptype, Value}}, wasm, visitors: {codegen: {instr: VISITOR}}} = setupScript(`{
 				val mut a: null  = null;
 				val mut b: bool  = false;
 				val mut c: sym   = @hello;
@@ -54,14 +54,14 @@ test.suite('InstrVisitorCodegen#visit', () => {
 				set f = "hello";
 				delete f;
 			}`, {codegen: false});
-			const value_default: binaryen.ExpressionRef /* (ref $Value) */ = wasm.struct.new_default(cg.vm.heaptype.Value);
+			const value_default: binaryen.ExpressionRef /* (ref $Value) */ = wasm.struct.new_default(heaptype.Value);
 			return assertEqualBins(
 				builder.instructions.map((instr) => VISITOR.visit(instr)),
 				[
 					wasm.local.set(0, value_default),
-					wasm.local.set(0, genConst(cg)),
+					wasm.local.set(0, Value.NULL),
 					wasm.local.set(1, value_default),
-					wasm.local.set(1, genConst(cg, false)),
+					wasm.local.set(1, Value.FALSE),
 					wasm.local.set(2, value_default),
 					wasm.local.set(2, genConst(cg, 'hello', 'sym')),
 					wasm.local.set(3, value_default),
@@ -71,8 +71,8 @@ test.suite('InstrVisitorCodegen#visit', () => {
 					wasm.local.set(5, value_default),
 					wasm.local.set(5, cg.codegenMaybe()),
 
-					wasm.local.set(0, genConst(cg)),
-					wasm.local.set(1, genConst(cg, true)),
+					wasm.local.set(0, Value.NULL),
+					wasm.local.set(1, Value.TRUE),
 					wasm.local.set(2, genConst(cg, 'world', 'sym')),
 					wasm.local.set(3, genConst(cg, 43n)),
 					wasm.local.set(4, genConst(cg, 4.3)),
@@ -390,8 +390,8 @@ test.suite('InstrVisitorCodegen#visit', () => {
 			...builder.instructions.filter((instr) => instr instanceof OP.Drop).map((instr) => (instr.value as OP.FuncNew).builder.instructions[0]),
 			builder.instructions.at(-1) as OP.Return,
 		].map((instr) => VISITOR.visit(instr)), [
-			wasm.return(wasm.tuple.make([genConst(cg),                 ref_null_Exception])),
-			wasm.return(wasm.tuple.make([genConst(cg, false),          ref_null_Exception])),
+			wasm.return(wasm.tuple.make([Value.NULL,                   ref_null_Exception])),
+			wasm.return(wasm.tuple.make([Value.FALSE,                  ref_null_Exception])),
 			wasm.return(wasm.tuple.make([genConst(cg, 'hello', 'sym'), ref_null_Exception])),
 			wasm.return(wasm.tuple.make([genConst(cg, 42n),            ref_null_Exception])),
 			wasm.return(wasm.tuple.make([genConst(cg, 4.2),            ref_null_Exception])),
