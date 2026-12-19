@@ -1,15 +1,17 @@
 import * as assert from 'node:assert';
-import type * as binaryen from 'binaryen.ts';
+import * as binaryen from 'binaryen.ts';
 import type {
 	CodeGenerator,
 	VirtualMachine,
 } from '../../../index.ts';
+import {assert_instanceof} from '../../../lib/index.ts';
 import {TYPE} from '../../../typer/index.ts';
 import {builder_symbol_name} from '../../Builder.ts';
 import {
 	TypeName,
 	VarScope,
 } from '../utils-public.ts';
+import {Call} from '../Call.ts';
 import {
 	InstrVisitor,
 	type Instruction,
@@ -251,6 +253,15 @@ export class InstrVisitorCodegen extends InstrVisitor<binaryen.ExpressionRef /* 
 
 	@memoizePerCode
 	public override visitReturn(instr: Return): binaryen.ExpressionRef /* void */ {
+		if (instr.isTailCall) {
+			assert.ok(instr.isReturn);
+			assert_instanceof(instr.value, Call);
+
+			const call_expr = new binaryen.expressions.Call(this.#valueVisitorCodegen.resultOfCall(instr.value));
+			call_expr.return = true;
+			return call_expr.valueOf(); // `(return_call $Closure.call ...)`
+		}
+
 		const value: binaryen.ExpressionRef /* (ref $Value) */ = this.#valueVisitorCodegen.visit(instr.value);
 
 		return this.wasm.return(this.wasm.tuple.make((instr.isReturn

@@ -286,7 +286,7 @@ export class ValueVisitorCodegen extends ValueVisitor<binaryen.ExpressionRef /* 
 
 	@memoizePerCode
 	public override visitCall(val: Call): binaryen.ExpressionRef /* (ref $Value) */ {
-		const {wasm, vm: {heaptype, reftype, Vect, List, Dict, Map: VmMap, Closure, Value: VmValue}} = this.cg;
+		const {wasm, vm: {heaptype, reftype, Vect, List, Dict, Map: VmMap, Value: VmValue}} = this.cg;
 
 		/**
 		 * Array of arguments, code-genned.
@@ -405,10 +405,7 @@ export class ValueVisitorCodegen extends ValueVisitor<binaryen.ExpressionRef /* 
 			}
 		}
 
-		const result: Local = this.cg.newLocal(Closure.call(
-			VmValue.asClosure(this.visit(val.callable)),
-			args.length ? this.wasm.array.new_fixed(heaptype.Params, args) : wasm.ref.null(heaptype.Params),
-		));
+		const result: Local = this.cg.newLocal(this.resultOfCall(val, args));
 
 		return wasm.block(null, [
 			result.set(),
@@ -484,5 +481,17 @@ export class ValueVisitorCodegen extends ValueVisitor<binaryen.ExpressionRef /* 
 
 	public override defaultVisit(val: Value): binaryen.ExpressionRef /* (ref $Value) */ {
 		throw new Error(`\`${val}\` could not be interpreted.`);
+	}
+
+	// eslint-disable-next-line @typescript-eslint/no-duplicate-type-constituents
+	public resultOfCall(val: Call, args?: readonly (binaryen.ExpressionRef /* (ref $Value) */ | binaryen.ExpressionRef /* (ref null $Value) */)[]): binaryen.ExpressionRef /* (ref null $Value) (ref null $Exception) */ {
+		const {wasm, vm: {heaptype, Closure, Value: VmValue}} = this.cg;
+
+		args ??= val.args.map((arg) => arg ? this.visit(arg) : wasm.ref.null(heaptype.Value));
+
+		return Closure.call(
+			VmValue.asClosure(this.visit(val.callable)),
+			args.length ? this.wasm.array.new_fixed(heaptype.Params, args) : wasm.ref.null(heaptype.Params),
+		);
 	}
 }

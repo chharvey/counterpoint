@@ -1,5 +1,5 @@
 import * as test from 'node:test';
-import type * as binaryen from 'binaryen.ts';
+import * as binaryen from 'binaryen.ts';
 import * as xjs from 'extrajs';
 import {
 	type AST,
@@ -373,33 +373,52 @@ test.suite('InstrVisitorCodegen#visit', () => {
 	});
 
 
-	test.test('Return returns (return).', () => {
-		const {builder, cg, wasm, visitors, visitors: {codegen: {instr: VISITOR}}} = setupScript(`{
-			\\(): anything => null;
-			\\(): anything => false;
-			\\(): anything => @hello;
-			\\(): anything => 42;
-			\\(): anything => 4.2;
-			\\(): void { return; };
-			panic Exception("hello");
-		}`);
-		const {heaptype, reftype, Value} = cg.vm;
-		const ref_null_Value:     binaryen.ExpressionRef /* (ref null $Value) */      = wasm.ref.null(heaptype.Value);
-		const ref_null_Exception: binaryen.ExpressionRef /* (ref null $Expression) */ = wasm.ref.null(heaptype.Exception);
-		return assertEqualBins([
-			...builder.instructions.filter((instr) => instr instanceof OP.Drop).map((instr) => (instr.value as OP.FuncNew).builder.instructions[0]),
-			builder.instructions.at(-1) as OP.Return,
-		].map((instr) => VISITOR.visit(instr)), [
-			wasm.return(wasm.tuple.make([Value.NULL,                   ref_null_Exception])),
-			wasm.return(wasm.tuple.make([Value.FALSE,                  ref_null_Exception])),
-			wasm.return(wasm.tuple.make([genConst(cg, 'hello', 'sym'), ref_null_Exception])),
-			wasm.return(wasm.tuple.make([genConst(cg, 42n),            ref_null_Exception])),
-			wasm.return(wasm.tuple.make([genConst(cg, 4.2),            ref_null_Exception])),
-			wasm.return(wasm.tuple.make([Value.VOID,                   ref_null_Exception])),
-			wasm.return(wasm.tuple.make([ref_null_Value,               wasm.ref.cast(
-				visitors.codegen.value.visit((builder.instructions.at(-1) as OP.Return).value), // the exact expression is needed from the ‘actual’ side; cannot be mocked with a new `local.get`
-				reftype.Exception,
-			)])),
-		]);
+	test.suite('Return.', () => {
+		test.test('Return returns (return).', () => {
+			const {builder, cg, wasm, visitors, visitors: {codegen: {instr: VISITOR}}} = setupScript(`{
+				\\(): anything => null;
+				\\(): anything => false;
+				\\(): anything => @hello;
+				\\(): anything => 42;
+				\\(): anything => 4.2;
+				\\(): void { return; };
+				panic Exception("hello");
+			}`);
+			const {heaptype, reftype, Value} = cg.vm;
+			const ref_null_Value:     binaryen.ExpressionRef /* (ref null $Value) */      = wasm.ref.null(heaptype.Value);
+			const ref_null_Exception: binaryen.ExpressionRef /* (ref null $Expression) */ = wasm.ref.null(heaptype.Exception);
+			return assertEqualBins([
+				...builder.instructions.filter((instr) => instr instanceof OP.Drop).map((instr) => (instr.value as OP.FuncNew).builder.instructions[0]),
+				builder.instructions.at(-1) as OP.Return,
+			].map((instr) => VISITOR.visit(instr)), [
+				wasm.return(wasm.tuple.make([Value.NULL,                   ref_null_Exception])),
+				wasm.return(wasm.tuple.make([Value.FALSE,                  ref_null_Exception])),
+				wasm.return(wasm.tuple.make([genConst(cg, 'hello', 'sym'), ref_null_Exception])),
+				wasm.return(wasm.tuple.make([genConst(cg, 42n),            ref_null_Exception])),
+				wasm.return(wasm.tuple.make([genConst(cg, 4.2),            ref_null_Exception])),
+				wasm.return(wasm.tuple.make([Value.VOID,                   ref_null_Exception])),
+				wasm.return(wasm.tuple.make([ref_null_Value,               wasm.ref.cast(
+					visitors.codegen.value.visit((builder.instructions.at(-1) as OP.Return).value), // the exact expression is needed from the ‘actual’ side; cannot be mocked with a new `local.get`
+					reftype.Exception,
+				)])),
+			]);
+		});
+		test.test('tail calls return (return_call).', () => {
+			const {builder, cg: {vm: {heaptype, reftype, reftypeNull, Value}}, wasm, visitors: {codegen: {instr: VISITOR}}} = setupScript(`{
+				func returnConst(): int {
+					func return3(): 3 => 3;
+					return return3();
+				}
+			}`);
+			const fn_builder = ((builder.instructions[1] as OP.Set).value as OP.FuncNew).builder;
+			return assertEqualBins(
+				VISITOR.visit(fn_builder.instructions[2] as OP.Return),
+				wasm.return_call(
+					'Closure.call',
+					[Value.asClosure(wasm.global.get('$0', reftype.Value)), wasm.ref.null(heaptype.Params)],
+					binaryen.createType([reftypeNull.Value, reftypeNull.Exception]),
+				),
+			);
+		});
 	});
 });
