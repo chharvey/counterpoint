@@ -58,7 +58,7 @@ export class CodeGenerator {
 
 
 	/** Counter of author-defined functions. */
-	#funcCounter: bigint = 0n;
+	readonly #funcCounter: [bigint]; // boxed bigint to pass to children for mutation
 
 	/** A set containing data of WASM local variables. */
 	readonly #locals = new Set<Local>();
@@ -80,9 +80,11 @@ export class CodeGenerator {
 		/** Binaryen module for adding functions and using with Relooper. */
 		public  readonly mod:        binaryen.Module = new binaryen.Module(),
 		private readonly paramCount: number          = 0,
+		private readonly parent?:    CodeGenerator,
 	) {
-		this.vm   = new VirtualMachine(mod);
-		this.wasm = mod.wasm;
+		this.vm           = new VirtualMachine(mod);
+		this.wasm         = mod.wasm;
+		this.#funcCounter = parent ? parent.#funcCounter : [0n];
 	}
 
 	/**
@@ -431,8 +433,8 @@ export class CodeGenerator {
 	 */
 	public codegenClosure(arity: bigint, upvalues: readonly (binaryen.ExpressionRef /* (ref $Value) */)[], builder: Builder): binaryen.ExpressionRef /* (ref $Closure) */ {
 		const {wasm, vm: {heaptype, reftypeNull}} = this;
-		const cg              = new CodeGenerator(this.mod, 2);
-		const fn_name: string = `func-${this.#funcCounter++}`;
+		const cg              = new CodeGenerator(this.mod, 2, this);
+		const fn_name: string = `func-${this.#funcCounter[0]++}`;
 
 		const body: binaryen.ExpressionRef /* void */ = builder.codegen(cg); // need to code-gen first before getting all locals below
 		this.mod.functions.add(

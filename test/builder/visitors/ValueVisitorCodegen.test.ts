@@ -471,26 +471,41 @@ test.suite('ValueVisitorCodegen#visit', () => {
 	});
 
 
-	test.test('FuncNew', () => {
-		const {stmts, cg: {vm: {reftype, Value}}, wasm, visitors, visitors: {codegen: {value: VISITOR}}} = setupScript(`{
-			val u: int = 42;
-			val v: int = u;
-			\\(x: int, $y: int, zulu= z?: int = 42) with (v): void {
-				x * y + z;
-				v;
-				return;
-			};
-		}`);
-		const op_fn: OP.Value = visitors.build.expr.visit((stmts[2] as AST.STMT.StatementExpression).expr!);
-		assert_instanceof(op_fn, OP.FuncNew);
-		return assertEqualBins(
-			VISITOR.visit(op_fn),
-			Value.fromClosure(new CodeGenerator().codegenClosure( // new CodeGenerator resets the count
-				3n,
-				[wasm.local.get(1, reftype.Value)],
-				op_fn.builder,
-			)),
-		);
+	test.suite('FuncNew', () => {
+		test.test('returns (call $Value.new-closure).', () => {
+			const {stmts, cg: {vm: {reftype, Value}}, wasm, visitors, visitors: {codegen: {value: VISITOR}}} = setupScript(`{
+				val u: int = 42;
+				val v: int = u;
+				\\(x: int, $y: int, zulu= z?: int = 42) with (v): void {
+					x * y + z;
+					v;
+					return;
+				};
+			}`);
+			const op_fn: OP.Value = visitors.build.expr.visit((stmts[2] as AST.STMT.StatementExpression).expr!);
+			assert_instanceof(op_fn, OP.FuncNew);
+			return assertEqualBins(
+				VISITOR.visit(op_fn),
+				Value.fromClosure(new CodeGenerator().codegenClosure( // new CodeGenerator resets the count
+					3n,
+					[wasm.local.get(1, reftype.Value)],
+					op_fn.builder,
+				)),
+			);
+		});
+		test.test('nested functions.', () => {
+			setupScript(`{
+				func outer(): void {
+					func middle(): void {
+						func inner(): void {
+							return;
+						}
+						return;
+					}
+					return;
+				}
+			}`); // assert does not throw
+		});
 	});
 
 
@@ -983,7 +998,7 @@ test.suite('ValueVisitorCodegen#visit', () => {
 					// there exists no syntax for “is None”/“is Fail”, so constructing it manually
 					return assertEqualBins(stmts.slice(7).map((stmt) => VISITOR.visit(new OP.Unop(
 						operator,
-						visitors.build.expr.visit((stmt as AST.STMT.StatementExpression).expr!) as OP.Get,
+						visitors.build.expr.visit((stmt as AST.STMT.StatementExpression).expr!),
 						TYPE.BOOL,
 					))), [0, 1, 2, 3, 5, 6].map((j) => [op.isNone, op.isFail][i](wasm.local.get(j, reftype.Value)))); // local index 4 is the decl for the Exception argument
 				});
@@ -1031,7 +1046,7 @@ test.suite('ValueVisitorCodegen#visit', () => {
 			// there exists no syntax for Result extract, so constructing it manually
 			return assertEqualBins(stmts.slice(3).map((stmt) => VISITOR.visit(new OP.Unop(
 				OP.OpCode.RESULT_EXTRACT,
-				visitors.build.expr.visit((stmt as AST.STMT.StatementExpression).expr!) as OP.Get,
+				visitors.build.expr.visit((stmt as AST.STMT.StatementExpression).expr!),
 				TYPE.EXCP,
 			))), [1, 2, 3].map((i) => op.extractResult(wasm.local.get(i, reftype.Value))));
 		});
