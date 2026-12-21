@@ -525,7 +525,7 @@ export class ExprVisitorType extends EXPR.ExprVisitor<TYPE.Type> {
 					optional: param.optional,
 				},
 			]))),
-			node.returnType ? this.#typeVisitorTypevalue.visit(node.returnType) : undefined,
+			node.returnType && this.#typeVisitorTypevalue.visit(node.returnType),
 		);
 	}
 
