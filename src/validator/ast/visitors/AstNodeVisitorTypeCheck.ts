@@ -57,7 +57,7 @@ export class AstNodeVisitorTypeCheck extends AstNodeVisitor<void> {
 
 	public override visitParameterFunction(node: ParameterFunction): void {
 		this.defaultVisit(node);
-		const param_type: TYPE.Type = this.#typeVisitorTypevalue.visit(node.typenode);
+		const param_type: TYPE.Type = this.#typeVisitorTypevalue.visit(node.typenode!);
 		node.expr && typecheck_assign(this.#exprVisitorType, node.expr, param_type, node);
 		if (node.identifier) {
 			assert.ok(node.validator.hasSymbol(node.id!), `The validator symbol table should include ${node.id}.`);

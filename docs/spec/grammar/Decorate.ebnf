@@ -1641,146 +1641,225 @@ Decorate(ParametersType ::= ","? EntryType<-Named><-Optional># "," EntryType<-Na
 
 
 
-Decorate(ParameterFunction<Named><-Optional> ::= "_" ":" Type) -> SemanticParameterFunction
+Decorate(ParameterFunction<-Typed><-Named><-Optional> ::= "_") -> SemanticParameterFunction
+	:= (SemanticParameterFunction[id=*nil*][named=false][writable=false][optional=false]);
+Decorate(ParameterFunction<-Typed><-Named><+Optional> ::= "_" "?") -> SemanticParameterFunction
+	:= (SemanticParameterFunction[id=*nil*][named=false][writable=false][optional=true]);
+Decorate(ParameterFunction<-Typed><-Named><+Optional> ::= "_" "?" "=" Expression<+Block><-Break><-Return>) -> SemanticParameterFunction
+	:= (SemanticParameterFunction[id=*nil*][named=false][writable=false][optional=true]
+		Decorate(Expression<+Block><-Break><-Return>)
+	);
+Decorate(ParameterFunction<-Typed><-Named><-Optional> ::= IDENTIFIER) -> SemanticParameterFunction
+	:= (SemanticParameterFunction[id=TokenWorth(IDENTIFIER)][named=false][writable=false][optional=false]);
+Decorate(ParameterFunction<-Typed><-Named><+Optional> ::= IDENTIFIER "?") -> SemanticParameterFunction
+	:= (SemanticParameterFunction[id=TokenWorth(IDENTIFIER)][named=false][writable=false][optional=true]);
+Decorate(ParameterFunction<-Typed><-Named><+Optional> ::= IDENTIFIER "?" "=" Expression<+Block><-Break><-Return>) -> SemanticParameterFunction
+	:= (SemanticParameterFunction[id=TokenWorth(IDENTIFIER)][named=false][writable=false][optional=true]
+		Decorate(Expression<+Block><-Break><-Return>)
+	);
+Decorate(ParameterFunction<-Typed><-Named><-Optional> ::= "mut" IDENTIFIER) -> SemanticParameterFunction
+	:= (SemanticParameterFunction[id=TokenWorth(IDENTIFIER)][named=false][writable=true][optional=false]);
+Decorate(ParameterFunction<-Typed><-Named><+Optional> ::= "mut" IDENTIFIER "?") -> SemanticParameterFunction
+	:= (SemanticParameterFunction[id=TokenWorth(IDENTIFIER)][named=false][writable=true][optional=true]);
+Decorate(ParameterFunction<-Typed><-Named><+Optional> ::= "mut" IDENTIFIER "?" "=" Expression<+Block><-Break><-Return>) -> SemanticParameterFunction
+	:= (SemanticParameterFunction[id=TokenWorth(IDENTIFIER)][named=false][writable=true][optional=true]
+		Decorate(Expression<+Block><-Break><-Return>)
+	);
+Decorate(ParameterFunction<-Typed><+Named><-Optional> ::= Word "=" "_") -> SemanticParameterFunction
+	:= (SemanticParameterFunction[id=*nil*][named=true][writable=false][optional=false]
+		Decorate(Word)
+	);
+Decorate(ParameterFunction<-Typed><+Named><+Optional> ::= Word "=" "_" "?") -> SemanticParameterFunction
+	:= (SemanticParameterFunction[id=*nil*][named=true][writable=false][optional=true]
+		Decorate(Word)
+	);
+Decorate(ParameterFunction<-Typed><+Named><+Optional> ::= Word "=" "_" "?" "=" Expression<+Block><-Break><-Return>) -> SemanticParameterFunction
+	:= (SemanticParameterFunction[id=*nil*][named=true][writable=false][optional=true]
+		Decorate(Word)
+		Decorate(Expression<+Block><-Break><-Return>)
+	);
+Decorate(ParameterFunction<-Typed><+Named><-Optional> ::= Word "=" IDENTIFIER) -> SemanticParameterFunction
+	:= (SemanticParameterFunction[id=TokenWorth(IDENTIFIER)][named=true][writable=false][optional=false]
+		Decorate(Word)
+	);
+Decorate(ParameterFunction<-Typed><+Named><+Optional> ::= Word "=" IDENTIFIER "?") -> SemanticParameterFunction
+	:= (SemanticParameterFunction[id=TokenWorth(IDENTIFIER)][named=true][writable=false][optional=true]
+		Decorate(Word)
+	);
+Decorate(ParameterFunction<-Typed><+Named><+Optional> ::= Word "=" IDENTIFIER "?" "=" Expression<+Block><-Break><-Return>) -> SemanticParameterFunction
+	:= (SemanticParameterFunction[id=TokenWorth(IDENTIFIER)][named=true][writable=false][optional=true]
+		Decorate(Word)
+		Decorate(Expression<+Block><-Break><-Return>)
+	);
+Decorate(ParameterFunction<-Typed><+Named><-Optional> ::= Word "=" "mut" IDENTIFIER) -> SemanticParameterFunction
+	:= (SemanticParameterFunction[id=TokenWorth(IDENTIFIER)][named=true][writable=true][optional=false]
+		Decorate(Word)
+	);
+Decorate(ParameterFunction<-Typed><+Named><+Optional> ::= Word "=" "mut" IDENTIFIER "?") -> SemanticParameterFunction
+	:= (SemanticParameterFunction[id=TokenWorth(IDENTIFIER)][named=true][writable=true][optional=true]
+		Decorate(Word)
+	);
+Decorate(ParameterFunction<-Typed><+Named><+Optional> ::= Word "=" "mut" IDENTIFIER "?" "=" Expression<+Block><-Break><-Return>) -> SemanticParameterFunction
+	:= (SemanticParameterFunction[id=TokenWorth(IDENTIFIER)][named=true][writable=true][optional=true]
+		Decorate(Word)
+		Decorate(Expression<+Block><-Break><-Return>)
+	);
+Decorate(ParameterFunction<-Typed><+Named><-Optional> ::= "$" IDENTIFIER) -> SemanticParameterFunction
+	:= (SemanticParameterFunction[id=TokenWorth(IDENTIFIER)][named=true][writable=false][optional=false]);
+Decorate(ParameterFunction<-Typed><+Named><+Optional> ::= "$" IDENTIFIER "?") -> SemanticParameterFunction
+	:= (SemanticParameterFunction[id=TokenWorth(IDENTIFIER)][named=true][writable=false][optional=true]);
+Decorate(ParameterFunction<-Typed><+Named><+Optional> ::= "$" IDENTIFIER "?" "=" Expression<+Block><-Break><-Return>) -> SemanticParameterFunction
+	:= (SemanticParameterFunction[id=TokenWorth(IDENTIFIER)][named=true][writable=false][optional=true]
+		Decorate(Expression<+Block><-Break><-Return>)
+	);
+Decorate(ParameterFunction<-Typed><+Named><-Optional> ::= "mut" "$" IDENTIFIER) -> SemanticParameterFunction
+	:= (SemanticParameterFunction[id=TokenWorth(IDENTIFIER)][named=true][writable=true][optional=false]);
+Decorate(ParameterFunction<-Typed><+Named><+Optional> ::= "mut" "$" IDENTIFIER "?") -> SemanticParameterFunction
+	:= (SemanticParameterFunction[id=TokenWorth(IDENTIFIER)][named=true][writable=true][optional=true]);
+Decorate(ParameterFunction<-Typed><+Named><+Optional> ::= "mut" "$" IDENTIFIER "?" "=" Expression<+Block><-Break><-Return>) -> SemanticParameterFunction
+	:= (SemanticParameterFunction[id=TokenWorth(IDENTIFIER)][named=true][writable=true][optional=true]
+		Decorate(Expression<+Block><-Break><-Return>)
+	);
+Decorate(ParameterFunction<+Typed><-Named><-Optional> ::= "_" ":" Type) -> SemanticParameterFunction
 	:= (SemanticParameterFunction[id=*nil*][named=false][writable=false][optional=false]
 		Decorate(Type)
 	);
-Decorate(ParameterFunction<-Named><+Optional> ::= "_" "?" ":" Type) -> SemanticParameterFunction
+Decorate(ParameterFunction<+Typed><-Named><+Optional> ::= "_" "?" ":" Type) -> SemanticParameterFunction
 	:= (SemanticParameterFunction[id=*nil*][named=false][writable=false][optional=true]
 		Decorate(Type)
 	);
-Decorate(ParameterFunction<-Named><+Optional> ::= "_" "?" ":" Type "=" Expression<+Block><-Break><-Return>) -> SemanticParameterFunction
+Decorate(ParameterFunction<+Typed><-Named><+Optional> ::= "_" "?" ":" Type "=" Expression<+Block><-Break><-Return>) -> SemanticParameterFunction
 	:= (SemanticParameterFunction[id=*nil*][named=false][writable=false][optional=true]
 		Decorate(Type)
 		Decorate(Expression<+Block><-Break><-Return>)
 	);
-Decorate(ParameterFunction<Named><-Optional> ::= IDENTIFIER ":" Type) -> SemanticParameterFunction
+Decorate(ParameterFunction<+Typed><-Named><-Optional> ::= IDENTIFIER ":" Type) -> SemanticParameterFunction
 	:= (SemanticParameterFunction[id=TokenWorth(IDENTIFIER)][named=false][writable=false][optional=false]
 		Decorate(Type)
 	);
-Decorate(ParameterFunction<-Named><+Optional> ::= IDENTIFIER "?" ":" Type) -> SemanticParameterFunction
+Decorate(ParameterFunction<+Typed><-Named><+Optional> ::= IDENTIFIER "?" ":" Type) -> SemanticParameterFunction
 	:= (SemanticParameterFunction[id=TokenWorth(IDENTIFIER)][named=false][writable=false][optional=true]
 		Decorate(Type)
 	);
-Decorate(ParameterFunction<-Named><+Optional> ::= IDENTIFIER "?" ":" Type "=" Expression<+Block><-Break><-Return>) -> SemanticParameterFunction
+Decorate(ParameterFunction<+Typed><-Named><+Optional> ::= IDENTIFIER "?" ":" Type "=" Expression<+Block><-Break><-Return>) -> SemanticParameterFunction
 	:= (SemanticParameterFunction[id=TokenWorth(IDENTIFIER)][named=false][writable=false][optional=true]
 		Decorate(Type)
 		Decorate(Expression<+Block><-Break><-Return>)
 	);
-Decorate(ParameterFunction<Named><-Optional> ::= "mut" IDENTIFIER ":" Type) -> SemanticParameterFunction
+Decorate(ParameterFunction<+Typed><-Named><-Optional> ::= "mut" IDENTIFIER ":" Type) -> SemanticParameterFunction
 	:= (SemanticParameterFunction[id=TokenWorth(IDENTIFIER)][named=false][writable=true][optional=false]
 		Decorate(Type)
 	);
-Decorate(ParameterFunction<-Named><+Optional> ::= "mut" IDENTIFIER "?" ":" Type) -> SemanticParameterFunction
+Decorate(ParameterFunction<+Typed><-Named><+Optional> ::= "mut" IDENTIFIER "?" ":" Type) -> SemanticParameterFunction
 	:= (SemanticParameterFunction[id=TokenWorth(IDENTIFIER)][named=false][writable=true][optional=true]
 		Decorate(Type)
 	);
-Decorate(ParameterFunction<-Named><+Optional> ::= "mut" IDENTIFIER "?" ":" Type "=" Expression<+Block><-Break><-Return>) -> SemanticParameterFunction
+Decorate(ParameterFunction<+Typed><-Named><+Optional> ::= "mut" IDENTIFIER "?" ":" Type "=" Expression<+Block><-Break><-Return>) -> SemanticParameterFunction
 	:= (SemanticParameterFunction[id=TokenWorth(IDENTIFIER)][named=false][writable=true][optional=true]
 		Decorate(Type)
 		Decorate(Expression<+Block><-Break><-Return>)
 	);
-Decorate(ParameterFunction<Named><-Optional> ::= Word "=" "_" ":" Type) -> SemanticParameterFunction
+Decorate(ParameterFunction<+Typed><+Named><-Optional> ::= Word "=" "_" ":" Type) -> SemanticParameterFunction
 	:= (SemanticParameterFunction[id=*nil*][named=true][writable=false][optional=false]
 		Decorate(Word)
 		Decorate(Type)
 	);
-Decorate(ParameterFunction<+Named><+Optional> ::= Word "=" "_" "?" ":" Type) -> SemanticParameterFunction
+Decorate(ParameterFunction<+Typed><+Named><+Optional> ::= Word "=" "_" "?" ":" Type) -> SemanticParameterFunction
 	:= (SemanticParameterFunction[id=*nil*][named=true][writable=false][optional=true]
 		Decorate(Word)
 		Decorate(Type)
 	);
-Decorate(ParameterFunction<+Named><+Optional> ::= Word "=" "_" "?" ":" Type "=" Expression<+Block><-Break><-Return>) -> SemanticParameterFunction
+Decorate(ParameterFunction<+Typed><+Named><+Optional> ::= Word "=" "_" "?" ":" Type "=" Expression<+Block><-Break><-Return>) -> SemanticParameterFunction
 	:= (SemanticParameterFunction[id=*nil*][named=true][writable=false][optional=true]
 		Decorate(Word)
 		Decorate(Type)
 		Decorate(Expression<+Block><-Break><-Return>)
 	);
-Decorate(ParameterFunction<Named><-Optional> ::= Word "=" IDENTIFIER ":" Type) -> SemanticParameterFunction
+Decorate(ParameterFunction<+Typed><+Named><-Optional> ::= Word "=" IDENTIFIER ":" Type) -> SemanticParameterFunction
 	:= (SemanticParameterFunction[id=TokenWorth(IDENTIFIER)][named=true][writable=false][optional=false]
 		Decorate(Word)
 		Decorate(Type)
 	);
-Decorate(ParameterFunction<+Named><+Optional> ::= Word "=" IDENTIFIER "?" ":" Type) -> SemanticParameterFunction
+Decorate(ParameterFunction<+Typed><+Named><+Optional> ::= Word "=" IDENTIFIER "?" ":" Type) -> SemanticParameterFunction
 	:= (SemanticParameterFunction[id=TokenWorth(IDENTIFIER)][named=true][writable=false][optional=true]
 		Decorate(Word)
 		Decorate(Type)
 	);
-Decorate(ParameterFunction<+Named><+Optional> ::= Word "=" IDENTIFIER "?" ":" Type "=" Expression<+Block><-Break><-Return>) -> SemanticParameterFunction
+Decorate(ParameterFunction<+Typed><+Named><+Optional> ::= Word "=" IDENTIFIER "?" ":" Type "=" Expression<+Block><-Break><-Return>) -> SemanticParameterFunction
 	:= (SemanticParameterFunction[id=TokenWorth(IDENTIFIER)][named=true][writable=false][optional=true]
 		Decorate(Word)
 		Decorate(Type)
 		Decorate(Expression<+Block><-Break><-Return>)
 	);
-Decorate(ParameterFunction<Named><-Optional> ::= Word "=" "mut" IDENTIFIER ":" Type) -> SemanticParameterFunction
+Decorate(ParameterFunction<+Typed><+Named><-Optional> ::= Word "=" "mut" IDENTIFIER ":" Type) -> SemanticParameterFunction
 	:= (SemanticParameterFunction[id=TokenWorth(IDENTIFIER)][named=true][writable=true][optional=false]
 		Decorate(Word)
 		Decorate(Type)
 	);
-Decorate(ParameterFunction<+Named><+Optional> ::= Word "=" "mut" IDENTIFIER "?" ":" Type) -> SemanticParameterFunction
+Decorate(ParameterFunction<+Typed><+Named><+Optional> ::= Word "=" "mut" IDENTIFIER "?" ":" Type) -> SemanticParameterFunction
 	:= (SemanticParameterFunction[id=TokenWorth(IDENTIFIER)][named=true][writable=true][optional=true]
 		Decorate(Word)
 		Decorate(Type)
 	);
-Decorate(ParameterFunction<+Named><+Optional> ::= Word "=" "mut" IDENTIFIER "?" ":" Type "=" Expression<+Block><-Break><-Return>) -> SemanticParameterFunction
+Decorate(ParameterFunction<+Typed><+Named><+Optional> ::= Word "=" "mut" IDENTIFIER "?" ":" Type "=" Expression<+Block><-Break><-Return>) -> SemanticParameterFunction
 	:= (SemanticParameterFunction[id=TokenWorth(IDENTIFIER)][named=true][writable=true][optional=true]
 		Decorate(Word)
 		Decorate(Type)
 		Decorate(Expression<+Block><-Break><-Return>)
 	);
-Decorate(ParameterFunction<Named><-Optional> ::= "$" IDENTIFIER ":" Type) -> SemanticParameterFunction
+Decorate(ParameterFunction<+Typed><+Named><-Optional> ::= "$" IDENTIFIER ":" Type) -> SemanticParameterFunction
 	:= (SemanticParameterFunction[id=TokenWorth(IDENTIFIER)][named=true][writable=false][optional=false]
 		Decorate(Type)
 	);
-Decorate(ParameterFunction<+Named><+Optional> ::= "$" IDENTIFIER "?" ":" Type) -> SemanticParameterFunction
+Decorate(ParameterFunction<+Typed><+Named><+Optional> ::= "$" IDENTIFIER "?" ":" Type) -> SemanticParameterFunction
 	:= (SemanticParameterFunction[id=TokenWorth(IDENTIFIER)][named=true][writable=false][optional=true]
 		Decorate(Type)
 	);
-Decorate(ParameterFunction<+Named><+Optional> ::= "$" IDENTIFIER "?" ":" Type "=" Expression<+Block><-Break><-Return>) -> SemanticParameterFunction
+Decorate(ParameterFunction<+Typed><+Named><+Optional> ::= "$" IDENTIFIER "?" ":" Type "=" Expression<+Block><-Break><-Return>) -> SemanticParameterFunction
 	:= (SemanticParameterFunction[id=TokenWorth(IDENTIFIER)][named=true][writable=false][optional=true]
 		Decorate(Type)
 		Decorate(Expression<+Block><-Break><-Return>)
 	);
-Decorate(ParameterFunction<Named><-Optional> ::= "mut" "$" IDENTIFIER ":" Type) -> SemanticParameterFunction
+Decorate(ParameterFunction<+Typed><+Named><-Optional> ::= "mut" "$" IDENTIFIER ":" Type) -> SemanticParameterFunction
 	:= (SemanticParameterFunction[id=TokenWorth(IDENTIFIER)][named=true][writable=true][optional=false]
 		Decorate(Type)
 	);
-Decorate(ParameterFunction<+Named><+Optional> ::= "mut" "$" IDENTIFIER "?" ":" Type) -> SemanticParameterFunction
+Decorate(ParameterFunction<+Typed><+Named><+Optional> ::= "mut" "$" IDENTIFIER "?" ":" Type) -> SemanticParameterFunction
 	:= (SemanticParameterFunction[id=TokenWorth(IDENTIFIER)][named=true][writable=true][optional=true]
 		Decorate(Type)
 	);
-Decorate(ParameterFunction<+Named><+Optional> ::= "mut" "$" IDENTIFIER "?" ":" Type "=" Expression<+Block><-Break><-Return>) -> SemanticParameterFunction
+Decorate(ParameterFunction<+Typed><+Named><+Optional> ::= "mut" "$" IDENTIFIER "?" ":" Type "=" Expression<+Block><-Break><-Return>) -> SemanticParameterFunction
 	:= (SemanticParameterFunction[id=TokenWorth(IDENTIFIER)][named=true][writable=true][optional=true]
 		Decorate(Type)
 		Decorate(Expression<+Block><-Break><-Return>)
 	);
 
-Decorate(ParametersFunction ::= ","? ParameterFunction<-Named><-Optional># ","?) -> Sequence<SemanticParameterFunction>
-	:= ParseList(ParameterFunction<-Named><-Optional>, SemanticParameterFunction);
-Decorate(ParametersFunction ::= ","? ParameterFunction<-Named><+Optional># ","?) -> Sequence<SemanticParameterFunction>
-	:= ParseList(ParameterFunction<-Named><+Optional>, SemanticParameterFunction);
-Decorate(ParametersFunction ::= ","? ParameterFunction<+Named><∓Optional># ","?) -> Sequence<SemanticParameterFunction>
-	:= ParseList(ParameterFunction<+Named><∓Optional>, SemanticParameterFunction);
-Decorate(ParametersFunction ::= ","? ParameterFunction<-Named><-Optional># "," ParameterFunction<-Named><+Optional># ","?) -> Sequence<SemanticParameterFunction>
+Decorate(ParametersFunction<Typed> ::= ","? ParameterFunction<?Typed><-Named><-Optional># ","?) -> Sequence<SemanticParameterFunction>
+	:= ParseList(ParameterFunction<?Typed><-Named><-Optional>, SemanticParameterFunction);
+Decorate(ParametersFunction<Typed> ::= ","? ParameterFunction<?Typed><-Named><+Optional># ","?) -> Sequence<SemanticParameterFunction>
+	:= ParseList(ParameterFunction<?Typed><-Named><+Optional>, SemanticParameterFunction);
+Decorate(ParametersFunction<Typed> ::= ","? ParameterFunction<?Typed><+Named><∓Optional># ","?) -> Sequence<SemanticParameterFunction>
+	:= ParseList(ParameterFunction<?Typed><+Named><∓Optional>, SemanticParameterFunction);
+Decorate(ParametersFunction<Typed> ::= ","? ParameterFunction<?Typed><-Named><-Optional># "," ParameterFunction<?Typed><-Named><+Optional># ","?) -> Sequence<SemanticParameterFunction>
 	:= [
-		...ParseList(ParameterFunction<-Named><-Optional>, SemanticParameterFunction),
-		...ParseList(ParameterFunction<-Named><+Optional>, SemanticParameterFunction),
+		...ParseList(ParameterFunction<?Typed><-Named><-Optional>, SemanticParameterFunction),
+		...ParseList(ParameterFunction<?Typed><-Named><+Optional>, SemanticParameterFunction),
 	];
-Decorate(ParametersFunction ::= ","? ParameterFunction<-Named><-Optional># "," ParameterFunction<+Named><∓Optional># ","?) -> Sequence<SemanticParameterFunction>
+Decorate(ParametersFunction<Typed> ::= ","? ParameterFunction<?Typed><-Named><-Optional># "," ParameterFunction<?Typed><+Named><∓Optional># ","?) -> Sequence<SemanticParameterFunction>
 	:= [
-		...ParseList(ParameterFunction<-Named><-Optional>, SemanticParameterFunction),
-		...ParseList(ParameterFunction<+Named><∓Optional>, SemanticParameterFunction),
+		...ParseList(ParameterFunction<?Typed><-Named><-Optional>, SemanticParameterFunction),
+		...ParseList(ParameterFunction<?Typed><+Named><∓Optional>, SemanticParameterFunction),
 	];
-Decorate(ParametersFunction ::= ","? ParameterFunction<-Named><+Optional># "," ParameterFunction<+Named><∓Optional># ","?) -> Sequence<SemanticParameterFunction>
+Decorate(ParametersFunction<Typed> ::= ","? ParameterFunction<?Typed><-Named><+Optional># "," ParameterFunction<?Typed><+Named><∓Optional># ","?) -> Sequence<SemanticParameterFunction>
 	:= [
-		...ParseList(ParameterFunction<-Named><+Optional>, SemanticParameterFunction),
-		...ParseList(ParameterFunction<+Named><∓Optional>, SemanticParameterFunction),
+		...ParseList(ParameterFunction<?Typed><-Named><+Optional>, SemanticParameterFunction),
+		...ParseList(ParameterFunction<?Typed><+Named><∓Optional>, SemanticParameterFunction),
 	];
-Decorate(ParametersFunction ::= ","? ParameterFunction<-Named><-Optional># "," ParameterFunction<-Named><+Optional># "," ParameterFunction<+Named><∓Optional># ","?) -> Sequence<SemanticParameterFunction>
+Decorate(ParametersFunction<Typed> ::= ","? ParameterFunction<?Typed><-Named><-Optional># "," ParameterFunction<?Typed><-Named><+Optional># "," ParameterFunction<?Typed><+Named><∓Optional># ","?) -> Sequence<SemanticParameterFunction>
 	:= [
-		...ParseList(ParameterFunction<-Named><-Optional>, SemanticParameterFunction),
-		...ParseList(ParameterFunction<-Named><+Optional>, SemanticParameterFunction),
-		...ParseList(ParameterFunction<+Named><∓Optional>, SemanticParameterFunction),
+		...ParseList(ParameterFunction<?Typed><-Named><-Optional>, SemanticParameterFunction),
+		...ParseList(ParameterFunction<?Typed><-Named><+Optional>, SemanticParameterFunction),
+		...ParseList(ParameterFunction<?Typed><+Named><∓Optional>, SemanticParameterFunction),
 	];
 
 

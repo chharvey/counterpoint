@@ -786,13 +786,13 @@ test.suite('Decorator', () => {
 				}
 				% (expression_function__typed)
 			`]],
-			['todo: Decorate(ExpressionFunction<Typed> ::= "\\" "(" ParametersFunction<-Typed> ")" Block<-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
+			['Decorate(ExpressionFunction<Typed> ::= "\\" "(" ParametersFunction<-Typed> ")" Block<-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
 				{
 					\\(a, d?, $e?, $b, f= foxtrot, c= charlie) { return; };
 				}
 				% (expression_function)
 			`]],
-			['todo: Decorate(ExpressionFunction<Typed> ::= "\\" "(" ParametersFunction<-Typed> ")" "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
+			['Decorate(ExpressionFunction<Typed> ::= "\\" "(" ParametersFunction<-Typed> ")" "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
 				{
 					\\(a, d?, $e?, $b, f= foxtrot, c= charlie) => "done";
 				}
@@ -822,13 +822,13 @@ test.suite('Decorator', () => {
 				}
 				% (expression_function__typed)
 			`]],
-			['todo: Decorate(ExpressionFunction<Typed> ::= "\\" "(" ParametersFunction<-Typed> ")" CaptureClause<-Ref> Block<-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
+			['Decorate(ExpressionFunction<Typed> ::= "\\" "(" ParametersFunction<-Typed> ")" CaptureClause<-Ref> Block<-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
 				{
 					\\(a, d?, $e?, $b, f= foxtrot?, c= charlie) with (x, y) { return; };
 				}
 				% (expression_function)
 			`]],
-			['todo: Decorate(ExpressionFunction<Typed> ::= "\\" "(" ParametersFunction<-Typed> ")" CaptureClause<-Ref> "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
+			['Decorate(ExpressionFunction<Typed> ::= "\\" "(" ParametersFunction<-Typed> ")" CaptureClause<-Ref> "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
 				{
 					\\(a, d?, $e?, $b, f= foxtrot?, c= charlie) with (x, y) => "done";
 				}

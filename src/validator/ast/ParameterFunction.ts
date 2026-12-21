@@ -21,13 +21,13 @@ export class ParameterFunction extends AstNode {
 		public readonly writable:   boolean,
 		public readonly optional:   boolean,
 		public readonly key:        Key | null,
-		public readonly typenode:   AST_TYPE.Type,
+		public readonly typenode:   AST_TYPE.Type | null,
 		public readonly expr:       EXPR.Expression | null,
 	) {
 		super(start_node, {named, writable, optional}, [
-			...(key ? [key] : []),
-			typenode,
-			...(expr ? [expr] : []),
+			...(key      ? [key]      : []),
+			...(typenode ? [typenode] : []),
+			...(expr     ? [expr]     : []),
 		]);
 		if (this.identifier) {
 			this.id = Validator.cookTokenIdentifier(this.identifier.source);

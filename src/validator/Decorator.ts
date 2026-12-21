@@ -749,6 +749,7 @@ export class Decorator {
 			[/^parameter_function(__typed)?(__named)?(__optional)?$/, (node) => {
 				const identifier_0 = node.childForFieldName('identifier_0') as SyntaxNodeType<'identifier'>      | null;
 				const word_0       = node.childForFieldName('word_0')       as SyntaxNodeType<'word'>            | null;
+				const type_0       = node.childForFieldName('type_0')       as SyntaxNodeSupertype<'type'>       | null;
 				const expression_0 = node.childForFieldName('expression_0') as SyntaxNodeSupertype<'expression'> | null;
 				return new AST.ParameterFunction(
 					node as SyntaxNodeFamily<'parameter_function', ['typed', 'named', 'optional']>,
@@ -756,8 +757,8 @@ export class Decorator {
 					!!(word_0 ?? node.childForFieldName('pun_0')),
 					!!node.childForFieldName('mut_0'),
 					!!node.childForFieldName('opt_0'),
-					word_0 && this.decorate(word_0),
-					this.decorateTypeNode(node.childForFieldName('type_0') as SyntaxNodeSupertype<'type'>),
+					word_0       && this.decorate(word_0),
+					type_0       && this.decorateTypeNode(type_0),
 					expression_0 && this.decorateExprNode(expression_0),
 				);
 			}],
