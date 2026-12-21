@@ -126,7 +126,7 @@ test.suite('AstNodeVisitorRefCheck#visit', () => {
 				}`, {refCheck: false});
 				return xjs.Array.forEachAggregated(stmts, (stmt) => assert.throws(() => VISITOR.visit(stmt), ReferenceErrorUndeclared));
 			});
-			test.test('named param default typevalues may reference previous params in source order.', {expectFailure: true}, () => {
+			test.test('named param default typevalues may reference previous params in source order.', () => {
 				setupScript(`{
 					\\[$A, $B narrows A](): int => 0;
 					\\[Alpha= A, Bravo= B widens A](): int => 1;
@@ -139,15 +139,10 @@ test.suite('AstNodeVisitorRefCheck#visit', () => {
 				}`, {refCheck: false});
 				return xjs.Array.forEachAggregated(stmts, (stmt) => assert.throws(() => VISITOR.visit(stmt), ReferenceErrorUndeclared));
 			});
-			test.test('(positional) may reference outer-declared types.', {expectFailure: false}, () => {
+			test.test('may reference outer-declared types.', () => {
 				setupScript(`{
 					type T = int;
 					\\[A narrows T](): T => 0;
-				}`, {typeCheck: false}); // assert does not throw
-			});
-			test.test('(named) may reference outer-declared types.', {expectFailure: true}, () => {
-				setupScript(`{
-					type T = int;
 					\\[$B narrows T, Charlie= C widens T](): int => 0;
 				}`, {typeCheck: false}); // assert does not throw
 			});
@@ -178,7 +173,7 @@ test.suite('AstNodeVisitorRefCheck#visit', () => {
 				}`, {refCheck: false});
 				return assert.throws(() => VISITOR.visit(stmts[0]), ReferenceErrorUndeclared);
 			});
-			test.test('named param default typevalues may reference previous params in source order.', {expectFailure: true}, () => {
+			test.test('named param default typevalues may reference previous params in source order.', () => {
 				setupScript(`{
 					\\[$A, $B? = A](): int => 0;
 					\\[Alpha= A, Bravo= B? = A](): int => 1;
@@ -191,15 +186,10 @@ test.suite('AstNodeVisitorRefCheck#visit', () => {
 				}`, {refCheck: false});
 				return xjs.Array.forEachAggregated(stmts, (stmt) => assert.throws(() => VISITOR.visit(stmt), ReferenceErrorUndeclared));
 			});
-			test.test('(positional) may reference outer-declared types.', {expectFailure: false}, () => {
+			test.test('may reference outer-declared types.', () => {
 				setupScript(`{
 					type T = int;
 					\\[A? = T](): int => 0;
-				}`, {typeCheck: false}); // assert does not throw
-			});
-			test.test('(named) may reference outer-declared types.', {expectFailure: true}, () => {
-				setupScript(`{
-					type T = int;
 					\\[$B? = T, Charlie= C? = T](): int => 0;
 				}`, {typeCheck: false}); // assert does not throw
 			});

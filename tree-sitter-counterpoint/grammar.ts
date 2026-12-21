@@ -653,18 +653,23 @@ export default grammar({
 
 
 		/* ## Functions */
-		...parameterize('parameter_generic', ({optional: opt}) => $ => seq(
-			choice('_', field('identifier_0', $.identifier)),
+		...parameterize('parameter_generic', ({named, optional: opt}) => $ => seq(
+			choice(
+				seq(...iff(named, seq(field('word_0', $.word), '=')), choice('_', field('identifier_0', $.identifier))),
+				...iff(named, seq(field('pun_0', '$'), field('identifier_0', $.identifier))),
+			),
 			...iff(opt, field('opt_0', '?')),
 			optional(seq(field('constraint_0', choice('narrows', 'widens')), field('type_0', $._type))),
 			...iff(opt, seq('=', field('type_1', $._type))),
-		), 'optional'),
+		), 'named', 'optional'),
 
 		_parameters_generic: $ => {
 			const LIST_GEN_OPT: SeqRule = repCom1(call($, 'parameter_generic', 'optional'));
+			const LIST_GEN_NAM: SeqRule = repCom1(call($, 'parameter_generic', 'named', ['', 'optional']));
 			return choice(
-				seq(OPT_COM, repCom1($.parameter_generic), optional(seq(',', LIST_GEN_OPT)), OPT_COM),
-				seq(OPT_COM,                                                 LIST_GEN_OPT,   OPT_COM),
+				seq(OPT_COM, repCom1($.parameter_generic), optional(seq(',', LIST_GEN_OPT)), optional(seq(',', LIST_GEN_NAM)), OPT_COM),
+				seq(OPT_COM,                                                 LIST_GEN_OPT,   optional(seq(',', LIST_GEN_NAM)), OPT_COM),
+				seq(OPT_COM,                                                                                   LIST_GEN_NAM,   OPT_COM),
 			);
 		},
 
@@ -678,10 +683,15 @@ export default grammar({
 			);
 		},
 
-		...parameterize('parameter_function', ({named, optional: opt}) => $ => seq(choice(
-			seq(...iff(named, seq(field('word_0', $.word), '=')), choice('_', seq(optional(field('mut_0', 'mut')), field('identifier_0', $.identifier)))),
-			...iff(named, seq(optional(field('mut_0', 'mut')), field('pun_0', '$'), field('identifier_0', $.identifier))),
-		), ...iff(opt, field('opt_0', '?')), ':', field('type_0', $._type), ...iff(opt, optional(seq('=', field('expression_0', call($, '_expression', 'block')))))), 'named', 'optional'),
+		...parameterize('parameter_function', ({named, optional: opt}) => $ => seq(
+			choice(
+				seq(...iff(named, seq(field('word_0', $.word), '=')), choice('_', seq(optional(field('mut_0', 'mut')), field('identifier_0', $.identifier)))),
+				...iff(named, seq(optional(field('mut_0', 'mut')), field('pun_0', '$'), field('identifier_0', $.identifier))),
+			),
+			...iff(opt, field('opt_0', '?')),
+			':', field('type_0', $._type),
+			...iff(opt, optional(seq('=', field('expression_0', call($, '_expression', 'block'))))),
+		), 'named', 'optional'),
 
 		_parameters_function: $ => {
 			const LIST_PARAM_OPT: SeqRule = repCom1(call($, 'parameter_function', 'optional'));

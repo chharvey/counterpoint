@@ -600,6 +600,8 @@ try {
 					type T = \\(\\() => void) => void;
 					type T = \\() => bool;
 					type T = \\[_, U, U narrows V, U? = V]() => void;
+					type T = \\[$U, $U narrows V, $U? = V]() => void;
+					type T = \\[W= U, W= U narrows V, W= U? = V]() => void;
 				}
 			`,
 			sourceTypes(
@@ -622,6 +624,18 @@ try {
 					s('parameter_generic',           f('identifier_0', 'identifier')),
 					s('parameter_generic',           f('identifier_0', 'identifier'), f('type_0', 'identifier')),
 					s('parameter_generic__optional', f('identifier_0', 'identifier'), f('type_1', 'identifier')),
+				),
+				s(
+					'type_function',
+					s('parameter_generic__named',           f('identifier_0', 'identifier')),
+					s('parameter_generic__named',           f('identifier_0', 'identifier'), f('type_0', 'identifier')),
+					s('parameter_generic__named__optional', f('identifier_0', 'identifier'), f('type_1', 'identifier')),
+				),
+				s(
+					'type_function',
+					s('parameter_generic__named',           f('word_0', 'word', s('identifier')), f('identifier_0', 'identifier')),
+					s('parameter_generic__named',           f('word_0', 'word', s('identifier')), f('identifier_0', 'identifier'), f('type_0', 'identifier')),
+					s('parameter_generic__named__optional', f('word_0', 'word', s('identifier')), f('identifier_0', 'identifier'), f('type_1', 'identifier')),
 				),
 			),
 		],
@@ -1412,6 +1426,8 @@ try {
 					\\(): void {;};
 					\\(a: A, d?: D, $b: B, c= charlie: C, $e?: E, f= foxtrot?: F): void { return; };
 					\\[_, U, U narrows V, U? = V](): void { return; };
+					\\[$U, $U narrows V, $U? = V](): void { return; };
+					\\[W= U, W= U narrows V, W= U? = V](): void { return; };
 					\\(): bool { return true; };
 					\\(): bool => false;
 					\\(): bool => { false; };
@@ -1465,6 +1481,20 @@ try {
 					s('parameter_generic',           f('identifier_0', 'identifier')),
 					s('parameter_generic',           f('identifier_0', 'identifier'), f('type_0', 'identifier')),
 					s('parameter_generic__optional', f('identifier_0', 'identifier'), f('type_1', 'identifier')),
+					f('block_0', 'block__return', s('statement_return')),
+				),
+				s(
+					'expression_function',
+					s('parameter_generic__named',           f('identifier_0', 'identifier')),
+					s('parameter_generic__named',           f('identifier_0', 'identifier'), f('type_0', 'identifier')),
+					s('parameter_generic__named__optional', f('identifier_0', 'identifier'), f('type_1', 'identifier')),
+					f('block_0', 'block__return', s('statement_return')),
+				),
+				s(
+					'expression_function',
+					s('parameter_generic__named',           f('word_0', 'word', s('identifier')), f('identifier_0', 'identifier')),
+					s('parameter_generic__named',           f('word_0', 'word', s('identifier')), f('identifier_0', 'identifier'), f('type_0', 'identifier')),
+					s('parameter_generic__named__optional', f('word_0', 'word', s('identifier')), f('identifier_0', 'identifier'), f('type_1', 'identifier')),
 					f('block_0', 'block__return', s('statement_return')),
 				),
 				s(
@@ -2073,6 +2103,8 @@ try {
 					func foo(): void {;}
 					func foo(a: A, $b: B, c= charlie: C): void { return; }
 					func foo[_, U, U narrows V, U? = V](): void { return; }
+					func foo[$U, $U narrows V, $U? = V](): void { return; }
+					func foo[W= U, W= U narrows V, W= U? = V](): void { return; }
 					func foo(): bool { return true; }
 					func foo(): bool => false;
 					func foo(): bool => { false; };
@@ -2117,6 +2149,22 @@ try {
 					s('parameter_generic',           f('identifier_0', 'identifier')),
 					s('parameter_generic',           f('identifier_0', 'identifier'), f('type_0', 'identifier')),
 					s('parameter_generic__optional', f('identifier_0', 'identifier'), f('type_1', 'identifier')),
+					f('block_0', 'block__return', s('statement_return')),
+				),
+				s(
+					'declaration_function',
+					f('identifier_0', 'identifier'),
+					s('parameter_generic__named',           f('identifier_0', 'identifier')),
+					s('parameter_generic__named',           f('identifier_0', 'identifier'), f('type_0', 'identifier')),
+					s('parameter_generic__named__optional', f('identifier_0', 'identifier'), f('type_1', 'identifier')),
+					f('block_0', 'block__return', s('statement_return')),
+				),
+				s(
+					'declaration_function',
+					f('identifier_0', 'identifier'),
+					s('parameter_generic__named',           f('word_0', 'word', s('identifier')), f('identifier_0', 'identifier')),
+					s('parameter_generic__named',           f('word_0', 'word', s('identifier')), f('identifier_0', 'identifier'), f('type_0', 'identifier')),
+					s('parameter_generic__named__optional', f('word_0', 'word', s('identifier')), f('identifier_0', 'identifier'), f('type_1', 'identifier')),
 					f('block_0', 'block__return', s('statement_return')),
 				),
 				s(

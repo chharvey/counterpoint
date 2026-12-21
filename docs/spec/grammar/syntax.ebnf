@@ -326,12 +326,15 @@ SourceFile
 
 
 
-ParameterGeneric<Optional>
-	::= ("_" | IDENTIFIER) <Optional+>"?" (("narrows" | "widens") Type)? <Optional+>("=" Type);
+ParameterGeneric<Named, Optional> ::= (
+	| <Named+>(Word "=") ("_" | IDENTIFIER)
+	| <Named+>("$" IDENTIFIER)
+)	<Optional+>"?" (("narrows" | "widens") Type)? <Optional+>("=" Type);
 
 ParametersGeneric ::=
-	| ","? ParameterGeneric<-Optional># ("," ParameterGeneric<+Optional>#)? ","?
-	| ","?                                   ParameterGeneric<+Optional>#   ","?
+	| ","? ParameterGeneric<-Named><-Optional># ("," ParameterGeneric<-Named><+Optional>#)? ("," ParameterGeneric<+Named><∓Optional>#)? ","?
+	| ","?                                           ParameterGeneric<-Named><+Optional>#   ("," ParameterGeneric<+Named><∓Optional>#)? ","?
+	| ","?                                                                                       ParameterGeneric<+Named><∓Optional>#   ","?
 ;
 
 ParametersType ::=
