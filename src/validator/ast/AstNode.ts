@@ -18,6 +18,7 @@ import {
 	PropertyType,
 	Property,
 	Case,
+	ParameterGeneric,
 	ParameterFunction,
 	Capture,
 	Block,
@@ -82,6 +83,7 @@ export abstract class AstNodeVisitor<T> {
 	public visitPropertyType      (node: PropertyType):      T { return this.defaultVisit(node); }
 	public visitProperty          (node: Property):          T { return this.defaultVisit(node); }
 	public visitCase              (node: Case):              T { return this.defaultVisit(node); }
+	public visitParameterGeneric  (node: ParameterGeneric):  T { return this.defaultVisit(node); }
 	public visitParameterFunction (node: ParameterFunction): T { return this.defaultVisit(node); }
 	public visitCapture           (node: Capture):           T { return this.defaultVisit(node); }
 	public visitBlock             (node: Block):             T { return this.defaultVisit(node); }
@@ -151,6 +153,7 @@ export abstract class AstNodeVisitor<T> {
 			case PropertyType:      { return this.visitPropertyType      (node as PropertyType); }
 			case Property:          { return this.visitProperty          (node as Property); }
 			case Case:              { return this.visitCase              (node as Case); }
+			case ParameterGeneric:  { return this.visitParameterGeneric  (node as ParameterGeneric); }
 			case ParameterFunction: { return this.visitParameterFunction (node as ParameterFunction); }
 			case Capture:           { return this.visitCapture           (node as Capture); }
 			case Block:             { return this.visitBlock             (node as Block); }
@@ -238,6 +241,7 @@ export abstract class AstNodeVisitor<T> {
  * - PropertyType
  * - Property
  * - Case
+ * - ParameterGeneric
  * - ParameterFunction
  * - Capture
  * - Block

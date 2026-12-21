@@ -461,10 +461,15 @@ The **Result** class is abstract and enumerated by two concrete subclasses:
 - [Class Types](#class-types)
 
 #### Function Types
-A **Function** type describes instances of [`Function`](./core-library.md#function) and is parameterized by a triple containing
-a [Sequence](#sequence) of [EntryTypeSchema](#entrytypeschema) items representing positional function parameters, followed by
-a [Schema](#schema) with [EntryTypeSchema](#entrytypeschema) values representing named function parameters, followed optionally by
-a type representing a return type.
+A **Function** type describes instances of [`Function`](./core-library.md#function) and is parameterized
+by a quintuple containing the following, in order:
+
+1. a [Sequence](#sequence) of Schema items representing positional generic parameters
+1. a [Schema](#schema) of Schema values representing named generic parameters
+1. a [Sequence](#sequence) of [EntryTypeSchema](#entrytypeschema) items representing positional function parameters
+1. a [Schema](#schema) with [EntryTypeSchema](#entrytypeschema) values representing named function parameters
+1. optionally, a type representing a return type
+
 The objects that any given Function type describes are `Function` objects whose
 parameters and return type are respectively assignable to the types parameterizing the Function Type.
 

@@ -42,6 +42,8 @@ export enum Keyword {
 	VOID   = 'void',
 
 	// modifier
+	NARROWS  = 'narrows',
+	WIDENS   = 'widens',
 	NOMINAL  = 'nominal',
 	WRITABLE = 'mut', // eslint-disable-line @typescript-eslint/no-duplicate-enum-values
 

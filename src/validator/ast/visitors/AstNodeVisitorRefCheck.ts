@@ -23,6 +23,7 @@ import {
 } from '../AstNode.ts';
 import type {Functionlike} from '../Functionlike.ts';
 import type {Key} from '../Key.ts';
+import type {ParameterGeneric} from '../ParameterGeneric.ts';
 import type {ParameterFunction} from '../ParameterFunction.ts';
 import type {Capture} from '../Capture.ts';
 import type {Block} from '../Block.ts';
@@ -53,6 +54,16 @@ export function check_unique_keys(keys: readonly Key[]): void {
  * - Check that read-only variables are not reassigned.
  */
 export class AstNodeVisitorRefCheck extends AstNodeVisitor<void> {
+	public override visitParameterGeneric(node: ParameterGeneric): void {
+		this.defaultVisit(node);
+		if (node.identifier) {
+			if (node.validator.hasSymbol(node.id!)) {
+				throw new AssignmentErrorDuplicateDeclaration(node.identifier);
+			}
+			node.validator.addSymbol(new SymbolSchemaType(node.id!, node.identifier));
+		}
+	}
+
 	public override visitParameterFunction(node: ParameterFunction): void {
 		this.defaultVisit(node);
 		if (node.identifier) {
@@ -69,7 +80,7 @@ export class AstNodeVisitorRefCheck extends AstNodeVisitor<void> {
 		if (node.ref) {
 			schema.inEnv = true;
 		}
-		(node.parent as Functionlike).block.validator.addSymbol(node.ref ? schema : new SymbolSchemaVar(
+		(node.parent as Functionlike).validator.addSymbol(node.ref ? schema : new SymbolSchemaVar(
 			schema.id,
 			node.variable,
 			false,
@@ -208,12 +219,13 @@ export class AstNodeVisitorRefCheck extends AstNodeVisitor<void> {
 	}
 
 	private visitFunctionlike(fn: Functionlike): void {
+		xjs.Array.forEachAggregated(fn.paramsGen,  (param) => this.visit(param));
 		xjs.Array.forEachAggregated(fn.captures,   (capt)  => this.visit(capt));
-		xjs.Array.forEachAggregated(fn.parameters, (param) => this.visit(param));
+		xjs.Array.forEachAggregated(fn.paramsFunc, (param) => this.visit(param));
 
 		// ensure no duplicate parameter keys
 		const key_ids = new Set<bigint>();
-		xjs.Array.forEachAggregated(fn.parameters, (param) => {
+		xjs.Array.forEachAggregated(fn.paramsFunc, (param) => {
 			const key_id: bigint | undefined = param.labelId;
 			if (key_id !== undefined) {
 				if (key_ids.has(key_id)) {
@@ -240,10 +252,10 @@ export class AstNodeVisitorRefCheck extends AstNodeVisitor<void> {
 
 	#hoistFuncDecl(decl: STMT.DeclarationFunction): void {
 		if (decl.identifier) {
-			if (decl.validator.hasSymbol(decl.id!)) {
-				return assert.ok(decl.validator.getSymbol(decl.id!) instanceof SymbolSchemaFunc, 'Only function names should be hoisted.');
+			if (decl.enclosingValidator.hasSymbol(decl.id!)) {
+				return assert.ok(decl.enclosingValidator.getSymbol(decl.id!) instanceof SymbolSchemaFunc, 'Only function names should be hoisted.');
 			}
-			decl.validator.addSymbol(new SymbolSchemaFunc(decl.id!, decl.identifier));
+			decl.enclosingValidator.addSymbol(new SymbolSchemaFunc(decl.id!, decl.identifier));
 		}
 	}
 }

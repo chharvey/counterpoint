@@ -27,6 +27,7 @@ import {
 	type ValidOperatorArithmetic,
 	type ValidOperatorComparative,
 	type ValidOperatorEquality,
+	TypeConstraint,
 } from './Operator.ts';
 
 
@@ -82,6 +83,11 @@ export class Decorator {
 		[Punctuator.EQ2, Operator.EQ],
 	]);
 
+	private static readonly TYPE_CONSTRAINT: ReadonlyMap<Keyword, TypeConstraint> = new Map<Keyword, TypeConstraint>([
+		[Keyword.NARROWS, TypeConstraint.NARROWS],
+		[Keyword.WIDENS,  TypeConstraint.WIDENS],
+	]);
+
 
 	public constructor(private readonly config: CplConfig = CONFIG_DEFAULT) {
 	}
@@ -112,7 +118,6 @@ export class Decorator {
 	public decorate(syntaxnode: SyntaxNodeFamily<'property',        ['break', 'return']>):                 AST.Property;
 	public decorate(syntaxnode: SyntaxNodeFamily<'case_map',        ['break', 'return']>):                 AST.Case;
 	public decorate(syntaxnode: SyntaxNodeFamily<'case_switch',     ['break', 'return']>):                 AST.Case;
-	public decorate(syntaxnode: SyntaxNodeFamily<'parameter_function', ['named', 'optional']>):            AST.ParameterFunction;
 	public decorate(syntaxnode: SyntaxNodeFamily<'capture', ['ref']>):                                     AST.Capture;
 	public decorate(syntaxnode: SyntaxNodeFamily<'property_accessor',         ['break', 'return']>):       AST.Index | AST.Key | AST.EXPR.Expression;
 	public decorate(syntaxnode: SyntaxNodeFamily<'expression_grouped',        ['break', 'return']>):       AST.EXPR.Expression;
@@ -154,6 +159,8 @@ export class Decorator {
 	public decorate(syntaxnode: SyntaxNodeType<'declaration_function'>):                                   AST.STMT.DeclarationFunction;
 	public decorate(syntaxnode: SyntaxNodeSupertype<'declaration'>):                                       AST.STMT.Declaration;
 	public decorate(syntaxnode: SyntaxNodeType<'source_file'>):                                            AST.Goal;
+	public decorate(syntaxnode: SyntaxNodeFamily<'parameter_generic',  ['optional']>):                     AST.ParameterGeneric;
+	public decorate(syntaxnode: SyntaxNodeFamily<'parameter_function', ['named', 'optional']>):            AST.ParameterFunction;
 	public decorate(syntaxnode: SyntaxNode):                                                               AST.AstNode;
 	/* eslint-enable @stylistic/list-style, @typescript-eslint/unified-signatures */
 	public decorate(syntaxnode: SyntaxNode): AST.AstNode {
@@ -269,6 +276,7 @@ export class Decorator {
 
 			['type_function', (node) => new AST.TYPE.Function(
 				node as SyntaxNodeType<'type_function'>,
+				node.namedChildren.filter((c) => isSyntaxNodeFamily(c, 'parameter_generic', ['optional'])).map((c) => this.decorate(c)),
 				node.namedChildren.filter((c) => isSyntaxNodeFamily(c, 'entry_type',        ['optional'])).map((c) => this.decorate(c)),
 				node.namedChildren.filter((c) => isSyntaxNodeFamily(c, 'entry_type__named', ['optional'])).map((c) => this.decorate(c)),
 				node.childForFieldName('type_0') && this.decorateTypeNode(node.childForFieldName('type_0') as SyntaxNodeSupertype<'type'>),
@@ -300,22 +308,6 @@ export class Decorator {
 				node.namedChildren.slice(0, -1).map((ant) => this.decorateExprNode(ant as SyntaxNodeSupertype<'expression'>)) as NonemptyArray<AST.EXPR.Expression>,
 				this.decorateExprNode(node.namedChildren.at(-1) as SyntaxNodeSupertype<'expression'>),
 			)],
-
-			[/^parameter_function(__named)?(__optional)?$/, (node) => {
-				const identifier_0 = node.childForFieldName('identifier_0') as SyntaxNodeType<'identifier'>      | null;
-				const word_0       = node.childForFieldName('word_0')       as SyntaxNodeType<'word'>            | null;
-				const expression_0 = node.childForFieldName('expression_0') as SyntaxNodeSupertype<'expression'> | null;
-				return new AST.ParameterFunction(
-					node as SyntaxNodeFamily<'parameter_function', ['named', 'optional']>,
-					identifier_0 && to_serializable(identifier_0),
-					!!(word_0 ?? node.childForFieldName('pun_0')),
-					!!node.childForFieldName('mut_0'),
-					!!node.childForFieldName('opt_0'),
-					word_0 && this.decorate(word_0),
-					this.decorateTypeNode(node.childForFieldName('type_0') as SyntaxNodeSupertype<'type'>),
-					expression_0 && this.decorateExprNode(expression_0),
-				);
-			}],
 
 			[/^capture(__ref)?$/, (node) => new AST.Capture(
 				node as SyntaxNodeFamily<'capture', ['ref']>,
@@ -576,6 +568,7 @@ export class Decorator {
 				const expression_0 = node.childForFieldName('expression_0') as SyntaxNodeSupertype<'expression'> | null;
 				return new AST.EXPR.Function(
 					node as SyntaxNodeType<'expression_function'>,
+					node.namedChildren.filter((c) => isSyntaxNodeFamily(c, 'parameter_generic',  ['optional']))          .map((c) => this.decorate(c)),
 					node.namedChildren.filter((c) => isSyntaxNodeFamily(c, 'parameter_function', ['named', 'optional'])) .map((c) => this.decorate(c)),
 					node.namedChildren.filter((c) => isSyntaxNodeFamily(c, 'capture',            ['ref']))               .map((c) => this.decorate(c)),
 					type_0 && this.decorateTypeNode(type_0),
@@ -724,12 +717,47 @@ export class Decorator {
 				return new AST.STMT.DeclarationFunction(
 					node as SyntaxNodeType<'declaration_function'>,
 					identifier_0 && to_serializable(identifier_0),
+					node.namedChildren.filter((c) => isSyntaxNodeFamily(c, 'parameter_generic',  ['optional']))          .map((c) => this.decorate(c)),
 					node.namedChildren.filter((c) => isSyntaxNodeFamily(c, 'parameter_function', ['named', 'optional'])) .map((c) => this.decorate(c)),
 					node.namedChildren.filter((c) => isSyntaxNodeFamily(c, 'capture',            ['ref']))               .map((c) => this.decorate(c)),
 					type_0 && this.decorateTypeNode(type_0),
 					expression_0
 						? this.decorateDirectReturn(expression_0)
 						: this.decorateBlockNode(node.childForFieldName('block_0') as SyntaxNodeFamily<'block', ['return']>),
+				);
+			}],
+
+			[/^parameter_generic(__optional)?$/, (node) => {
+				const identifier_0 = node.childForFieldName('identifier_0') as SyntaxNodeType<'identifier'> | null;
+				const type_0       = node.childForFieldName('type_0')       as SyntaxNodeSupertype<'type'>  | null;
+				const type_1       = node.childForFieldName('type_1')       as SyntaxNodeSupertype<'type'>  | null;
+				return new AST.ParameterGeneric(
+					node as SyntaxNodeFamily<'parameter_generic', ['optional']>,
+					identifier_0 && to_serializable(identifier_0),
+					false,
+					!!node.childForFieldName('opt_0'),
+					null,
+					type_0 && {
+						dir:      Decorator.TYPE_CONSTRAINT.get(node.childForFieldName('constraint_0')!.type as Keyword)!,
+						typenode: this.decorateTypeNode(type_0),
+					},
+					type_1 && this.decorateTypeNode(type_1),
+				);
+			}],
+
+			[/^parameter_function(__named)?(__optional)?$/, (node) => {
+				const identifier_0 = node.childForFieldName('identifier_0') as SyntaxNodeType<'identifier'>      | null;
+				const word_0       = node.childForFieldName('word_0')       as SyntaxNodeType<'word'>            | null;
+				const expression_0 = node.childForFieldName('expression_0') as SyntaxNodeSupertype<'expression'> | null;
+				return new AST.ParameterFunction(
+					node as SyntaxNodeFamily<'parameter_function', ['named', 'optional']>,
+					identifier_0 && to_serializable(identifier_0),
+					!!(word_0 ?? node.childForFieldName('pun_0')),
+					!!node.childForFieldName('mut_0'),
+					!!node.childForFieldName('opt_0'),
+					word_0 && this.decorate(word_0),
+					this.decorateTypeNode(node.childForFieldName('type_0') as SyntaxNodeSupertype<'type'>),
+					expression_0 && this.decorateExprNode(expression_0),
 				);
 			}],
 		]);

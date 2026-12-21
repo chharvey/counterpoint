@@ -91,3 +91,10 @@ export type ValidOperatorBinary = (
 	| ValidOperatorEquality
 	| ValidOperatorLogical
 );
+
+
+
+export enum TypeConstraint {
+	NARROWS,
+	WIDENS,
+}

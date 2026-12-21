@@ -346,6 +346,8 @@ export default grammar({
 			'ref',
 			'void',
 			// modifier
+			'narrows',
+			'widens',
 			'nominal',
 			// control
 			'unless',
@@ -389,16 +391,6 @@ export default grammar({
 
 		_properties_type: $ => seq(OPT_COM, repCom1(call($, 'entry_type', 'named', ['', 'optional'])), OPT_COM),
 
-		_parameters_type: $ => {
-			const LIST_ENT_OPT: SeqRule = repCom1(call($, 'entry_type', 'optional'));
-			const LIST_ENT_NAM: SeqRule = repCom1(call($, 'entry_type', 'named', ['', 'optional']));
-			return choice(
-				seq(OPT_COM, repCom1($.entry_type), optional(seq(',', LIST_ENT_OPT)), optional(seq(',', LIST_ENT_NAM)), OPT_COM),
-				seq(OPT_COM,                                          LIST_ENT_OPT,   optional(seq(',', LIST_ENT_NAM)), OPT_COM),
-				seq(OPT_COM,                                                                            LIST_ENT_NAM,   OPT_COM),
-			);
-		},
-
 		property_accessor_type: $ => choice($.whole_digits, $.word),
 
 		type_grouped:        $ => seq('(', $._type,                            ')'),
@@ -434,7 +426,13 @@ export default grammar({
 		type_intersection: $ => prec.left(2, seq($._type, '&', $._type)),
 		type_union:        $ => prec.left(1, seq($._type, '|', $._type)),
 
-		type_function: $ => seq('\\', '(', optional($._parameters_type), ')', '=>', choice('void', field('type_0', $._type))),
+		type_function: $ => seq(
+			'\\',
+			optional(seq('[', $._parameters_generic, ']')),
+			'(', optional($._parameters_type), ')',
+			'=>',
+			choice('void', field('type_0', $._type)),
+		),
 
 		_type: $ => choice(
 			$._type_unit,
@@ -464,21 +462,6 @@ export default grammar({
 		...parameterize('property',    ({break: brk, return: rtn}) => $ => seq(                                                                                        $.word,                                                       '=',  call($, '_expression', 'block', {break: brk}, {return: rtn})), 'break', 'return'),
 		...parameterize('case_map',    ({break: brk, return: rtn}) => $ => seq(                                                                                        call($, '_expression', 'block', {break: brk}, {return: rtn}), '->', call($, '_expression', 'block', {break: brk}, {return: rtn})), 'break', 'return'),
 		...parameterize('case_switch', ({break: brk, return: rtn}) => $ => seq('case', repeat(seq(call($, '_expression', 'block', {break: brk}, {return: rtn}), '|')), call($, '_expression', 'block', {break: brk}, {return: rtn}), '->', call($, '_expression', 'block', {break: brk}, {return: rtn})), 'break', 'return'),
-
-		...parameterize('parameter_function', ({named, optional: opt}) => $ => seq(choice(
-			seq(...iff(named, seq(field('word_0', $.word), '=')), choice('_', seq(optional(field('mut_0', 'mut')), field('identifier_0', $.identifier)))),
-			...iff(named, seq(optional(field('mut_0', 'mut')), field('pun_0', '$'), field('identifier_0', $.identifier))),
-		), ...iff(opt, field('opt_0', '?')), ':', field('type_0', $._type), ...iff(opt, optional(seq('=', field('expression_0', call($, '_expression', 'block')))))), 'named', 'optional'),
-
-		_parameters_function: $ => {
-			const LIST_PARAM_OPT: SeqRule = repCom1(call($, 'parameter_function', 'optional'));
-			const LIST_PARAM_NAM: SeqRule = repCom1(call($, 'parameter_function', 'named', ['', 'optional']));
-			return choice(
-				seq(OPT_COM, repCom1($.parameter_function), optional(seq(',', LIST_PARAM_OPT)), optional(seq(',', LIST_PARAM_NAM)), OPT_COM),
-				seq(OPT_COM,                                                  LIST_PARAM_OPT,   optional(seq(',', LIST_PARAM_NAM)), OPT_COM),
-				seq(OPT_COM,                                                                                      LIST_PARAM_NAM,   OPT_COM),
-			);
-		},
 
 		...parameterize('capture', ({ref}) => $ => seq(...iff(ref, optional(field('ref_0', 'ref'))), field('identifier_0', $.identifier)), 'ref'),
 
@@ -549,7 +532,9 @@ export default grammar({
 		), 'break', 'return'),
 
 		expression_function: $ => seq(
-			'\\', '(', optional($._parameters_function), ')',
+			'\\',
+			optional(seq('[', $._parameters_generic, ']')),
+			'(', optional($._parameters_function), ')',
 			optional(call($, '_capture_clause')),
 			':', choice('void', field('type_0', $._type)),
 			choice(
@@ -650,6 +635,7 @@ export default grammar({
 
 		declaration_function: $ => seq(
 			'func', choice('_', field('identifier_0', $.identifier)),
+			optional(seq('[', $._parameters_generic, ']')),
 			'(', optional($._parameters_function), ')',
 			optional(call($, '_capture_clause', 'ref')),
 			':', choice('void', field('type_0', $._type)),
@@ -664,6 +650,58 @@ export default grammar({
 			call($, 'declaration_variable', {break: brk}, {return: rtn}),
 			$.declaration_function,
 		), 'break', 'return'),
+
+
+		/* ## Functions */
+		...parameterize('parameter_generic', ({named, optional: opt}) => $ => seq(
+			choice(
+				seq(...iff(named, seq(field('word_0', $.word), '=')), choice('_', field('identifier_0', $.identifier))),
+				...iff(named, seq(field('pun_0', '$'), field('identifier_0', $.identifier))),
+			),
+			...iff(opt, field('opt_0', '?')),
+			optional(seq(field('constraint_0', choice('narrows', 'widens')), field('type_0', $._type))),
+			...iff(opt, seq('=', field('type_1', $._type))),
+		), 'named', 'optional'),
+
+		_parameters_generic: $ => {
+			const LIST_GEN_OPT: SeqRule = repCom1(call($, 'parameter_generic', 'optional'));
+			const LIST_GEN_NAM: SeqRule = repCom1(call($, 'parameter_generic', 'named', ['', 'optional']));
+			return choice(
+				seq(OPT_COM, repCom1($.parameter_generic), optional(seq(',', LIST_GEN_OPT)), optional(seq(',', LIST_GEN_NAM)), OPT_COM),
+				seq(OPT_COM,                                                 LIST_GEN_OPT,   optional(seq(',', LIST_GEN_NAM)), OPT_COM),
+				seq(OPT_COM,                                                                                   LIST_GEN_NAM,   OPT_COM),
+			);
+		},
+
+		_parameters_type: $ => {
+			const LIST_ENT_OPT: SeqRule = repCom1(call($, 'entry_type', 'optional'));
+			const LIST_ENT_NAM: SeqRule = repCom1(call($, 'entry_type', 'named', ['', 'optional']));
+			return choice(
+				seq(OPT_COM, repCom1($.entry_type), optional(seq(',', LIST_ENT_OPT)), optional(seq(',', LIST_ENT_NAM)), OPT_COM),
+				seq(OPT_COM,                                          LIST_ENT_OPT,   optional(seq(',', LIST_ENT_NAM)), OPT_COM),
+				seq(OPT_COM,                                                                            LIST_ENT_NAM,   OPT_COM),
+			);
+		},
+
+		...parameterize('parameter_function', ({named, optional: opt}) => $ => seq(
+			choice(
+				seq(...iff(named, seq(field('word_0', $.word), '=')), choice('_', seq(optional(field('mut_0', 'mut')), field('identifier_0', $.identifier)))),
+				...iff(named, seq(optional(field('mut_0', 'mut')), field('pun_0', '$'), field('identifier_0', $.identifier))),
+			),
+			...iff(opt, field('opt_0', '?')),
+			':', field('type_0', $._type),
+			...iff(opt, optional(seq('=', field('expression_0', call($, '_expression', 'block'))))),
+		), 'named', 'optional'),
+
+		_parameters_function: $ => {
+			const LIST_PARAM_OPT: SeqRule = repCom1(call($, 'parameter_function', 'optional'));
+			const LIST_PARAM_NAM: SeqRule = repCom1(call($, 'parameter_function', 'named', ['', 'optional']));
+			return choice(
+				seq(OPT_COM, repCom1($.parameter_function), optional(seq(',', LIST_PARAM_OPT)), optional(seq(',', LIST_PARAM_NAM)), OPT_COM),
+				seq(OPT_COM,                                                  LIST_PARAM_OPT,   optional(seq(',', LIST_PARAM_NAM)), OPT_COM),
+				seq(OPT_COM,                                                                                      LIST_PARAM_NAM,   OPT_COM),
+			);
+		},
 	},
 
 	extras: $ => [
@@ -680,6 +718,7 @@ export default grammar({
 		// familyNameAll('entry_type', ['named', 'optional']).map((rulename) => $[rulename]),
 		[$.word, $.primitive_literal],
 		[$.word, $._type_unit],
+		[$._parameters_generic],
 		[$._parameters_type],
 		[$._parameters_function],
 	],
@@ -724,6 +763,8 @@ export default grammar({
 			'void',
 			// modifier
 			'nominal',
+			'narrows',
+			'widens',
 			// control
 			'unless',
 			'while',

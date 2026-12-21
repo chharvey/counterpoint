@@ -32,6 +32,7 @@ import {
 } from '../Functionlike.ts';
 import {Index} from '../Index-.ts';
 import {Key} from '../Key.ts';
+import type {ParameterGeneric} from '../ParameterGeneric.ts';
 import type {ParameterFunction} from '../ParameterFunction.ts';
 import type {Capture} from '../Capture.ts';
 import type {Block} from '../Block.ts';
@@ -50,21 +51,24 @@ export class AstNodeVisitorTypeCheck extends AstNodeVisitor<void> {
 	readonly #exprVisitorType          = new ExprVisitorType();
 
 
+	public override visitParameterGeneric(node: ParameterGeneric): void {
+		return this.defaultVisit(node);
+	}
+
 	public override visitParameterFunction(node: ParameterFunction): void {
 		this.defaultVisit(node);
 		const param_type: TYPE.Type = this.#typeVisitorTypevalue.visit(node.typenode);
 		node.expr && typecheck_assign(this.#exprVisitorType, node.expr, param_type, node);
 		if (node.identifier) {
-			const block: Block = (node.parent as Functionlike).block;
-			assert.ok(block.validator.hasSymbol(node.id!), `The validator symbol table should include ${node.id}.`);
-			(block.validator.getSymbol(node.id!) as SymbolSchemaVar).type = param_type;
+			assert.ok(node.validator.hasSymbol(node.id!), `The validator symbol table should include ${node.id}.`);
+			(node.validator.getSymbol(node.id!) as SymbolSchemaVar).type = param_type;
 		}
 	}
 
 	public override visitCapture(node: Capture): void {
 		this.defaultVisit(node);
 		if (!node.ref) {
-			((node.parent as Functionlike).block.validator.getSymbol(node.variable.id) as SymbolSchemaVar).type = this.#exprVisitorType.visit(node.variable);
+			((node.parent as Functionlike).validator.getSymbol(node.variable.id) as SymbolSchemaVar).type = this.#exprVisitorType.visit(node.variable);
 		}
 	}
 
