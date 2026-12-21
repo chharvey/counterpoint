@@ -1420,6 +1420,8 @@ try {
 		ExpressionFunction: [
 			xjs.String.dedent`
 				{
+					\\() {;};
+					\\(a, d?, $b, c= charlie, $e?, f= foxtrot?) { return; };
 					\\(): void {;};
 					\\(a: A, d?: D, $b: B, c= charlie: C, $e?: E, f= foxtrot?: F): void { return; };
 					\\[_, U, U narrows V, U? = V](): void { return; };
@@ -1441,31 +1443,65 @@ try {
 					s(
 						'parameter_function',
 						f('identifier_0', 'identifier'),
-						f('type_0',       'identifier'),
 					),
 					s(
 						'parameter_function__optional',
 						f('identifier_0', 'identifier'),
-						f('type_0',       'identifier'),
 					),
 					s(
 						'parameter_function__named',
 						f('identifier_0', 'identifier'),
-						f('type_0',       'identifier'),
 					),
 					s(
 						'parameter_function__named',
 						f('word_0',       'word', s('identifier')),
 						f('identifier_0', 'identifier'),
-						f('type_0',       'identifier'),
 					),
 					s(
 						'parameter_function__named__optional',
 						f('identifier_0', 'identifier'),
-						f('type_0',       'identifier'),
 					),
 					s(
 						'parameter_function__named__optional',
+						f('word_0',       'word', s('identifier')),
+						f('identifier_0', 'identifier'),
+					),
+					f('block_0', 'block__return', s('statement_return')),
+				),
+				s(
+					'expression_function__typed',
+					f('block_0', 'block__return', s('statement_expression__return')),
+				),
+				s(
+					'expression_function__typed',
+					s(
+						'parameter_function__typed',
+						f('identifier_0', 'identifier'),
+						f('type_0',       'identifier'),
+					),
+					s(
+						'parameter_function__typed__optional',
+						f('identifier_0', 'identifier'),
+						f('type_0',       'identifier'),
+					),
+					s(
+						'parameter_function__typed__named',
+						f('identifier_0', 'identifier'),
+						f('type_0',       'identifier'),
+					),
+					s(
+						'parameter_function__typed__named',
+						f('word_0',       'word', s('identifier')),
+						f('identifier_0', 'identifier'),
+						f('type_0',       'identifier'),
+					),
+					s(
+						'parameter_function__typed__named__optional',
+						f('identifier_0', 'identifier'),
+						f('type_0',       'identifier'),
+					),
+					s(
+						'parameter_function__typed__named__optional',
 						f('word_0',       'word', s('identifier')),
 						f('identifier_0', 'identifier'),
 						f('type_0',       'identifier'),
@@ -1473,7 +1509,7 @@ try {
 					f('block_0', 'block__return', s('statement_return')),
 				),
 				s(
-					'expression_function',
+					'expression_function__typed',
 					s('parameter_generic'),
 					s('parameter_generic',           f('identifier_0', 'identifier')),
 					s('parameter_generic',           f('identifier_0', 'identifier'), f('type_0', 'identifier')),
@@ -1481,36 +1517,36 @@ try {
 					f('block_0', 'block__return', s('statement_return')),
 				),
 				s(
-					'expression_function',
+					'expression_function__typed',
 					s('parameter_generic__named',           f('identifier_0', 'identifier')),
 					s('parameter_generic__named',           f('identifier_0', 'identifier'), f('type_0', 'identifier')),
 					s('parameter_generic__named__optional', f('identifier_0', 'identifier'), f('type_1', 'identifier')),
 					f('block_0', 'block__return', s('statement_return')),
 				),
 				s(
-					'expression_function',
+					'expression_function__typed',
 					s('parameter_generic__named',           f('word_0', 'word', s('identifier')), f('identifier_0', 'identifier')),
 					s('parameter_generic__named',           f('word_0', 'word', s('identifier')), f('identifier_0', 'identifier'), f('type_0', 'identifier')),
 					s('parameter_generic__named__optional', f('word_0', 'word', s('identifier')), f('identifier_0', 'identifier'), f('type_1', 'identifier')),
 					f('block_0', 'block__return', s('statement_return')),
 				),
 				s(
-					'expression_function',
+					'expression_function__typed',
 					f('type_0', 'keyword_type'),
 					f('block_0', 'block__return', s('statement_return', f('expression_0', 'primitive_literal', s('keyword_value')))),
 				),
 				s(
-					'expression_function',
+					'expression_function__typed',
 					f('type_0', 'keyword_type'),
 					f('expression_0', 'primitive_literal', s('keyword_value')),
 				),
 				s(
-					'expression_function',
+					'expression_function__typed',
 					f('type_0', 'keyword_type'),
 					f('expression_0', 'expression_block', s('statement_expression__return', s('primitive_literal', s('keyword_value')))),
 				),
 				s(
-					'expression_function',
+					'expression_function__typed',
 					s('capture', f('identifier_0', 'identifier')),
 					s('capture', f('identifier_0', 'identifier')),
 					f('block_0', 'block__return', s('statement_return')),
@@ -2122,17 +2158,17 @@ try {
 					'declaration_function',
 					f('identifier_0', 'identifier'),
 					s(
-						'parameter_function',
+						'parameter_function__typed',
 						f('identifier_0', 'identifier'),
 						f('type_0',       'identifier'),
 					),
 					s(
-						'parameter_function__named',
+						'parameter_function__typed__named',
 						f('identifier_0', 'identifier'),
 						f('type_0',       'identifier'),
 					),
 					s(
-						'parameter_function__named',
+						'parameter_function__typed__named',
 						f('word_0',       'word', s('identifier')),
 						f('identifier_0', 'identifier'),
 						f('type_0',       'identifier'),

@@ -224,14 +224,14 @@ ExpressionConditional<Break, Return> ::=
 ExpressionSwitch<Break, Return>
 	::= "switch" Expression<+Block><?Break><?Return> CaseSwitch<?Break><?Return>* "default" Expression<+Block><?Break><?Return>;
 
-ExpressionFunction
-	::= "\" ("[" ParametersGeneric "]")? "(" ParametersFunction? ")" CaptureClause<-Ref>? ":" ("void" | Type) (Block<-Break><+Return> | "=>" Expression<+Block><-Break><+Return>);
+ExpressionFunction<Typed>
+	::= "\" <Typed+>("[" ParametersGeneric "]")? "(" ParametersFunction<?Typed>? ")" CaptureClause<-Ref>? <Typed+>(":" ("void" | Type)) (Block<-Break><+Return> | "=>" Expression<+Block><-Break><+Return>);
 
 Expression<Block, Break, Return> ::=
 	| ExpressionDisjunctive<?Block><?Break><?Return>
 	| ExpressionConditional<?Break><?Return>
 	| ExpressionSwitch<?Break><?Return>
-	| ExpressionFunction
+	| ExpressionFunction<∓Typed>
 ;
 
 
@@ -305,7 +305,7 @@ DeclarationVariable<Break, Return> ::=
 ;
 
 DeclarationFunction
-	::= "func" ("_" | IDENTIFIER) ("[" ParametersGeneric "]")? "(" ParametersFunction? ")" CaptureClause<+Ref>? ":" ("void" | Type) (Block<-Break><+Return> | "=>" Expression<+Block><-Break><+Return> ";")
+	::= "func" ("_" | IDENTIFIER) ("[" ParametersGeneric "]")? "(" ParametersFunction<+Typed>? ")" CaptureClause<+Ref>? ":" ("void" | Type) (Block<-Break><+Return> | "=>" Expression<+Block><-Break><+Return> ";")
 
 Declaration<Break, Return> ::=
 	| DeclarationType
@@ -343,13 +343,13 @@ ParametersType ::=
 	| ","?                                                                         EntryType<+Named><∓Optional>#   ","?
 ;
 
-ParameterFunction<Named, Optional> ::= (
+ParameterFunction<Typed, Named, Optional> ::= (
 	| <Named+>(Word "=") ("_" | "mut"? IDENTIFIER)
 	| <Named+>("mut"? "$" IDENTIFIER)
-) <Optional+>"?" ":" Type & <Optional+>("=" Expression<+Block><-Break><-Return>)?;
+) <Optional+>"?" <Typed+>(":" Type) <Optional+>("=" Expression<+Block><-Break><-Return>)?;
 
-ParametersFunction ::=
-	| ","? ParameterFunction<-Named><-Optional># ("," ParameterFunction<-Named><+Optional>#)? ("," ParameterFunction<+Named><∓Optional>#)? ","?
-	| ","?                                            ParameterFunction<-Named><+Optional>#   ("," ParameterFunction<+Named><∓Optional>#)? ","?
-	| ","?                                                                                         ParameterFunction<+Named><∓Optional>#   ","?
+ParametersFunction<Typed> ::=
+	| ","? ParameterFunction<?Typed><-Named><-Optional># ("," ParameterFunction<?Typed><-Named><+Optional>#)? ("," ParameterFunction<?Typed><+Named><∓Optional>#)? ","?
+	| ","?                                                    ParameterFunction<?Typed><-Named><+Optional>#   ("," ParameterFunction<?Typed><+Named><∓Optional>#)? ","?
+	| ","?                                                                                                         ParameterFunction<?Typed><+Named><∓Optional>#   ","?
 ;

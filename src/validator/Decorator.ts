@@ -160,7 +160,7 @@ export class Decorator {
 	public decorate(syntaxnode: SyntaxNodeType<'source_file'>):                                            AST.Goal;
 	public decorate(syntaxnode: SyntaxNodeFamily<'capture', ['ref']>):                                     AST.Capture;
 	public decorate(syntaxnode: SyntaxNodeFamily<'parameter_generic',  ['optional']>):                     AST.ParameterGeneric;
-	public decorate(syntaxnode: SyntaxNodeFamily<'parameter_function', ['named', 'optional']>):            AST.ParameterFunction;
+	public decorate(syntaxnode: SyntaxNodeFamily<'parameter_function', ['typed', 'named', 'optional']>):   AST.ParameterFunction;
 	public decorate(syntaxnode: SyntaxNode):                                                               AST.AstNode;
 	/* eslint-enable @stylistic/list-style, @typescript-eslint/unified-signatures */
 	public decorate(syntaxnode: SyntaxNode): AST.AstNode {
@@ -557,14 +557,14 @@ export class Decorator {
 				this.decorateExprNode(node.childForFieldName('expression_1') as SyntaxNodeSupertype<'expression'>),
 			)],
 
-			['expression_function', (node) => {
+			[/^expression_function(__typed)?$/, (node) => {
 				const type_0       = node.childForFieldName('type_0')       as SyntaxNodeSupertype<'type'>       | null;
 				const expression_0 = node.childForFieldName('expression_0') as SyntaxNodeSupertype<'expression'> | null;
 				return new AST.EXPR.Function(
 					node as SyntaxNodeType<'expression_function'>,
-					node.namedChildren.filter((c) => isSyntaxNodeFamily(c, 'parameter_generic',  ['optional']))          .map((c) => this.decorate(c)),
-					node.namedChildren.filter((c) => isSyntaxNodeFamily(c, 'parameter_function', ['named', 'optional'])) .map((c) => this.decorate(c)),
-					node.namedChildren.filter((c) => isSyntaxNodeFamily(c, 'capture',            ['ref']))               .map((c) => this.decorate(c)),
+					node.namedChildren.filter((c) => isSyntaxNodeFamily(c, 'parameter_generic',  ['optional']))                   .map((c) => this.decorate(c)),
+					node.namedChildren.filter((c) => isSyntaxNodeFamily(c, 'parameter_function', ['typed', 'named', 'optional'])) .map((c) => this.decorate(c)),
+					node.namedChildren.filter((c) => isSyntaxNodeFamily(c, 'capture',            ['ref']))                        .map((c) => this.decorate(c)),
 					type_0 && this.decorateTypeNode(type_0),
 					expression_0
 						? this.decorateDirectReturn(expression_0)
@@ -711,9 +711,9 @@ export class Decorator {
 				return new AST.STMT.DeclarationFunction(
 					node as SyntaxNodeType<'declaration_function'>,
 					identifier_0 && to_serializable(identifier_0),
-					node.namedChildren.filter((c) => isSyntaxNodeFamily(c, 'parameter_generic',  ['optional']))          .map((c) => this.decorate(c)),
-					node.namedChildren.filter((c) => isSyntaxNodeFamily(c, 'parameter_function', ['named', 'optional'])) .map((c) => this.decorate(c)),
-					node.namedChildren.filter((c) => isSyntaxNodeFamily(c, 'capture',            ['ref']))               .map((c) => this.decorate(c)),
+					node.namedChildren.filter((c) => isSyntaxNodeFamily(c, 'parameter_generic',  ['optional']))                   .map((c) => this.decorate(c)),
+					node.namedChildren.filter((c) => isSyntaxNodeFamily(c, 'parameter_function', ['typed', 'named', 'optional'])) .map((c) => this.decorate(c)),
+					node.namedChildren.filter((c) => isSyntaxNodeFamily(c, 'capture',            ['ref']))                        .map((c) => this.decorate(c)),
 					type_0 && this.decorateTypeNode(type_0),
 					expression_0
 						? this.decorateDirectReturn(expression_0)
@@ -746,12 +746,12 @@ export class Decorator {
 				);
 			}],
 
-			[/^parameter_function(__named)?(__optional)?$/, (node) => {
+			[/^parameter_function(__typed)?(__named)?(__optional)?$/, (node) => {
 				const identifier_0 = node.childForFieldName('identifier_0') as SyntaxNodeType<'identifier'>      | null;
 				const word_0       = node.childForFieldName('word_0')       as SyntaxNodeType<'word'>            | null;
 				const expression_0 = node.childForFieldName('expression_0') as SyntaxNodeSupertype<'expression'> | null;
 				return new AST.ParameterFunction(
-					node as SyntaxNodeFamily<'parameter_function', ['named', 'optional']>,
+					node as SyntaxNodeFamily<'parameter_function', ['typed', 'named', 'optional']>,
 					identifier_0 && to_serializable(identifier_0),
 					!!(word_0 ?? node.childForFieldName('pun_0')),
 					!!node.childForFieldName('mut_0'),

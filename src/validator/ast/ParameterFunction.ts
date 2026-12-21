@@ -15,7 +15,7 @@ export class ParameterFunction extends AstNode {
 
 
 	public constructor(
-		start_node: SyntaxNodeFamily<'parameter_function', ['named', 'optional']>,
+		start_node: SyntaxNodeFamily<'parameter_function', ['typed', 'named', 'optional']>,
 		public readonly identifier: Serializable | null,
 		public readonly named:      boolean,
 		public readonly writable:   boolean,

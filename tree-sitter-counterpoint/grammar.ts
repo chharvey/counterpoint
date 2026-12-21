@@ -527,17 +527,17 @@ export default grammar({
 			field('expression_1', call($, '_expression', 'block', {break: brk}, {return: rtn})),
 		), 'break', 'return'),
 
-		expression_function: $ => seq(
+		...parameterize('expression_function', ({typed}) => $ => seq(
 			'\\',
-			optional(seq('[', $._parameters_generic, ']')),
-			'(', optional($._parameters_function), ')',
+			...iff(typed, optional(seq('[', $._parameters_generic, ']'))),
+			'(', optional(call($, '_parameters_function', {typed})), ')',
 			optional(call($, '_capture_clause')),
-			':', choice('void', field('type_0', $._type)),
+			...iff(typed, seq(':', choice(field('void_0', 'void'), field('type_0', $._type)))),
 			choice(
 				field('block_0', call($, 'block', {break: false}, 'return')),
 				seq('=>', field('expression_0', call($, '_expression', 'block', {break: false}, 'return'))),
 			),
-		),
+		), 'typed'),
 
 		...parameterize('_expression', ({block, break: brk, return: rtn}) => $ => choice(
 			call($, '_expression_unit', {block}, {break: brk}, {return: rtn}),
@@ -555,7 +555,7 @@ export default grammar({
 
 			call($, 'expression_conditional', {break: brk}, {return: rtn}),
 			call($, 'expression_switch',      {break: brk}, {return: rtn}),
-			$.expression_function,
+			call($, 'expression_function',    ['', 'typed']),
 		), 'block', 'break', 'return'),
 
 
@@ -632,7 +632,7 @@ export default grammar({
 		declaration_function: $ => seq(
 			'func', choice('_', field('identifier_0', $.identifier)),
 			optional(seq('[', $._parameters_generic, ']')),
-			'(', optional($._parameters_function), ')',
+			'(', optional(call($, '_parameters_function', 'typed')), ')',
 			optional(call($, '_capture_clause', 'ref')),
 			':', choice('void', field('type_0', $._type)),
 			choice(
@@ -683,25 +683,25 @@ export default grammar({
 			);
 		},
 
-		...parameterize('parameter_function', ({named, optional: opt}) => $ => seq(
+		...parameterize('parameter_function', ({typed, named, optional: opt}) => $ => seq(
 			choice(
 				seq(...iff(named, seq(field('word_0', $.word), '=')), choice('_', seq(optional(field('mut_0', 'mut')), field('identifier_0', $.identifier)))),
 				...iff(named, seq(optional(field('mut_0', 'mut')), field('pun_0', '$'), field('identifier_0', $.identifier))),
 			),
 			...iff(opt, field('opt_0', '?')),
-			':', field('type_0', $._type),
+			...iff(typed, seq(':', field('type_0', $._type))),
 			...iff(opt, optional(seq('=', field('expression_0', call($, '_expression', 'block'))))),
-		), 'named', 'optional'),
+		), 'typed', 'named', 'optional'),
 
-		_parameters_function: $ => {
-			const LIST_PARAM_OPT: SeqRule = repCom1(call($, 'parameter_function', 'optional'));
-			const LIST_PARAM_NAM: SeqRule = repCom1(call($, 'parameter_function', 'named', ['', 'optional']));
+		...parameterize('_parameters_function', ({typed}) => $ => {
+			const LIST_PARAM_OPT: SeqRule = repCom1(call($, 'parameter_function', {typed}, 'optional'));
+			const LIST_PARAM_NAM: SeqRule = repCom1(call($, 'parameter_function', {typed}, 'named', ['', 'optional']));
 			return choice(
-				seq(OPT_COM, repCom1($.parameter_function), optional(seq(',', LIST_PARAM_OPT)), optional(seq(',', LIST_PARAM_NAM)), OPT_COM),
-				seq(OPT_COM,                                                  LIST_PARAM_OPT,   optional(seq(',', LIST_PARAM_NAM)), OPT_COM),
-				seq(OPT_COM,                                                                                      LIST_PARAM_NAM,   OPT_COM),
+				seq(OPT_COM, repCom1(call($, 'parameter_function', {typed})), optional(seq(',', LIST_PARAM_OPT)), optional(seq(',', LIST_PARAM_NAM)), OPT_COM),
+				seq(OPT_COM,                                                                    LIST_PARAM_OPT,   optional(seq(',', LIST_PARAM_NAM)), OPT_COM),
+				seq(OPT_COM,                                                                                                        LIST_PARAM_NAM,   OPT_COM),
 			);
-		},
+		}, 'typed'),
 	},
 
 	extras: $ => [
@@ -721,6 +721,7 @@ export default grammar({
 		[$._parameters_generic],
 		[$._parameters_type],
 		[$._parameters_function],
+		[$._parameters_function__typed],
 	],
 
 	/**

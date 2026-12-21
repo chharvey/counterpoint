@@ -694,191 +694,231 @@ Decorate(ExpressionSwitch<Break, Return> ::= "switch" Expression__0<+Block><?Bre
 
 
 
-Decorate(ExpressionFunction ::= "\" "(" ")" ":" "void" Block<-Break><+Return>) -> SemanticExpressionFunction
+Decorate(ExpressionFunction<Typed> ::= "\" "(" ")" Block<-Break><+Return>) -> SemanticExpressionFunction
 	:= (SemanticExpressionFunction
 		Decorate(Block<-Break><+Return>)
 	);
-Decorate(ExpressionFunction ::= "\" "(" ")" ":" "void" "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction
+Decorate(ExpressionFunction<Typed> ::= "\" "(" ")" "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction
 	:= (SemanticExpressionFunction
 		Decorate(Parse("{" "return" Expression<+Block><-Break><+Return> ";" "}"))
 	);
-Decorate(ExpressionFunction ::= "\" "(" ")" ":" Type Block<-Break><+Return>) -> SemanticExpressionFunction
+Decorate(ExpressionFunction<Typed> ::= "\" "(" ")" ":" "void" Block<-Break><+Return>) -> SemanticExpressionFunction
+	:= (SemanticExpressionFunction
+		Decorate(Block<-Break><+Return>)
+	);
+Decorate(ExpressionFunction<Typed> ::= "\" "(" ")" ":" "void" "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction
+	:= (SemanticExpressionFunction
+		Decorate(Parse("{" "return" Expression<+Block><-Break><+Return> ";" "}"))
+	);
+Decorate(ExpressionFunction<Typed> ::= "\" "(" ")" ":" Type Block<-Break><+Return>) -> SemanticExpressionFunction
 	:= (SemanticExpressionFunction
 		Decorate(Type)
 		Decorate(Block<-Break><+Return>)
 	);
-Decorate(ExpressionFunction ::= "\" "(" ")" ":" Type "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction
+Decorate(ExpressionFunction<Typed> ::= "\" "(" ")" ":" Type "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction
 	:= (SemanticExpressionFunction
 		Decorate(Type)
 		Decorate(Parse("{" "return" Expression<+Block><-Break><+Return> ";" "}"))
 	);
-Decorate(ExpressionFunction ::= "\" "(" ")" CaptureClause<-Ref> ":" "void" Block<-Break><+Return>) -> SemanticExpressionFunction
+Decorate(ExpressionFunction<Typed> ::= "\" "(" ")" CaptureClause<-Ref>  Block<-Break><+Return>) -> SemanticExpressionFunction
 	:= (SemanticExpressionFunction
 		...Decorate(CaptureClause<-Ref>)
 		Decorate(Block<-Break><+Return>)
 	);
-Decorate(ExpressionFunction ::= "\" "(" ")" CaptureClause<-Ref> ":" "void" "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction
+Decorate(ExpressionFunction<Typed> ::= "\" "(" ")" CaptureClause<-Ref> "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction
 	:= (SemanticExpressionFunction
 		...Decorate(CaptureClause<-Ref>)
 		Decorate(Parse("{" "return" Expression<+Block><-Break><+Return> ";" "}"))
 	);
-Decorate(ExpressionFunction ::= "\" "(" ")" CaptureClause<-Ref> ":" Type Block<-Break><+Return>) -> SemanticExpressionFunction
+Decorate(ExpressionFunction<Typed> ::= "\" "(" ")" CaptureClause<-Ref> ":" "void" Block<-Break><+Return>) -> SemanticExpressionFunction
+	:= (SemanticExpressionFunction
+		...Decorate(CaptureClause<-Ref>)
+		Decorate(Block<-Break><+Return>)
+	);
+Decorate(ExpressionFunction<Typed> ::= "\" "(" ")" CaptureClause<-Ref> ":" "void" "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction
+	:= (SemanticExpressionFunction
+		...Decorate(CaptureClause<-Ref>)
+		Decorate(Parse("{" "return" Expression<+Block><-Break><+Return> ";" "}"))
+	);
+Decorate(ExpressionFunction<Typed> ::= "\" "(" ")" CaptureClause<-Ref> ":" Type Block<-Break><+Return>) -> SemanticExpressionFunction
 	:= (SemanticExpressionFunction
 		...Decorate(CaptureClause<-Ref>)
 		Decorate(Type)
 		Decorate(Block<-Break><+Return>)
 	);
-Decorate(ExpressionFunction ::= "\" "(" ")" CaptureClause<-Ref> ":" Type "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction
+Decorate(ExpressionFunction<Typed> ::= "\" "(" ")" CaptureClause<-Ref> ":" Type "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction
 	:= (SemanticExpressionFunction
 		...Decorate(CaptureClause<-Ref>)
 		Decorate(Type)
 		Decorate(Parse("{" "return" Expression<+Block><-Break><+Return> ";" "}"))
 	);
-Decorate(ExpressionFunction ::= "\" "(" ParametersFunction ")" ":" "void" Block<-Break><+Return>) -> SemanticExpressionFunction
+Decorate(ExpressionFunction<Typed> ::= "\" "(" ParametersFunction<-Typed> ")" Block<-Break><+Return>) -> SemanticExpressionFunction
 	:= (SemanticExpressionFunction
 		...Decorate(ParametersFunction)
 		Decorate(Block<-Break><+Return>)
 	);
-Decorate(ExpressionFunction ::= "\" "(" ParametersFunction ")" ":" "void" "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction
+Decorate(ExpressionFunction<Typed> ::= "\" "(" ParametersFunction<-Typed> ")" "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction
 	:= (SemanticExpressionFunction
 		...Decorate(ParametersFunction)
 		Decorate(Parse("{" "return" Expression<+Block><-Break><+Return> ";" "}"))
 	);
-Decorate(ExpressionFunction ::= "\" "(" ParametersFunction ")" ":" Type Block<-Break><+Return>) -> SemanticExpressionFunction
+Decorate(ExpressionFunction<Typed> ::= "\" "(" ParametersFunction<+Typed> ")" ":" "void" Block<-Break><+Return>) -> SemanticExpressionFunction
+	:= (SemanticExpressionFunction
+		...Decorate(ParametersFunction)
+		Decorate(Block<-Break><+Return>)
+	);
+Decorate(ExpressionFunction<Typed> ::= "\" "(" ParametersFunction<+Typed> ")" ":" "void" "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction
+	:= (SemanticExpressionFunction
+		...Decorate(ParametersFunction)
+		Decorate(Parse("{" "return" Expression<+Block><-Break><+Return> ";" "}"))
+	);
+Decorate(ExpressionFunction<Typed> ::= "\" "(" ParametersFunction<+Typed> ")" ":" Type Block<-Break><+Return>) -> SemanticExpressionFunction
 	:= (SemanticExpressionFunction
 		...Decorate(ParametersFunction)
 		Decorate(Type)
 		Decorate(Block<-Break><+Return>)
 	);
-Decorate(ExpressionFunction ::= "\" "(" ParametersFunction ")" ":" Type "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction
+Decorate(ExpressionFunction<Typed> ::= "\" "(" ParametersFunction<+Typed> ")" ":" Type "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction
 	:= (SemanticExpressionFunction
 		...Decorate(ParametersFunction)
 		Decorate(Type)
 		Decorate(Parse("{" "return" Expression<+Block><-Break><+Return> ";" "}"))
 	);
-Decorate(ExpressionFunction ::= "\" "(" ParametersFunction ")" CaptureClause<-Ref> ":" "void" Block<-Break><+Return>) -> SemanticExpressionFunction
+Decorate(ExpressionFunction<Typed> ::= "\" "(" ParametersFunction<-Typed> ")" CaptureClause<-Ref> Block<-Break><+Return>) -> SemanticExpressionFunction
 	:= (SemanticExpressionFunction
 		...Decorate(ParametersFunction)
 		...Decorate(CaptureClause<-Ref>)
 		Decorate(Block<-Break><+Return>)
 	);
-Decorate(ExpressionFunction ::= "\" "(" ParametersFunction ")" CaptureClause<-Ref> ":" "void" "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction
+Decorate(ExpressionFunction<Typed> ::= "\" "(" ParametersFunction<-Typed> ")" CaptureClause<-Ref> "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction
 	:= (SemanticExpressionFunction
 		...Decorate(ParametersFunction)
 		...Decorate(CaptureClause<-Ref>)
 		Decorate(Parse("{" "return" Expression<+Block><-Break><+Return> ";" "}"))
 	);
-Decorate(ExpressionFunction ::= "\" "(" ParametersFunction ")" CaptureClause<-Ref> ":" Type Block<-Break><+Return>) -> SemanticExpressionFunction
+Decorate(ExpressionFunction<Typed> ::= "\" "(" ParametersFunction<+Typed> ")" CaptureClause<-Ref> ":" "void" Block<-Break><+Return>) -> SemanticExpressionFunction
 	:= (SemanticExpressionFunction
-		...Decorate(ParametersFunction)
-		...Decorate(CaptureClause<-Ref>)
-		Decorate(Type)
-		Decorate(Block<-Break><+Return>)
-	);
-Decorate(ExpressionFunction ::= "\" "(" ParametersFunction ")" CaptureClause<-Ref> ":" Type "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction
-	:= (SemanticExpressionFunction
-		...Decorate(ParametersFunction)
-		...Decorate(CaptureClause<-Ref>)
-		Decorate(Type)
-		Decorate(Parse("{" "return" Expression<+Block><-Break><+Return> ";" "}"))
-	);
-Decorate(ExpressionFunction ::= "\" "[" ParametersGeneric "]" "(" ")" ":" "void" Block<-Break><+Return>) -> SemanticExpressionFunction
-	:= (SemanticExpressionFunction
-		...Decorate(ParametersGeneric)
-		Decorate(Block<-Break><+Return>)
-	);
-Decorate(ExpressionFunction ::= "\" "[" ParametersGeneric "]" "(" ")" ":" "void" "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction
-	:= (SemanticExpressionFunction
-		...Decorate(ParametersGeneric)
-		Decorate(Parse("{" "return" Expression<+Block><-Break><+Return> ";" "}"))
-	);
-Decorate(ExpressionFunction ::= "\" "[" ParametersGeneric "]" "(" ")" ":" Type Block<-Break><+Return>) -> SemanticExpressionFunction
-	:= (SemanticExpressionFunction
-		...Decorate(ParametersGeneric)
-		Decorate(Type)
-		Decorate(Block<-Break><+Return>)
-	);
-Decorate(ExpressionFunction ::= "\" "[" ParametersGeneric "]" "(" ")" ":" Type "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction
-	:= (SemanticExpressionFunction
-		...Decorate(ParametersGeneric)
-		Decorate(Type)
-		Decorate(Parse("{" "return" Expression<+Block><-Break><+Return> ";" "}"))
-	);
-Decorate(ExpressionFunction ::= "\" "[" ParametersGeneric "]" "(" ")" CaptureClause<-Ref> ":" "void" Block<-Break><+Return>) -> SemanticExpressionFunction
-	:= (SemanticExpressionFunction
-		...Decorate(ParametersGeneric)
-		...Decorate(CaptureClause<-Ref>)
-		Decorate(Block<-Break><+Return>)
-	);
-Decorate(ExpressionFunction ::= "\" "[" ParametersGeneric "]" "(" ")" CaptureClause<-Ref> ":" "void" "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction
-	:= (SemanticExpressionFunction
-		...Decorate(ParametersGeneric)
-		...Decorate(CaptureClause<-Ref>)
-		Decorate(Parse("{" "return" Expression<+Block><-Break><+Return> ";" "}"))
-	);
-Decorate(ExpressionFunction ::= "\" "[" ParametersGeneric "]" "(" ")" CaptureClause<-Ref> ":" Type Block<-Break><+Return>) -> SemanticExpressionFunction
-	:= (SemanticExpressionFunction
-		...Decorate(ParametersGeneric)
-		...Decorate(CaptureClause<-Ref>)
-		Decorate(Type)
-		Decorate(Block<-Break><+Return>)
-	);
-Decorate(ExpressionFunction ::= "\" "[" ParametersGeneric "]" "(" ")" CaptureClause<-Ref> ":" Type "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction
-	:= (SemanticExpressionFunction
-		...Decorate(ParametersGeneric)
-		...Decorate(CaptureClause<-Ref>)
-		Decorate(Type)
-		Decorate(Parse("{" "return" Expression<+Block><-Break><+Return> ";" "}"))
-	);
-Decorate(ExpressionFunction ::= "\" "[" ParametersGeneric "]" "(" ParametersFunction ")" ":" "void" Block<-Break><+Return>) -> SemanticExpressionFunction
-	:= (SemanticExpressionFunction
-		...Decorate(ParametersGeneric)
-		...Decorate(ParametersFunction)
-		Decorate(Block<-Break><+Return>)
-	);
-Decorate(ExpressionFunction ::= "\" "[" ParametersGeneric "]" "(" ParametersFunction ")" ":" "void" "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction
-	:= (SemanticExpressionFunction
-		...Decorate(ParametersGeneric)
-		...Decorate(ParametersFunction)
-		Decorate(Parse("{" "return" Expression<+Block><-Break><+Return> ";" "}"))
-	);
-Decorate(ExpressionFunction ::= "\" "[" ParametersGeneric "]" "(" ParametersFunction ")" ":" Type Block<-Break><+Return>) -> SemanticExpressionFunction
-	:= (SemanticExpressionFunction
-		...Decorate(ParametersGeneric)
-		...Decorate(ParametersFunction)
-		Decorate(Type)
-		Decorate(Block<-Break><+Return>)
-	);
-Decorate(ExpressionFunction ::= "\" "[" ParametersGeneric "]" "(" ParametersFunction ")" ":" Type "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction
-	:= (SemanticExpressionFunction
-		...Decorate(ParametersGeneric)
-		...Decorate(ParametersFunction)
-		Decorate(Type)
-		Decorate(Parse("{" "return" Expression<+Block><-Break><+Return> ";" "}"))
-	);
-Decorate(ExpressionFunction ::= "\" "[" ParametersGeneric "]" "(" ParametersFunction ")" CaptureClause<-Ref> ":" "void" Block<-Break><+Return>) -> SemanticExpressionFunction
-	:= (SemanticExpressionFunction
-		...Decorate(ParametersGeneric)
 		...Decorate(ParametersFunction)
 		...Decorate(CaptureClause<-Ref>)
 		Decorate(Block<-Break><+Return>)
 	);
-Decorate(ExpressionFunction ::= "\" "[" ParametersGeneric "]" "(" ParametersFunction ")" CaptureClause<-Ref> ":" "void" "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction
+Decorate(ExpressionFunction<Typed> ::= "\" "(" ParametersFunction<+Typed> ")" CaptureClause<-Ref> ":" "void" "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction
 	:= (SemanticExpressionFunction
-		...Decorate(ParametersGeneric)
 		...Decorate(ParametersFunction)
 		...Decorate(CaptureClause<-Ref>)
 		Decorate(Parse("{" "return" Expression<+Block><-Break><+Return> ";" "}"))
 	);
-Decorate(ExpressionFunction ::= "\" "[" ParametersGeneric "]" "(" ParametersFunction ")" CaptureClause<-Ref> ":" Type Block<-Break><+Return>) -> SemanticExpressionFunction
+Decorate(ExpressionFunction<Typed> ::= "\" "(" ParametersFunction<+Typed> ")" CaptureClause<-Ref> ":" Type Block<-Break><+Return>) -> SemanticExpressionFunction
 	:= (SemanticExpressionFunction
-		...Decorate(ParametersGeneric)
 		...Decorate(ParametersFunction)
 		...Decorate(CaptureClause<-Ref>)
 		Decorate(Type)
 		Decorate(Block<-Break><+Return>)
 	);
-Decorate(ExpressionFunction ::= "\" "[" ParametersGeneric "]" "(" ParametersFunction ")" CaptureClause<-Ref> ":" Type "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction
+Decorate(ExpressionFunction<Typed> ::= "\" "(" ParametersFunction<+Typed> ")" CaptureClause<-Ref> ":" Type "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction
+	:= (SemanticExpressionFunction
+		...Decorate(ParametersFunction)
+		...Decorate(CaptureClause<-Ref>)
+		Decorate(Type)
+		Decorate(Parse("{" "return" Expression<+Block><-Break><+Return> ";" "}"))
+	);
+Decorate(ExpressionFunction<Typed> ::= "\" "[" ParametersGeneric "]" "(" ")" ":" "void" Block<-Break><+Return>) -> SemanticExpressionFunction
+	:= (SemanticExpressionFunction
+		...Decorate(ParametersGeneric)
+		Decorate(Block<-Break><+Return>)
+	);
+Decorate(ExpressionFunction<Typed> ::= "\" "[" ParametersGeneric "]" "(" ")" ":" "void" "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction
+	:= (SemanticExpressionFunction
+		...Decorate(ParametersGeneric)
+		Decorate(Parse("{" "return" Expression<+Block><-Break><+Return> ";" "}"))
+	);
+Decorate(ExpressionFunction<Typed> ::= "\" "[" ParametersGeneric "]" "(" ")" ":" Type Block<-Break><+Return>) -> SemanticExpressionFunction
+	:= (SemanticExpressionFunction
+		...Decorate(ParametersGeneric)
+		Decorate(Type)
+		Decorate(Block<-Break><+Return>)
+	);
+Decorate(ExpressionFunction<Typed> ::= "\" "[" ParametersGeneric "]" "(" ")" ":" Type "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction
+	:= (SemanticExpressionFunction
+		...Decorate(ParametersGeneric)
+		Decorate(Type)
+		Decorate(Parse("{" "return" Expression<+Block><-Break><+Return> ";" "}"))
+	);
+Decorate(ExpressionFunction<Typed> ::= "\" "[" ParametersGeneric "]" "(" ")" CaptureClause<-Ref> ":" "void" Block<-Break><+Return>) -> SemanticExpressionFunction
+	:= (SemanticExpressionFunction
+		...Decorate(ParametersGeneric)
+		...Decorate(CaptureClause<-Ref>)
+		Decorate(Block<-Break><+Return>)
+	);
+Decorate(ExpressionFunction<Typed> ::= "\" "[" ParametersGeneric "]" "(" ")" CaptureClause<-Ref> ":" "void" "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction
+	:= (SemanticExpressionFunction
+		...Decorate(ParametersGeneric)
+		...Decorate(CaptureClause<-Ref>)
+		Decorate(Parse("{" "return" Expression<+Block><-Break><+Return> ";" "}"))
+	);
+Decorate(ExpressionFunction<Typed> ::= "\" "[" ParametersGeneric "]" "(" ")" CaptureClause<-Ref> ":" Type Block<-Break><+Return>) -> SemanticExpressionFunction
+	:= (SemanticExpressionFunction
+		...Decorate(ParametersGeneric)
+		...Decorate(CaptureClause<-Ref>)
+		Decorate(Type)
+		Decorate(Block<-Break><+Return>)
+	);
+Decorate(ExpressionFunction<Typed> ::= "\" "[" ParametersGeneric "]" "(" ")" CaptureClause<-Ref> ":" Type "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction
+	:= (SemanticExpressionFunction
+		...Decorate(ParametersGeneric)
+		...Decorate(CaptureClause<-Ref>)
+		Decorate(Type)
+		Decorate(Parse("{" "return" Expression<+Block><-Break><+Return> ";" "}"))
+	);
+Decorate(ExpressionFunction<Typed> ::= "\" "[" ParametersGeneric "]" "(" ParametersFunction<+Typed> ")" ":" "void" Block<-Break><+Return>) -> SemanticExpressionFunction
+	:= (SemanticExpressionFunction
+		...Decorate(ParametersGeneric)
+		...Decorate(ParametersFunction)
+		Decorate(Block<-Break><+Return>)
+	);
+Decorate(ExpressionFunction<Typed> ::= "\" "[" ParametersGeneric "]" "(" ParametersFunction<+Typed> ")" ":" "void" "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction
+	:= (SemanticExpressionFunction
+		...Decorate(ParametersGeneric)
+		...Decorate(ParametersFunction)
+		Decorate(Parse("{" "return" Expression<+Block><-Break><+Return> ";" "}"))
+	);
+Decorate(ExpressionFunction<Typed> ::= "\" "[" ParametersGeneric "]" "(" ParametersFunction<+Typed> ")" ":" Type Block<-Break><+Return>) -> SemanticExpressionFunction
+	:= (SemanticExpressionFunction
+		...Decorate(ParametersGeneric)
+		...Decorate(ParametersFunction)
+		Decorate(Type)
+		Decorate(Block<-Break><+Return>)
+	);
+Decorate(ExpressionFunction<Typed> ::= "\" "[" ParametersGeneric "]" "(" ParametersFunction<+Typed> ")" ":" Type "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction
+	:= (SemanticExpressionFunction
+		...Decorate(ParametersGeneric)
+		...Decorate(ParametersFunction)
+		Decorate(Type)
+		Decorate(Parse("{" "return" Expression<+Block><-Break><+Return> ";" "}"))
+	);
+Decorate(ExpressionFunction<Typed> ::= "\" "[" ParametersGeneric "]" "(" ParametersFunction<+Typed> ")" CaptureClause<-Ref> ":" "void" Block<-Break><+Return>) -> SemanticExpressionFunction
+	:= (SemanticExpressionFunction
+		...Decorate(ParametersGeneric)
+		...Decorate(ParametersFunction)
+		...Decorate(CaptureClause<-Ref>)
+		Decorate(Block<-Break><+Return>)
+	);
+Decorate(ExpressionFunction<Typed> ::= "\" "[" ParametersGeneric "]" "(" ParametersFunction<+Typed> ")" CaptureClause<-Ref> ":" "void" "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction
+	:= (SemanticExpressionFunction
+		...Decorate(ParametersGeneric)
+		...Decorate(ParametersFunction)
+		...Decorate(CaptureClause<-Ref>)
+		Decorate(Parse("{" "return" Expression<+Block><-Break><+Return> ";" "}"))
+	);
+Decorate(ExpressionFunction<Typed> ::= "\" "[" ParametersGeneric "]" "(" ParametersFunction<+Typed> ")" CaptureClause<-Ref> ":" Type Block<-Break><+Return>) -> SemanticExpressionFunction
+	:= (SemanticExpressionFunction
+		...Decorate(ParametersGeneric)
+		...Decorate(ParametersFunction)
+		...Decorate(CaptureClause<-Ref>)
+		Decorate(Type)
+		Decorate(Block<-Break><+Return>)
+	);
+Decorate(ExpressionFunction<Typed> ::= "\" "[" ParametersGeneric "]" "(" ParametersFunction<+Typed> ")" CaptureClause<-Ref> ":" Type "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction
 	:= (SemanticExpressionFunction
 		...Decorate(ParametersGeneric)
 		...Decorate(ParametersFunction)
