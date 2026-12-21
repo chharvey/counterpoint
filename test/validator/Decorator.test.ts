@@ -379,19 +379,6 @@ test.suite('Decorator', () => {
 				% (case_switch)
 			`]],
 
-			['Decorate(Capture<Ref> ::= IDENTIFIER) -> SemanticCapture', [AST.Capture, `
-				{
-					\\() with (x): void {;};
-				}
-				% (capture)
-			`]],
-			['Decorate(Capture<Ref> ::= "ref" IDENTIFIER) -> SemanticCapture', [AST.Capture, `
-				{
-					func _() with (ref x): void {;};
-				}
-				% (capture__ref)
-			`]],
-
 			['Decorate(ExpressionCompound<Block, Break, Return> > PropertyAccessor<Break, Return> ::= WHOLE_DIGITS) -> SemanticIndex', [AST.Index, `
 				{
 					v.1;
@@ -1551,6 +1538,19 @@ test.suite('Decorator', () => {
 					"source file";
 				}
 				% (source_file)
+			`]],
+
+			['Decorate(Capture<Ref> ::= IDENTIFIER) -> SemanticCapture', [AST.Capture, `
+				{
+					\\() with (x): void {;};
+				}
+				% (capture)
+			`]],
+			['Decorate(Capture<Ref> ::= "ref" IDENTIFIER) -> SemanticCapture', [AST.Capture, `
+				{
+					func _() with (ref x): void {;};
+				}
+				% (capture__ref)
 			`]],
 		]).forEach(([klass, text], description) => {
 			test.test(description, {

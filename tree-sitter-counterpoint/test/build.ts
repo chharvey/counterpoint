@@ -702,9 +702,6 @@ try {
 		// CaseSwitch
 		// tested in #ExpressionSwitch
 
-		// CaptureClause
-		// tested in #{Expression,Declaration}Function
-
 		// PropertyAccessor
 		// tested in #{ExpressionCompound,Assignee}
 
@@ -2200,6 +2197,12 @@ try {
 
 
 		/* ## Functions */
+		// Capture
+		// tested in #CaptureClause
+
+		// CaptureClause
+		// tested in #{Expression,Declaration}Function
+
 		// ParameterGeneric
 		// tested in #ParametersGeneric
 

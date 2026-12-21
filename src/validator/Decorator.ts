@@ -114,11 +114,10 @@ export class Decorator {
 	public decorate(syntaxnode: SyntaxNodeType<'type_union'>):                                             AST.TYPE.OperationBinary;
 	public decorate(syntaxnode: SyntaxNodeType<'type_function'>):                                          AST.TYPE.Function;
 	public decorate(syntaxnode: SyntaxNodeSupertype<'type'>):                                              AST.TYPE.Type;
-	public decorate(syntaxnode: SyntaxNodeFamily<'string_template', ['break', 'return']>):                 AST.EXPR.Template;
-	public decorate(syntaxnode: SyntaxNodeFamily<'property',        ['break', 'return']>):                 AST.Property;
-	public decorate(syntaxnode: SyntaxNodeFamily<'case_map',        ['break', 'return']>):                 AST.Case;
-	public decorate(syntaxnode: SyntaxNodeFamily<'case_switch',     ['break', 'return']>):                 AST.Case;
-	public decorate(syntaxnode: SyntaxNodeFamily<'capture', ['ref']>):                                     AST.Capture;
+	public decorate(syntaxnode: SyntaxNodeFamily<'string_template',           ['break', 'return']>):       AST.EXPR.Template;
+	public decorate(syntaxnode: SyntaxNodeFamily<'property',                  ['break', 'return']>):       AST.Property;
+	public decorate(syntaxnode: SyntaxNodeFamily<'case_map',                  ['break', 'return']>):       AST.Case;
+	public decorate(syntaxnode: SyntaxNodeFamily<'case_switch',               ['break', 'return']>):       AST.Case;
 	public decorate(syntaxnode: SyntaxNodeFamily<'property_accessor',         ['break', 'return']>):       AST.Index | AST.Key | AST.EXPR.Expression;
 	public decorate(syntaxnode: SyntaxNodeFamily<'expression_grouped',        ['break', 'return']>):       AST.EXPR.Expression;
 	public decorate(syntaxnode: SyntaxNodeFamily<'expression_tuple_literal',  ['break', 'return']>):       AST.EXPR.Tuple;
@@ -159,6 +158,7 @@ export class Decorator {
 	public decorate(syntaxnode: SyntaxNodeType<'declaration_function'>):                                   AST.STMT.DeclarationFunction;
 	public decorate(syntaxnode: SyntaxNodeSupertype<'declaration'>):                                       AST.STMT.Declaration;
 	public decorate(syntaxnode: SyntaxNodeType<'source_file'>):                                            AST.Goal;
+	public decorate(syntaxnode: SyntaxNodeFamily<'capture', ['ref']>):                                     AST.Capture;
 	public decorate(syntaxnode: SyntaxNodeFamily<'parameter_generic',  ['optional']>):                     AST.ParameterGeneric;
 	public decorate(syntaxnode: SyntaxNodeFamily<'parameter_function', ['named', 'optional']>):            AST.ParameterFunction;
 	public decorate(syntaxnode: SyntaxNode):                                                               AST.AstNode;
@@ -307,12 +307,6 @@ export class Decorator {
 				node as SyntaxNodeFamily<'case_switch', ['break', 'return']>,
 				node.namedChildren.slice(0, -1).map((ant) => this.decorateExprNode(ant as SyntaxNodeSupertype<'expression'>)) as NonemptyArray<AST.EXPR.Expression>,
 				this.decorateExprNode(node.namedChildren.at(-1) as SyntaxNodeSupertype<'expression'>),
-			)],
-
-			[/^capture(__ref)?$/, (node) => new AST.Capture(
-				node as SyntaxNodeFamily<'capture', ['ref']>,
-				new AST.EXPR.Variable(node.childForFieldName('identifier_0') as SyntaxNodeType<'identifier'>),
-				!!node.childForFieldName('ref_0'),
 			)],
 
 			[/^property_accessor(__break)?(__return)?$/, (node) => (
@@ -726,6 +720,13 @@ export class Decorator {
 						: this.decorateBlockNode(node.childForFieldName('block_0') as SyntaxNodeFamily<'block', ['return']>),
 				);
 			}],
+
+			/* ## Functions */
+			[/^capture(__ref)?$/, (node) => new AST.Capture(
+				node as SyntaxNodeFamily<'capture', ['ref']>,
+				new AST.EXPR.Variable(node.childForFieldName('identifier_0') as SyntaxNodeType<'identifier'>),
+				!!node.childForFieldName('ref_0'),
+			)],
 
 			[/^parameter_generic(__optional)?$/, (node) => {
 				const identifier_0 = node.childForFieldName('identifier_0') as SyntaxNodeType<'identifier'> | null;

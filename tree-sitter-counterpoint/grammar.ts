@@ -463,10 +463,6 @@ export default grammar({
 		...parameterize('case_map',    ({break: brk, return: rtn}) => $ => seq(                                                                                        call($, '_expression', 'block', {break: brk}, {return: rtn}), '->', call($, '_expression', 'block', {break: brk}, {return: rtn})), 'break', 'return'),
 		...parameterize('case_switch', ({break: brk, return: rtn}) => $ => seq('case', repeat(seq(call($, '_expression', 'block', {break: brk}, {return: rtn}), '|')), call($, '_expression', 'block', {break: brk}, {return: rtn}), '->', call($, '_expression', 'block', {break: brk}, {return: rtn})), 'break', 'return'),
 
-		...parameterize('capture', ({ref}) => $ => seq(...iff(ref, optional(field('ref_0', 'ref'))), field('identifier_0', $.identifier)), 'ref'),
-
-		...parameterize('_capture_clause', ({ref}) => $ => seq('with', '(', OPT_COM, repCom1(call($, 'capture', {ref})), OPT_COM, ')'), 'ref'),
-
 		...parameterize('property_accessor', ({break: brk, return: rtn}) => $ => choice($.whole_digits, $.word, seq('[', call($, '_expression', 'block', {break: brk}, {return: rtn}), ']')), 'break', 'return'),
 
 		...parameterize('expression_grouped',        ({break: brk, return: rtn}) => $ => seq('(',                               call($, '_expression', 'block', {break: brk}, {return: rtn}),             ')'), 'break', 'return'),
@@ -653,6 +649,10 @@ export default grammar({
 
 
 		/* ## Functions */
+		...parameterize('capture', ({ref}) => $ => seq(...iff(ref, optional(field('ref_0', 'ref'))), field('identifier_0', $.identifier)), 'ref'),
+
+		...parameterize('_capture_clause', ({ref}) => $ => seq('with', '(', OPT_COM, repCom1(call($, 'capture', {ref})), OPT_COM, ')'), 'ref'),
+
 		...parameterize('parameter_generic', ({named, optional: opt}) => $ => seq(
 			choice(
 				seq(...iff(named, seq(field('word_0', $.word), '=')), choice('_', field('identifier_0', $.identifier))),

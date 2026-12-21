@@ -356,16 +356,6 @@ Decorate(CaseSwitch<Break, Return> ::= "case" (Expression__0<+Block><?Break><?Re
 
 
 
-Decorate(Capture<Ref> ::= IDENTIFIER) -> SemanticCapture
-	:= (SemanticCapture[ref=false] SemanticExpressionVariable[id=TokenWorth(IDENTIFIER)]);
-Decorate(Capture<Ref> ::= "ref" IDENTIFIER) -> SemanticCapture
-	:= (SemanticCapture[ref=true] SemanticExpressionVariable[id=TokenWorth(IDENTIFIER)]);
-
-Decorate(CaptureClause<Ref> ::= "with" "(" ","? Capture<?Ref># ","? ")") -> Sequence<SemanticCapture>
-	:= ParseList(Capture<?Ref>, SemanticCapture);
-
-
-
 Decorate(PropertyAccessor<Break, Return> ::= WHOLE_DIGITS) -> SemanticIndex
 	:= (SemanticIndex[index=TokenWorth(WHOLE_DIGITS)]);
 Decorate(PropertyAccessor<Break, Return> ::= Word) -> SemanticKey
@@ -1507,6 +1497,16 @@ Decorate(SourceFile ::= #x02 Block<-Break><-Return> #x03) -> SemanticGoal
 	:= (SemanticGoal
 		Decorate(Block<-Break><-Return>)
 	);
+
+
+
+Decorate(Capture<Ref> ::= IDENTIFIER) -> SemanticCapture
+	:= (SemanticCapture[ref=false] SemanticExpressionVariable[id=TokenWorth(IDENTIFIER)]);
+Decorate(Capture<Ref> ::= "ref" IDENTIFIER) -> SemanticCapture
+	:= (SemanticCapture[ref=true] SemanticExpressionVariable[id=TokenWorth(IDENTIFIER)]);
+
+Decorate(CaptureClause<Ref> ::= "with" "(" ","? Capture<?Ref># ","? ")") -> Sequence<SemanticCapture>
+	:= ParseList(Capture<?Ref>, SemanticCapture);
 
 
 
