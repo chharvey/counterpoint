@@ -642,6 +642,6 @@ export class ExprVisitorType extends EXPR.ExprVisitor<TYPE.Type | null> {
 				throw err;
 			}
 		}
-		return t.typeargReturn ?? null;
+		return t.typeargReturn;
 	}
 }

@@ -260,7 +260,7 @@ export class AstNodeVisitorTypeCheck extends AstNodeVisitor<void> {
 		if (!parent) {
 			return;
 		}
-		const return_type: TYPE.Type | undefined = parent.returnType ? this.#typeVisitorTypevalue.visit(parent.returnType) : undefined;
+		const return_type: TYPE.Type | null = parent.returnType && this.#typeVisitorTypevalue.visit(parent.returnType);
 		if (stmt.expression) {
 			if (return_type) {
 				return typecheck_assign(this.#exprVisitorType, stmt.expression, return_type, stmt);

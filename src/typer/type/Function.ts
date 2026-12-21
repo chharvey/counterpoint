@@ -72,11 +72,9 @@ class TypeFunction extends ReferenceType {
 	public override isSubtypeOf(t: Type): boolean {
 		// Contravariance for parameter types: `A >: B --> \(A) => R <: \(B) => R`.
 		// Covariance     for return type:     `A <: B --> \(P) => A <: \(P) => B`.
-		const this_return: Type | null = this.typeargReturn;
-		const that_return: Type | null = (t as TypeFunction).typeargReturn;
 		return (
 			(t as TypeFunction).isMoreSpecificThan(this) &&
-			compare_nullish_values<Type>(this_return, that_return, (a, b) => a.isSubtypeOf(b))
+			compare_nullish_values<Type>(this.typeargReturn, (t as TypeFunction).typeargReturn, (a, b) => a.isSubtypeOf(b))
 		);
 	}
 
