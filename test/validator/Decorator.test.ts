@@ -955,7 +955,7 @@ test.suite('Decorator', () => {
 				% (statement_return)
 			`]],
 
-			['Decorate(Decorate(StatementPanic<Break> ::= "panic" Expression<+Block><?Break><+Return> ";") -> SemanticStatementReturn', [AST.STMT.StatementReturn, `
+			['Decorate(StatementPanic<Break> ::= "panic" Expression<+Block><?Break><+Return> ";") -> SemanticStatementReturn', [AST.STMT.StatementReturn, `
 				{
 					panic my_exception;
 				}

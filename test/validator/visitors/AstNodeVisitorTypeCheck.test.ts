@@ -411,6 +411,7 @@ test.suite('AstNodeVisitorTypeCheck#visit', () => {
 					val record_of_dict: (k: mut [:int])        = (k= [b= 42]);
 					val record_of_set:  (k: mut {int})         = (k= {42});
 					val record_of_map:  (k: mut {int -> str})  = (k= {42 -> "hello"});
+
 					set tuple_of_list.0.[0]   = 43;
 					set tuple_of_dict.0.[@a]  = 43;
 					set tuple_of_set.0.[43]   = true;
@@ -419,6 +420,26 @@ test.suite('AstNodeVisitorTypeCheck#visit', () => {
 					set record_of_dict.k.[@b] = 43;
 					set record_of_set.k.[43]  = true;
 					set record_of_map.k.[43]  = "world";
+
+					val list_of_list: [mut [int]]    = [[42]];
+					val list_of_dict: [mut [:int]]   = [[b=42]];
+					val list_of_set:  [mut {int}]    = [{42}];
+					val dict_of_list: [: mut [int]]  = [a= [42]];
+					val dict_of_dict: [: mut [:int]] = [a= [b=42]];
+					val dict_of_set:  [: mut {int}]  = [a= {42}];
+					val set_of_list:  {mut [int]}    = {[42]};
+					val set_of_dict:  {mut [:int]}   = {[b=42]};
+					val set_of_set:   {mut {int}}    = {{42}};
+
+					val mut_list_of_list: mut [[int]]    = [[42]];
+					val mut_list_of_dict: mut [[:int]]   = [[b=42]];
+					val mut_list_of_set:  mut [{int}]    = [{42}];
+					val mut_dict_of_list: mut [: [int]]  = [a= [42]];
+					val mut_dict_of_dict: mut [: [:int]] = [a= [b=42]];
+					val mut_dict_of_set:  mut [: {int}]  = [a= {42}];
+					val mut_set_of_list:  mut {[int]}    = {[42]};
+					val mut_set_of_dict:  mut {[:int]}   = {[b=42]};
+					val mut_set_of_set:   mut {{int}}    = {{42}};
 				}`);
 			});
 			test.test('should throw when assigning combo type to union.', () => {
