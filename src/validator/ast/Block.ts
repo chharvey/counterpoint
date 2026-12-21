@@ -14,7 +14,6 @@ import {
 	type STMT,
 } from './index.ts';
 import {AstNode} from './AstNode.ts';
-import {is_Functionlike} from './Functionlike.ts';
 
 
 
@@ -41,16 +40,9 @@ export class Block extends AstNode {
 		super(start_node, {}, children);
 	}
 
+	/** Creates a new empty lexical scope that inherits from its parent. */
 	@memoizeGetter
 	public override get validator(): Validator {
-		const is_func_block: boolean = !!this.parent && is_Functionlike(this.parent);
-		const v = new Validator(this.config, is_func_block ? undefined : this.parent?.validator);
-		if (is_func_block) {
-			this.parent!.validator.getAllSymbols().forEach((symb) => {
-				// add all implicitly-captured symbols to the function block if it wasn’t already initialized with them
-				symb.persists && !v.hasSymbol(symb.id) && v.addSymbol(symb);
-			});
-		}
-		return v;
+		return new Validator(this.config, this.parent?.validator);
 	}
 }

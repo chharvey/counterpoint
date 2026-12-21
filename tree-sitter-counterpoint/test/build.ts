@@ -268,9 +268,6 @@ try {
 		// ItemsType
 		// tested in #TypeTupleLiteral
 
-		// ParametersType
-		// tested in #TypeFunction
-
 		// ArgumentGenericNamed
 		// tested in #TypeCompound
 
@@ -621,6 +618,9 @@ try {
 					type T = \\(A, ?: C, b: B, d?: D) => void;
 					type T = \\(\\() => void) => void;
 					type T = \\() => bool;
+					type T = \\[_, U, U narrows V, U? = V]() => void;
+					type T = \\[$U, $U narrows V, $U? = V]() => void;
+					type T = \\[W= U, W= U narrows V, W= U? = V]() => void;
 				}
 			`,
 			sourceTypes(
@@ -637,6 +637,25 @@ try {
 					s('entry_type', f('type_0', 'type_function')),
 				),
 				s('type_function', f('type_0', 'keyword_type')),
+				s(
+					'type_function',
+					s('parameter_generic'),
+					s('parameter_generic',           f('identifier_0', 'identifier')),
+					s('parameter_generic',           f('identifier_0', 'identifier'), f('type_0', 'identifier')),
+					s('parameter_generic__optional', f('identifier_0', 'identifier'), f('type_1', 'identifier')),
+				),
+				s(
+					'type_function',
+					s('parameter_generic__named',           f('identifier_0', 'identifier')),
+					s('parameter_generic__named',           f('identifier_0', 'identifier'), f('type_0', 'identifier')),
+					s('parameter_generic__named__optional', f('identifier_0', 'identifier'), f('type_1', 'identifier')),
+				),
+				s(
+					'type_function',
+					s('parameter_generic__named',           f('word_0', 'word', s('identifier')), f('identifier_0', 'identifier')),
+					s('parameter_generic__named',           f('word_0', 'word', s('identifier')), f('identifier_0', 'identifier'), f('type_0', 'identifier')),
+					s('parameter_generic__named__optional', f('word_0', 'word', s('identifier')), f('identifier_0', 'identifier'), f('type_1', 'identifier')),
+				),
 			),
 		],
 
@@ -701,12 +720,6 @@ try {
 
 		// CaseSwitch
 		// tested in #ExpressionSwitch
-
-		// ParameterFunction
-		// tested in #ParametersFunction
-
-		// ParametersFunction
-		// tested in #{Expression,Declaration}Function
 
 		// CaptureClause
 		// tested in #{Expression,Declaration}Function
@@ -1428,6 +1441,9 @@ try {
 				{
 					\\(): void {;};
 					\\(a: A, d?: D, $b: B, c= charlie: C, $e?: E, f= foxtrot?: F): void { return; };
+					\\[_, U, U narrows V, U? = V](): void { return; };
+					\\[$U, $U narrows V, $U? = V](): void { return; };
+					\\[W= U, W= U narrows V, W= U? = V](): void { return; };
 					\\(): bool { return true; };
 					\\(): bool => false;
 					\\(): bool => { false; };
@@ -1473,6 +1489,28 @@ try {
 						f('identifier_0', 'identifier'),
 						f('type_0',       'identifier'),
 					),
+					f('block_0', 'block__return', s('statement_return')),
+				),
+				s(
+					'expression_function',
+					s('parameter_generic'),
+					s('parameter_generic',           f('identifier_0', 'identifier')),
+					s('parameter_generic',           f('identifier_0', 'identifier'), f('type_0', 'identifier')),
+					s('parameter_generic__optional', f('identifier_0', 'identifier'), f('type_1', 'identifier')),
+					f('block_0', 'block__return', s('statement_return')),
+				),
+				s(
+					'expression_function',
+					s('parameter_generic__named',           f('identifier_0', 'identifier')),
+					s('parameter_generic__named',           f('identifier_0', 'identifier'), f('type_0', 'identifier')),
+					s('parameter_generic__named__optional', f('identifier_0', 'identifier'), f('type_1', 'identifier')),
+					f('block_0', 'block__return', s('statement_return')),
+				),
+				s(
+					'expression_function',
+					s('parameter_generic__named',           f('word_0', 'word', s('identifier')), f('identifier_0', 'identifier')),
+					s('parameter_generic__named',           f('word_0', 'word', s('identifier')), f('identifier_0', 'identifier'), f('type_0', 'identifier')),
+					s('parameter_generic__named__optional', f('word_0', 'word', s('identifier')), f('identifier_0', 'identifier'), f('type_1', 'identifier')),
 					f('block_0', 'block__return', s('statement_return')),
 				),
 				s(
@@ -2051,6 +2089,9 @@ try {
 					func _(): void {;}
 					func foo(): void {;}
 					func foo(a: A, $b: B, c= charlie: C): void { return; }
+					func foo[_, U, U narrows V, U? = V](): void { return; }
+					func foo[$U, $U narrows V, $U? = V](): void { return; }
+					func foo[W= U, W= U narrows V, W= U? = V](): void { return; }
 					func foo(): bool { return true; }
 					func foo(): bool => false;
 					func foo(): bool => { false; };
@@ -2091,6 +2132,31 @@ try {
 				s(
 					'declaration_function',
 					f('identifier_0', 'identifier'),
+					s('parameter_generic'),
+					s('parameter_generic',           f('identifier_0', 'identifier')),
+					s('parameter_generic',           f('identifier_0', 'identifier'), f('type_0', 'identifier')),
+					s('parameter_generic__optional', f('identifier_0', 'identifier'), f('type_1', 'identifier')),
+					f('block_0', 'block__return', s('statement_return')),
+				),
+				s(
+					'declaration_function',
+					f('identifier_0', 'identifier'),
+					s('parameter_generic__named',           f('identifier_0', 'identifier')),
+					s('parameter_generic__named',           f('identifier_0', 'identifier'), f('type_0', 'identifier')),
+					s('parameter_generic__named__optional', f('identifier_0', 'identifier'), f('type_1', 'identifier')),
+					f('block_0', 'block__return', s('statement_return')),
+				),
+				s(
+					'declaration_function',
+					f('identifier_0', 'identifier'),
+					s('parameter_generic__named',           f('word_0', 'word', s('identifier')), f('identifier_0', 'identifier')),
+					s('parameter_generic__named',           f('word_0', 'word', s('identifier')), f('identifier_0', 'identifier'), f('type_0', 'identifier')),
+					s('parameter_generic__named__optional', f('word_0', 'word', s('identifier')), f('identifier_0', 'identifier'), f('type_1', 'identifier')),
+					f('block_0', 'block__return', s('statement_return')),
+				),
+				s(
+					'declaration_function',
+					f('identifier_0', 'identifier'),
 					f('type_0', 'keyword_type'),
 					f('block_0', 'block__return', s('statement_return', f('expression_0', 'primitive_literal', s('keyword_value')))),
 				),
@@ -2118,6 +2184,23 @@ try {
 
 		// Declaration
 		// consists of #Declaration{Type,Variable,Function}
+
+
+		/* ## Functions */
+		// ParameterGeneric
+		// tested in #ParametersGeneric
+
+		// ParametersGeneric
+		// tested in #{Type,Expression,Declaration}Function
+
+		// ParametersType
+		// tested in #TypeFunction
+
+		// ParameterFunction
+		// tested in #ParametersFunction
+
+		// ParametersFunction
+		// tested in #{Expression,Declaration}Function
 	}).map(([title, [source, expected]]) => xjs.String.dedent`
 		${'='.repeat(title.length)}
 		${title}

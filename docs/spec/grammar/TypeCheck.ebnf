@@ -27,14 +27,10 @@ Nil! TypeCheck(SemanticParameterFunction param) :=
 	6. *Else:*
 		1. Fall through.
 	7. *If* `param.id` is not *nil*:
-		1. *Let* `parent` be the parent node of `param`.
-		2. *Assert:* `parent` is a SemanticExpressionFunction or a SemanticDeclarationFunction.
-		3. *Let* `block` be `parent.children.-1`.
-		4. *Assert:* `block` is a SemanticBlock.
-		5. *Let* `validator` be the validator of `block`.
-		6. *Assert:* `validator`’s symbol table contains a SymbolSchema `symbol` whose `id` is `param.id`.
-		7. *Assert:* `symbol` is an instance of `SymbolSchemaVar`.
-		8. *Set* `symbol.type` to `param_type`.
+		1. *Let* `validator` be the validator of `param`.
+		2. *Assert:* `validator`’s symbol table contains a SymbolSchema `symbol` whose `id` is `param.id`.
+		3. *Assert:* `symbol` is an instance of `SymbolSchemaVar`.
+		4. *Set* `symbol.type` to `param_type`.
 	8. *Else:*
 		1. *Return.*
 ;
@@ -44,16 +40,12 @@ Nil! TypeCheck(SemanticParameterFunction param) :=
 Nil! TypeCheck(SemanticCapture[ref: true] ::= SemanticExpressionVariable) := TypeCheck(SemanticExpressionVariable);
 Nil! TypeCheck(SemanticCapture[ref: false] ::= SemanticExpressionVariable[id: RealNumber]) :=
 	1. *Perform:* *Unwrap:* `TypeCheck(SemanticExpressionVariable)`.
-	2. *Let* `parent` be the parent node of `SemanticCapture`.
-	3. *Assert:* `parent` is a SemanticExpressionFunction or a SemanticDeclarationFunction.
-	4. *Let* `block` be `parent.children.-1`.
-	5. *Assert:* `block` is a SemanticBlock.
-	6. *Let* `validator` be the validator of `block`.
-	7. *Assert:* `validator`’s symbol table contains a SymbolSchema `symbol` whose `id` is `SemanticExpressionVariable.id`.
-	8. *Assert:* `symbol` is an instance of `SymbolSchemaVar`.
-	9. *Let* `t` be *Unwrap:* `TypeOf(SemanticExpressionVariable)`.
-	10. *Assert:* `t` is not *nil*.
-	11. *Set* `symbol.type` to `t`.
+	2. *Let* `validator` be the validator of `SemanticCapture`.
+	3. *Assert:* `validator`’s symbol table contains a SymbolSchema `symbol` whose `id` is `SemanticExpressionVariable.id`.
+	4. *Assert:* `symbol` is an instance of `SymbolSchemaVar`.
+	5. *Let* `t` be *Unwrap:* `TypeOf(SemanticExpressionVariable)`.
+	6. *Assert:* `t` is not *nil*.
+	7. *Set* `symbol.type` to `t`.
 ;
 
 

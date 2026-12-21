@@ -599,11 +599,11 @@ export class ExprVisitorType extends EXPR.ExprVisitor<TYPE.Type | null> {
 
 	public visitFunctionlike(node: Functionlike): TYPE.Function {
 		return new TYPE.Function(
-			new TYPE.Tuple(node.parameters.filter((param) => !param.named).map((param) => ({
+			new TYPE.Tuple(node.paramsFunc.filter((param) => !param.named).map((param) => ({
 				type:     this.#typeVisitorTypevalue.visit(param.typenode),
 				optional: param.optional,
 			}))),
-			new TYPE.Record(new Map<bigint, EntryType>(node.parameters.filter((param) => param.named).map((param) => [
+			new TYPE.Record(new Map<bigint, EntryType>(node.paramsFunc.filter((param) => param.named).map((param) => [
 				param.labelId!,
 				{
 					type:     this.#typeVisitorTypevalue.visit(param.typenode),

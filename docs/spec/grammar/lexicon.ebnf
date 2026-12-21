@@ -90,6 +90,8 @@ KeywordOther :::=
 		| "ref"
 		| "void"
 	// modifier
+		| "narrows"
+		| "widens"
 		| "nominal"
 	// control
 		| "unless"

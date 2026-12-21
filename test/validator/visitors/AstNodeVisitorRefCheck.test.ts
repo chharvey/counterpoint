@@ -28,8 +28,182 @@ import {
 
 
 test.suite('AstNodeVisitorRefCheck#visit', () => {
+	test.suite('ParameterGeneric', () => {
+		test.test('adds a SymbolSchemaType to the symbol table with a preset `type` value of `anything`.', () => {
+			const {stmts, visitors: {refCheck: VISITOR}} = setupScript(`{
+				\\[A, B? = int](): void { return; };
+			}`, {refCheck: false});
+			const id_a:     bigint = Validator.keyId('A');
+			const id_b:     bigint = Validator.keyId('B');
+			const fn = (stmts[0] as AST.STMT.StatementExpression).expr as AST.EXPR.Function;
+			assert.ok(!fn.validator.hasSymbol(id_a));
+			assert.ok(!fn.validator.hasSymbol(id_b));
+			VISITOR.visit(fn);
+			assert.ok(fn.validator.hasSymbol(id_a));
+			assert.ok(fn.validator.hasSymbol(id_b));
+			const info_a: SymbolSchema | undefined = fn.validator.getSymbol(id_a);
+			const info_b: SymbolSchema | undefined = fn.validator.getSymbol(id_b);
+			assert_instanceof(info_a, SymbolSchemaType);
+			assert_instanceof(info_b, SymbolSchemaType);
+			assert.strictEqual(info_a.typevalue, TYPE.ANYTHING);
+			return assert.strictEqual(info_b.typevalue, TYPE.ANYTHING);
+		});
+		test.test('for blank params, does not add to symbol table.', () => {
+			const {stmts, visitors: {refCheck: VISITOR}} = setupScript(`{
+				\\[_](): void { return; };
+			}`, {refCheck: false});
+			const fn = (stmts[0] as AST.STMT.StatementExpression).expr as AST.EXPR.Function;
+			assert.ok(!fn.validator.hasSymbol(0x100n));
+			VISITOR.visit(fn);
+			return assert.ok(!fn.validator.hasSymbol(Validator.keyId('_')));
+		});
+		test.test('allows duplicate blank param.', () => {
+			setupScript(`{
+				\\[_, _](): void { return; };
+			}`, {typeCheck: false}); // assert does not throw
+		});
+		test.test('disallows duplicate param ids.', () => {
+			const {stmts, visitors: {refCheck: VISITOR}} = setupScript(`{
+				\\[T, T](): void { return; };
+			}`, {refCheck: false});
+			return assert.throws(() => VISITOR.visit((stmts[0] as AST.STMT.StatementExpression).expr as AST.EXPR.Function), AssignmentErrorDuplicateDeclaration);
+		});
+
+		test.suite('parameters do shadow outside scope.', () => {
+			test.test('shadows declared type.', () => {
+				const {stmts, visitors: {refCheck: VISITOR}} = setupScript(`{
+					type T = int;
+					type F = \\[T]() => void;
+					\\[T](): void { return; };
+				}`, {refCheck: false});
+				VISITOR.visit(stmts[0]);
+				assert.throws(() => VISITOR.visit(stmts[1]), AssignmentErrorDuplicateDeclaration);
+				return assert.throws(() => VISITOR.visit(stmts[2]), AssignmentErrorDuplicateDeclaration);
+			});
+			test.test('shadows generic parameter.', () => {
+				const {stmts, visitors: {refCheck: VISITOR}} = setupScript(`{
+					func f[T](): void {
+						func g[T](): void { return; };
+						return;
+					}
+				}`, {refCheck: false, typeCheck: false});
+				VISITOR.visit((stmts[0] as AST.STMT.DeclarationFunction).paramsGen[0]);
+				return assert.throws(() => VISITOR.visit(((stmts[0] as AST.STMT.DeclarationFunction).block.children[0] as AST.STMT.DeclarationFunction).paramsGen[0]), AssignmentErrorDuplicateDeclaration);
+			});
+			test.test('allows parameter name to be reused outside of function scope after function.', () => {
+				setupScript(`{
+					type F = \\[T]() => void;
+					\\[T](): void { return; };
+					type T = int;
+				}`, {typeCheck: false}); // assert does not throw
+			});
+		});
+
+		test.suite('constraints.', () => {
+			test.test('(positional) may not self-reference.', {expectFailure: false}, () => {
+				const {stmts, visitors: {refCheck: VISITOR}} = setupScript(`{
+					\\[A narrows A](): int => 0;
+				}`, {refCheck: false});
+				return xjs.Array.forEachAggregated(stmts, (stmt) => assert.throws(() => VISITOR.visit(stmt), ReferenceErrorUndeclared));
+			});
+			test.test('(named) may not self-reference.', {expectFailure: true}, () => {
+				const {stmts, visitors: {refCheck: VISITOR}} = setupScript(`{
+					\\[$B narrows B](): int => 1;
+					\\[Charlie= C widens C](): int => 2;
+				}`, {refCheck: false});
+				return xjs.Array.forEachAggregated(stmts, (stmt) => assert.throws(() => VISITOR.visit(stmt), ReferenceErrorUndeclared));
+			});
+			test.test('positional param constraints may reference previous params.', () => {
+				setupScript(`{
+					\\[A, B narrows A](): int => 0;
+					\\[A, B widens A](): int => 0;
+				}`, {typeCheck: false}); // assert does not throw
+			});
+			test.test('positional param constraints may not reference future params.', () => {
+				const {stmts, visitors: {refCheck: VISITOR}} = setupScript(`{
+					\\[A narrows B, B](): int => 0;
+					\\[A widens B, B](): int => 0;
+				}`, {refCheck: false});
+				return xjs.Array.forEachAggregated(stmts, (stmt) => assert.throws(() => VISITOR.visit(stmt), ReferenceErrorUndeclared));
+			});
+			test.test('named param default typevalues may reference previous params in source order.', () => {
+				setupScript(`{
+					\\[$A, $B narrows A](): int => 0;
+					\\[Alpha= A, Bravo= B widens A](): int => 1;
+				}`, {typeCheck: false}); // assert does not throw
+			});
+			test.test('named param default typevalues may not reference future params in source order.', {expectFailure: true}, () => {
+				const {stmts, visitors: {refCheck: VISITOR}} = setupScript(`{
+					\\[$A narrows B, $B](): int => 0;
+					\\[Alpha= A widens B, Bravo= B](): int => 1;
+				}`, {refCheck: false});
+				return xjs.Array.forEachAggregated(stmts, (stmt) => assert.throws(() => VISITOR.visit(stmt), ReferenceErrorUndeclared));
+			});
+			test.test('may reference outer-declared types.', () => {
+				setupScript(`{
+					type T = int;
+					\\[A narrows T](): T => 0;
+					\\[$B narrows T, Charlie= C widens T](): int => 0;
+				}`, {typeCheck: false}); // assert does not throw
+			});
+		});
+
+		test.suite('default typevalues.', () => {
+			test.test('(positional) may not self-reference.', {expectFailure: false}, () => {
+				const {stmts, visitors: {refCheck: VISITOR}} = setupScript(`{
+					\\[A? = A](): int => 0;
+				}`, {refCheck: false});
+				return xjs.Array.forEachAggregated(stmts, (stmt) => assert.throws(() => VISITOR.visit(stmt), ReferenceErrorUndeclared));
+			});
+			test.test('(named) may not self-reference.', {expectFailure: true}, () => {
+				const {stmts, visitors: {refCheck: VISITOR}} = setupScript(`{
+					\\[$B? = B](): int => 1;
+					\\[Charlie= C? = C](): int => 2;
+				}`, {refCheck: false});
+				return xjs.Array.forEachAggregated(stmts, (stmt) => assert.throws(() => VISITOR.visit(stmt), ReferenceErrorUndeclared));
+			});
+			test.test('positional param default typevalues may reference previous params.', () => {
+				setupScript(`{
+					\\[A, B? = A](): int => 0;
+				}`, {typeCheck: false}); // assert does not throw
+			});
+			test.test('positional param default typevalues may not reference future params.', () => {
+				const {stmts, visitors: {refCheck: VISITOR}} = setupScript(`{
+					\\[A? = B, B? = int](): int => 0;
+				}`, {refCheck: false});
+				return assert.throws(() => VISITOR.visit(stmts[0]), ReferenceErrorUndeclared);
+			});
+			test.test('named param default typevalues may reference previous params in source order.', () => {
+				setupScript(`{
+					\\[$A, $B? = A](): int => 0;
+					\\[Alpha= A, Bravo= B? = A](): int => 1;
+				}`, {typeCheck: false}); // assert does not throw
+			});
+			test.test('named param default typevalues may not reference future params in source order.', {expectFailure: true}, () => {
+				const {stmts, visitors: {refCheck: VISITOR}} = setupScript(`{
+					\\[$A? = B, $B](): int => 0;
+					\\[Alpha= A? = B, Bravo= B](): int => 1;
+				}`, {refCheck: false});
+				return xjs.Array.forEachAggregated(stmts, (stmt) => assert.throws(() => VISITOR.visit(stmt), ReferenceErrorUndeclared));
+			});
+			test.test('may reference outer-declared types.', () => {
+				setupScript(`{
+					type T = int;
+					\\[A? = T](): int => 0;
+					\\[$B? = T, Charlie= C? = T](): int => 0;
+				}`, {typeCheck: false}); // assert does not throw
+			});
+			test.test('param and return types may reference generics.', () => {
+				setupScript(`{
+					func f[T](list: List[T]): T => null;
+				}`, {typeCheck: false}); // assert does not throw
+			});
+		});
+	});
+
+
 	test.suite('ParameterFunction', () => {
-		test.test('adds a SymbolSchema to the symbol table with a preset `type` value of `anything`.', () => {
+		test.test('adds a SymbolSchemaVar to the symbol table with a preset `type` value of `anything`.', () => {
 			const {stmts, visitors: {refCheck: VISITOR}} = setupScript(`{
 				\\(a: int, mut b: int, mut $c: int, delta= d: int, $e?: int): void { return; };
 			}`, {refCheck: false});
@@ -40,24 +214,24 @@ test.suite('AstNodeVisitorRefCheck#visit', () => {
 			const id_d:     bigint = Validator.keyId('d');
 			const id_e:     bigint = Validator.keyId('e');
 			const fn = (stmts[0] as AST.STMT.StatementExpression).expr as AST.EXPR.Function;
-			assert.ok(!fn.block.validator.hasSymbol(id_a));
-			assert.ok(!fn.block.validator.hasSymbol(id_b));
-			assert.ok(!fn.block.validator.hasSymbol(id_c));
-			assert.ok(!fn.block.validator.hasSymbol(id_delta));
-			assert.ok(!fn.block.validator.hasSymbol(id_d));
-			assert.ok(!fn.block.validator.hasSymbol(id_e));
+			assert.ok(!fn.validator.hasSymbol(id_a));
+			assert.ok(!fn.validator.hasSymbol(id_b));
+			assert.ok(!fn.validator.hasSymbol(id_c));
+			assert.ok(!fn.validator.hasSymbol(id_delta));
+			assert.ok(!fn.validator.hasSymbol(id_d));
+			assert.ok(!fn.validator.hasSymbol(id_e));
 			VISITOR.visit(fn);
-			assert.ok(fn.block.validator.hasSymbol(id_a));
-			assert.ok(fn.block.validator.hasSymbol(id_b));
-			assert.ok(fn.block.validator.hasSymbol(id_c));
-			assert.ok(!fn.block.validator.hasSymbol(id_delta)); // param key `delta` is not in symbol table
-			assert.ok(fn.block.validator.hasSymbol(id_d));
-			assert.ok(fn.block.validator.hasSymbol(id_e));
-			const info_a: SymbolSchema | undefined = fn.block.validator.getSymbol(id_a);
-			const info_b: SymbolSchema | undefined = fn.block.validator.getSymbol(id_b);
-			const info_c: SymbolSchema | undefined = fn.block.validator.getSymbol(id_c);
-			const info_d: SymbolSchema | undefined = fn.block.validator.getSymbol(id_d);
-			const info_e: SymbolSchema | undefined = fn.block.validator.getSymbol(id_e);
+			assert.ok(fn.validator.hasSymbol(id_a));
+			assert.ok(fn.validator.hasSymbol(id_b));
+			assert.ok(fn.validator.hasSymbol(id_c));
+			assert.ok(!fn.validator.hasSymbol(id_delta)); // param key `delta` is not in symbol table
+			assert.ok(fn.validator.hasSymbol(id_d));
+			assert.ok(fn.validator.hasSymbol(id_e));
+			const info_a: SymbolSchema | undefined = fn.validator.getSymbol(id_a);
+			const info_b: SymbolSchema | undefined = fn.validator.getSymbol(id_b);
+			const info_c: SymbolSchema | undefined = fn.validator.getSymbol(id_c);
+			const info_d: SymbolSchema | undefined = fn.validator.getSymbol(id_d);
+			const info_e: SymbolSchema | undefined = fn.validator.getSymbol(id_e);
 			assert_instanceof(info_a, SymbolSchemaVar);
 			assert_instanceof(info_b, SymbolSchemaVar);
 			assert_instanceof(info_c, SymbolSchemaVar);
@@ -94,9 +268,9 @@ test.suite('AstNodeVisitorRefCheck#visit', () => {
 				\\(_: int): void { return; };
 			}`, {refCheck: false});
 			const fn = (stmts[0] as AST.STMT.StatementExpression).expr as AST.EXPR.Function;
-			assert.ok(!fn.block.validator.hasSymbol(0x100n));
+			assert.ok(!fn.validator.hasSymbol(0x100n));
 			VISITOR.visit(fn);
-			return assert.ok(!fn.block.validator.hasSymbol(0x100n));
+			return assert.ok(!fn.validator.hasSymbol(Validator.keyId('_')));
 		});
 		test.test('allows duplicate blank param.', () => {
 			setupScript(`{
@@ -137,7 +311,7 @@ test.suite('AstNodeVisitorRefCheck#visit', () => {
 			}`, {refCheck: false});
 			VISITOR.visit(stmts[0]);
 			const fn = (stmts[1] as AST.STMT.StatementExpression).expr as AST.EXPR.Function;
-			VISITOR.visit(fn.parameters[0]); // assert does not throw
+			VISITOR.visit(fn.paramsFunc[0]); // assert does not throw
 			return assert.throws(() => VISITOR.visit(fn.block), AssignmentErrorDuplicateDeclaration);
 		});
 
@@ -159,15 +333,15 @@ test.suite('AstNodeVisitorRefCheck#visit', () => {
 			});
 			test.test('may not self-reference.', () => {
 				const {stmts, visitors: {refCheck: VISITOR}} = setupScript(`{
-					func f(a?: int = a): int => a;
-					func g($b?: int = b): int => b;
-					func h(charlie= c?: int = c): int => c;
+					\\(a?: int = a): int => a;
+					\\($b?: int = b): int => b;
+					\\(charlie= c?: int = c): int => c;
 				}`, {refCheck: false});
 				return xjs.Array.forEachAggregated(stmts, (stmt) => assert.throws(() => VISITOR.visit(stmt), ReferenceErrorUndeclared));
 			});
 			test.test('positional param default values may reference previous params.', () => {
 				setupScript(`{
-					func f(a: int, b?: int = a): int => a + b;
+					\\(a: int, b?: int = a): int => a + b;
 				}`, {typeCheck: false}); // assert does not throw
 			});
 			test.test('named param default values may reference previous params in source order.', () => {

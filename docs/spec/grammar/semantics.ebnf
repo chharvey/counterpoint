@@ -21,6 +21,13 @@ SemanticCase
 	::= SemanticExpression+ SemanticExpression;
 
 
+SemanticConstraint[dir: NARROWS | WIDENS]
+	::= SemanticType;
+
+SemanticParameterGeneric[id?: RealNumber][optional=false]
+	::= SemanticConstraint?;
+SemanticParameterGeneric[id?: RealNumber][optional=true]
+	::= SemanticConstraint? SemanticType;
 
 SemanticParameterFunction[id=*nil*][named=true][writable: Boolean][optional=false]
 	::= SemanticKey SemanticType;
@@ -98,7 +105,7 @@ SemanticTypeOperation[operator: AND | OR]
 	::= SemanticType SemanticType;
 
 SemanticTypeFunction
-	::= SemanticItemType* SemanticPropertyType* SemanticType?;
+	::= SemanticParameterGeneric* SemanticItemType* SemanticPropertyType* SemanticType?;
 
 
 
@@ -175,7 +182,7 @@ SemanticExpressionSwitch
 	::= SemanticExpression SemanticCase* SemanticExpression;
 
 SemanticExpressionFunction
-	::= SemanticParameterFunction* SemanticCapture* SemanticType? SemanticBlock;
+	::= SemanticParameterGeneric* SemanticParameterFunction* SemanticCapture* SemanticType? SemanticBlock;
 
 
 
@@ -210,7 +217,7 @@ SemanticDeclarationVariable[id: RealNumber][writable=true]
 	::= SemanticType;
 
 SemanticDeclarationFunction[id?: RealNumber]
-	::= SemanticParameterFunction* SemanticCapture* SemanticType? SemanticBlock;
+	::= SemanticParameterGeneric* SemanticParameterFunction* SemanticCapture* SemanticType? SemanticBlock;
 
 
 
