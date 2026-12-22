@@ -181,7 +181,7 @@ SemanticExpressionOperation[operator: COND]
 SemanticExpressionSwitch
 	::= SemanticExpression SemanticCase* SemanticExpression;
 
-SemanticExpressionFunction
+SemanticExpressionFunction[typed: Boolean]
 	::= SemanticParameterGeneric* SemanticParameterFunction* SemanticCapture* SemanticType? SemanticBlock;
 
 

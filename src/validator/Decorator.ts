@@ -562,6 +562,7 @@ export class Decorator {
 				const expression_0 = node.childForFieldName('expression_0') as SyntaxNodeSupertype<'expression'> | null;
 				return new AST.EXPR.Function(
 					node as SyntaxNodeType<'expression_function'>,
+					!!(type_0 ?? node.childForFieldName('void_0')),
 					node.namedChildren.filter((c) => isSyntaxNodeFamily(c, 'parameter_generic',  ['optional']))                   .map((c) => this.decorate(c)),
 					node.namedChildren.filter((c) => isSyntaxNodeFamily(c, 'parameter_function', ['typed', 'named', 'optional'])) .map((c) => this.decorate(c)),
 					node.namedChildren.filter((c) => isSyntaxNodeFamily(c, 'capture',            ['ref']))                        .map((c) => this.decorate(c)),

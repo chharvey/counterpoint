@@ -34,6 +34,7 @@ class ExpressionFunction extends Expression implements Functionlike {
 
 	public constructor(
 		start_node: SyntaxNodeType<'expression_function'>,
+		public readonly typed:      boolean,
 		public readonly paramsGen:  readonly ParameterGeneric[],
 		public readonly paramsFunc: readonly ParameterFunction[],
 		public readonly captures:   readonly Capture[],

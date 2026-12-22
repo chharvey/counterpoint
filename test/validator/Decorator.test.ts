@@ -714,241 +714,241 @@ test.suite('Decorator', () => {
 				% (expression_switch)
 			`]],
 
-			['Decorate(ExpressionFunction<Typed> ::= "\\" "(" ")" Block<-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
+			['Decorate(ExpressionFunction<-Typed> ::= "\\" "(" ")" Block<-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
 				{
 					\\() {;};
 				}
 				% (expression_function)
 			`]],
-			['Decorate(ExpressionFunction<Typed> ::= "\\" "(" ")" "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
+			['Decorate(ExpressionFunction<-Typed> ::= "\\" "(" ")" "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
 				{
 					\\() => "done";
 				}
 				% (expression_function)
 			`]],
-			['Decorate(ExpressionFunction<Typed> ::= "\\" "(" ")" ":" "void" Block<-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
+			['Decorate(ExpressionFunction<+Typed> ::= "\\" "(" ")" ":" "void" Block<-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
 				{
 					\\(): void {;};
 				}
 				% (expression_function__typed)
 			`]],
-			['Decorate(ExpressionFunction<Typed> ::= "\\" "(" ")" ":" "void" "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
+			['Decorate(ExpressionFunction<+Typed> ::= "\\" "(" ")" ":" "void" "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
 				{
 					\\(): void => "done";
 				}
 				% (expression_function__typed)
 			`]],
-			['Decorate(ExpressionFunction<Typed> ::= "\\" "(" ")" ":" Type Block<-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
+			['Decorate(ExpressionFunction<+Typed> ::= "\\" "(" ")" ":" Type Block<-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
 				{
 					\\(): int | float {;};
 				}
 				% (expression_function__typed)
 			`]],
-			['Decorate(ExpressionFunction<Typed> ::= "\\" "(" ")" ":" Type "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
+			['Decorate(ExpressionFunction<+Typed> ::= "\\" "(" ")" ":" Type "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
 				{
 					\\(): int | float => "done";
 				}
 				% (expression_function__typed)
 			`]],
-			['Decorate(ExpressionFunction<Typed> ::= "\\" "(" ")" CaptureClause<-Ref> Block<-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
+			['Decorate(ExpressionFunction<-Typed> ::= "\\" "(" ")" CaptureClause<-Ref> Block<-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
 				{
 					\\() with (x, y) {;};
 				}
 				% (expression_function)
 			`]],
-			['Decorate(ExpressionFunction<Typed> ::= "\\" "(" ")" CaptureClause<-Ref> "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
+			['Decorate(ExpressionFunction<-Typed> ::= "\\" "(" ")" CaptureClause<-Ref> "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
 				{
 					\\() with (x, y) => "done";
 				}
 				% (expression_function)
 			`]],
-			['Decorate(ExpressionFunction<Typed> ::= "\\" "(" ")" CaptureClause<-Ref> ":" "void" Block<-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
+			['Decorate(ExpressionFunction<+Typed> ::= "\\" "(" ")" CaptureClause<-Ref> ":" "void" Block<-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
 				{
 					\\() with (x, y): void {;};
 				}
 				% (expression_function__typed)
 			`]],
-			['Decorate(ExpressionFunction<Typed> ::= "\\" "(" ")" CaptureClause<-Ref> ":" "void" "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
+			['Decorate(ExpressionFunction<+Typed> ::= "\\" "(" ")" CaptureClause<-Ref> ":" "void" "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
 				{
 					\\() with (x, y): void => "done";
 				}
 				% (expression_function__typed)
 			`]],
-			['Decorate(ExpressionFunction<Typed> ::= "\\" "(" ")" CaptureClause<-Ref> ":" Type Block<-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
+			['Decorate(ExpressionFunction<+Typed> ::= "\\" "(" ")" CaptureClause<-Ref> ":" Type Block<-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
 				{
 					\\() with (x, y): int | float {;};
 				}
 				% (expression_function__typed)
 			`]],
-			['Decorate(ExpressionFunction<Typed> ::= "\\" "(" ")" CaptureClause<-Ref> ":" Type "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
+			['Decorate(ExpressionFunction<+Typed> ::= "\\" "(" ")" CaptureClause<-Ref> ":" Type "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
 				{
 					\\() with (x, y): int | float => "done";
 				}
 				% (expression_function__typed)
 			`]],
-			['Decorate(ExpressionFunction<Typed> ::= "\\" "(" ParametersFunction<-Typed> ")" Block<-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
+			['Decorate(ExpressionFunction<-Typed> ::= "\\" "(" ParametersFunction<-Typed> ")" Block<-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
 				{
 					\\(a, d?, $e?, $b, f= foxtrot, c= charlie) { return; };
 				}
 				% (expression_function)
 			`]],
-			['Decorate(ExpressionFunction<Typed> ::= "\\" "(" ParametersFunction<-Typed> ")" "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
+			['Decorate(ExpressionFunction<-Typed> ::= "\\" "(" ParametersFunction<-Typed> ")" "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
 				{
 					\\(a, d?, $e?, $b, f= foxtrot, c= charlie) => "done";
 				}
 				% (expression_function)
 			`]],
-			['Decorate(ExpressionFunction<Typed> ::= "\\" "(" ParametersFunction<+Typed> ")" ":" "void" Block<-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
+			['Decorate(ExpressionFunction<+Typed> ::= "\\" "(" ParametersFunction<+Typed> ")" ":" "void" Block<-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
 				{
 					\\(a: A, d?: D, $e?: E, $b: B, f= foxtrot?: F, c= charlie: C): void { return; };
 				}
 				% (expression_function__typed)
 			`]],
-			['Decorate(ExpressionFunction<Typed> ::= "\\" "(" ParametersFunction<+Typed> ")" ":" "void" "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
+			['Decorate(ExpressionFunction<+Typed> ::= "\\" "(" ParametersFunction<+Typed> ")" ":" "void" "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
 				{
 					\\(a: A, d?: D, $e?: E, $b: B, f= foxtrot?: F, c= charlie: C): void => "done";
 				}
 				% (expression_function__typed)
 			`]],
-			['Decorate(ExpressionFunction<Typed> ::= "\\" "(" ParametersFunction<+Typed> ")" ":" Type Block<-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
+			['Decorate(ExpressionFunction<+Typed> ::= "\\" "(" ParametersFunction<+Typed> ")" ":" Type Block<-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
 				{
 					\\(a: A, d?: D, $e?: E, $b: B, f= foxtrot?: F, c= charlie: C): int | float { return; };
 				}
 				% (expression_function__typed)
 			`]],
-			['Decorate(ExpressionFunction<Typed> ::= "\\" "(" ParametersFunction<+Typed> ")" ":" Type "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
+			['Decorate(ExpressionFunction<+Typed> ::= "\\" "(" ParametersFunction<+Typed> ")" ":" Type "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
 				{
 					\\(a: A, d?: D, $e?: E, $b: B, f= foxtrot?: F, c= charlie: C): int | float => "done";
 				}
 				% (expression_function__typed)
 			`]],
-			['Decorate(ExpressionFunction<Typed> ::= "\\" "(" ParametersFunction<-Typed> ")" CaptureClause<-Ref> Block<-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
+			['Decorate(ExpressionFunction<-Typed> ::= "\\" "(" ParametersFunction<-Typed> ")" CaptureClause<-Ref> Block<-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
 				{
 					\\(a, d?, $e?, $b, f= foxtrot?, c= charlie) with (x, y) { return; };
 				}
 				% (expression_function)
 			`]],
-			['Decorate(ExpressionFunction<Typed> ::= "\\" "(" ParametersFunction<-Typed> ")" CaptureClause<-Ref> "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
+			['Decorate(ExpressionFunction<-Typed> ::= "\\" "(" ParametersFunction<-Typed> ")" CaptureClause<-Ref> "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
 				{
 					\\(a, d?, $e?, $b, f= foxtrot?, c= charlie) with (x, y) => "done";
 				}
 				% (expression_function)
 			`]],
-			['Decorate(ExpressionFunction<Typed> ::= "\\" "(" ParametersFunction<+Typed> ")" CaptureClause<-Ref> ":" "void" Block<-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
+			['Decorate(ExpressionFunction<+Typed> ::= "\\" "(" ParametersFunction<+Typed> ")" CaptureClause<-Ref> ":" "void" Block<-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
 				{
 					\\(a: A, d?: D, $e?: E, $b: B, f= foxtrot?: F, c= charlie: C) with (x, y): void { return; };
 				}
 				% (expression_function__typed)
 			`]],
-			['Decorate(ExpressionFunction<Typed> ::= "\\" "(" ParametersFunction<+Typed> ")" CaptureClause<-Ref> ":" "void" "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
+			['Decorate(ExpressionFunction<+Typed> ::= "\\" "(" ParametersFunction<+Typed> ")" CaptureClause<-Ref> ":" "void" "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
 				{
 					\\(a: A, d?: D, $e?: E, $b: B, f= foxtrot?: F, c= charlie: C) with (x, y): void => "done";
 				}
 				% (expression_function__typed)
 			`]],
-			['Decorate(ExpressionFunction<Typed> ::= "\\" "(" ParametersFunction<+Typed> ")" CaptureClause<-Ref> ":" Type Block<-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
+			['Decorate(ExpressionFunction<+Typed> ::= "\\" "(" ParametersFunction<+Typed> ")" CaptureClause<-Ref> ":" Type Block<-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
 				{
 					\\(a: A, d?: D, $e?: E, $b: B, f= foxtrot?: F, c= charlie: C) with (x, y): int | float { return; };
 				}
 				% (expression_function__typed)
 			`]],
-			['Decorate(ExpressionFunction<Typed> ::= "\\" "(" ParametersFunction<+Typed> ")" CaptureClause<-Ref> ":" Type "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
+			['Decorate(ExpressionFunction<+Typed> ::= "\\" "(" ParametersFunction<+Typed> ")" CaptureClause<-Ref> ":" Type "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
 				{
 					\\(a: A, d?: D, $e?: E, $b: B, f= foxtrot?: F, c= charlie: C) with (x, y): int | float => "done";
 				}
 				% (expression_function__typed)
 			`]],
-			['Decorate(ExpressionFunction<Typed> ::= "\\" "[" ParametersGeneric "]" "(" ")" ":" "void" Block<-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
+			['Decorate(ExpressionFunction<+Typed> ::= "\\" "[" ParametersGeneric "]" "(" ")" ":" "void" Block<-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
 				{
 					\\[_, U, U narrows V, U? = V](): void {;};
 				}
 				% (expression_function__typed)
 			`]],
-			['Decorate(ExpressionFunction<Typed> ::= "\\" "[" ParametersGeneric "]" "(" ")" ":" "void" "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
+			['Decorate(ExpressionFunction<+Typed> ::= "\\" "[" ParametersGeneric "]" "(" ")" ":" "void" "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
 				{
 					\\[_, U, U narrows V, U? = V](): void => "done";
 				}
 				% (expression_function__typed)
 			`]],
-			['Decorate(ExpressionFunction<Typed> ::= "\\" "[" ParametersGeneric "]" "(" ")" ":" Type Block<-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
+			['Decorate(ExpressionFunction<+Typed> ::= "\\" "[" ParametersGeneric "]" "(" ")" ":" Type Block<-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
 				{
 					\\[_, U, U narrows V, U? = V](): int | float {;};
 				}
 				% (expression_function__typed)
 			`]],
-			['Decorate(ExpressionFunction<Typed> ::= "\\" "[" ParametersGeneric "]" "(" ")" ":" Type "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
+			['Decorate(ExpressionFunction<+Typed> ::= "\\" "[" ParametersGeneric "]" "(" ")" ":" Type "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
 				{
 					\\[_, U, U narrows V, U? = V](): int | float => "done";
 				}
 				% (expression_function__typed)
 			`]],
-			['Decorate(ExpressionFunction<Typed> ::= "\\" "[" ParametersGeneric "]" "(" ")" CaptureClause<-Ref> ":" "void" Block<-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
+			['Decorate(ExpressionFunction<+Typed> ::= "\\" "[" ParametersGeneric "]" "(" ")" CaptureClause<-Ref> ":" "void" Block<-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
 				{
 					\\[_, U, U narrows V, U? = V]() with (x, y): void {;};
 				}
 				% (expression_function__typed)
 			`]],
-			['Decorate(ExpressionFunction<Typed> ::= "\\" "[" ParametersGeneric "]" "(" ")" CaptureClause<-Ref> ":" "void" "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
+			['Decorate(ExpressionFunction<+Typed> ::= "\\" "[" ParametersGeneric "]" "(" ")" CaptureClause<-Ref> ":" "void" "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
 				{
 					\\[_, U, U narrows V, U? = V]() with (x, y): void => "done";
 				}
 				% (expression_function__typed)
 			`]],
-			['Decorate(ExpressionFunction<Typed> ::= "\\" "[" ParametersGeneric "]" "(" ")" CaptureClause<-Ref> ":" Type Block<-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
+			['Decorate(ExpressionFunction<+Typed> ::= "\\" "[" ParametersGeneric "]" "(" ")" CaptureClause<-Ref> ":" Type Block<-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
 				{
 					\\[_, U, U narrows V, U? = V]() with (x, y): int | float {;};
 				}
 				% (expression_function__typed)
 			`]],
-			['Decorate(ExpressionFunction<Typed> ::= "\\" "[" ParametersGeneric "]" "(" ")" CaptureClause<-Ref> ":" Type "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
+			['Decorate(ExpressionFunction<+Typed> ::= "\\" "[" ParametersGeneric "]" "(" ")" CaptureClause<-Ref> ":" Type "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
 				{
 					\\[_, U, U narrows V, U? = V]() with (x, y): int | float => "done";
 				}
 				% (expression_function__typed)
 			`]],
-			['Decorate(ExpressionFunction<Typed> ::= "\\" "[" ParametersGeneric "]" "(" ParametersFunction<+Typed> ")" ":" "void" Block<-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
+			['Decorate(ExpressionFunction<+Typed> ::= "\\" "[" ParametersGeneric "]" "(" ParametersFunction<+Typed> ")" ":" "void" Block<-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
 				{
 					\\[_, U, U narrows V, U? = V](a: A, d?: D, $e?: E, $b: B, f= foxtrot?: F, c= charlie: C): void { return; };
 				}
 				% (expression_function__typed)
 			`]],
-			['Decorate(ExpressionFunction<Typed> ::= "\\" "[" ParametersGeneric "]" "(" ParametersFunction<+Typed> ")" ":" "void" "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
+			['Decorate(ExpressionFunction<+Typed> ::= "\\" "[" ParametersGeneric "]" "(" ParametersFunction<+Typed> ")" ":" "void" "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
 				{
 					\\[_, U, U narrows V, U? = V](a: A, d?: D, $e?: E, $b: B, f= foxtrot?: F, c= charlie: C): void => "done";
 				}
 				% (expression_function__typed)
 			`]],
-			['Decorate(ExpressionFunction<Typed> ::= "\\" "[" ParametersGeneric "]" "(" ParametersFunction<+Typed> ")" ":" Type Block<-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
+			['Decorate(ExpressionFunction<+Typed> ::= "\\" "[" ParametersGeneric "]" "(" ParametersFunction<+Typed> ")" ":" Type Block<-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
 				{
 					\\[_, U, U narrows V, U? = V](a: A, d?: D, $e?: E, $b: B, f= foxtrot?: F, c= charlie: C): int | float { return; };
 				}
 				% (expression_function__typed)
 			`]],
-			['Decorate(ExpressionFunction<Typed> ::= "\\" "[" ParametersGeneric "]" "(" ParametersFunction<+Typed> ")" ":" Type "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
+			['Decorate(ExpressionFunction<+Typed> ::= "\\" "[" ParametersGeneric "]" "(" ParametersFunction<+Typed> ")" ":" Type "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
 				{
 					\\[_, U, U narrows V, U? = V](a: A, d?: D, $e?: E, $b: B, f= foxtrot?: F, c= charlie: C): int | float => "done";
 				}
 				% (expression_function__typed)
 			`]],
-			['Decorate(ExpressionFunction<Typed> ::= "\\" "[" ParametersGeneric "]" "(" ParametersFunction<+Typed> ")" CaptureClause<-Ref> ":" "void" Block<-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
+			['Decorate(ExpressionFunction<+Typed> ::= "\\" "[" ParametersGeneric "]" "(" ParametersFunction<+Typed> ")" CaptureClause<-Ref> ":" "void" Block<-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
 				{
 					\\[_, U, U narrows V, U? = V](a: A, d?: D, $e?: E, $b: B, f= foxtrot?: F, c= charlie: C) with (x, y): void { return; };
 				}
 				% (expression_function__typed)
 			`]],
-			['Decorate(ExpressionFunction<Typed> ::= "\\" "[" ParametersGeneric "]" "(" ParametersFunction<+Typed> ")" CaptureClause<-Ref> ":" "void" "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
+			['Decorate(ExpressionFunction<+Typed> ::= "\\" "[" ParametersGeneric "]" "(" ParametersFunction<+Typed> ")" CaptureClause<-Ref> ":" "void" "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
 				{
 					\\[_, U, U narrows V, U? = V](a: A, d?: D, $e?: E, $b: B, f= foxtrot?: F, c= charlie: C) with (x, y): void => "done";
 				}
 				% (expression_function__typed)
 			`]],
-			['Decorate(ExpressionFunction<Typed> ::= "\\" "[" ParametersGeneric "]" "(" ParametersFunction<+Typed> ")" CaptureClause<-Ref> ":" Type Block<-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
+			['Decorate(ExpressionFunction<+Typed> ::= "\\" "[" ParametersGeneric "]" "(" ParametersFunction<+Typed> ")" CaptureClause<-Ref> ":" Type Block<-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
 				{
 					\\[_, U, U narrows V, U? = V](a: A, d?: D, $e?: E, $b: B, f= foxtrot?: F, c= charlie: C) with (x, y): int | float { return; };
 				}
 				% (expression_function__typed)
 			`]],
-			['Decorate(ExpressionFunction<Typed> ::= "\\" "[" ParametersGeneric "]" "(" ParametersFunction<+Typed> ")" CaptureClause<-Ref> ":" Type "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
+			['Decorate(ExpressionFunction<+Typed> ::= "\\" "[" ParametersGeneric "]" "(" ParametersFunction<+Typed> ")" CaptureClause<-Ref> ":" Type "=>" Expression<+Block><-Break><+Return>) -> SemanticExpressionFunction', [AST.EXPR.Function, `
 				{
 					\\[_, U, U narrows V, U? = V](a: A, d?: D, $e?: E, $b: B, f= foxtrot?: F, c= charlie: C) with (x, y): int | float => "done";
 				}
