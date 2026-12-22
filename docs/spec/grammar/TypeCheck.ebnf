@@ -21,17 +21,20 @@ Nil! TypeCheck(SemanticParameterFunction param) :=
 		1. *Perform:* *Unwrap:* `TypeCheck(it)`.
 	2. *Let* `typenode` be an item `child` in `param.children` such that `child` is a SemanticType.
 	3. *Let* `exprnode` be an item `child` in `param.children` such that `child` is a SemanticExpression.
-	4. *Let* `param_type` be *Unwrap:* `TypeValueOf(typenode)`.
-	5. *If* `exprnode` is set:
+	4. *If* `typenode` is set:
+		1. *Let* `param_type` be *Unwrap:* `TypeValueOf(typenode)`.
+	5. *Else:*
+		1. *Let* `param_type` be `Nothing`.
+	6. *If* `exprnode` is set:
 		1. *Perform:* *Unwrap:* `TypeCheckAssign(exprnode, param_type)`.
-	6. *Else:*
+	7. *Else:*
 		1. Fall through.
-	7. *If* `param.id` is not *nil*:
+	8. *If* `param.id` is not *nil*:
 		1. *Let* `validator` be the validator of `param`.
 		2. *Assert:* `validator`’s symbol table contains a SymbolSchema `symbol` whose `id` is `param.id`.
 		3. *Assert:* `symbol` is an instance of `SymbolSchemaVar`.
 		4. *Set* `symbol.type` to `param_type`.
-	8. *Else:*
+	9. *Else:*
 		1. *Return.*
 ;
 
@@ -306,7 +309,7 @@ Nil! TypeCheck(SemanticStatementIteration stmt) :=
 Nil! TypeCheck(SemanticStatementReturn[panic=false] ::= ()) :=
 	1. *Let* `parent` be the result of walking up the AST and finding a node
 		that is either a SemanticExpressionFunction or a SemanticDeclarationFunction.
-	2. *If* `parent` is set:
+	2. *If* `parent` is a SemanticDeclarationFunction *or* `parent.typed` is `true`:
 		1. *Let* `return_node` be an item `node` in `parent` such that `item` is a SemanticType.
 		2. *If* `return_node` is set:
 			1. *Let* `return_type` be *Unwrap:* `TypeValueOf(return_node)`.
@@ -320,7 +323,7 @@ Nil! TypeCheck(SemanticStatementReturn[panic=false] ::= ()) :=
 Nil! TypeCheck(SemanticStatementReturn[panic=false] ::= SemanticExpression) :=
 	1. *Let* `parent` be the result of walking up the AST and finding a node
 		that is either a SemanticExpressionFunction or a SemanticDeclarationFunction.
-	2. *If* `parent` is set:
+	2. *If* `parent` is a SemanticDeclarationFunction *or* `parent.typed` is `true`:
 		1. *Let* `return_node` be an item `node` in `parent` such that `item` is a SemanticType.
 		2. *If* `return_node` is set:
 			1. *Let* `return_type` be *Unwrap:* `TypeValueOf(return_node)`.

@@ -57,7 +57,7 @@ export class AstNodeVisitorTypeCheck extends AstNodeVisitor<void> {
 
 	public override visitParameterFunction(node: ParameterFunction): void {
 		this.defaultVisit(node);
-		const param_type: TYPE.Type = this.#typeVisitorTypevalue.visit(node.typenode!);
+		const param_type: TYPE.Type = node.typenode ? this.#typeVisitorTypevalue.visit(node.typenode) : TYPE.NOTHING;
 		node.expr && typecheck_assign(this.#exprVisitorType, node.expr, param_type, node);
 		if (node.identifier) {
 			assert.ok(node.validator.hasSymbol(node.id!), `The validator symbol table should include ${node.id}.`);
@@ -277,15 +277,17 @@ export class AstNodeVisitorTypeCheck extends AstNodeVisitor<void> {
 		if (!parent) {
 			return;
 		}
-		const return_type: TYPE.Type | null = parent.returnType && this.#typeVisitorTypevalue.visit(parent.returnType);
-		if (stmt.expression) {
-			if (return_type) {
-				return typecheck_assign(this.#exprVisitorType, stmt.expression, return_type, stmt);
-			} else {
-				throw new Error(`Expression \`${stmt.expression.source}\` is returned from a void function.`); // TODO: create new TypeError subclass
+		if (parent instanceof STMT.DeclarationFunction || parent instanceof EXPR.Function && parent.typed) {
+			const return_type: TYPE.Type | null = parent.returnType && this.#typeVisitorTypevalue.visit(parent.returnType);
+			if (stmt.expression) {
+				if (return_type) {
+					return typecheck_assign(this.#exprVisitorType, stmt.expression, return_type, stmt);
+				} else {
+					throw new Error(`Expression \`${stmt.expression.source}\` is returned from a void function.`); // TODO: create new TypeError subclass
+				}
+			} else if (return_type) {
+				throw new Error(`A function with return type \`${return_type}\` does not return a value.`); // TODO: create new TypeError subclass
 			}
-		} else if (return_type) {
-			throw new Error(`A function with return type \`${return_type}\` does not return a value.`); // TODO: create new TypeError subclass
 		}
 	}
 

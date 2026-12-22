@@ -35,24 +35,35 @@ test.suite('AstNodeVisitorTypeCheck#visit', () => {
 		test.test('sets the SymbolSchemaVar `type`.', () => {
 			const {stmts, visitors: {typeCheck: VISITOR}} = setupScript(`{
 				\\(a: float, mut b: str): void { return; };
+				\\(c, mut d) => 0;
 			}`, {typeCheck: false});
 			const id_a: bigint = Validator.keyId('a');
 			const id_b: bigint = Validator.keyId('b');
-			const fn = (stmts[0] as AST.STMT.StatementExpression).expr as AST.EXPR.Function;
-			assert.ok(fn.validator.hasSymbol(id_a));
-			assert.ok(fn.validator.hasSymbol(id_b));
-			const info_a: SymbolSchema | undefined = fn.validator.getSymbol(id_a);
-			const info_b: SymbolSchema | undefined = fn.validator.getSymbol(id_b);
+			const id_c: bigint = Validator.keyId('c');
+			const id_d: bigint = Validator.keyId('d');
+			const fn0 = (stmts[0] as AST.STMT.StatementExpression).expr as AST.EXPR.Function;
+			const fn1 = (stmts[1] as AST.STMT.StatementExpression).expr as AST.EXPR.Function;
+			assert.ok(fn0.validator.hasSymbol(id_a));
+			assert.ok(fn0.validator.hasSymbol(id_b));
+			assert.ok(fn1.validator.hasSymbol(id_c));
+			assert.ok(fn1.validator.hasSymbol(id_d));
+			const info_a: SymbolSchema | undefined = fn0.validator.getSymbol(id_a);
+			const info_b: SymbolSchema | undefined = fn0.validator.getSymbol(id_b);
+			const info_c: SymbolSchema | undefined = fn1.validator.getSymbol(id_c);
+			const info_d: SymbolSchema | undefined = fn1.validator.getSymbol(id_d);
 			assert_instanceof(info_a, SymbolSchemaVar);
 			assert_instanceof(info_b, SymbolSchemaVar);
+			assert_instanceof(info_c, SymbolSchemaVar);
+			assert_instanceof(info_d, SymbolSchemaVar);
 			assert_shallowStrictEqual(
-				[info_a.type, info_b.type],
-				repeat(TYPE.ANYTHING, 2),
+				[info_a.type, info_b.type, info_c.type, info_d.type],
+				repeat(TYPE.ANYTHING, 4),
 			);
-			fn.paramsFunc.forEach((param) => VISITOR.visit(param));
+			fn0.paramsFunc.forEach((param) => VISITOR.visit(param));
+			fn1.paramsFunc.forEach((param) => VISITOR.visit(param));
 			return assert_shallowStrictEqual(
-				[info_a.type, info_b.type],
-				[TYPE.FLOAT, TYPE.STR],
+				[info_a.type, info_b.type, info_c.type, info_d.type],
+				[TYPE.FLOAT, TYPE.STR, ...repeat(TYPE.NOTHING, 2)],
 			);
 		});
 		test.test('throws when param default value is not assignable to declared type.', () => {
@@ -1232,6 +1243,13 @@ test.suite('AstNodeVisitorTypeCheck#visit', () => {
 			}`, {typeCheck: false});
 			VISITOR.visit(stmts[0]); // assert does not throw
 			return assert.throws(() => VISITOR.visit(stmts[1]), TypeErrorNotAssignable);
+		});
+		test.test('does not throw when untyped lambda returns a value or returns void.', () => {
+			setupScript(`{
+				\\() { return; };
+				\\() { return null; };
+				\\() { return "done"; };
+			}`, {typeCheck: true}); // assert does not throw
 		});
 	});
 });
