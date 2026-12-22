@@ -1946,7 +1946,7 @@ test.suite('ExprVisitorType#visit', () => {
 				\\(a: int, mut b: float | null, mut $c: bool, delta= d: nat): void { return; };
 				% TODO: test optional parameters (steal from 'test/validator/Type.test.ts')
 				\\(): int | float => 4.2;
-			}`, {build: false});
+			}`, {typeCheck: false});
 			return assertEqualTypes(stmts.map((stmt) => VISITOR.visit((stmt as AST.STMT.StatementExpression).expr!)), [
 				new TYPE.Function(TYPE.Tuple.fromTypes([
 					TYPE.INT,
@@ -1956,6 +1956,22 @@ test.suite('ExprVisitorType#visit', () => {
 					[Validator.keyId('delta'), TYPE.NAT],
 				]))),
 				new TYPE.Function(undefined, undefined, TYPE.INT.union(TYPE.FLOAT)),
+			]);
+		});
+		test.test('untyped functions default to params `anything` and return `nothing`.', () => {
+			const {stmts} = setupScript(`{
+				\\(a, mut b, mut $c, delta= d) => a.prop + b~?;
+				\\() => 4.2;
+			}`, {typeCheck: false});
+			return assertEqualTypes(stmts.map((stmt) => VISITOR.visit((stmt as AST.STMT.StatementExpression).expr!)), [
+				new TYPE.Function(TYPE.Tuple.fromTypes([
+					TYPE.ANYTHING,
+					TYPE.ANYTHING,
+				]), TYPE.Record.fromTypes(new Map<bigint, TYPE.Type>([
+					[Validator.keyId('c'),     TYPE.ANYTHING],
+					[Validator.keyId('delta'), TYPE.ANYTHING],
+				])), TYPE.NOTHING),
+				new TYPE.Function(undefined, undefined, TYPE.NOTHING),
 			]);
 		});
 	});

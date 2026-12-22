@@ -28,7 +28,10 @@ import {
 } from '../utils-private.ts';
 import {CompletionKind} from '../CompletionKind.ts';
 import {typecheck_assign} from '../AstNode.ts';
-import type {Functionlike} from '../Functionlike.ts';
+import {
+	type Functionlike,
+	Functionlike_isTyped,
+} from '../Functionlike.ts';
 import * as EXPR from '../expression/index.ts';
 import * as STMT from '../statement/index.ts';
 import {
@@ -515,17 +518,19 @@ export class ExprVisitorType extends EXPR.ExprVisitor<TYPE.Type> {
 	public visitFunctionlike(node: Functionlike): TYPE.Function {
 		return new TYPE.Function(
 			new TYPE.Tuple(node.paramsFunc.filter((param) => !param.named).map((param) => ({
-				type:     this.#typeVisitorTypevalue.visit(param.typenode!),
+				type:     param.typenode ? this.#typeVisitorTypevalue.visit(param.typenode) : TYPE.ANYTHING,
 				optional: param.optional,
 			}))),
 			new TYPE.Record(new Map<bigint, EntryType>(node.paramsFunc.filter((param) => param.named).map((param) => [
 				param.labelId!,
 				{
-					type:     this.#typeVisitorTypevalue.visit(param.typenode!),
+					type:     param.typenode ? this.#typeVisitorTypevalue.visit(param.typenode) : TYPE.ANYTHING,
 					optional: param.optional,
 				},
 			]))),
-			node.returnType && this.#typeVisitorTypevalue.visit(node.returnType),
+			Functionlike_isTyped(node)
+				? node.returnType && this.#typeVisitorTypevalue.visit(node.returnType)
+				: TYPE.NOTHING,
 		);
 	}
 

@@ -29,6 +29,7 @@ import {
 import {
 	type Functionlike,
 	is_Functionlike,
+	Functionlike_isTyped,
 } from '../Functionlike.ts';
 import {Index} from '../Index-.ts';
 import {Key} from '../Key.ts';
@@ -277,7 +278,7 @@ export class AstNodeVisitorTypeCheck extends AstNodeVisitor<void> {
 		if (!parent) {
 			return;
 		}
-		if (parent instanceof STMT.DeclarationFunction || parent instanceof EXPR.Function && parent.typed) {
+		if (Functionlike_isTyped(parent)) {
 			const return_type: TYPE.Type | null = parent.returnType && this.#typeVisitorTypevalue.visit(parent.returnType);
 			if (stmt.expression) {
 				if (return_type) {

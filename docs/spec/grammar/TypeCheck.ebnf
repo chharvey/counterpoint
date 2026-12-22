@@ -24,7 +24,8 @@ Nil! TypeCheck(SemanticParameterFunction param) :=
 	4. *If* `typenode` is set:
 		1. *Let* `param_type` be *Unwrap:* `TypeValueOf(typenode)`.
 	5. *Else:*
-		1. *Let* `param_type` be `Nothing`.
+		1. *Note:* During validation, an untyped function expression uses the Bottom Type as its implied parameter type.
+		2. *Let* `param_type` be `Nothing`.
 	6. *If* `exprnode` is set:
 		1. *Perform:* *Unwrap:* `TypeCheckAssign(exprnode, param_type)`.
 	7. *Else:*

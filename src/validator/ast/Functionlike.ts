@@ -32,6 +32,10 @@ export function is_Functionlike(node: AstNode): node is Functionlike {
 	return node instanceof EXPR.Function || node instanceof STMT.DeclarationFunction;
 }
 
+export function Functionlike_isTyped(node: Functionlike): boolean {
+	return node instanceof STMT.DeclarationFunction || (node as EXPR.Function).typed;
+}
+
 
 
 /**
